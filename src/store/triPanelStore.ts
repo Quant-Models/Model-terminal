@@ -1,0 +1,27 @@
+import { create } from 'zustand';
+import type { ModelResult } from '../types/archetypes';
+
+interface TriPanelState {
+  activeModelId: string | null;
+  params: Record<string, number>;
+  results: ModelResult | null;
+  isExecuting: boolean;
+  setActiveModel: (id: string | null) => void;
+  setParams: (params: Record<string, number>) => void;
+  updateParam: (key: string, value: number) => void;
+  setResults: (results: ModelResult | null) => void;
+  setIsExecuting: (v: boolean) => void;
+}
+
+export const useTriPanelStore = create<TriPanelState>((set) => ({
+  activeModelId: null,
+  params: {},
+  results: null,
+  isExecuting: false,
+  setActiveModel: (id) => set({ activeModelId: id }),
+  setParams: (params) => set({ params }),
+  updateParam: (key, value) =>
+    set((s) => ({ params: { ...s.params, [key]: value } })),
+  setResults: (results) => set({ results }),
+  setIsExecuting: (v) => set({ isExecuting: v }),
+}));

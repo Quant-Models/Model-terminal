@@ -209,7 +209,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  }, [dailyData]);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4">
      {onBack && (
@@ -242,9 +242,9 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">EKOP Structural PIN â€” Order Flow Regime Decomposition</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="PIN = \\frac{\\alpha \\mu}{\\alpha \\mu + \\epsilon_b + \\epsilon_s}, \\quad \\epsilon_b = \\epsilon_s = \\epsilon" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="\\mathcal{L}(B,S \\mid \\theta) = (1-\\alpha) e^{-2\\epsilon} \\frac{\\epsilon^{B+S}}{B! S!} + \\alpha(1-\\delta) e^{-(\\epsilon+\\mu)} \\frac{(\\epsilon+\\mu)^B}{B!} e^{-\\epsilon} \\frac{\\epsilon^S}{S!} + \\alpha\\delta e^{-\\epsilon} \\frac{\\epsilon^B}{B!} e^{-(\\epsilon+\\mu)} \\frac{(\\epsilon+\\mu)^S}{S!}" /></div>
       </div>
@@ -267,7 +267,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Sigma size={14} className="text-[#a855f7]" />
        STRUCTURAL PARAMETERS
@@ -310,7 +310,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
        <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">EKOP Mixture Model â€” Maximum Likelihood Structural Estimation</div>
        <div className="flex justify-center text-[10px] font-mono">
@@ -404,7 +404,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

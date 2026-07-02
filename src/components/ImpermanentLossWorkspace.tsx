@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Shuffle, AlertTriangle } from 'lucide-react';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin } = Math;
@@ -430,35 +431,14 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
 
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Stochastic Impermanent Loss</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full">Correlated GBM Asset Dynamics</span>
-      <span className="text-white">dS</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white/40 align-sub text-[10px]" style={{ marginLeft: '-2px' }}>X</span>
-      <span className="text-white"> = Î¼</span>
-      <span className="text-white/40 align-sub text-[10px]">X</span>
-      <span className="text-white"> S</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white/40 align-sub text-[10px]" style={{ marginLeft: '-2px' }}>X</span>
-      <span className="text-white"> dt + Ïƒ</span>
-      <span className="text-white/40 align-sub text-[10px]">X</span>
-      <span className="text-white"> S</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white/40 align-sub text-[10px]" style={{ marginLeft: '-2px' }}>X</span>
-      <span className="text-white"> dW</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white/40 align-sub text-[10px]" style={{ marginLeft: '-2px' }}>X</span>
-      <span className="text-white"> &nbsp;&nbsp;|&nbsp;&nbsp; dW</span>
-      <span className="text-white/40 align-sub text-[10px]">X</span>
-      <span className="text-white"> dW</span>
-      <span className="text-white/40 align-sub text-[10px]">Y</span>
-      <span className="text-white"> = Ï dt</span>
+     <div className="pillar1-classic-typeset">
+      <BlockMath math="\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}" />
      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
@@ -483,7 +463,7 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -510,7 +490,7 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5">

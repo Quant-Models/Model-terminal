@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, AlertTriangle, Lock, Repeat, Search, Play, Pause, StepForward, RotateCcw, ZoomOut } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const SliderInput: React.FC<{
   label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -350,53 +351,29 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           {/* ═══════════════════════════════════════════════════════
             PILLAR 1: THE MATHEMATICAL CORE
             ═══════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 p-6 text-center">
+          <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — ARIMA(p,d,q) Non-Seasonal Difference Equation</div>
             <div className="space-y-3">
               <div>
                 <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Differenced Representation</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-                  <span className="font-mono text-white font-semibold">Δ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">d</span>
-                  <span className="font-mono text-white font-semibold">Y</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-white font-semibold">= c + Σ φ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">i</span>
-                  <span className="font-mono text-white font-semibold">Δ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">d</span>
-                  <span className="font-mono text-white font-semibold">Y</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t−i</span>
-                  <span className="font-mono text-white font-semibold">+ Σ θ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">j</span>
-                  <span className="font-mono text-white font-semibold">ε</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t−j</span>
-                  <span className="font-mono text-white font-semibold">+ ε</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
+                <div className="pillar1-classic-typeset">
+                  <BlockMath math="\Delta^d Y_t = c + \sum_{i=1}^p \phi_i \Delta^d Y_{t-i} + \sum_{j=1}^q \theta_j \varepsilon_{t-j} + \varepsilon_t" />
                 </div>
               </div>
               <div>
                 <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Backshift Operator Form</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-                  <span className="font-mono text-white font-semibold">φ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">p</span>
-                  <span className="font-mono text-white font-semibold">(B) (1 − B)</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">d</span>
-                  <span className="font-mono text-white font-semibold">Y</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-white font-semibold">= c + θ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">q</span>
-                  <span className="font-mono text-white font-semibold">(B) ε</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
+                <div className="pillar1-classic-typeset">
+                  <BlockMath math="\phi_p(B)(1-B)^d Y_t = c + \theta_q(B) \varepsilon_t" />
                 </div>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span>Δ<span className="align-sub">d</span>Y<span className="align-sub">t</span>: d-th order differenced series</span>
-              <span>p: Autoregressive lag order</span>
-              <span>d: Integration / differencing degree</span>
-              <span>q: Moving average error order</span>
-              <span>ε<span className="align-sub">t</span>: White noise innovation</span>
-              <span>B: Backshift operator</span>
+            <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+              <span><InlineMath math="\Delta^d Y_t" />: d-th order differenced series</span>
+              <span><InlineMath math="p" />: Autoregressive lag order</span>
+              <span><InlineMath math="d" />: Integration / differencing degree</span>
+              <span><InlineMath math="q" />: Moving average error order</span>
+              <span><InlineMath math="\varepsilon_t" />: White noise innovation</span>
+              <span><InlineMath math="B" />: Backshift operator</span>
             </div>
             {/* ADF Stationarity Badge */}
             <div className="mt-4 flex items-center justify-center gap-4 flex-wrap">
@@ -423,7 +400,7 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           {/* ═══════════════════════════════════════════════════════
             PILLAR 2: INPUT PARAMETERS (LEFT)
             ═══════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5 space-y-5">
+          <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
               // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -498,7 +475,7 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           {/* ═══════════════════════════════════════════════════════
             PILLAR 3: DETAILED OUTPUT MATRIX (CENTER)
             ═══════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="lg:col-span-4 fluid-card space-y-5">
             {/* RESIDUAL AUTOCORRELATION WARNING */}
             {residualWarning && (
               <div className="bg-[#0a0b0d] border border-rose-500/30 p-5 text-center">
@@ -620,7 +597,7 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           {/* ═══════════════════════════════════════════════════════
             PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT)
             ═══════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5">
+          <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 p-5">
             <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
               <div>
                 <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

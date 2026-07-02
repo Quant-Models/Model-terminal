@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, BookOpen, Sigma, Activity, Filter, Eye, ToggleLeft, Type } from 'lucide-react';
+import { BlockMath } from 'react-katex';
 
 const LM_LEXICON: Record<string, number> = {
  'profit': 3.5, 'profitable': 3.2, 'profitability': 3.0,
@@ -727,8 +728,8 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
       <div className="space-y-2 p-3 border border-white/5">
        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Contextual Valence Shifting</div>
-       <div className="text-xs text-white/60 font-mono text-center">
-        <span className="text-white font-bold">{'s\'_w = n \u00b7 (s_w + sign(s_w) \u00b7 k)'}</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="s'_w = n \cdot (s_w + \text{sign}(s_w) \cdot k)" />
        </div>
        <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
         n = &minus;0.5 if negation in &le;3-word window &middot; k = booster sum &middot; s_w &isin; [&minus;4.0, +4.0]
@@ -736,8 +737,8 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
       <div className="space-y-2 p-3 border border-white/5">
        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Compound Score Normalization</div>
-       <div className="text-xs text-white/60 font-mono text-center">
-        <span className="text-white font-bold">{'S = \u03a3 s\'_w / \u221a((\u03a3 s\'_w)\u00b2 + \u03b1)'}</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="S = \frac{\sum s'_w}{\sqrt{(\sum s'_w)^2 + \alpha}}" />
        </div>
        <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
         &alpha; = 15.0 smoothing constraint &middot; S &isin; [&minus;1.0, +1.0] &middot; ultra-low latency (&lt;15ms)
@@ -750,7 +751,7 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2 - LEFT: PARAMETER CONTROLS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <TextAreaInput label="Unstructured Textual Streams" value={customText} onChange={setCustomText} rows={4} />
@@ -806,7 +807,7 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      </div>
 
      {/* PILLAR 3 - CENTER: ENGINE OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       {!analyzed && !analyzing && (
@@ -888,7 +889,7 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      </div>
 
      {/* PILLAR 4 - RIGHT: LIVE EXECUTION STREAM */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       {!analyzed ? (

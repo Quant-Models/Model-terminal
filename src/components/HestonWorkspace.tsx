@@ -2,6 +2,7 @@
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, GripVertical } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
 
@@ -287,43 +288,31 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <div className="space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">dS</span><span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">= Î¼ S</span><span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">dt + âˆšv</span><span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">S</span><span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">dW</span><span className="text-sm text-white/40 align-sub">t</span><span className="text-white/40 font-semibold text-sm">Ë¢</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="dS_t = \mu S_t dt + \sqrt{v_t} S_t dW_t^s" />
+         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Variance Process</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">dv</span><span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">= Îº (Î¸ âˆ’ v</span><span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">) dt + Ïƒ</span><span className="text-sm text-white/40 align-sub">v</span>
-         <span className="text-white font-semibold">âˆšv</span><span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">dW</span><span className="text-sm text-white/40 align-sub">t</span><span className="text-white/40 font-semibold text-sm">â±½</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="dv_t = \kappa(\theta - v_t) dt + \xi\sqrt{v_t} dW_t^v" />
+         </div>
        </div>
        <div>
         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation Structure</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">dW</span><span className="text-sm text-white/40 align-sub">t</span><span className="text-white/40 font-semibold text-sm">Ë¢</span>
-         <span className="text-white font-semibold">Â· dW</span><span className="text-sm text-white/40 align-sub">t</span><span className="text-white/40 font-semibold text-sm">â±½</span>
-         <span className="text-white font-semibold">= Ï dt</span>
-         <span className="text-white/40 mx-3">|</span>
-         <span className="text-white font-semibold">Feller: 2ÎºÎ¸ &gt; Ïƒ</span><span className="text-sm text-white/40 align-sub">v</span><span className="text-white font-semibold">Â²</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="dW_t^s \cdot dW_t^v = \rho dt \quad | \quad \text{Feller: } 2\kappa\theta > \sigma_v^2" />
+         </div>
        </div>
       </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Sâ‚€: Spot Price</span><span>K: Strike Price</span><span>T: Time to Maturity</span><span>r: Risk-Free Rate</span>
-       <span>vâ‚€: Initial Variance</span><span>Îº: Mean Rev Speed</span><span>Î¸: Long-Term Variance</span><span>Ïƒáµ¥: Vol of Vol</span><span>Ï: Correlation</span>
+      <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+       <span><InlineMath math="S_0" />: Spot Price</span><span><InlineMath math="K" />: Strike Price</span><span><InlineMath math="T" />: Time to Maturity</span><span><InlineMath math="r" />: Risk-Free Rate</span>
+       <span><InlineMath math="v_0" />: Initial Variance</span><span><InlineMath math="\kappa" />: Mean Rev Speed</span><span><InlineMath math="\theta" />: Long-Term Variance</span><span><InlineMath math="\sigma_v" />: Vol of Vol</span><span><InlineMath math="\rho" />: Correlation</span>
       </div>
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
        <div className="pb-2 border-b border-white/5">
@@ -354,7 +343,7 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
        <div className="divide-y divide-white/5">
@@ -393,7 +382,7 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
        <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

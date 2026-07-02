@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 
 const SliderInput: React.FC<{
@@ -195,7 +196,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   };
 
   return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -223,38 +224,22 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Continuous-Time Stochastic Differential & Discrete Expectations Pipeline</div>
       <div className="space-y-3">
-       <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-        <span className="font-mono text-white font-semibold">dX</span>
-        <span className="text-sm font-mono text-white/40 align-sub">t</span>
-        <span className="font-mono text-white font-semibold">= Î¸ (Î¼ âˆ’ X</span>
-        <span className="text-sm font-mono text-white/40 align-sub">t</span>
-        <span className="font-mono text-white font-semibold">) dt + Ïƒ dW</span>
-        <span className="text-sm font-mono text-white/40 align-sub">t</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="dX_t = \\theta(\\mu - X_t)dt + \\sigma dW_t" />
        </div>
-       <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed pt-2 border-t border-white/5">
-        <span className="font-mono text-white font-semibold">X</span>
-        <span className="text-sm font-mono text-white/40 align-sub">t</span>
-        <span className="font-mono text-white/40">= X</span>
-        <span className="text-sm font-mono text-white/40 align-sub">0</span>
-        <span className="font-mono text-white/40">Â· e</span>
-        <span className="text-sm font-mono text-white/40 align-sub">âˆ’Î¸t</span>
-        <span className="font-mono text-white/40">+ Î¼ (1 âˆ’ e</span>
-        <span className="text-sm font-mono text-white/40 align-sub">âˆ’Î¸t</span>
-        <span className="font-mono text-white/40">) + Ïƒ âˆ« e</span>
-        <span className="text-sm font-mono text-white/40 align-sub">âˆ’Î¸(tâˆ’s)</span>
-        <span className="font-mono text-white/40"> dW</span>
-        <span className="text-sm font-mono text-white/40 align-sub">s</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="X_t = X_0 e^{-\theta t} + \mu (1 - e^{-\theta t}) + \sigma \int_0^t e^{-\theta(t-s)} dW_s" />
        </div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Î¸: Speed of Mean Reversion</span>
-       <span>Î¼: Long-Term Equilibrium Baseline</span>
-       <span>Ïƒ: Volatility Scale</span>
-       <span>dW<span className="align-sub">t</span>: Wiener Process Shock</span>
-       <span>X<span className="align-sub">t</span>: Ornstein-Uhlenbeck State Variable</span>
+       <span><InlineMath math="\theta" />: Speed of Mean Reversion</span>
+       <span><InlineMath math="\mu" />: Long-Term Equilibrium Baseline</span>
+       <span><InlineMath math="\sigma" />: Volatility Scale</span>
+       <span><InlineMath math="dW_t" />: Wiener Process Shock</span>
+       <span><InlineMath math="X_t" />: Ornstein-Uhlenbeck State Variable</span>
       </div>
       <div className={`mt-4 pt-3 border-t border-white/5 text-xs font-mono ${isErgodic ? 'text-cyan-400' : 'text-amber-400'}`}>
        [ STATIONARY_VARIANCE: ÏƒÂ² / 2Î¸ = {isErgodic ? asymVariance.toFixed(6) : 'âˆž'} ]
@@ -262,7 +247,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -348,7 +333,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
 
       {/* â”€â”€â”€ PILLAR 3: EXPECTED MOMENTS & DIFFUSION ANALYTICS MATRIX (CENTER â€” 4 COLUMNS) â”€â”€â”€ */}
-      <div className="lg:col-span-4 space-y-5">
+      <div className="lg:col-span-4 fluid-card space-y-5">
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
         <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
          <span className="w-2 h-2 rounded-none bg-cyan-400" />
@@ -513,7 +498,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
 
       {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

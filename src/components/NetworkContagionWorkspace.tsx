@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle, Network, DollarSign } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -415,37 +416,16 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
 
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Eisenberg-Noe Clearing Vector Fixed-Point</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full">Clearing Vector Fixed-Point</span>
-      <span className="text-white">p</span>
-      <span className="text-white/40 align-sub text-[10px]">i</span>
-      <span className="text-white">* = min( âˆ‘ L</span>
-      <span className="text-white/40 align-sub text-[10px]">ij</span>
-      <span className="text-white"> , âˆ‘ p</span>
-      <span className="text-white/40 align-sub text-[10px]">j</span>
-      <span className="text-white">* Â· Î </span>
-      <span className="text-white/40 align-sub text-[10px]">ji</span>
-      <span className="text-white"> + e</span>
-      <span className="text-white/40 align-sub text-[10px]">i</span>
-      <span className="text-white"> )</span>
-      <br />
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full mt-2">Relative Liability Matrix</span>
-      <span className="text-white">Î </span>
-      <span className="text-white/40 align-sub text-[10px]">ij</span>
-      <span className="text-white"> = L</span>
-      <span className="text-white/40 align-sub text-[10px]">ij</span>
-      <span className="text-white"> / âˆ‘ L</span>
-      <span className="text-white/40 align-sub text-[10px]">ik</span>
-      <span className="text-white"> &nbsp;&nbsp;|&nbsp;&nbsp; Default if p</span>
-      <span className="text-white/40 align-sub text-[10px]">i</span>
-      <span className="text-white">* &lt; âˆ‘ L</span>
-      <span className="text-white/40 align-sub text-[10px]">ik</span>
-     </div>
+      <div className="space-y-3">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Clearing Vector Fixed-Point</div>
+       <div className="pillar1-classic-typeset"><BlockMath math="\\Delta E_i = \\sum_j w_{ij} \\cdot \\min(\\Delta E_j, 0)" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="w_{ij} = \\frac{\\text{exposure}_{ij}}{\\text{capital}_i}" /></div>
+      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
@@ -465,7 +445,7 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -513,7 +493,7 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5">

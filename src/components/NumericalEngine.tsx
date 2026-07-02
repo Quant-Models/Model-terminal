@@ -1,7 +1,7 @@
 ﻿import React, { useState, useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
-import { BlockMath } from 'react-katex';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ParamInput } from './ParamInput';
 
 function normCdf(x: number): number {
@@ -165,9 +165,8 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
     return fdmPrice(S0, K, T, r, sigma, M, Nsteps);
   }, [modelTab, S0, K, T, r, sigma, N, M, Nsteps]);
 
-  const eqLabel = modelTab === 'MONTE_CARLO'
-    ? 'V = e^{âˆ’rT} Â· E^{Q}[max(S_T âˆ’ K, 0)]  where S_T = Sâ‚€Â·exp((râˆ’Â½ÏƒÂ²)T + ÏƒÂ·âˆšTÂ·Z), Z~N(0,1)'
-    : 'âˆ‚V/âˆ‚t + Â½ÏƒÂ²SÂ²Â·âˆ‚Â²V/âˆ‚SÂ² + rSÂ·âˆ‚V/âˆ‚S âˆ’ rV = 0  (Crank-Nicolson Finite Difference Scheme)';
+  const mcFormula = 'V = e^{-rT} \\cdot \\mathbb{E}^{\\mathbb{Q}}[\\max(S_T - K, 0)] \\quad \\text{where} \\quad S_T = S_0 \\cdot \\exp\\left(\\left(r - \\frac{1}{2}\\sigma^2\\right)T + \\sigma\\sqrt{T} \\cdot Z\\right), \\; Z \\sim N(0,1)';
+  const fdmFormula = '\\frac{\\partial V}{\\partial t} + \\frac{1}{2}\\sigma^2 S^2 \\frac{\\partial^2 V}{\\partial S^2} + rS \\frac{\\partial V}{\\partial S} - rV = 0 \\quad \\text{(Crank-Nicolson Finite Difference Scheme)}';
 
   const eqName = modelTab === 'MONTE_CARLO'
     ? 'Monte Carlo Simulation â€” Risk-Neutral Expectation via Law of Large Numbers'
@@ -246,13 +245,13 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* PILLAR 1 */}
           <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-              <span className="font-mono text-white font-semibold">{eqLabel}</span>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
+            <div className="pillar1-classic-typeset flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
+              <BlockMath math={modelTab === 'MONTE_CARLO' ? mcFormula : fdmFormula} />
             </div>
-            <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span>Sâ‚€: Spot</span> <span>K: Strike</span> <span>T: Time</span>
-              <span>r: Rate</span> <span>Ïƒ: Vol</span> <span>N: Simulations</span> <span>M,N: Grid Steps</span>
+            <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+              <span><InlineMath math="S_0" />: Spot</span> <span><InlineMath math="K" />: Strike</span> <span><InlineMath math="T" />: Time</span>
+              <span><InlineMath math="r" />: Rate</span> <span><InlineMath math="\sigma" />: Vol</span> <span><InlineMath math="N" />: Simulations</span> <span><InlineMath math="M, N" />: Grid Steps</span>
             </div>
           </div>
 

@@ -2,6 +2,7 @@
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle, WifiOff } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ComposedChart, Line } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { abs, exp, log, sqrt, PI, pow } = Math;
 
@@ -275,33 +276,17 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Log-Contract Replication Theorem â€” Cboe Expected Variance Formula</div>
-      <div className="space-y-3">
-       <div className="flex items-center justify-center gap-1 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-        <span className="text-cyan-400 font-semibold text-lg">ÏƒÂ² =</span>
-        <span className="text-white font-semibold text-lg mx-1">â”€â”€</span>
-       </div>
-       <div className="flex items-center justify-center gap-1 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-        <span className="text-cyan-400 font-semibold">2</span><span className="text-white">Â·</span>
-        <span className="text-white/40 font-semibold">Î£</span><span className="text-white">[</span>
-        <span className="text-cyan-400 font-semibold">Î”K_i</span><span className="text-white"> / </span>
-        <span className="text-cyan-400 font-semibold">K_iÂ²</span><span className="text-white"> Â· </span>
-        <span className="text-cyan-400 font-semibold">e^(rÂ·T)</span><span className="text-white"> Â· </span>
-        <span className="text-amber-400 font-semibold">Q(K_i)</span><span className="text-white">]</span>
-        <span className="text-white/40 mx-2">âˆ’</span><span className="text-white">[</span>
-        <span className="text-amber-400 font-semibold">F / Kâ‚€</span><span className="text-white/40 mx-1">âˆ’ 1</span><span className="text-white">]Â²</span>
-       </div>
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Log-Contract Replication Theorem — Cboe Expected Variance Formula</div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="\sigma_{VIX}^2 = \frac{2}{T} \sum_i \frac{\Delta K_i}{K_i^2} e^{rT} Q(K_i) - \frac{1}{T}\left(\frac{F}{K_0} - 1\right)^2" />
       </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Î”K_i = (Káµ¢â‚Šâ‚ âˆ’ Káµ¢â‚‹â‚) / 2</span>
-       <span>Q(K_i): OTM mid-quote</span>
-       <span>Kâ‚€: Strike â‰¤ F</span>
-       <span>VIX = Ïƒ Ã— 100</span>
+      <div className="pillar1-classic-typeset">
+       <InlineMath math="\Delta K_i = (K_{i+1} - K_{i-1})/2, \quad Q(K_i): \text{OTM mid-quote}, \quad K_0: \text{strike} \leq F, \quad VIX = \sigma \times 100" />
       </div>
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
        <div className="pb-2 border-b border-white/5">
@@ -315,7 +300,7 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
        <div className="divide-y divide-white/5">
@@ -346,7 +331,7 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
        <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

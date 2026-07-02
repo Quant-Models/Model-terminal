@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 
@@ -134,7 +135,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  }, [Q, R, P0, lookback, kinematics, F, computeKey]);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -162,88 +163,46 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Recursive Bayesian State-Space Estimation Loop</div>
       <div className="space-y-3">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">State-Space Foundation</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-         <span className="font-mono text-white font-semibold">X</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white font-semibold">= FÂ·X</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’1</span>
-         <span className="font-mono text-white font-semibold">+ w</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="text-xs font-mono text-white/40 ml-1">[w âˆ¼ N(0, Q)]</span>
-         <span className="mx-2 text-white/40">|</span>
-         <span className="font-mono text-white font-semibold">Z</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white font-semibold">= HÂ·X</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white font-semibold">+ v</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="text-xs font-mono text-white/40 ml-1">[v âˆ¼ N(0, R)]</span>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\\mathbf{x}_t = \\mathbf{F} \\mathbf{x}_{t-1} + \\mathbf{B} \\mathbf{u}_t + \\mathbf{w}_t, \\quad \\mathbf{w}_t \\sim N(0, \\mathbf{Q})" />
+         <div className="mt-1" />
+         <BlockMath math="\\mathbf{y}_t = \\mathbf{H} \\mathbf{x}_t + \\mathbf{v}_t, \\quad \\mathbf{v}_t \\sim N(0, \\mathbf{R})" />
         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Predict Step (Time Update)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-         <span className="font-mono text-white font-semibold">XÌ‚</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t|tâˆ’1</span>
-         <span className="font-mono text-white/40">= FÂ·XÌ‚</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’1|tâˆ’1</span>
-         <span className="mx-2 text-white/40">|</span>
-         <span className="font-mono text-white font-semibold">P</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t|tâˆ’1</span>
-         <span className="font-mono text-white/40">= FÂ·P</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’1|tâˆ’1</span>
-         <span className="font-mono text-white/40">Â·F</span>
-         <span className="text-sm font-mono text-white/40 align-sub">T</span>
-         <span className="font-mono text-white/40">+ Q</span>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\\hat{\\mathbf{x}}_{t|t-1} = \\mathbf{F} \\hat{\\mathbf{x}}_{t-1|t-1}" />
+         <div className="mt-1" />
+         <BlockMath math="\\mathbf{P}_{t|t-1} = \\mathbf{F} \\mathbf{P}_{t-1|t-1} \\mathbf{F}^T + \\mathbf{Q}" />
         </div>
        </div>
        <div>
         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correct Step (Measurement Update)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-         <span className="font-mono text-white font-semibold">K</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white/40">= P</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t|tâˆ’1</span>
-         <span className="font-mono text-white/40">Â·H</span>
-         <span className="text-sm font-mono text-white/40 align-sub">T</span>
-         <span className="font-mono text-white/40">Â·(HÂ·P</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t|tâˆ’1</span>
-         <span className="font-mono text-white/40">Â·H</span>
-         <span className="text-sm font-mono text-white/40 align-sub">T</span>
-         <span className="font-mono text-white/40">+ R)</span>
-         <span className="text-sm font-mono text-white/40 align-sub">âˆ’1</span>
-         <span className="mx-2 text-white/40">|</span>
-         <span className="font-mono text-white font-semibold">XÌ‚</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t|t</span>
-         <span className="font-mono text-white/40">= XÌ‚</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t|tâˆ’1</span>
-         <span className="font-mono text-white/40">+ K</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white/40">Â·(Z</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white/40">âˆ’ HÂ·XÌ‚</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t|tâˆ’1</span>
-         <span className="font-mono text-white/40">)</span>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\\mathbf{K}_t = \\mathbf{P}_{t|t-1} \\mathbf{H}^T (\\mathbf{H} \\mathbf{P}_{t|t-1} \\mathbf{H}^T + \\mathbf{R})^{-1}" />
+         <div className="mt-1" />
+         <BlockMath math="\\hat{\\mathbf{x}}_{t|t} = \\hat{\\mathbf{x}}_{t|t-1} + \\mathbf{K}_t(\\mathbf{y}_t - \\mathbf{H}\\hat{\\mathbf{x}}_{t|t-1})" />
         </div>
        </div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>X<span className="align-sub">t</span>: Latent Hidden State</span>
-       <span>Z<span className="align-sub">t</span>: Measurement Vector</span>
-       <span>Q: Process Noise</span>
-       <span>R: Measurement Noise</span>
-       <span>K<span className="align-sub">t</span>: Kalman Gain</span>
-       <span>P<span className="align-sub">t</span>: Error Covariance</span>
-      </div>
+        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{x}_t" />: Latent Hidden State</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{y}_t" />: Measurement Vector</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{Q}" />: Process Noise</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{R}" />: Measurement Noise</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{K}_t" />: Kalman Gain</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{P}_t" />: Error Covariance</span>
+       </div>
      </div>
 
      {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -324,7 +283,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
 
       {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER â€” 4 COLUMNS) â”€â”€â”€ */}
-      <div className="lg:col-span-4 space-y-5">
+      <div className="lg:col-span-4 fluid-card space-y-5">
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
         <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
          <span className="w-2 h-2 rounded-none bg-cyan-400" />
@@ -471,7 +430,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
 
       {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, TrendingUp, Zap, Sigma, Percent, Shuffle, BarChart3, Gauge } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -429,40 +430,16 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
 
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Gibson-Schwartz Two-Factor Model</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full">Coupled Stochastic Differential Equations (Risk-Neutral)</span>
-      <span className="text-white">dS</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> = (r âˆ’ Î´</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white">) S</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> dt + Ïƒ</span>
-      <span className="text-white/40 align-sub text-[10px]">1</span>
-      <span className="text-white"> S</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> dW</span>
-      <span className="text-white/40 align-sub text-[10px]">1</span>
-      <br />
-      <span className="text-white">dÎ´</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> = Îº(Î± âˆ’ Î´</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white">) dt + Ïƒ</span>
-      <span className="text-white/40 align-sub text-[10px]">2</span>
-      <span className="text-white"> dW</span>
-      <span className="text-white/40 align-sub text-[10px]">2</span>
-      <span className="text-white"> &nbsp; dW</span>
-      <span className="text-white/40 align-sub text-[10px]">1</span>
-      <span className="text-white"> dW</span>
-      <span className="text-white/40 align-sub text-[10px]">2</span>
-      <span className="text-white"> = Ï dt</span>
-     </div>
+      <div className="space-y-3">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Coupled Stochastic Differential Equations (Risk-Neutral)</div>
+       <div className="pillar1-classic-typeset"><BlockMath math="dS_t = \\kappa(\\alpha - \\delta_t - S_t)dt + \\sigma_S dW_t^1" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="d\\delta_t = \\kappa_\\delta(\\alpha_\\delta - \\delta_t)dt + \\sigma_\\delta dW_t^2" /></div>
+      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
@@ -487,7 +464,7 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-3 gap-2">
@@ -536,7 +513,7 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5">

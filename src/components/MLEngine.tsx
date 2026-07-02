@@ -1,7 +1,7 @@
 ﻿import React, { useState, useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
-import { BlockMath } from 'react-katex';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ParamInput } from './ParamInput';
 
 const SliderInput: React.FC<{
@@ -121,13 +121,12 @@ export const MLEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const finalLoss = mlData.loss[mlData.loss.length - 1];
   const finalAcc = mlData.acc[mlData.acc.length - 1];
 
-  const eqLabel = modelTab === 'XGBOOST'
-    ? 'Obj(Î˜) = Î£áµ¢ L(yáµ¢, Å·áµ¢) + Î£â‚– Î©(fâ‚–)  where Î©(f) = Î³T + Â½Î»||w||Â²'
-    : 'iâ‚œ = Ïƒ(Wáµ¢ Â· [hâ‚œâ‚‹â‚, xâ‚œ] + báµ¢),  fâ‚œ = Ïƒ(W_f Â· [hâ‚œâ‚‹â‚, xâ‚œ] + b_f),  oâ‚œ = Ïƒ(W_o Â· [hâ‚œâ‚‹â‚, xâ‚œ] + b_o),  cÌƒâ‚œ = tanh(W_c Â· [hâ‚œâ‚‹â‚, xâ‚œ] + b_c)';
+  const xgbFormula = '\\text{Obj}(\\Theta) = \\sum_i L(y_i, \\hat{y}_i) + \\sum_k \\Omega(f_k) \\quad \\text{where} \\quad \\Omega(f) = \\gamma T + \\frac{1}{2}\\lambda\\|w\\|^2';
+  const lstmFormula = 'i_t = \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i), \\quad f_t = \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f), \\quad o_t = \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o), \\quad \\tilde{c}_t = \\tanh(W_c \\cdot [h_{t-1}, x_t] + b_c)';
 
   const eqName = modelTab === 'XGBOOST'
-    ? 'XGBoost â€” Gradient Boosted Decision Trees with Regularization'
-    : 'LSTM â€” Long Short-Term Memory Gated Recurrent Architecture';
+    ? 'XGBoost \u2014 Gradient Boosted Decision Trees with Regularization'
+    : 'LSTM \u2014 Long Short-Term Memory Gated Recurrent Architecture';
 
   const chartOption = useMemo(() => ({
     backgroundColor: 'transparent',
@@ -162,12 +161,16 @@ export const MLEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* PILLAR 1 */}
           <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-              <span className="font-mono text-white font-semibold">{eqLabel}</span>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
+            <div className="pillar1-classic-typeset flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
+              <BlockMath math={modelTab === 'XGBOOST' ? xgbFormula : lstmFormula} />
             </div>
-            <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              {modelTab === 'XGBOOST' ? <> <span>L: Loss Function</span> <span>Î©: Regularization</span> <span>T: Num Leaves</span> <span>Î³: Complexity</span> <span>Î»: L2 Penalty</span> </> : <> <span>iâ‚œ: Input Gate</span> <span>fâ‚œ: Forget Gate</span> <span>oâ‚œ: Output Gate</span> <span>cÌƒ: Cell Candidate</span> </>}
+            <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+              {modelTab === 'XGBOOST' ? (
+                <><span><InlineMath math="L" />: Loss Function</span> <span><InlineMath math="\Omega" />: Regularization</span> <span><InlineMath math="T" />: Num Leaves</span> <span><InlineMath math="\gamma" />: Complexity</span> <span><InlineMath math="\lambda" />: L2 Penalty</span></>
+              ) : (
+                <><span><InlineMath math="i_t" />: Input Gate</span> <span><InlineMath math="f_t" />: Forget Gate</span> <span><InlineMath math="o_t" />: Output Gate</span> <span><InlineMath math="\tilde{c}" />: Cell Candidate</span></>
+              )}
             </div>
           </div>
 

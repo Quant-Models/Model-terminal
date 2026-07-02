@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { useAuditedSlider } from '../hooks/useAuditedSlider';
+import { BlockMath, InlineMath } from 'react-katex';
 
 function normCdf(x: number): number {
  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
@@ -124,7 +125,7 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
  if (pipeline.error) {
   return (
-   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6">
      <div className="flex items-center gap-4 mb-6">
       {onBack && (
@@ -154,7 +155,7 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const { callPrice, putPrice, callDelta, putDelta, gamma, thetaCall, thetaPut, vega, rhoCall, rhoPut, d1, d2, payoffData, isGammaWarning } = pipeline;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -181,69 +182,40 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* ─── PILLAR 1: GOVERNING EQUATION ─── */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Geometric Brownian Motion & Closed-Form Risk-Neutral Pricing Framework</div>
       <div className="space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Underlying Process — Geometric Brownian Motion (GBM)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-         <span className="font-mono text-white font-semibold">dS</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white font-semibold">= μ S</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white font-semibold">dt + σ S</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white font-semibold">dW</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="dS_t = \mu S_t dt + \sigma S_t dW_t" />
+         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Risk-Neutral Pricing Formulas</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-         <span className="font-mono text-white font-semibold">C = S · N(d</span>
-         <span className="text-sm font-mono text-white/40 align-sub">1</span>
-         <span className="font-mono text-white font-semibold">) − K · e</span>
-         <span className="text-sm font-mono text-white/40 align-sub">−rT</span>
-         <span className="font-mono text-white font-semibold">· N(d</span>
-         <span className="text-sm font-mono text-white/40 align-sub">2</span>
-         <span className="font-mono text-white font-semibold">)</span>
-         <span className="font-mono text-white/40 mx-1">|</span>
-         <span className="font-mono text-white font-semibold">P = K · e</span>
-         <span className="text-sm font-mono text-white/40 align-sub">−rT</span>
-         <span className="font-mono text-white font-semibold">· N(−d</span>
-         <span className="text-sm font-mono text-white/40 align-sub">2</span>
-         <span className="font-mono text-white font-semibold">) − S · N(−d</span>
-         <span className="text-sm font-mono text-white/40 align-sub">1</span>
-         <span className="font-mono text-white font-semibold">)</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="C = S \cdot N(d_1) - K \cdot e^{-rT} \cdot N(d_2) \quad | \quad P = K \cdot e^{-rT} \cdot N(-d_2) - S \cdot N(-d_1)" />
+         </div>
        </div>
        <div>
         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Statistical Distance Components</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-         <span className="font-mono text-white font-semibold">d</span>
-         <span className="text-xs font-mono text-white/40 align-sub">1</span>
-         <span className="font-mono text-white font-semibold">= [ ln(S/K) + (r + σ²/2)T ] / (σ√T)</span>
-         <span className="font-mono text-white/40 mx-2">|</span>
-         <span className="font-mono text-white font-semibold">d</span>
-         <span className="text-xs font-mono text-white/40 align-sub">2</span>
-         <span className="font-mono text-white font-semibold">= d</span>
-         <span className="text-xs font-mono text-white/40 align-sub">1</span>
-         <span className="font-mono text-white font-semibold">− σ√T</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="d_1 = \frac{\ln(S/K) + (r + \sigma^2/2)T}{\sigma\sqrt{T}} \quad | \quad d_2 = d_1 - \sigma\sqrt{T}" />
+         </div>
        </div>
       </div>
-      <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>S: Active Spot Price</span>
-       <span>K: Strike Price</span>
-       <span>T: Time to Expiration (Annualized)</span>
-       <span>r: Continuous Risk-Free Rate</span>
-       <span>σ: Annualized Implied Volatility</span>
-       <span>N(·): Standard Normal CDF</span>
+      <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+       <span><InlineMath math="S" />: Active Spot Price</span>
+       <span><InlineMath math="K" />: Strike Price</span>
+       <span><InlineMath math="T" />: Time to Expiration (Annualized)</span>
+       <span><InlineMath math="r" />: Continuous Risk-Free Rate</span>
+       <span><InlineMath math="\sigma" />: Annualized Implied Volatility</span>
+       <span><InlineMath math="N(\cdot)" />: Standard Normal CDF</span>
       </div>
      </div>
 
      {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -272,7 +244,7 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
 
       {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
-      <div className="lg:col-span-4 space-y-5">
+      <div className="lg:col-span-4 fluid-card space-y-5">
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
         <div className="flex items-center gap-2 mb-4">
          <span className="w-2 h-2 rounded-none bg-cyan-400" />
@@ -341,7 +313,7 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
 
       {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
-      <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
         <div>
          <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

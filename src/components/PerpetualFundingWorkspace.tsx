@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Shuffle, AlertTriangle, GanttChartSquare } from 'lucide-react';
+import { BlockMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -380,34 +381,17 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
 
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Perpetual Funding Arbitrage</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full">Funding Rate Payment Mechanics</span>
-      <span className="text-white">Cash Flow</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> = Q Â· P</span>
-      <span className="text-white/40 align-sub text-[10px]">index, t</span>
-      <span className="text-white"> Â· F</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> Â· Î”t &nbsp;&nbsp;|&nbsp;&nbsp; F</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> = Clamp(P</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> + I</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white">, floor, ceiling)</span>
-      <br />
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full mt-2">Liquidation Price (Isolated Margin)</span>
-      <span className="text-white">P</span>
-      <span className="text-white/40 align-sub text-[10px]">liq</span>
-      <span className="text-white"> = P</span>
-      <span className="text-white/40 align-sub text-[10px]">0</span>
-      <span className="text-white"> Â· [1 Â± (1/Î» âˆ’ MM) / (1 Â± MM)]</span>
+     <div className="pillar1-classic-typeset space-y-2">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Funding Rate Payment Mechanics</div>
+      <BlockMath math="\\text{Funding} = \\text{Position} \\times \\text{MarkPrice} \\times \\text{FundingRate}" />
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mt-3">Liquidation Price (Isolated Margin)</div>
+      <BlockMath math="\\text{LiqPrice} = \\frac{\\text{EntryPrice}}{1 \\pm 1/\\text{Leverage}}" />
      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-1">
@@ -449,7 +433,7 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -492,7 +476,7 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5">

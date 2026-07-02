@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, Play, AlertTriangle, BarChart3, DollarSign, Sigma, ShieldAlert, TrendingUp, Zap, Grid3x3 } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, cos, sin } = Math;
 
@@ -601,7 +602,7 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
  };
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -638,70 +639,27 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; CreditMetrics Portfolio Risk Framework
       </div>
-      <div className="space-y-3">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Credit Migration Thresholds (Latent Asset Return Space)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">Z</span>
-         <span className="text-sm text-white/40 align-sub">ik</span>
-         <span className="text-white font-semibold"> = N</span>
-         <span className="text-sm text-white/40 align-sub">&minus;1</span>
-         <span className="text-white font-semibold">( </span>
-         <span className="text-cyan-400 font-bold">&sum;</span>
-         <span className="text-sm text-white/40 align-sub">j=k</span>
-         <span className="text-sm text-white/40 align-sub" style={{ marginLeft: '-2px' }}>K</span>
-         <span className="text-white font-semibold"> p</span>
-         <span className="text-sm text-white/40 align-sub">ij</span>
-         <span className="text-white font-semibold"> ) &nbsp;&nbsp;|&nbsp;&nbsp; Z</span>
-         <span className="text-sm text-white/40 align-sub">i,k+1</span>
-         <span className="text-white font-semibold"> &le; X</span>
-         <span className="text-sm text-white/40 align-sub">i</span>
-         <span className="text-white font-semibold"> &lt; Z</span>
-         <span className="text-sm text-white/40 align-sub">ik</span>
+       <div className="space-y-3">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Portfolio Loss Distribution</p>
+          <div className="pillar1-classic-typeset"><BlockMath math="L = \\sum_i EAD_i \\cdot (1 - RR_i) \\cdot \\mathbf{1}_{\\text{default}_i}" /></div>
+         </div>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Credit Value-at-Risk</p>
+          <div className="pillar1-classic-typeset"><BlockMath math="\\text{CVaR}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]" /></div>
+         </div>
+         <div>
+          <p className="text-xs text-[#f43f5e] font-mono uppercase tracking-wider mb-2">Expected Shortfall</p>
+          <div className="pillar1-classic-typeset"><BlockMath math="\\text{ES}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]" /></div>
+         </div>
         </div>
-       </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Joint Multivariate Simulation &amp; Portfolio Revaluation</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">X = [X</span>
-         <span className="text-sm text-white/40 align-sub">1</span>
-         <span className="text-white font-semibold">, ..., X</span>
-         <span className="text-sm text-white/40 align-sub">M</span>
-         <span className="text-white font-semibold">]</span>
-         <span className="text-sm text-white/40 align-sub">T</span>
-         <span className="text-white font-semibold"> ~ N(0, &Sigma;) &nbsp;&nbsp;|&nbsp;&nbsp; V</span>
-         <span className="text-sm text-white/40 align-sub">n</span>
-         <span className="text-white font-semibold"> = </span>
-         <span className="text-cyan-400 font-bold">&sum;</span>
-         <span className="text-sm text-white/40 align-sub">i=1</span>
-         <span className="text-sm text-white/40 align-sub" style={{ marginLeft: '-2px' }}>M</span>
-         <span className="text-white font-semibold"> v</span>
-         <span className="text-sm text-white/40 align-sub">i</span>
-         <span className="text-white font-semibold">(k) </span>
-        </div>
-       </div>
-       <div>
-        <p className="text-xs text-[#f43f5e] font-mono uppercase tracking-wider mb-2">Credit Value-at-Risk &amp; Expected Shortfall</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">CVaR</span>
-         <span className="text-sm text-white/40 align-sub">&alpha;</span>
-         <span className="text-white font-semibold"> = E[V] &minus; V</span>
-         <span className="text-sm text-white/40 align-sub">1&minus;&alpha;</span>
-         <span className="text-white font-semibold"> &nbsp;&nbsp;|&nbsp;&nbsp; ES</span>
-         <span className="text-sm text-white/40 align-sub">&alpha;</span>
-         <span className="text-white font-semibold"> = E[V] &minus; E[V | V &le; V</span>
-         <span className="text-sm text-white/40 align-sub">1&minus;&alpha;</span>
-         <span className="text-white font-semibold">]</span>
-        </div>
-       </div>
-      </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Settings2 size={14} className="text-[#f59e0b]" />
        Portfolio Configuration &amp; Control Parameters
@@ -759,7 +717,7 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <ShieldAlert size={14} className="text-[#f43f5e]" />
        Portfolio Risk Metrics &amp; Value-at-Risk
@@ -828,7 +786,7 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

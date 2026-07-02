@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Percent, Flame, Gauge, Waves } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn, cos: cFn, random: rng } = Math;
 
@@ -355,7 +356,7 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  }, []);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -392,45 +393,35 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Crack Spread Valuation
       </div>
       <div className="space-y-3">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-2">3:2:1 Crack Spread (Margins per Barrel)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">CS</span>
-         <span className="text-white font-semibold"> = [ M &middot; 42 &middot; P</span>
-         <span className="text-sm text-white/40 align-sub">gas</span>
-         <span className="text-white font-semibold"> + K &middot; 42 &middot; P</span>
-         <span className="text-sm text-white/40 align-sub">dist</span>
-         <span className="text-white font-semibold"> &minus; D &middot; P</span>
-         <span className="text-sm text-white/40 align-sub">crude</span>
-         <span className="text-white font-semibold"> ] / D &nbsp;&nbsp; Net = CS &minus; OpEx &minus; Q</span>
-         <span className="text-sm text-white/40 align-sub">adj</span>
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-2">Crack Spread Valuation</p>
+         <div className="pillar1-classic-typeset"><BlockMath math="\\text{CrackSpread} = P_{\\text{gas}} \\cdot R_{\\text{gas}} + P_{\\text{heat}} \\cdot R_{\\text{heat}} - P_{\\text{crude}} \\cdot R_{\\text{crude}}" /></div>
         </div>
-       </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Revenue Allocation &amp; Breakeven</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">&omega;</span>
-         <span className="text-sm text-white/40 align-sub">gas</span>
-         <span className="text-white font-semibold"> = M&middot;42&middot;P</span>
-         <span className="text-sm text-white/40 align-sub">gas</span>
-         <span className="text-white font-semibold"> / (M&middot;42&middot;P</span>
-         <span className="text-sm text-white/40 align-sub">gas</span>
-         <span className="text-white font-semibold"> + K&middot;42&middot;P</span>
-         <span className="text-sm text-white/40 align-sub">dist</span>
-         <span className="text-white font-semibold">) &nbsp; P</span>
-         <span className="text-sm text-white/40 align-sub">be</span>
-         <span className="text-white font-semibold"> = Revenue / D</span>
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Revenue Allocation &amp; Breakeven</p>
+         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
+          <span className="text-white font-semibold">&omega;</span>
+          <span className="text-sm text-white/40 align-sub">gas</span>
+          <span className="text-white font-semibold"> = M&middot;42&middot;P</span>
+          <span className="text-sm text-white/40 align-sub">gas</span>
+          <span className="text-white font-semibold"> / (M&middot;42&middot;P</span>
+          <span className="text-sm text-white/40 align-sub">gas</span>
+          <span className="text-white font-semibold"> + K&middot;42&middot;P</span>
+          <span className="text-sm text-white/40 align-sub">dist</span>
+          <span className="text-white font-semibold">) &nbsp; P</span>
+          <span className="text-sm text-white/40 align-sub">be</span>
+          <span className="text-white font-semibold"> = Revenue / D</span>
+         </div>
         </div>
-       </div>
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Settings2 size={14} className="text-[#10b981]" />
        Feedstock &amp; Product Prices
@@ -473,7 +464,7 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-[#10b981]" />
        Margin Analytics
@@ -526,7 +517,7 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

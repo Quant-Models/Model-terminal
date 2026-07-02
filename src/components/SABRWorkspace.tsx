@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useRef } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine, Area, ComposedChart } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { abs, exp, log, sqrt, pow, PI, max, min } = Math;
 
@@ -172,47 +173,25 @@ export const SABRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
      </div>
 
      <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations â€” SABR Stochastic Volatility Coupled SDE System</div>
-      <div className="space-y-2">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — SABR Stochastic Volatility Coupled SDE System</div>
+      <div className="pillar1-classic-typeset space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Forward Rate Process</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">dF</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">= Ïƒ</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">F</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"><sup>Î²</sup> dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white/40 font-semibold text-sm">Â¹</span>
-        </div>
+        <BlockMath math="dF_t = \sigma_t F_t^\beta dW_t^1" />
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Volatility Process</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">dÏƒ</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">= Î½ Ïƒ</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white/40 font-semibold text-sm">Â²</span>
-        </div>
+        <BlockMath math="d\sigma_t = \nu \sigma_t dW_t^2" />
        </div>
        <div>
         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation & Hagan Expansion</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">dWÂ¹ Â· dWÂ² = Ï dt</span>
-         <span className="text-white/40 mx-3">|</span>
-         <span className="text-white font-semibold text-xs">Ïƒ_B(K) = Î± / ( (FÂ·K)^((1-Î²)/2) Â· [1 + ((1-Î²)Â²/24)Â·lnÂ²(F/K) + ...] ) Â· (Î¶ / x(Î¶)) Â· [1 + time_corr Â· T]</span>
-        </div>
+        <BlockMath math="dW_t^1 dW_t^2 = \rho dt \quad | \quad \sigma_B(K) = \frac{\alpha}{(FK)^{(1-\beta)/2} [1 + \frac{(1-\beta)^2}{24}\ln^2(F/K) + \ldots]} \cdot \frac{\zeta}{x(\zeta)} \cdot [1 + \text{time\_corr} \cdot T]" />
        </div>
       </div>
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
        <SliderInput label="Forward Price" symbol="F" value={F} min={10} max={500} step={0.5} decimals={2} onChange={setF} desc="Forward rate of the underlying â€” center of the smile" />
        <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.1} max={5.0} step={0.05} decimals={2} onChange={setT} desc="Time to option expiration in years â€” decay horizon of vol" />
@@ -222,7 +201,7 @@ export const SABRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        <SliderInput label="Correlation" symbol="Ï" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} desc="Spot-vol correlation â€” negative Ï = downside skew, positive Ï = upside skew" />
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
        <div className="divide-y divide-white/5">
         <div className="flex justify-between items-center py-2">
@@ -253,7 +232,7 @@ export const SABRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
        <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
         <ResponsiveContainer width="100%" height="100%">

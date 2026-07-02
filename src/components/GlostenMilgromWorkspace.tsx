@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, AreaChart, Area, ComposedChart, Legend } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -211,22 +212,16 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
     {/* PILLAR 1: GOVERNING EQUATION */}
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Sequential Bayesian Updating &amp; Adverse Selection Pricing</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white">P</span><span className="text-white/40 align-sub text-[10px]">a</span>
-      <span className="text-white"> = E[V | Buy], P</span><span className="text-white/40 align-sub text-[10px]">b</span>
-      <span className="text-white"> = E[V | Sell]</span>
-     </div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm mt-2">
-      <span className="text-white">Spread = P</span><span className="text-white/40 align-sub text-[10px]">a</span>
-      <span className="text-white"> − P</span><span className="text-white/40 align-sub text-[10px]">b</span>
-      <span className="text-white"> = σ · PIN + tick</span>
+     <div className="pillar1-classic-typeset space-y-2">
+      <BlockMath math="P_a = \mathbb{E}[V \mid \text{Buy}], \quad P_b = \mathbb{E}[V \mid \text{Sell}]" />
+      <BlockMath math="\text{Spread} = P_a - P_b = \sigma \cdot \text{PIN} + \text{tick}" />
      </div>
      <div className="grid grid-cols-2 gap-2 mt-3 text-[10px] font-mono text-white/40 leading-relaxed max-w-2xl mx-auto">
       <div className="border border-white/5 p-2 text-left">
-       <span className="text-emerald-400">Bayesian (Buy):</span> P(V_H|Buy) = P(Buy|V_H)·P(V_H)/P(Buy)
+       <span className="text-emerald-400">Bayesian (Buy):</span> <InlineMath math="P(V_H \mid \text{Buy}) = P(\text{Buy} \mid V_H) \cdot P(V_H) / P(\text{Buy})" />
       </div>
       <div className="border border-white/5 p-2 text-left">
-       <span className="text-emerald-400">Bayesian (Sell):</span> P(V_H|Sell) = P(Sell|V_H)·P(V_H)/P(Sell)
+       <span className="text-emerald-400">Bayesian (Sell):</span> <InlineMath math="P(V_H \mid \text{Sell}) = P(\text{Sell} \mid V_H) \cdot P(V_H) / P(\text{Sell})" />
       </div>
      </div>
     </div>
@@ -235,7 +230,7 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2: INPUT PARAMETERS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <SliderInput label="True Value" symbol="V" value={trueValue} min={50} max={200} step={1} decimals={2}
@@ -265,7 +260,7 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      </div>
 
      {/* PILLAR 3: DETAILED OUTPUT MATRIX */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // GLOSTEN_MILGROM_ANALYTICS</div>
 
       <div className="border border-white/5 p-3 space-y-1.5">
@@ -343,7 +338,7 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      </div>
 
      {/* PILLAR 4: LIVE OUTPUT ANIMATION & YIELD LEDGER */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, ToggleLeft, Minimize2, Zap, GitBranch, Waves } from 'lucide-react';
+import { BlockMath } from 'react-katex';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -656,7 +657,7 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const hippoMode = useHiPPO;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4">
      {onBack && (
@@ -682,38 +683,38 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Equations — Selective State Space Model with HiPPO Initialization &amp; Parallel Associative Scan</div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Continuous SSM</h3>
-        <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>h'(t) = Ah(t) + Bx(t)</div>
-         <div>y(t) = Ch(t)</div>
+        <div className="pillar1-classic-typeset space-y-2">
+         <BlockMath math="h'(t) = A h(t) + B x(t)" />
+         <BlockMath math="y(t) = C h(t)" />
          <div className="text-[10px] text-white/40 mt-1">A: HiPPO-structured state transition matrix</div>
         </div>
        </div>
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">ZOH Discretization</h3>
-        <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div><span className="text-emerald-400">{'\u0100 = exp(\u0394A)'}</span></div>
-         <div><span className="text-emerald-400">{'\u0180 = (\u0394A)\u207b\u00b9(exp(\u0394A) - I)B'}</span></div>
-         <div className="text-[10px] text-white/40 mt-1">h_t = {'\u0100'}h_{'{t-1}'} + {'\u0180'}x_t</div>
+        <div className="pillar1-classic-typeset space-y-2">
+         <BlockMath math="\bar{A} = \exp(\Delta A)" />
+         <BlockMath math="\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)B" />
+         <BlockMath math="h_t = \bar{A} h_{t-1} + \bar{B} x_t" />
         </div>
        </div>
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Selection Mechanism</h3>
-        <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>B_t = Linear_B(x_t)</div>
-         <div>C_t = Linear_C(x_t)</div>
-         <div>{'\u0394_t = Softplus(Linear_\u0394(x_t))'}</div>
+        <div className="pillar1-classic-typeset space-y-2">
+         <BlockMath math="B_t = \text{Linear}_B(x_t)" />
+         <BlockMath math="C_t = \text{Linear}_C(x_t)" />
+         <BlockMath math="\Delta_t = \text{Softplus}(\text{Linear}_\Delta(x_t))" />
          <div className="text-[10px] text-white/40 mt-1">Dynamic per-token parameters enable content-aware filtering</div>
         </div>
        </div>
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Filter size={14} className="text-emerald-400" />
        High-Context Sequential Tensor &amp; Hyperparameters
@@ -774,7 +775,7 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       {!done && !running && (
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
         <p className="text-sm text-white/40 font-mono">Configure parameters and execute to run Mamba SSM.</p>
@@ -863,7 +864,7 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       )}
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

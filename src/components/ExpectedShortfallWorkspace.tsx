@@ -163,7 +163,7 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2: INPUT PARAMETERS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <SliderInput label="Total Assets Under Management (Vâ‚€)" symbol="Vâ‚€" value={v0} min={1000000} max={50000000} step={500000} decimals={0} unit="$"
@@ -223,7 +223,7 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
      </div>
 
      {/* PILLAR 3: ENGINE OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="border border-white/5 p-3 space-y-1.5">
@@ -287,7 +287,7 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
      </div>
 
      {/* PILLAR 4: LIVE EXECUTION STREAM */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

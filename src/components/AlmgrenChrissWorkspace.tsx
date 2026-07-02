@@ -215,7 +215,7 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
   }, [engineResult.trajectory]);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -250,14 +250,14 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* PILLAR 1: MATHEMATICAL CORE */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Almgren-Chriss â€” Utility Minimization Framework</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\min_{x(t)} J(x) = \mathbb{E}[\text{Cost}(x)] + \lambda \cdot \mathbb{V}[\text{Cost}(x)]" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{E}[\text{Cost}] = \sum \tau_i \gamma(v_i) + \sum \tau_i \eta(v_i)" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{V}[\text{Cost}] = \sigma^2 \sum \tau_i x_i^2" /></div>
        </div>
-       <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5">
+       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="k = \sqrt{\frac{\lambda \sigma^2}{\eta}}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="x(t) = X \cdot \frac{\sinh(k(T-t))}{\sinh(kT)}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="\gamma(v_t) = \gamma \cdot v_t, \quad \eta(v_t) = \eta \cdot v_t" /></div>
@@ -272,7 +272,7 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
      </div>
 
      {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <GitFork size={14} className="text-cyan-400" />
        EXECUTION ENGINE CONFIGURATION
@@ -322,7 +322,7 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
      </div>
 
       {/* ---- PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) ---- */}
-      <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
+      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
        {/* A) Governing Cost Function */}
        <div>
@@ -421,7 +421,7 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       </div>
 
      {/* PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

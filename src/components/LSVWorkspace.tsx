@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
@@ -188,7 +189,7 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  }, [leverageSlices]);
 
  return (
-  <div className="min-h-screen w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="min-h-screen w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
     <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
@@ -211,63 +212,29 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="space-y-2">
       <div className="pb-2 border-b border-white/5">
        <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Joint Asset-Variance SDE Dynamics</p>
-       <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-        <span className="text-white font-semibold">dS</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"> = (r-d)S</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold">dt + L(t,S</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold">) sqrt(v</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold">) S</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"> dW</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"><sup>S</sup></span>
-       </div>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="dS_t = \\mu S_t dt + \\sqrt{v_t} S_t dW_t^s" />
+        </div>
       </div>
       <div className="pb-2 border-b border-white/5">
        <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Stochastic Variance (CIR) Process</p>
-       <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-        <span className="text-white font-semibold">dv</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"> = kappa(theta - v</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold">)dt + xi sqrt(v</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold">) dW</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"><sup>v</sup></span>
-        <span className="text-white/40 mx-3">|</span>
-        <span className="text-white font-semibold">dW</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"><sup>S</sup> dW</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"><sup>v</sup> = rho dt</span>
-       </div>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="dv_t = \\kappa(\\theta - v_t)dt + \\xi\\sqrt{v_t} dW_t^v" />
+         <div className="mt-1" />
+         <BlockMath math="dW_t^s dW_t^v = \\rho dt" />
+        </div>
       </div>
       <div>
        <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Gyongy's Leverage Function</p>
-       <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-        <span className="text-white font-semibold">L(t,S)</span>
-        <span className="text-sm text-white/40 align-sub">2</span>
-        <span className="text-white font-semibold"> = sigma</span>
-        <span className="text-sm text-white/40 align-sub">LV</span>
-        <span className="text-white font-semibold">(t,S)</span>
-        <span className="text-sm text-white/40 align-sub">2</span>
-        <span className="text-white font-semibold"> / E[v</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"> | S</span>
-        <span className="text-sm text-white/40 align-sub">t</span>
-        <span className="text-white font-semibold"> = S]</span>
-       </div>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="L^2 = \\sigma_{LV}^2 / E[v_t | S_t = S]" />
+        </div>
       </div>
      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -280,7 +247,7 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <SliderInput label="Spot-Vol Correlation" symbol="rho" value={rho} min={-0.95} max={0.00} step={0.05} decimals={2} onChange={setRho} desc="Leverage correlation between asset and variance" />
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Sigma size={14} className="text-cyan-400" />
        // ENGINE_OUTPUT // MODEL_ANALYTICS
@@ -331,7 +298,7 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Activity size={14} className="text-cyan-400" />
        // REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM

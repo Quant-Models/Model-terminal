@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const SliderInput: React.FC<{
  symbol: string; value: number; min: number; max: number; step: number;
@@ -149,7 +150,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const isRegimeShift = isOutsideBand && bandwidth > 0.08;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -176,69 +177,39 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 bg-transparent border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-transparent border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Rolling Gaussian Distribution Envelope & Dimensionless Z-Score Normalization</div>
       <div className="space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Rolling Central Tendency & Volatility Baselines</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-         <span className="font-mono text-slate-100 font-semibold">Î¼</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">= (1 / n) Â· Î£ P</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’i</span>
-         <span className="font-mono text-white/40 mx-1">|</span>
-         <span className="font-mono text-slate-100 font-semibold">Ïƒ</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">= âˆš[ (1 / n) Â· Î£ (P</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’i</span>
-         <span className="font-mono text-slate-100 font-semibold">âˆ’ Î¼</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">)Â² ]</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="\mu_t = \frac{1}{n} \sum_{i=1}^n P_{t-i} \quad | \quad \sigma_t = \sqrt{\frac{1}{n} \sum_{i=1}^n (P_{t-i} - \mu_t)^2}" />
+         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Parametric Volatility Envelope Channels</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-         <span className="font-mono text-slate-100 font-semibold">Upper Band</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">= Î¼</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">+ k Â· Ïƒ</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-white/40 mx-1">|</span>
-         <span className="font-mono text-slate-100 font-semibold">Lower Band</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">= Î¼</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">âˆ’ k Â· Ïƒ</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="\text{Upper}_t = \mu_t + k \cdot \sigma_t \quad | \quad \text{Lower}_t = \mu_t - k \cdot \sigma_t" />
+         </div>
        </div>
        <div>
         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Rolling Z-Score Normalization Engine</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-         <span className="font-mono text-slate-100 font-semibold">Z</span>
-         <span className="text-xs font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">= ( P</span>
-         <span className="text-xs font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">âˆ’ Î¼</span>
-         <span className="text-xs font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">) / Ïƒ</span>
-         <span className="text-xs font-mono text-white/40 align-sub">t</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="Z_t = \frac{P_t - \mu_t}{\sigma_t}" />
+         </div>
        </div>
       </div>
-      <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>P<span className="align-sub">t</span>: Spot Price / Spread Asset Return</span>
-       <span>Î¼<span className="align-sub">t</span>: Rolling Localized Mean</span>
-       <span>Ïƒ<span className="align-sub">t</span>: Local Sample Deviation</span>
-       <span>k: Volatility Scaling Multiplier</span>
-       <span>Z<span className="align-sub">t</span>: Dimensionless Relative Z-Score</span>
+      <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+       <span><InlineMath math="P_t" />: Spot Price / Spread Asset Return</span>
+       <span><InlineMath math="\mu_t" />: Rolling Localized Mean</span>
+       <span><InlineMath math="\sigma_t" />: Local Sample Deviation</span>
+       <span><InlineMath math="k" />: Volatility Scaling Multiplier</span>
+       <span><InlineMath math="Z_t" />: Dimensionless Relative Z-Score</span>
       </div>
      </div>
 
      {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -287,7 +258,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
 
      {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className=" bg-transparent border border-white/5 rounded-none p-5">
        <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
         <span className="w-2 h-2 rounded-none bg-cyan-400" />
@@ -387,7 +358,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
       </div>
 
      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">

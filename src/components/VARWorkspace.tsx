@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Zap } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 
@@ -284,11 +285,8 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           <div className="space-y-4">
            <div>
             <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">VAR(p) â€” Vector Autoregression Compact Matrix Form</p>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-             <span className="font-mono text-white font-semibold">Y</span><span className="text-sm font-mono text-white/40 align-sub">t</span>
-             <span className="font-mono text-white font-semibold">= c + Î£ Î¦</span><span className="text-sm font-mono text-white/40 align-sub">i</span>
-             <span className="font-mono text-white font-semibold">Y</span><span className="text-sm font-mono text-white/40 align-sub">tâˆ’i</span>
-             <span className="font-mono text-white font-semibold">+ Îµ</span><span className="text-sm font-mono text-white/40 align-sub">t</span>
+            <div className="pillar1-classic-typeset">
+             <BlockMath math="\\mathbf{Y}_t = \\mathbf{c} + \\Pi_1 \\mathbf{Y}_{t-1} + \\Pi_2 \\mathbf{Y}_{t-2} + \\dots + \\Pi_p \\mathbf{Y}_{t-p} + \\varepsilon_t" />
             </div>
            </div>
            <div>
@@ -313,20 +311,20 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
            </div>
           </div>
-          <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-           <span>Y<span className="align-sub">t</span>: Endogenous Variable Vector</span>
-           <span>Î¦<span className="align-sub">i</span>: Coefficient Mapping Matrix (kÃ—k)</span>
-           <span>Îµ<span className="align-sub">t</span>: Covariant White Noise Innovation</span>
-           <span>p: Autoregressive Lag Depth</span>
-           <span>k: System Dimension ({k} variables)</span>
-          </div>
+           <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+            <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{Y}_t" />: Endogenous Variable Vector</span>
+            <span className="pillar1-classic-typeset"><InlineMath math="\\Pi_i" />: Coefficient Mapping Matrix (k×k)</span>
+            <span className="pillar1-classic-typeset"><InlineMath math="\\varepsilon_t" />: Covariant White Noise Innovation</span>
+            <span>p: Autoregressive Lag Depth</span>
+            <span>k: System Dimension ({k} variables)</span>
+           </div>
           <div className={`mt-4 inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-widest border ${isStable ? 'border-emerald-500/20 bg-emerald-500/5 text-emerald-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-400'}`}>
            [ STABILITY: Î»_max = {lambdaMax} ]
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-          <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+          <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
            <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
             <div>
@@ -404,7 +402,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
           </div>
 
-          <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+          <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
            <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
             {!isStable ? (
@@ -452,7 +450,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
           </div>
 
-          <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+          <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
            <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
             <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

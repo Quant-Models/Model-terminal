@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft, Repeat, Save } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const SliderInput: React.FC<{
   label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -183,15 +184,12 @@ export const FCFEWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       {/* PILLAR 1: GOVERNING EQUATION */}
       <div className="border border-white/5 p-4 text-center">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Direct-to-Equity Multi-Period Discounting</div>
-       <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-        <span className="text-white">V</span><span className="text-white/40 align-sub text-[10px]">equity</span>
-        <span className="text-white"> = Σ FCFE</span><span className="text-white/40 align-sub text-[10px]">t</span>
-        <span className="text-white">/(1+r</span><span className="text-white/40 align-sub text-[10px]">e</span><span className="text-white">)</span>
-        <span className="text-white/40 align-sub text-[10px]">t</span>
-        <span className="text-white"> + TV/(1+r</span><span className="text-white/40 align-sub text-[10px]">e</span><span className="text-white">)</span>
-        <span className="text-white/40 align-sub text-[10px]">N</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="V_{equity} = \sum_{t=1}^{N} \frac{FCFE_t}{(1+r_E)^t} + \frac{TV}{(1+r_E)^N}" />
        </div>
-       <div className="font-mono text-[10px] text-white/40 mt-2">TV = FCFE<span className="align-sub">N</span>×(1+g<span className="align-sub">n</span>) / (r<span className="align-sub">e</span>−g<span className="align-sub">n</span>), P₀ = V<span className="align-sub">equity</span> / Shares</div>
+       <div className="pillar1-classic-typeset">
+        <InlineMath math="TV = \frac{FCFE_N \cdot (1+g_n)}{r_E - g_n}, \quad P_0 = \frac{V_{equity}}{\text{Shares}}" />
+       </div>
        {nearSingularity && (
         <div className="mt-2 border border-amber-400/30 p-2">
          <span className="font-mono text-[10px] text-amber-400 uppercase tracking-widest">
@@ -205,7 +203,7 @@ export const FCFEWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
        {/* PILLAR 2: INPUT PARAMETERS */}
-       <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
         <SliderInput label="Base FCFE" symbol="FCFE₀" value={fcfe0} min={10} max={5000} step={5} decimals={1} unit="M"
@@ -251,7 +249,7 @@ export const FCFEWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        </div>
 
        {/* PILLAR 3: DETAILED OUTPUT MATRIX */}
-       <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // FCFE_ANALYTICS</div>
 
         {singularityHazard ? (
@@ -333,7 +331,7 @@ export const FCFEWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        </div>
 
        {/* PILLAR 4: LIVE OUTPUT ANIMATION & YIELD LEDGER */}
-       <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
         <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

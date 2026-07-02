@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceDot, ReferenceLine } from 'recharts';
+import { BlockMath } from 'react-katex';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -167,11 +168,9 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     {/* PILLAR 1: GOVERNING EQUATION */}
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Single-Factor Equilibrium Framework</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white">E(R</span><span className="text-white/40 align-sub text-[10px]">i</span><span className="text-white">) = R</span><span className="text-white/40 align-sub text-[10px]">f</span>
-      <span className="text-white"> + β</span><span className="text-white/40 align-sub text-[10px]">i</span>
-      <span className="text-white">[ E(R</span><span className="text-white/40 align-sub text-[10px]">m</span><span className="text-white">) − R</span><span className="text-white/40 align-sub text-[10px]">f</span><span className="text-white"> ]</span>
-     </div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="E(R_i) = R_f + \beta_i[E(R_m) - R_f]" />
+      </div>
      {/* PILLAR 1: Scenario Simulation Toggle */}
      <div className="mt-3 relative">
       <button onClick={() => setShowScenarioOverlay(!showScenarioOverlay)}
@@ -200,7 +199,7 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2: INPUT PARAMETERS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <SliderInput label="Risk-Free Rate" symbol="R_f" value={rf} min={0} max={0.15} step={0.001} decimals={3}
@@ -239,7 +238,7 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
      </div>
 
      {/* PILLAR 3: DETAILED OUTPUT MATRIX */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // CAPM_ANALYTICS</div>
 
       {/* Row 1: Realized Alpha Generation */}
@@ -330,7 +329,7 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
      </div>
 
      {/* PILLAR 4: LIVE OUTPUT ANIMATION & YIELD LEDGER */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       {/* Security Market Line */}

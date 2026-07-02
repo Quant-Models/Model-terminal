@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useRef } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -170,7 +171,7 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const showSpikeWarning = sigma >= 0.40;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -200,44 +201,25 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-       Governing Equations - Black-Karasinski Log-Normal Short Rate SDE
-      </div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Log-Short Rate Process (SDE)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">d ln(r</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">) = [theta(t) - a ln(r</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">)] dt + sigma dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+      <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
+        Governing Equations - Black-Karasinski Log-Normal Short Rate SDE
+       </div>
+       <div className="pillar1-classic-typeset space-y-2">
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Log-Short Rate Process (SDE)</p>
+         <BlockMath math="d\ln(r_t) = [\theta(t) - a \ln(r_t)]dt + \sigma dW_t" />
+        </div>
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Positivity Transformation</p>
+         <BlockMath math="r_t = \exp(\ln(r_t)) > 0 \quad (\text{Positivity Guaranteed})" />
+        </div>
+        <div>
+         <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Time-Dependent Drift Calibration</p>
+         <BlockMath math="\theta(t) = a \ln(f(0,t)) + \frac{\sigma^2}{a}(1 - e^{-a t})" />
         </div>
        </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Positivity Transformation</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">r</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> = exp( ln(r</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">) ) &gt; 0 (Positivity Guaranteed)</span>
-        </div>
-       </div>
-       <div>
-        <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Time-Dependent Drift Calibration</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">theta(t) = a ln(f(0,t)) + (sigma</span>
-         <span className="text-sm text-white/40 align-sub">2</span>
-         <span className="text-white font-semibold"> / a)(1 - e</span>
-         <span className="text-sm text-white/40 align-sub">-a t</span>
-         <span className="text-white font-semibold">)</span>
-        </div>
-       </div>
-      </div>
       <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span>ln(r_t): Log Short Rate</span>
        <span>r_t: Actual Short Rate (always &gt; 0)</span>
@@ -247,7 +229,7 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -272,7 +254,7 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <MetricBlock label="NUMERICAL ESTIMATED TERMINAL RATE E[r_T]" value={expectedTerminalRate.toFixed(2) + '%'} color="#10b981"
        sub={'Expected short rate at t = ' + T_years.toFixed(1) + 'yr across ' + M_paths + ' paths'} />
 
@@ -329,7 +311,7 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

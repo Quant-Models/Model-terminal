@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
+import { BlockMath } from 'react-katex';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -147,11 +148,9 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
     {/* PILLAR 1: GOVERNING EQUATION + Factor Significance */}
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Regression Equation â€” Multi-Factor Equilibrium Framework</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white">E(R</span><span className="text-white/40 align-sub text-[10px]">i</span><span className="text-white">) = R</span><span className="text-white/40 align-sub text-[10px]">f</span>
-      <span className="text-white"> + Î²</span><span className="text-white/40 align-sub text-[10px]">MKT</span><span className="text-white">[E(R</span><span className="text-white/40 align-sub text-[10px]">m</span><span className="text-white">)âˆ’R</span><span className="text-white/40 align-sub text-[10px]">f</span><span className="text-white">]</span>
-      <span className="text-white"> + Î²</span><span className="text-white/40 align-sub text-[10px]">SMB</span><span className="text-white">(SMB) + Î²</span><span className="text-white/40 align-sub text-[10px]">HML</span><span className="text-white">(HML)</span>
-     </div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="E(R_i) - R_f = \beta_1(R_m - R_f) + \beta_2 \cdot SMB + \beta_3 \cdot HML" />
+      </div>
      {/* PILLAR 1: Factor Significance Rankings */}
      <div className="mt-2 inline-flex items-center gap-2 border border-white/5 px-3 py-1">
       <span className="font-mono text-[10px] text-white/30 uppercase">Factor Significance (|p|):</span>
@@ -163,7 +162,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
       {/* PILLAR 2: INPUT PARAMETERS */}
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="flex items-center justify-between border-b border-white/5 pb-2">
         <span className="font-mono text-[10px] text-white/40 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</span>
        </div>
@@ -194,7 +193,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      </div>
 
      {/* PILLAR 3: DETAILED OUTPUT MATRIX */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // FAMAFRENCH_ANALYTICS</div>
 
       {/* Row 1: Multi-Factor Residual Alpha */}
@@ -281,7 +280,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      </div>
 
      {/* PILLAR 4: LIVE STACKED CHART + HOVER TELEMETRY */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       {/* Factor Contribution Chart with hover telemetry */}

@@ -310,7 +310,7 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const venueColorKeys = Object.keys(VENUE_COLORS);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -345,14 +345,14 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* PILLAR 1: MATHEMATICAL CORE */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Transaction Cost Analysis â€” Multi-Benchmark Framework</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\bar{P} = \frac{\sum_{i=1}^{N} q_i p_i}{\sum_{i=1}^{N} q_i}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="C_{\text{BM}} = \text{Side} \times \left( \frac{\bar{P} - P_{\text{BM}}}{P_{\text{BM}}} \right) \times 10{,}000" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="P_{\text{VWAP}} = \frac{\sum_{k} V_k P_k}{\sum_{k} V_k}, \quad P_{\text{TWAP}} = \frac{1}{M}\sum_{m=1}^{M} P_m" /></div>
        </div>
-       <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5">
+       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="I_{\text{Expected}} = \alpha \cdot \sigma_{\text{Daily}} \cdot \left( \frac{X}{\text{ADV}} \right)^\beta + \frac{\text{Spread}_0}{2}" /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
@@ -365,7 +365,7 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <GitFork size={14} className="text-cyan-400" />
        TCA ENGINE CONFIGURATION
@@ -440,7 +440,7 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
       {/* ---- PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) ---- */}
-      <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
+      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
        {/* A) Normalized Slippage Scoreboards */}
        <div>
@@ -527,7 +527,7 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
 
      {/* PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) */}
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
         <div>

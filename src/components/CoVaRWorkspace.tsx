@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Network } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -412,74 +413,25 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
     </div>
 
     <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — CoVaR Quantile Regression</div>
-     <div className="space-y-3">
-      <div className="pb-2 border-b border-white/5">
-       <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">System Return Quantile Regression</div>
-       <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-        <span className="text-white">R</span>
-        <span className="text-white/40 align-sub text-[10px]">sys,t</span>
-        <span className="text-white"> = &alpha;</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> + &beta;</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> &middot; R</span>
-        <span className="text-white/40 align-sub text-[10px]">i,t</span>
-        <span className="text-white"> + &gamma;</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> &middot; X</span>
-        <span className="text-white/40 align-sub text-[10px]">t-1</span>
-        <span className="text-white"> + &epsilon;</span>
-        <span className="text-white/40 align-sub text-[10px]">q,t</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — CoVaR Quantile Regression</div>
+      <div className="space-y-3">
+       <div className="pb-2 border-b border-white/5">
+        <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">System Return Quantile Regression</div>
+        <div className="pillar1-classic-typeset"><BlockMath math="R_{sys,t} = \\alpha_q^i + \\beta_q^i \\cdot R_{i,t} + \\gamma_q^i \\cdot X_{t-1} + \\varepsilon_{q,t}^i" /></div>
        </div>
-      </div>
-      <div className="pb-2 border-b border-white/5">
-       <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Conditional VaR &amp; Delta CoVaR</div>
-       <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-        <span className="text-white">CoVaR</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">sys|i</span>
-        <span className="text-white"> = &alpha;&x307;</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> + &beta;&x307;</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> &middot; VaR</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> + &gamma;&x307;</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> &middot; X</span>
-        <span className="text-white/40 align-sub text-[10px]">t-1</span>
+       <div className="pb-2 border-b border-white/5">
+        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">CoVaR Quantile Regression</div>
+        <div className="pillar1-classic-typeset"><BlockMath math="\\text{CoVaR}_q^{sys|i} = \\dot{\\alpha}_q^i + \\dot{\\beta}_q^i \\cdot \\text{VaR}_q^i + \\dot{\\gamma}_q^i \\cdot X_{t-1}" /></div>
        </div>
-       <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm mt-1">
-        <span className="text-white">&Delta;CoVaR</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">i</span>
-        <span className="text-white"> = CoVaR</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">sys|R</span>
-        <span className="text-white/40 text-[10px]">i</span>
-        <span className="text-white">=VaR</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white"> &minus; CoVaR</span>
-        <span className="text-white/40 align-sub text-[10px]">q</span>
-        <span className="text-white/40 align-super text-[10px]">sys|R</span>
-        <span className="text-white/40 text-[10px]">i</span>
-        <span className="text-white">=median</span>
+       <div>
+        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Delta CoVaR</div>
+        <div className="pillar1-classic-typeset"><BlockMath math="\\Delta\\text{CoVaR}_q^i = \\text{CoVaR}_q^{sys|R_i=\\text{VaR}_q^i} - \\text{CoVaR}_q^{sys|R_i=\\text{median}}" /></div>
        </div>
       </div>
      </div>
-    </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
       <div className="space-y-3 border-b border-white/5 pb-4">
        <SliderInput label="Tail Quantile Level" symbol="q" value={quantile} min={0.01} max={0.10} step={0.005} decimals={3} onChange={setQuantile} subtext="Extreme tail event severity" />
@@ -496,7 +448,7 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
       <div className="border border-white/5 p-3 space-y-1.5">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Systemic Interdependence</div>
@@ -565,7 +517,7 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
        <NetworkCanvas result={result} animFrame={animFrame} />

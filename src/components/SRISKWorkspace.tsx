@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle, Network, DollarSign } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -384,34 +385,14 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — SRISK Systemic Risk Index</div>
-     <div className="space-y-2">
-      <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-       <span className="text-white">SRISK</span>
-       <span className="text-white/40 align-sub text-[10px]">i,t</span>
-       <span className="text-white"> = max(0, k · D</span>
-       <span className="text-white/40 align-sub text-[10px]">i,t</span>
-       <span className="text-white"> − (1 − LRMES</span>
-       <span className="text-white/40 align-sub text-[10px]">i,t</span>
-       <span className="text-white">) · E</span>
-       <span className="text-white/40 align-sub text-[10px]">i,t</span>
-       <span className="text-white">)</span>
+      <div className="space-y-3">
+       <div className="pillar1-classic-typeset"><BlockMath math="\\text{SRISK}_i = \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}], \\quad k = \\text{capital requirement}" /></div>
       </div>
-      <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-       <span className="text-white">LRMES</span>
-       <span className="text-white/40 align-sub text-[10px]">i,t</span>
-       <span className="text-white"> = 1 − exp(−18 · β</span>
-       <span className="text-white/40 align-sub text-[10px]">i,t</span>
-       <span className="text-white">) &nbsp;|&nbsp; SRISK Share = SRISK</span>
-       <span className="text-white/40 align-sub text-[10px]">i</span>
-       <span className="text-white"> / Σ SRISK</span>
-       <span className="text-white/40 align-sub text-[10px]">j</span>
-      </div>
-     </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
@@ -431,7 +412,7 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -482,7 +463,7 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5 p-1">

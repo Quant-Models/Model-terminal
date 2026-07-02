@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo, useRef } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
@@ -127,57 +128,27 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       <div className="space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">dS</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> = r S</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> dt + sqrt(v</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">) S</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"><sup>S</sup></span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="dS_t = \\mu S_t dt + \\sqrt{v_t} S_t dW_t^s" />
+         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Rough Variance Process</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">v</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> = Î¾</span>
-         <span className="text-sm text-white/40 align-sub">0</span>
-         <span className="text-white font-semibold">(t) exp( Î· âˆš(2H) Y</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> - Â½ Î·Â² t</span>
-         <span className="text-xs text-white/40 align-sub">2H</span>
-         <span className="text-white font-semibold"> )</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="v_t = \\xi e^{\\lambda t} \\exp\\left(\\nu \\int_0^t e^{-\\lambda(t-s)} dW_s^v\\right)" />
+         </div>
        </div>
        <div>
         <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Riemann-Liouville Memory Kernel + Correlation</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">Y</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> = âˆ«â‚€áµ— (t-s)</span>
-         <span className="text-xs text-white/40">H-0.5</span>
-         <span className="text-white font-semibold"> dW</span>
-         <span className="text-sm text-white/40 align-sub">s</span>
-         <span className="text-white font-semibold"><sup>V</sup></span>
-         <span className="text-white/40 mx-3">|</span>
-         <span className="text-white font-semibold">dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"><sup>S</sup> dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"><sup>V</sup> = Ï dt</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="dW_t^s dW_t^v = \\rho dt" />
+         </div>
        </div>
       </div>
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
        <SliderInput label="Spot Price" symbol="Sâ‚€" value={S0} min={50} max={250} step={1} decimals={2} onChange={setS0} desc="Baseline asset valuation target" />
        <SliderInput label="Base Vol Floor" symbol="Ïƒ/Î¾â‚€" value={xi0} min={0.05} max={1.0} step={0.01} decimals={3} onChange={setXi0} desc="Baseline implied volatility / forward variance floor" />
@@ -187,7 +158,7 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
        <SliderInput label="Leverage Correlation" symbol="Ï" value={rho} min={-0.99} max={0.00} step={0.01} decimals={2} onChange={setRho} desc="Deeply negative for index asset skew profiles" />
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
        <div className="divide-y divide-white/5">
         <div className="flex justify-between items-center py-2">
@@ -214,7 +185,7 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
        <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
         <ResponsiveContainer width="100%" height="100%">

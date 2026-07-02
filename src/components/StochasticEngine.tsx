@@ -328,8 +328,8 @@ export const StochasticEngine: React.FC<{ initialModel?: string | null; hideSide
      {formula && (
       <div className={`bg-[#0a0b0d] p-3 rounded-none border border-white/5 ${isMathExpanded ? 'flex' : 'hidden lg:flex'} items-center justify-center text-sm relative overflow-hidden group`}>
        <div className="absolute inset-0 bg-gradient-to-br from-[#10B981]/5 to-transparent pointer-events-none" />
-       <div className="relative z-10 w-full overflow-x-auto overflow-y-hidden custom-scrollbar pb-1">
-          <BlockMath math={fmt(formula)} />
+       <div className="pillar1-classic-typeset relative z-10 w-full overflow-x-auto overflow-y-hidden custom-scrollbar pb-1">
+           <BlockMath math={fmt(formula)} />
        </div>
       </div>
      )}
@@ -350,12 +350,12 @@ const GarchStationarity = ({ params }: { params: Record<string, any> }) => {
  const isStationary = persistence < 1.0;
 
  return (
-  <div className={`mt-4 p-2 rounded text-center border ${
-   isStationary
-    ? 'bg-[#10B981]/10 border-[#10B981]/40 text-[#10B981]'
-    : 'bg-[#F43F5E]/10 border-[#F43F5E]/40 text-[#F43F5E]'
-  }`}>
+   <div className={`pillar1-classic-typeset mt-4 p-2 rounded text-center border ${
+    isStationary
+     ? 'bg-[#10B981]/10 border-[#10B981]/40 text-[#10B981]'
+     : 'bg-[#F43F5E]/10 border-[#F43F5E]/40 text-[#F43F5E]'
+   }`}>
     <span className="font-bold">Stationarity: <InlineMath math={'\\alpha + \\beta < 1'} /> ({persistence.toFixed(4)})</span>
-  </div>
+   </div>
  );
 };

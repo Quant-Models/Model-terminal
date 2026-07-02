@@ -130,7 +130,7 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const { iPlus, iMinus, divergenceSpread, nonLinearThreshold, convexityRisk, tailDrainPenalty, priceHistory } = result;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4">
      {onBack && (
@@ -163,9 +163,9 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Asymmetric Amihud â€” Directional Volume Decomposition &amp; Non-Linear Elasticity</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="DV_i^+ = \frac{1+\xi}{2} DV_i, \quad DV_i^- = \frac{1-\xi}{2} DV_i" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="R_i = \gamma^+ (DV_i^+)^{\alpha_1} - \gamma^- (DV_i^-)^{\alpha_2} + \varepsilon_i, \quad \bar{I}^+ = \frac{1}{N^+}\sum \frac{R_i}{DV_i^+}" /></div>
       </div>
@@ -193,7 +193,7 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <DollarSign size={14} className="text-[#10b981]" />
        ASYMMETRIC AMIHUD CONTROLS
@@ -240,7 +240,7 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
        <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Directional Volume Decomposition â€” Non-Linear Elasticity Protocol</div>
        <div className="flex justify-center text-[10px] font-mono">
@@ -355,7 +355,7 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

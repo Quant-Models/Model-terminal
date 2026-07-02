@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 type ModelType = 'GARCH' | 'EGARCH' | 'TGARCH';
 
@@ -234,21 +235,15 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
    return (
     <div>
      <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Standard GARCH(1,1) — Conditional Variance</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white">σ</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white">² = ω + α · ε</span>
-      <span className="text-white/40 align-sub text-[10px]">t−1</span>
-      <span className="text-white">² + β · σ</span>
-      <span className="text-white/40 align-sub text-[10px]">t−1</span>
-      <span className="text-white">²</span>
-     </div>
-     <div className="flex items-center justify-center gap-3 text-[10px] text-white/40 font-mono mt-2">
-      <span>ω: Baseline</span>
-      <span>α: ARCH</span>
-      <span>β: GARCH</span>
-      <span>α+β &lt; 1</span>
-     </div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="\sigma_t^2 = \omega + \alpha \cdot \varepsilon_{t-1}^2 + \beta \cdot \sigma_{t-1}^2" />
+      </div>
+      <div className="pillar1-classic-typeset flex items-center justify-center gap-3 text-[10px] text-white/40 font-mono mt-2">
+       <span><InlineMath math="\omega" />: Baseline</span>
+       <span><InlineMath math="\alpha" />: ARCH</span>
+       <span><InlineMath math="\beta" />: GARCH</span>
+       <span><InlineMath math="\alpha+\beta &lt; 1" /></span>
+      </div>
     </div>
    );
   }
@@ -256,53 +251,31 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
    return (
     <div>
      <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">EGARCH(1,1) — Exponential Log-Variance</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white">ln(σ</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white">²) = ω + α(|ε</span>
-      <span className="text-white/40 align-sub text-[10px]">t−1</span>
-      <span className="text-white">/σ</span>
-      <span className="text-white/40 align-sub text-[10px]">t−1</span>
-      <span className="text-white">| − √(2/π)) + γ(ε</span>
-      <span className="text-white/40 align-sub text-[10px]">t−1</span>
-      <span className="text-white">/σ</span>
-      <span className="text-white/40 align-sub text-[10px]">t−1</span>
-      <span className="text-white">) + β ln(σ</span>
-      <span className="text-white/40 align-sub text-[10px]">t−1</span>
-      <span className="text-white">²)</span>
-     </div>
-     <div className="flex items-center justify-center gap-3 text-[10px] text-white/40 font-mono mt-2">
-      <span>ω: Baseline</span>
-      <span>α: Magnitude</span>
-      <span>γ: Asymmetry</span>
-      <span>β: Persistence</span>
-     </div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="\ln(\sigma_t^2) = \omega + \alpha(|\varepsilon_{t-1}/\sigma_{t-1}| - \sqrt{2/\pi}) + \gamma(\varepsilon_{t-1}/\sigma_{t-1}) + \beta \ln(\sigma_{t-1}^2)" />
+      </div>
+      <div className="pillar1-classic-typeset flex items-center justify-center gap-3 text-[10px] text-white/40 font-mono mt-2">
+       <span><InlineMath math="\omega" />: Baseline</span>
+       <span><InlineMath math="\alpha" />: Magnitude</span>
+       <span><InlineMath math="\gamma" />: Asymmetry</span>
+       <span><InlineMath math="\beta" />: Persistence</span>
+      </div>
     </div>
    );
   }
   return (
    <div>
     <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">TGARCH(1,1) — Threshold with Leverage</div>
-    <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-     <span className="text-white">σ</span>
-     <span className="text-white/40 align-sub text-[10px]">t</span>
-     <span className="text-white">² = ω + α · ε</span>
-     <span className="text-white/40 align-sub text-[10px]">t−1</span>
-     <span className="text-white">² + γ · ε</span>
-     <span className="text-white/40 align-sub text-[10px]">t−1</span>
-     <span className="text-white">² · I</span>
-     <span className="text-white/40 align-sub text-[10px]">t−1</span>
-     <span className="text-white">+ β · σ</span>
-     <span className="text-white/40 align-sub text-[10px]">t−1</span>
-     <span className="text-white">²</span>
-    </div>
-    <div className="flex items-center justify-center gap-3 text-[10px] text-white/40 font-mono mt-2">
-     <span>ω: Baseline</span>
-     <span>α: ARCH</span>
-     <span>γ: Asymmetry</span>
-     <span>β: GARCH</span>
-     <span>I=1 if ε&lt;0</span>
-    </div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="\sigma_t^2 = \omega + \alpha \cdot \varepsilon_{t-1}^2 + \gamma \cdot \varepsilon_{t-1}^2 \cdot I_{t-1} + \beta \cdot \sigma_{t-1}^2" />
+      </div>
+      <div className="pillar1-classic-typeset flex items-center justify-center gap-3 text-[10px] text-white/40 font-mono mt-2">
+       <span><InlineMath math="\omega" />: Baseline</span>
+       <span><InlineMath math="\alpha" />: ARCH</span>
+       <span><InlineMath math="\gamma" />: Asymmetry</span>
+       <span><InlineMath math="\beta" />: GARCH</span>
+       <span><InlineMath math="I=1\ \text{if}\ \varepsilon&lt;0" /></span>
+      </div>
    </div>
   );
   };
@@ -403,7 +376,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div>
@@ -517,7 +490,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
        </div>
       </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       {!isStationary && (
@@ -602,7 +575,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
        <ResponsiveContainer width="100%" height="100%">

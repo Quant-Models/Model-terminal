@@ -311,7 +311,7 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const downsideDevPct = engineResult.downsideDev !== undefined ? engineResult.downsideDev * 100 : 0;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -346,9 +346,9 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATIONS â”€â”€â”€ */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Sortino Governing Equations â€” Downside Deviation Framework</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\max_w \frac{w^\top \mu - R_t}{\sigma_d}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="\sigma_d = \sqrt{\frac{1}{N} \sum_{i=1}^{N} \min(0, R_{p,i} - R_t)^2}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="w^\top \mathbf{1} = 1, \quad w_i \ge 0" /></div>
@@ -362,7 +362,7 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      </div>
 
      {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <GitFork size={14} className="text-cyan-400" />
        DOWNSIDE RISK CONFIGURATION
@@ -421,7 +421,7 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      </div>
 
      {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
       {/* A) Sortino Governing Equations */}
       <div>
@@ -503,7 +503,7 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      </div>
 
      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

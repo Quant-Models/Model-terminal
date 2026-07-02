@@ -197,7 +197,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
   }, [engineResult.qualityGrade]);
 
   return (
-   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
       {/* HEADER */}
       <div className="flex items-center gap-4">
@@ -232,14 +232,14 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
        {/* PILLAR 1: MATHEMATICAL CORE */}
-       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+       <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
         <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Implementation Shortfall â€” Benchmark-Cost Decomposition Framework</div>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+        <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS} = \underbrace{\sum (P_{\text{fill},i} - P_{\text{arrival}}) \cdot q_i}_{\text{Execution Cost}} + \underbrace{(P_{\text{arrival}} - P_{\text{close}}) \cdot (Q - \sum q_i)}_{\text{Opportunity Cost}}" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS}_{\text{bps}} = \frac{\text{IS}}{P_{\text{arrival}} \cdot Q} \times 10000" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="\epsilon_\tau = x_\tau^{\text{real}} - x_\tau^{\text{target}}" /></div>
          </div>
-         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5">
+         <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
           <div className="pillar1-classic-typeset"><BlockMath math="v_\tau = v_{\text{base}} \cdot \left(1 + \kappa \cdot \frac{\epsilon_\tau}{\sigma \sqrt{\tau}}\right)" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{clamped to } [v_{\min}, v_{\max}]" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="P_{\text{fill},i} = P_i \cdot (1 + \eta \cdot \frac{q_i}{Q})" /></div>
@@ -254,7 +254,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
        </div>
 
        {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
-       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+       <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
         <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
          <GitFork size={14} className="text-cyan-400" />
          IS ADAPTIVE ENGINE CONFIGURATION
@@ -313,7 +313,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
        </div>
 
        {/* PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) */}
-       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
+       <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
         {/* A) Governing Cost Function */}
         <div>
@@ -422,7 +422,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
        </div>
 
        {/* PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) */}
-       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+       <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
         <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
          <div>
           <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

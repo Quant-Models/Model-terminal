@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 
@@ -241,48 +242,27 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               PILLAR 1: THE MATHEMATICAL CORE
              â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-          <div className="lg:col-span-12 bg-transparent border border-white/5 rounded-none p-6 text-center">
+          <div className="lg:col-span-12 fluid-card bg-transparent border border-white/5 rounded-none p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Two-Stage Econometric Optimization Loop</div>
             <div className="space-y-3">
-              <div className="pb-3 border-b border-white/5/40">
-                <p className="text-xs text-emerald-400 font-mono uppercase tracking-wider mb-2">Phase 1 â€” Long-Run Cointegrating Vector (Equilibrium Parity)</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-                  <span className="font-mono text-slate-100 font-semibold">Y</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-slate-100 font-semibold">= Î± + Î² Â· X</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-slate-100 font-semibold">+ Îµ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-xs text-white/40 ml-2">where Îµ</span>
-                  <span className="text-[10px] font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-xs text-emerald-400">âˆ¼ I(0)</span>
+                <div className="pb-3 border-b border-white/5/40">
+                  <p className="text-xs text-emerald-400 font-mono uppercase tracking-wider mb-2">Phase 1 — Long-Run Cointegrating Vector (Equilibrium Parity)</p>
+                  <div className="pillar1-classic-typeset">
+                    <BlockMath math="Y_t = \\alpha + \\beta \\cdot X_t + \\varepsilon_t, \\quad \\varepsilon_t \\sim I(0)" />
+                  </div>
                 </div>
-              </div>
               <div>
-                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Phase 2 â€” Error Correction Specification (Short-Run Dynamics)</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-                  <span className="font-mono text-slate-100 font-semibold">Î”Y</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-slate-100 font-semibold">= c + Î³ Â· Îµ</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">tâˆ’1</span>
-                  <span className="font-mono text-slate-100 font-semibold">+ Î£ Ï†</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">i</span>
-                  <span className="font-mono text-slate-100 font-semibold">Â· Î”Y</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">tâˆ’i</span>
-                  <span className="font-mono text-slate-100 font-semibold">+ Î£ Î¸</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">j</span>
-                  <span className="font-mono text-slate-100 font-semibold">Â· Î”X</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">tâˆ’j</span>
-                  <span className="font-mono text-slate-100 font-semibold">+ u</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
+                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Phase 2 — Error Correction Specification (Short-Run Dynamics)</p>
+                <div className="pillar1-classic-typeset">
+                  <BlockMath math="\\Delta Y_t = \\alpha \\cdot EC_{t-1} + \\sum_{i=1}^p \\gamma_i \\cdot \\Delta Y_{t-i} + \\sum_{j=1}^q \\delta_j \\cdot \\Delta X_{t-j} + \\varepsilon_t" />
                 </div>
               </div>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span>Îµ<span className="align-sub">tâˆ’1</span>: Error Correction Term (ECT)</span>
-              <span className="text-emerald-400">Î³: Speed of Adjustment (âˆ’1 &lt; Î³ &lt; 0)</span>
-              <span>Î²: Structural Hedge Ratio (Long-Run Multiplier)</span>
-              <span>Ï†<span className="align-sub">i</span>, Î¸<span className="align-sub">j</span>: Short-Run Momentum Elasticities</span>
+              <span className="pillar1-classic-typeset"><InlineMath math="EC_{t-1} = Y_{t-1} - \\beta \\cdot X_{t-1}" />: Error Correction Term (ECT)</span>
+               <span className="text-emerald-400 pillar1-classic-typeset"><InlineMath math="\\gamma" />: Speed of Adjustment (&minus;1 &lt; &gamma; &lt; 0)</span>
+              <span className="pillar1-classic-typeset"><InlineMath math="\\beta" />: Structural Hedge Ratio (Long-Run Multiplier)</span>
+              <span className="pillar1-classic-typeset"><InlineMath math="\\gamma_i, \\delta_j" />: Short-Run Momentum Elasticities</span>
             </div>
           </div>
 

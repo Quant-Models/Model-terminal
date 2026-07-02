@@ -708,7 +708,7 @@ function ComputationRow({ model, section, index, onQuickDeploy }: {
 
    {/* Mathematical Formula â€” compact, nowrap, scrollable */}
    <div className="rounded-none overflow-hidden py-2 px-2" style={{ minHeight: 36, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.03)' }}>
-   <div className="overflow-x-auto whitespace-nowrap [&_.katex-display]:my-0 [&_.katex-display]:inline [&_.katex]:text-[11px]">
+   <div className="pillar1-classic-typeset overflow-x-auto whitespace-nowrap [&_.katex-display]:my-0 [&_.katex-display]:inline [&_.katex]:text-[11px]">
       <BlockMath math={fmt(model.formula)} />
    </div>
    </div>

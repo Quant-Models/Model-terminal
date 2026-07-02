@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Area, ComposedChart } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { abs, exp, log, sqrt, PI, max, min, pow } = Math;
 
@@ -254,26 +255,19 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
      </div>
     </div>
 
-    {/* PILLAR 1: SUBTITLE */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATION — DUPIRE'S LOCAL VOLATILITY INVERSION FORMULA</div>
-     <div className="flex items-center justify-center gap-1 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-      <span className="text-cyan-400 font-semibold text-lg">σ<sub>Loc</sub>²(K, T) =</span>
-      <span className="text-white font-semibold text-lg mx-1">---</span>
+     {/* PILLAR 1: SUBTITLE */}
+     <div className="border border-white/5 p-4 text-center">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATION — DUPIRE'S LOCAL VOLATILITY INVERSION FORMULA</div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="\sigma_{Loc}^2(K,T) = \frac{\partial C/\partial T + (r - q)K \cdot \partial C/\partial K + qC}{\frac{1}{2} K^2 \cdot \partial^2 C/\partial K^2}" />
+      </div>
      </div>
-     <div className="flex items-center justify-center gap-1 flex-wrap text-sm sm:text-base leading-relaxed font-mono mt-2">
-      <span className="text-cyan-400 font-semibold">∂C/∂T + (r − q)K · ∂C/∂K + qC</span>
-     </div>
-     <div className="flex items-center justify-center gap-1 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-      <span className="text-white/40 font-semibold">½ K² · ∂²C/∂K²</span>
-     </div>
-    </div>
 
     {/* GRID: 3 PILLARS */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2 - LEFT: PARAMETER CONTROLS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="pb-2 border-b border-white/5">
@@ -298,7 +292,7 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
      </div>
 
      {/* PILLAR 3 - CENTER: ENGINE OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <MetricBlock label="DUPIRE LOCAL VOL (σ_Loc)" value={(sigmaLocMid * 100).toFixed(2) + '%'}
@@ -339,7 +333,7 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
      </div>
 
      {/* PILLAR 4 - RIGHT: LIVE EXECUTION STREAM */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

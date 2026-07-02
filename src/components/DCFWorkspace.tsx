@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, DollarSign, AlertTriangle, Repeat, Save, Printer } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const SliderInput: React.FC<{
   symbol: string; value: number; min: number; max: number; step: number;
@@ -221,39 +222,19 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             PILLAR 1: THE MATHEMATICAL CORE
             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-          <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 p-6 text-center">
+          <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Multi-Period Discrete Forecasting & Infinite Horizon Valuation</div>
             <div className="space-y-3">
               <div>
                 <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Enterprise Value (EV)</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-                  <span className="font-mono text-white font-semibold">PV = Î£</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t=1</span>
-                  <span className="text-sm font-mono text-white/40">N</span>
-                  <span className="font-mono text-white font-semibold">CF</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-white font-semibold">/ (1+WACC)</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-white font-semibold"> + TV / (1+WACC)</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">N</span>
+                <div className="pillar1-classic-typeset">
+                  <BlockMath math="V_0 = \sum_{t=1}^n \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^n}" />
                 </div>
               </div>
               <div>
                 <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Terminal Value (TV)</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-                  {terminalMode === 'gordon' ? (
-                    <>
-                      <span className="font-mono text-white font-semibold">TV = CF</span>
-                      <span className="text-sm font-mono text-white/40 align-sub">N</span>
-                      <span className="font-mono text-white font-semibold">Ã— (1+g) / (WACC âˆ’ g)</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-mono text-white font-semibold">TV = EBITDA</span>
-                      <span className="text-sm font-mono text-white/40 align-sub">N</span>
-                      <span className="font-mono text-white font-semibold">Ã— Multiple</span>
-                    </>
-                  )}
+                <div className="pillar1-classic-typeset">
+                  <BlockMath math="TV = \frac{FCFF_n(1+g)}{WACC-g} \quad \text{or} \quad TV = EBITDA_N \times \text{Multiple}" />
                 </div>
               </div>
             </div>
@@ -273,13 +254,13 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
 
             {/* Diagnostic Matrix */}
-            <div className="mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span>CF<span className="align-sub">t</span>: Projected Cash Flow at time t</span>
-              <span>WACC: Weighted Average Cost of Capital</span>
-              <span>g: Perpetuity terminal growth anchor</span>
-              <span>N: Discrete forecast horizon (years)</span>
+            <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+              <span><InlineMath math="FCFF_t" />: Projected Cash Flow at time t</span>
+              <span><InlineMath math="WACC" />: Weighted Average Cost of Capital</span>
+              <span><InlineMath math="g" />: Perpetuity terminal growth anchor</span>
+              <span><InlineMath math="N" />: Discrete forecast horizon (years)</span>
               <span>TV: Terminal value ({tvLabel})</span>
-              <span>Constraint: WACC &gt; g</span>
+              <span>Constraint: <InlineMath math="WACC > g" /></span>
             </div>
 
             {/* Asymptotic Explosion Diagnostic */}
@@ -299,7 +280,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             PILLAR 2: INPUT PARAMETERS (LEFT PANEL)
             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-          <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5 space-y-5">
+          <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
               // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -591,7 +572,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             PILLAR 4: LIVE OUTPUT ANIMATION & CHART (RIGHT PANEL)
             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-          <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5">
+          <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 p-5">
             <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
               <div>
                 <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

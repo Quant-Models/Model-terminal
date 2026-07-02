@@ -230,7 +230,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
      <div className="border border-white/5 p-4 text-center">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Objective Function &amp; Constraints â€” Quadratic Tangency Portfolio Resolver</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\max_w \frac{w^T \mu - R_f}{\sqrt{w^T \Sigma w}}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="w^T \mathbf{1} = 1,\quad w_i \ge 0" /></div>
       </div>
@@ -243,7 +243,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
         <SliderInput label="Risk-Free Rate (R_f)" symbol="R_f" value={rf} min={0} max={0.10} step={0.005} decimals={3}
@@ -290,7 +290,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        </div>
        </div>
 
-       <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
        <div className="divide-y divide-white/5">
@@ -317,7 +317,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
        <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

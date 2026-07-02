@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft, Repeat, Save } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const SliderInput: React.FC<{
   label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -186,12 +187,12 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       {/* PILLAR 1: GOVERNING EQUATION */}
       <div className="border border-white/5 p-4 text-center">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Enterprise Discounted Cash Flow (Pre-Debt Basis)</div>
-       <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-        <span className="text-white">EV = Σ FCFF</span><span className="text-white/40 align-sub text-[10px]">t</span>
-        <span className="text-white">/(1+WACC)</span><span className="text-white/40 align-sub text-[10px]">t</span>
-        <span className="text-white"> + TV/(1+WACC)</span><span className="text-white/40 align-sub text-[10px]">N</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="EV = \sum_{t=1}^{N} \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^N}" />
        </div>
-       <div className="font-mono text-[10px] text-white/40 mt-2">TV = FCFF<span className="align-sub">N</span>×(1+g<span className="align-sub">n</span>) / (WACC−g<span className="align-sub">n</span>), V<span className="align-sub">equity</span> = EV − Net Debt, P₀ = V<span className="align-sub">equity</span> / Shares</div>
+       <div className="pillar1-classic-typeset">
+        <InlineMath math="TV = \frac{FCFF_N \cdot (1+g_n)}{WACC - g_n}, \quad V_{equity} = EV - \text{Net Debt}, \quad P_0 = \frac{V_{equity}}{\text{Shares}}" />
+       </div>
        {nearSingularity && (
         <div className="mt-2 border border-amber-400/30 p-2">
          <span className="font-mono text-[10px] text-amber-400 uppercase tracking-widest">
@@ -205,7 +206,7 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
        {/* PILLAR 2: INPUT PARAMETERS */}
-       <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
         <SliderInput label="Base FCFF" symbol="FCFF₀" value={fcff0} min={10} max={10000} step={5} decimals={1} unit="M"
@@ -254,7 +255,7 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        </div>
 
        {/* PILLAR 3: DETAILED OUTPUT MATRIX */}
-       <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // FCFF_ANALYTICS</div>
 
         {singularityHazard ? (
@@ -340,7 +341,7 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        </div>
 
        {/* PILLAR 4: LIVE OUTPUT ANIMATION & YIELD LEDGER */}
-       <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
         <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

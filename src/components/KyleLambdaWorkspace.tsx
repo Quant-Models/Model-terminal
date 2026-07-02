@@ -124,7 +124,7 @@ export const KyleLambdaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2: INPUTS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <SliderInput symbol="σ_v" label="Fundamental Uncertainty" value={sigmaV} min={0.01} max={1.00} step={0.01} decimals={2}
@@ -149,7 +149,7 @@ export const KyleLambdaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      </div>
 
      {/* PILLAR 3: OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="border border-white/5 p-3 space-y-1.5">
@@ -248,7 +248,7 @@ export const KyleLambdaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      </div>
 
      {/* PILLAR 4: CHART */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Price Impact Function — ΔP vs Net Order Flow (y)</div>

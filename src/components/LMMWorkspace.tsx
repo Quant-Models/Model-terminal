@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo, useRef } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
@@ -253,33 +254,33 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     {/* PILLAR 1: SUBTITLE */}
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS â€” BGM FORWARD RATE SDE AND NO-ARBITRAGE DRIFT RESTRICTION</div>
-     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-      <div className="space-y-2 p-3 border border-white/5">
-       <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Forward Rate Dynamics</div>
-       <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed">
-        dF<sub>i</sub>(t) = &mu;<sub>i</sub>(t) F<sub>i</sub>(t) dt + &sigma;<sub>i</sub>(t) F<sub>i</sub>(t) dW<sub>i</sub>(t)
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+       <div className="space-y-2 p-3 border border-white/5">
+        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Forward Rate Dynamics</div>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="dF_k(t) = \\sigma_k(t) \\cdot F_k(t) \\cdot dW_t^k" />
+        </div>
+      </div>
+       <div className="space-y-2 p-3 border border-white/5">
+        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">No-Arbitrage Drift (Spot LIBOR)</div>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\\mu_i(t) = \\sum_{j=\\eta(t)}^i \\frac{\\tau_j F_j(t) \\sigma_i(t) \\sigma_j(t) \\rho_{ij}}{1 + \\tau_j F_j(t)}" />
+        </div>
+      </div>
+       <div className="space-y-2 p-3 border border-white/5">
+        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Volatility &amp; Correlation Structure</div>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\\sigma_k(t) = \\gamma_k(t) \\cdot \\frac{1 - \\rho_k}{1 - F_k(t)}" />
+        </div>
        </div>
       </div>
-      <div className="space-y-2 p-3 border border-white/5">
-       <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">No-Arbitrage Drift (Spot LIBOR)</div>
-       <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed">
-        &mu;<sub>i</sub>(t) = &Sigma;<sub>j=&eta;(t)</sub><sup>i</sup> [ (&tau;<sub>j</sub> F<sub>j</sub>(t) &sigma;<sub>i</sub>(t) &sigma;<sub>j</sub>(t) &rho;<sub>ij</sub>) / (1 + &tau;<sub>j</sub> F<sub>j</sub>(t)) ]
-       </div>
       </div>
-      <div className="space-y-2 p-3 border border-white/5">
-       <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Volatility &amp; Correlation Structure</div>
-       <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed">
-        &sigma;<sub>i</sub>(t) = [a + b(T<sub>i</sub> âˆ’ t)]e<sup>âˆ’c(T<sub>i</sub>âˆ’t)</sup> + d &nbsp;|&nbsp; &rho;<sub>ij</sub> = e<sup>âˆ’&beta;|iâˆ’j|</sup>
-       </div>
-      </div>
-     </div>
-    </div>
 
-    {/* GRID: 3 PILLARS */}
+     {/* GRID: 3 PILLARS */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2 - LEFT: PARAMETER CONTROLS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="pb-2 border-b border-white/5">
@@ -304,7 +305,7 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* PILLAR 3 - CENTER: ENGINE OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <MetricBlock label="CALIBRATED SWAP RUNWAY VALUE (10Y)" value={finalSwapRate.toFixed(2) + '%'}
@@ -354,7 +355,7 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* PILLAR 4 - RIGHT: LIVE EXECUTION STREAM */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

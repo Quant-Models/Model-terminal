@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
+import { BlockMath } from 'react-katex';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -109,12 +110,9 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
     {/* PILLAR 1: GOVERNING EQUATION â€” 5-FACTOR FRAMEWORK */}
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Five-Factor Pricing Framework</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white">E(R</span><span className="text-white/40 align-sub text-[10px]">i</span><span className="text-white">) = R</span><span className="text-white/40 align-sub text-[10px]">f</span>
-      <span className="text-white"> + Î²</span><span className="text-white/40 align-sub text-[10px]">MKT</span><span className="text-white">(MKT) + Î²</span><span className="text-white/40 align-sub text-[10px]">SMB</span><span className="text-white">(SMB)</span>
-      <span className="text-white"> + Î²</span><span className="text-white/40 align-sub text-[10px]">HML</span><span className="text-white">(HML) + Î²</span><span className="text-white/40 align-sub text-[10px]">RMW</span><span className="text-white">(RMW)</span>
-      <span className="text-white"> + Î²</span><span className="text-white/40 align-sub text-[10px]">CMA</span><span className="text-white">(CMA)</span>
-     </div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="E(R_i) - R_f = \beta_1(R_m-R_f) + \beta_2 \cdot SMB + \beta_3 \cdot HML + \beta_4 \cdot RMW + \beta_5 \cdot CMA" />
+      </div>
      <div className="flex items-center justify-center gap-4 mt-2">
       <span className="font-mono text-[9px] text-emerald-400/60">RMW = Robust Minus Weak Profitability</span>
       <span className="font-mono text-[9px] text-rose-400/60">CMA = Conservative Minus Aggressive Investment</span>
@@ -125,7 +123,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2: INPUT PARAMETERS â€” 7 SLIDER TRACKS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
@@ -168,7 +166,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
 
      {/* PILLAR 3: DETAILED OUTPUT â€” 5-FACTOR CONTRIBUTION TABLE */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // FAMAFRENCH5_ANALYTICS</div>
 
       {/* Row 1: 5-Factor Margin Performance Contribution */}
@@ -243,7 +241,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
 
      {/* PILLAR 4: STREAM LIVE LEDGER â€” 5-FACTOR VARIANCE CHART */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       {/* Multi-line Variance Delta Paths */}

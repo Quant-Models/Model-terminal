@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Eye, Zap, DollarSign, BarChart3, Play, Settings2 } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, pow, max, min, PI } = Math;
 
@@ -552,7 +553,7 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const selectedPaths = result.renderPaths.length;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -583,55 +584,28 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-       Governing Equations &mdash; Hull-White Short Rate SDE and Analytical Pricing
-      </div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Short Rate SDE (Risk-Neutral Measure)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">dr</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> = [</span>
-         <span className="text-cyan-400 font-bold">&theta;</span>
-         <span className="text-white font-semibold">(t) &minus; a r</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold">] dt + </span>
-         <span className="text-amber-400 font-bold">&sigma;</span>
-         <span className="text-white font-semibold"> dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-        </div>
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+      <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
+        Governing Equations &mdash; Hull-White Short Rate SDE and Analytical Pricing
        </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Time-Dependent Drift Calibration</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-cyan-400 font-bold">&theta;</span>
-         <span className="text-white font-semibold">(t) = </span>
-         <span className="text-amber-400 font-bold">&part;f(0,t)/&part;t</span>
-         <span className="text-white font-semibold"> + a f(0,t) + [</span>
-         <span className="text-amber-400 font-bold">&sigma;</span>
-         <span className="text-white font-semibold">&sup2;/(2a)] (1 &minus; e</span>
-         <span className="text-sm text-white/40 align-sub">&minus;2at</span>
-         <span className="text-white font-semibold">)</span>
+       <div className="pillar1-classic-typeset space-y-2">
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Short Rate SDE (Risk-Neutral Measure)</p>
+         <BlockMath math="dr_t = [\theta(t) - a r_t]dt + \sigma dW_t" />
         </div>
-       </div>
-       <div>
-        <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Zero-Coupon Bond Pricing Formula</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">P(t,T) = A(t,T) e</span>
-         <span className="text-sm text-white/40 align-sub">&minus;B(t,T) r_t</span>
-         <span className="text-white/40 mx-3">|</span>
-         <span className="text-white font-semibold">B(t,T) = (1 &minus; e</span>
-         <span className="text-sm text-white/40 align-sub">&minus;a(T&minus;t)</span>
-         <span className="text-white font-semibold">)/a</span>
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Time-Dependent Drift Calibration</p>
+         <BlockMath math="\theta(t) = \frac{\partial f(0,t)}{\partial t} + a f(0,t) + \frac{\sigma^2}{2a}(1 - e^{-2at})" />
+        </div>
+        <div>
+         <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Zero-Coupon Bond Pricing Formula</p>
+         <BlockMath math="P(t,T) = A(t,T) e^{-B(t,T) r_t} \quad | \quad B(t,T) = \frac{1 - e^{-a(T-t)}}{a}" />
         </div>
        </div>
       </div>
-     </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Settings2 size={14} className="text-cyan-400" />
        Calibration Vectors &amp; Model Parameters
@@ -669,7 +643,7 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <MetricBlock label="Calibrated 5Y Discount Bond P(0,5)" value={result.bondPrice5Y.toFixed(6)} color="#10b981"
        sub={`Analytical ZCB price at t=0`} />
       <MetricBlock label="10Y Discount Bond P(0,10)" value={result.bondPrice10Y.toFixed(6)} color="#06b6d4"
@@ -734,7 +708,7 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

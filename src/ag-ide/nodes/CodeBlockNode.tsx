@@ -51,9 +51,9 @@ export const CodeBlockNode: React.FC<CodeBlockNodeProps> = ({ id }) => {
 
     {/* Formula Rendering */}
     <div className="flex-shrink-0 bg-black/40 rounded border border-white/5 p-2 overflow-x-auto custom-scrollbar min-h-[40px] flex items-center">
-     <div className="[&_.katex-display]:my-0 [&_.katex-display]:inline [&_.katex]:text-sm text-center w-full">
-        <BlockMath math={formula || '\\text{No formula defined}'} />
-     </div>
+      <div className="[&_.katex-display]:my-0 [&_.katex-display]:inline [&_.katex]:text-sm text-center w-full pillar1-classic-typeset">
+         <BlockMath math={formula || '\\text{No formula defined}'} />
+      </div>
     </div>
 
     {/* Code Editor */}

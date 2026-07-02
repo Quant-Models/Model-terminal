@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 
@@ -142,7 +143,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const isArrowDimmed = !isSignificantXY;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -169,68 +170,40 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 bg-transparent border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-transparent border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Dual Ordinary Least Squares Testing Framework & Joint F-Test Validation</div>
       <div className="space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Restricted Model (Univariate Baseline)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-         <span className="font-mono text-slate-100 font-semibold">Y</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">= c</span>
-         <span className="text-sm font-mono text-white/40 align-sub">1</span>
-         <span className="font-mono text-slate-100 font-semibold">+ Î£ Î±</span>
-         <span className="text-sm font-mono text-white/40 align-sub">i</span>
-         <span className="font-mono text-slate-100 font-semibold">Â· Y</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’i</span>
-         <span className="font-mono text-slate-100 font-semibold">+ Îµ</span>
-         <span className="text-sm font-mono text-white/40 align-sub">1,t</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="Y_t = \\alpha + \\sum_{i=1}^p \\beta_i Y_{t-i} + \\sum_{j=1}^q \\gamma_j X_{t-j} + \\varepsilon_t" />
+         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Unrestricted Model (Bivariate Predictive Matrix)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-         <span className="font-mono text-slate-100 font-semibold">Y</span>
-         <span className="text-sm font-mono text-white/40 align-sub">t</span>
-         <span className="font-mono text-slate-100 font-semibold">= c</span>
-         <span className="text-sm font-mono text-white/40 align-sub">2</span>
-         <span className="font-mono text-slate-100 font-semibold">+ Î£ Î±</span>
-         <span className="text-sm font-mono text-white/40 align-sub">i</span>
-         <span className="font-mono text-slate-100 font-semibold">Â· Y</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’i</span>
-         <span className="font-mono text-slate-100 font-semibold">+ Î£ Î²</span>
-         <span className="text-sm font-mono text-white/40 align-sub">j</span>
-         <span className="font-mono text-slate-100 font-semibold">Â· X</span>
-         <span className="text-sm font-mono text-white/40 align-sub">tâˆ’j</span>
-         <span className="font-mono text-slate-100 font-semibold">+ Îµ</span>
-         <span className="text-sm font-mono text-white/40 align-sub">2,t</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="Y_t = \\alpha + \\sum_{i=1}^p \\beta_i Y_{t-i} + \\sum_{j=1}^q \\gamma_j X_{t-j} + \\varepsilon_t" />
+         </div>
        </div>
        <div>
         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">F-Test Statistic (Wald / Joint Significance)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-         <span className="font-mono text-slate-100 font-semibold">F = [ (SSR</span>
-         <span className="text-xs font-mono text-white/40 align-sub">R</span>
-         <span className="font-mono text-slate-100 font-semibold">âˆ’ SSR</span>
-         <span className="text-xs font-mono text-white/40 align-sub">U</span>
-         <span className="font-mono text-slate-100 font-semibold">) / p ] / [ SSR</span>
-         <span className="text-xs font-mono text-white/40 align-sub">U</span>
-         <span className="font-mono text-slate-100 font-semibold">/ (T âˆ’ 2p âˆ’ 1) ]</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="F = \\frac{(RSS_r - RSS_{ur})/p}{RSS_{ur}/(n-2p-1)}" />
+         </div>
        </div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Y<span className="align-sub">t</span>: Target Vector</span>
-       <span>X<span className="align-sub">t</span>: Predictor Candidate</span>
-       <span>SSR: Sum of Squared Residuals</span>
-       <span>p: Lag Window Depth</span>
-       <span>T: Observations Count</span>
-       <span>H<span className="align-sub">0</span>: Î²<span className="align-sub">j</span> = 0 (No Causality)</span>
-      </div>
+        <span className="pillar1-classic-typeset"><InlineMath math="Y_t" />: Target Vector</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="X_t" />: Predictor Candidate</span>
+        <span>SSR: Sum of Squared Residuals</span>
+        <span>p: Lag Window Depth</span>
+        <span>T: Observations Count</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="H_0: \\beta_j = 0" /> (No Causality)</span>
+       </div>
      </div>
 
      {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
@@ -365,7 +338,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
 
      {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER â€” 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className=" bg-transparent border border-white/5 rounded-none p-5">
        <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
         <span className="w-2 h-2 rounded-none bg-cyan-400" />
@@ -524,7 +497,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
 
      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">

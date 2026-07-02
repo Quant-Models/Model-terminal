@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Shuffle, ToggleLeft } from 'lucide-react';
+import { BlockMath } from 'react-katex';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -591,8 +592,8 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
        <div className="space-y-3 p-4 border border-white/5">
         <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">L2 Penalty Objective</h3>
-        <div className="flex items-center justify-center gap-1 flex-wrap font-mono text-xs text-white/40">
-         <span className="text-white font-bold">{'min \u03a3(y_i - \u03b2\u2080 - \u03a3\u03b2_j x_ij)\u00b2 + \u03bb\u03a3\u03b2_j\u00b2'}</span>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\min \sum (y_i - \beta_0 - \sum \beta_j x_{ij})^2 + \lambda \sum \beta_j^2" />
         </div>
         <div className="text-[10px] text-white/40 font-mono text-center pt-2 border-t border-white/5">
          &lambda; (Alpha) &middot; L2 penalizes squared coefficients &rarr; asymptotic shrinkage, never to zero
@@ -600,8 +601,8 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
        </div>
        <div className="space-y-3 p-4 border border-white/5">
         <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">Closed-Form Solution</h3>
-        <div className="flex items-center justify-center gap-1 flex-wrap font-mono text-xs text-white/40">
-         <span className="text-white font-bold">{'\u03b2\u0302 = (X\u1d40X + \u03bbI)\u207b\u00b9 X\u1d40y'}</span>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\hat{\beta} = (X^\top X + \lambda I)^{-1} X^\top y" />
         </div>
         <div className="text-[10px] text-white/40 font-mono text-center pt-2 border-t border-white/5">
          L2 hypersphere (&Sigma;&beta;<sub>j</sub><sup>2</sup> &le; t) has smooth corners &rarr; OLS contours intersect at non-axial points &rarr; zero coefficients impossible
@@ -611,7 +612,7 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
        <div className="grid grid-cols-2 gap-3">
         <SliderInput label="Samples (n)" symbol="n" value={nSamples} min={20} max={500} step={10} decimals={0} subtext="" onChange={setNSamples} />
@@ -653,7 +654,7 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
        </button>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
        {!done && !running && (
         <div className="text-center py-8">
@@ -716,7 +717,7 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
        )}
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
        {!done ? (
         <div className="border border-white/5 flex items-center justify-center" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

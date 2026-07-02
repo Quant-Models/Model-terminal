@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, MessageSquare, Sigma, Activity, Thermometer, Eye, Type } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -628,17 +629,17 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <div className="mx-auto max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-4">
        <div className="border border-white/5 p-3 space-y-2">
         <div className="font-mono text-xs text-cyan-400 uppercase tracking-wider">Multi-Head Self-Attention</div>
-        <div className="font-mono text-[10px] text-white/60 leading-relaxed space-y-1">
-         <span className="text-white font-bold">{'Attention(Q, K, V) = softmax(QK\u1d40 / \u221ad_k)V'}</span>
-         <div><span className="text-white font-bold">{'MultiHead(Q, K, V) = Concat(head\u2081, ..., head_h)W\u1d4a'}</span></div>
+        <div className="pillar1-classic-typeset space-y-1">
+         <BlockMath math="\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V" />
+         <BlockMath math="\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O" />
         </div>
         <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">d<sub>k</sub>: key vector scaling dimension Â· W<sup>O</sup>: linear out-projection Â· h attention heads</div>
        </div>
        <div className="border border-white/5 p-3 space-y-2">
         <div className="font-mono text-xs text-emerald-400 uppercase tracking-wider">Sentiment Classification Head</div>
-        <div className="font-mono text-[10px] text-white/60 leading-relaxed space-y-1">
-         <span className="text-white font-bold">{'P(y=c | x) = e^(z_c / T) / \u03a3 e^(z_j / T)'}</span>
-         <div><span className="text-emerald-400 font-bold">{'S_net = P(Positive) - P(Negative)'}</span></div>
+        <div className="pillar1-classic-typeset space-y-1">
+         <BlockMath math="P(y=c \mid x) = \frac{e^{z_c / T}}{\sum e^{z_j / T}}" />
+         <BlockMath math="S_{\text{net}} = P(\text{Positive}) - P(\text{Negative})" />
         </div>
         <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">{'z_c: logit for class c \u00b7 T: Temperature \u00b7 c \u2208 {Positive, Negative, Neutral}'}</div>
        </div>
@@ -649,7 +650,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
       {/* PILLAR 2: INPUT PARAMETERS */}
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
        <div className="space-y-1.5">
@@ -688,7 +689,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
 
       {/* PILLAR 3: ENGINE OUTPUT */}
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
        {!analyzed && !analyzing && (
@@ -773,7 +774,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
 
       {/* PILLAR 4: LIVE EXECUTION STREAM */}
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
        {!analyzed ? (

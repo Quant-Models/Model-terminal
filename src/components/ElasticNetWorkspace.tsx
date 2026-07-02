@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, ToggleLeft, Minimize2 } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -523,23 +524,23 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <div className="mx-auto max-w-3xl grid grid-cols-1 md:grid-cols-3 gap-4">
        <div className="border border-white/5 p-3 space-y-2">
         <div className="font-mono text-xs text-cyan-400 uppercase tracking-wider">Dual Penalty Objective</div>
-        <div className="font-mono text-[10px] text-white/60 leading-relaxed">
-         <span className="text-white font-bold">{'min \u03a3(y_i - \u03b2\u2080 - \u03a3\u03b2_j x_ij)\u00b2 + \u03bb(\u03c1\u03a3|\u03b2_j| + \u00bd(1-\u03c1)\u03a3\u03b2_j\u00b2)'}</span>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\min \sum (y_i - \beta_0 - \sum \beta_j x_{ij})^2 + \lambda(\rho \sum |\beta_j| + \frac{1}{2}(1-\rho) \sum \beta_j^2)" />
         </div>
         <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">&lambda; (Alpha): total shrinkage &middot; &rho; (L1 ratio): balance sparsity vs grouping</div>
        </div>
        <div className="border border-white/5 p-3 space-y-2">
         <div className="font-mono text-xs text-emerald-400 uppercase tracking-wider">Elastic Net Update</div>
-        <div className="font-mono text-[10px] text-white/60 leading-relaxed space-y-1">
-         <span className="text-emerald-400 font-bold">{'\u03b2_j = S(\u03c1_j, \u03bb\u03c1) / (1 + \u03bb(1-\u03c1))'}</span>
-         <div className="text-[9px] text-white/40">{'S(z,\u03b3) = sign(z)\u00b7max(|z|-\u03b3,0)'}</div>
+        <div className="pillar1-classic-typeset space-y-1">
+         <BlockMath math="\beta_j = S(\rho_j, \lambda\rho) / (1 + \lambda(1-\rho))" />
+         <div className="text-[9px] text-white/40"><InlineMath math="S(z, \gamma) = \text{sign}(z) \cdot \max(|z| - \gamma, 0)" /></div>
         </div>
         <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">L1 drives exact zeros; L2 pools correlated features</div>
        </div>
        <div className="border border-white/5 p-3 space-y-2">
         <div className="font-mono text-xs text-amber-400 uppercase tracking-wider">Grouping Effect Property</div>
-        <div className="font-mono text-[10px] text-white/60 leading-relaxed">
-         <span className="text-white font-bold">{'Corr(x_j, x_k) \u2192 1 \u21d2 \u03b2_j \u2248 \u03b2_k'}</span>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="\text{Corr}(x_j, x_k) \to 1 \implies \beta_j \approx \beta_k" />
         </div>
         <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">Collinear features receive near-identical coefficients</div>
        </div>
@@ -550,7 +551,7 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
       {/* PILLAR 2: INPUT PARAMETERS */}
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
        <div className="grid grid-cols-2 gap-3">
@@ -594,7 +595,7 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       </div>
 
       {/* PILLAR 3: ENGINE OUTPUT */}
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
        {!done && !running && (
@@ -698,7 +699,7 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       </div>
 
       {/* PILLAR 4: LIVE EXECUTION STREAM */}
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
        {!done ? (

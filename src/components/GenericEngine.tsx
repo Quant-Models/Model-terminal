@@ -683,7 +683,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
    {formula && (
    <div className="bg-[#0a0b0d] p-4 rounded-none border border-white/5 overflow-x-auto">
     <span className="text-xs text-white/40 font-mono text-white/40 uppercase tracking-wider block mb-2">Governing Equation</span>
-    <div className="text-xs font-mono text-white/40 overflow-x-auto">
+    <div className="pillar1-classic-typeset overflow-x-auto">
         <BlockMath math={fmt(formula)} />
     </div>
    </div>

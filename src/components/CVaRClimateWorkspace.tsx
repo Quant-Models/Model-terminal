@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -374,40 +375,20 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Climate Value at Risk</div>
-     <div className="space-y-3">
-      <div className="pb-2 border-b border-white/5">
-       <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Climate-Adjusted Asset Valuation</div>
-       <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-        <span className="text-white">V</span>
-        <span className="text-white/40 align-sub text-[10px]">C</span>
-        <span className="text-white"> = &sum; CF</span>
-        <span className="text-white/40 align-sub text-[10px]">t</span>
-        <span className="text-white"> &middot; (1 &minus; D</span>
-        <span className="text-white/40 align-sub text-[10px]">t</span>
-        <span className="text-white">(S)) / (1 + r + &phi;)</span>
-        <span className="text-white/40 align-sub text-[10px]">t</span>
-       </div>
+      <div className="pillar1-classic-typeset space-y-3">
+       <div className="pb-2 border-b border-white/5">
+        <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Climate-Adjusted Asset Valuation</div>
+        <BlockMath math="V_C = \sum \text{CF}_t \cdot (1 - D_t(S)) / (1 + r + \phi)^t" />
       </div>
       <div className="pb-2 border-b border-white/5">
        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Damage Function Decomposition</div>
-       <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-        <span className="text-white">D</span>
-        <span className="text-white/40 align-sub text-[10px]">t</span>
-        <span className="text-white">(S) = &lambda;</span>
-        <span className="text-white/40 align-sub text-[10px]">phys</span>
-        <span className="text-white"> &middot; H(S,loc) + &lambda;</span>
-        <span className="text-white/40 align-sub text-[10px]">trans</span>
-        <span className="text-white"> &middot; &beta;</span>
-        <span className="text-white/40 align-sub text-[10px]">carbon</span>
-        <span className="text-white"> &middot; &Delta;P</span>
-        <span className="text-white/40 align-sub text-[10px]">CO2</span>
-       </div>
+       <BlockMath math="D_t(S) = \lambda_{\text{phys}} \cdot H(S, \text{loc}) + \lambda_{\text{trans}} \cdot \beta_{\text{carbon}} \cdot \Delta P_{\text{CO}_2}" />
       </div>
      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
       <div className="space-y-3">
        <SliderInput label="Portfolio Value" symbol="V&lt;sub&gt;0&lt;/sub&gt;" value={portfolioValue} min={100} max={10000} step={50} decimals={0} unit="M" onChange={setPortfolioValue} subtext="Current portfolio notional" />
@@ -421,7 +402,7 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
       <div className="border border-white/5 p-3 space-y-1.5">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Portfolio C-VaR Scenarios</div>
@@ -477,7 +458,7 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
        <FanChartCanvas result={result} animFrame={animFrame} />

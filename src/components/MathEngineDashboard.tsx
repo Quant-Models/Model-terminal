@@ -50,7 +50,7 @@ export const MathEngineDashboard: React.FC<MathEngineDashboardProps> = ({ model,
    </div>
    </div>
    <div id="equation-math-block" className="bg-[#0a0b0d] p-4 rounded-none overflow-x-auto">
-    <BlockMath math={formula} />
+    <div className="pillar1-classic-typeset"><BlockMath math={formula} /></div>
    </div>
    <p className="text-[10px] text-gray-500 mt-3 font-mono">Parameter values passed to model engine.</p>
   </div>

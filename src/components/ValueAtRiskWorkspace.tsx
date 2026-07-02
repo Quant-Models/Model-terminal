@@ -141,7 +141,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  }, [mu, sigma, horizon, result.zAlpha]);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
     <div className="flex items-center gap-4">
@@ -169,9 +169,9 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Parametric Risk &amp; Tail-Loss Equations</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="VaR_{\alpha} = -(\mu \Delta t + Z_{\alpha} \sigma \sqrt{\Delta t}) V_0" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="CVaR_{\alpha} = V_0 \left[ -\mu \Delta t + \sigma \sqrt{\Delta t} \frac{\phi(Z_{\alpha})}{1-\alpha} \right]" /></div>
       </div>
@@ -186,7 +186,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
 
      {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        Portfolio Risk Profile
@@ -259,7 +259,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
 
      {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
       {/* A) Governing Parametric & Tail-Loss Equations */}
       <div>
@@ -342,7 +342,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
 
      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) â”€â”€â”€ */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Droplet, Shuffle, GanttChartSquare } from 'lucide-react';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
@@ -367,7 +368,7 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
  }, []);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -404,47 +405,31 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Concentrated Liquidity (Uniswap v3)
       </div>
       <div className="space-y-3">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Virtual Reserves within Bounded Range [P<sub>a</sub>, P<sub>b</sub>]</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">(x + x</span>
-         <span className="text-sm text-white/40 align-sub">v</span>
-         <span className="text-white font-semibold">)(y + y</span>
-         <span className="text-sm text-white/40 align-sub">v</span>
-         <span className="text-white font-semibold">) = L</span>
-         <span className="text-sm text-white/40 align-sub">2</span>
-        </div>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm leading-relaxed font-mono mt-1">
-         <span className="text-white font-semibold">x = L(1/&radic;P &minus; 1/&radic;P</span>
-         <span className="text-sm text-white/40 align-sub">b</span>
-         <span className="text-white font-semibold">) &nbsp;&nbsp;|&nbsp;&nbsp; y = L(&radic;P &minus; &radic;P</span>
-         <span className="text-sm text-white/40 align-sub">a</span>
-         <span className="text-white font-semibold">)</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="L = \\frac{\\Delta y}{\\sqrt{p_u} - \\sqrt{p_l}}" />
+          <div className="mt-1" />
+          <BlockMath math="V_0 = \\frac{L}{\\sqrt{p_0}}" />
+          <div className="mt-1" />
+          <BlockMath math="V_1 = \\frac{L}{\\sqrt{p_1}}" />
+         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Tick Discretization &amp; Capital Efficiency</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">P(t) = 1.0001</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> &nbsp;&nbsp;|&nbsp;&nbsp; CE = 1 / [1 &minus; (P</span>
-         <span className="text-sm text-white/40 align-sub">a</span>
-         <span className="text-white font-semibold">/P</span>
-         <span className="text-sm text-white/40 align-sub">b</span>
-         <span className="text-white font-semibold">)</span>
-         <span className="text-sm text-white/40 align-sub">1/4</span>
-         <span className="text-white font-semibold">]</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="L = \\frac{\\Delta y}{\\sqrt{p_u} - \\sqrt{p_l}}" />
+         </div>
        </div>
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Settings2 size={14} className="text-[#8b5cf6]" />
        Position Configuration
@@ -499,7 +484,7 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Droplet size={14} className="text-[#8b5cf6]" />
        Capital Efficiency &amp; Composition
@@ -557,7 +542,7 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

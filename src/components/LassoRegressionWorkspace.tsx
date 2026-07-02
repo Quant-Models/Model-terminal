@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, ToggleLeft, Minimize2 } from 'lucide-react';
+import { BlockMath } from 'react-katex';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -557,8 +558,8 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
       <div className="space-y-2 p-3 border border-white/5">
        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">L1 Penalty Objective</div>
-       <div className="text-xs text-white/60 font-mono text-center">
-        <span className="text-white font-bold">{'min \u03a3(y_i - \u03b2\u2080 - \u03a3\u03b2_j x_ij)\u00b2 + \u03bb\u03a3|\u03b2_j|'}</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="\min \sum (y_i - \beta_0 - \sum \beta_j x_{ij})^2 + \lambda \sum |\beta_j|" />
        </div>
        <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
         &lambda; (Alpha): regularization penalty &middot; L1 forces |&beta;<sub>j</sub>| &rarr; 0 (exact sparsity)
@@ -566,8 +567,8 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       </div>
       <div className="space-y-2 p-3 border border-white/5">
        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Soft-Thresholding Operator</div>
-       <div className="text-xs text-white/60 font-mono text-center">
-        <span className="text-white font-bold">{'S(z, \u03b3) = sign(z) \u00b7 max(|z| - \u03b3, 0)'}</span>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="S(z, \gamma) = \text{sign}(z) \cdot \max(|z| - \gamma, 0)" />
        </div>
        <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
         Coordinate descent &middot; L1-ball diamond corners
@@ -580,7 +581,7 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2 - LEFT: PARAMETER CONTROLS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -640,7 +641,7 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      </div>
 
      {/* PILLAR 3 - CENTER: ENGINE OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       {!done && !running && (
@@ -735,7 +736,7 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      </div>
 
      {/* PILLAR 4 - RIGHT: LIVE EXECUTION STREAM */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       {!done ? (

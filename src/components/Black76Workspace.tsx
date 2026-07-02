@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sinFn } = Math;
 
@@ -459,43 +460,21 @@ export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations &mdash; Black-76 Interest Rate Option Framework</div>
-     <div className="space-y-2">
-      <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-       <span className="text-white">dF</span><span className="text-white/40 align-sub text-[10px]">t</span>
-       <span className="text-white"> = &sigma; F</span><span className="text-white/40 align-sub text-[10px]">t</span>
-       <span className="text-white"> dW</span><span className="text-white/40 align-sub text-[10px]">t</span>
-      </div>
-      <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-       <span className="text-white">Caplet = P(0,t</span><span className="text-white/40 align-sub text-[10px]">k+1</span>
-       <span className="text-white">) &tau; [F</span><span className="text-white/40 align-sub text-[10px]">0</span>
-       <span className="text-white"> N(d</span><span className="text-white/40 align-sub text-[10px]">1</span>
-       <span className="text-white">) &minus; K N(d</span><span className="text-white/40 align-sub text-[10px]">2</span>
-       <span className="text-white">)] &nbsp;|&nbsp; Floorlet = P(0,t</span><span className="text-white/40 align-sub text-[10px]">k+1</span>
-       <span className="text-white">) &tau; [K N(&minus;d</span><span className="text-white/40 align-sub text-[10px]">2</span>
-       <span className="text-white">) &minus; F</span><span className="text-white/40 align-sub text-[10px]">0</span>
-       <span className="text-white"> N(&minus;d</span><span className="text-white/40 align-sub text-[10px]">1</span>
-       <span className="text-white">)]</span>
-      </div>
-      <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-       <span className="text-white">Payer = A</span><span className="text-white/40 align-sub text-[10px]">0,n</span>
-       <span className="text-white"> [S</span><span className="text-white/40 align-sub text-[10px]">0</span>
-       <span className="text-white"> N(d</span><span className="text-white/40 align-sub text-[10px]">1</span>
-       <span className="text-white">) &minus; K N(d</span><span className="text-white/40 align-sub text-[10px]">2</span>
-       <span className="text-white">)] &nbsp;|&nbsp; d</span><span className="text-white/40 align-sub text-[10px]">1</span>
-       <span className="text-white"> = [ln(F</span><span className="text-white/40 align-sub text-[10px]">0</span>
-       <span className="text-white">/K) + &frac12;&sigma;&sup2;t] / (&sigma;&radic;t)</span>
+     {/* PILLAR 1: GOVERNING EQUATION */}
+     <div className="border border-white/5 p-4 text-center">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations &mdash; Black-76 Interest Rate Option Framework</div>
+      <div className="pillar1-classic-typeset space-y-2">
+       <BlockMath math="dF_t = \sigma F_t dW_t" />
+       <BlockMath math="\text{Caplet} = P(0,t_{k+1}) \tau [F_0 N(d_1) - K N(d_2)] \quad | \quad \text{Floorlet} = P(0,t_{k+1}) \tau [K N(-d_2) - F_0 N(-d_1)]" />
+       <BlockMath math="\text{Payer} = A_{0,n} [S_0 N(d_1) - K N(d_2)] \quad | \quad d_1 = \frac{\ln(F_0/K) + \frac{1}{2}\sigma^2 t}{\sigma\sqrt{t}}" />
       </div>
      </div>
-    </div>
 
     {/* THREE-PANEL GRID */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2: INPUTS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="grid grid-cols-2 gap-1.5">
@@ -531,7 +510,7 @@ export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
 
      {/* PILLAR 3: OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="border border-white/5 p-3 space-y-1.5">
@@ -597,7 +576,7 @@ export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
 
      {/* PILLAR 4: CHART */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5">

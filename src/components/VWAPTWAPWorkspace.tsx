@@ -215,7 +215,7 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
  }, [engineResult.trajectory, refLineData]);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4">
      {onBack && (
@@ -251,9 +251,9 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* PILLAR 1: GOVERNING EQUATIONS */}
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Benchmark Formulations â€” Pricing &amp; Slicing Logic</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
        {algoMode === 'vwap' ? (
          <div className="pillar1-classic-typeset"><BlockMath math="\text{VWAP} = \frac{\sum_{i=1}^{n} P_i V_i}{\sum_{i=1}^{n} V_i}, \quad v_t = X \cdot \frac{V_t}{V_{\text{total}}}" /></div>
         ) : (
@@ -278,7 +278,7 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
      </div>
 
      {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <GitFork size={14} className="text-cyan-400" />
        BENCHMARK SLICER CONFIGURATION
@@ -356,7 +356,7 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
      </div>
 
      {/* PILLAR 4: VISUALIZATION (RIGHT) */}
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

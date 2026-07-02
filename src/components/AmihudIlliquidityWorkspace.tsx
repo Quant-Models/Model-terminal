@@ -141,7 +141,7 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
  const isSuperior = executionRating === 'SUPERIOR';
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4">
      {onBack && (
@@ -174,9 +174,9 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Amihud Illiquidity — Absolute Price Response per Dollar Volume Unit</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\bar{I} = \frac{1}{N} \sum_{i=1}^{N} \frac{|R_i|}{DV_i}, \quad R_i = \frac{P_i - P_{i-1}}{P_{i-1}}, \quad DV_i = q_i \cdot P_i" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="\text{Depth Proxy} = \frac{1}{\bar{I}}, \quad \sigma_{\text{shock}} = \frac{|P_{\text{mid}} - P_{\text{pre}}|}{P_{\text{pre}}}" /></div>
       </div>
@@ -204,7 +204,7 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
         <DollarSign size={14} className="text-cyan-400" />
         AMIHUD PARAMETER CONTROLS
@@ -248,7 +248,7 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
      </div>
 
      {/* PILLAR 3: POST-EXECUTION PERFORMANCE METRICS */}
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="border border-white/5 p-4 w-full min-w-0 max-w-full box-border" style={{ backgroundColor: '#0a0b0d' }}>
         <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
          <span className="w-2 h-2 bg-cyan-400" />
@@ -404,7 +404,7 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
       </div>
      </div>
 
-      <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5">
+      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 p-5">
        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
         <div>
          <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

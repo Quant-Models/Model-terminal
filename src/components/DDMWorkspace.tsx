@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceDot, ReferenceLine } from 'recharts';
+import { BlockMath } from 'react-katex';
 
 const SliderInput: React.FC<{
  symbol: string; value: number; min: number; max: number; step: number;
@@ -146,10 +147,9 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     {/* PILLAR 1: GOVERNING EQUATION */}
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Stable Perpetual-Growth Discounting</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white">P</span><span className="text-white/40 align-sub text-[10px]">0</span>
-      <span className="text-white"> = D</span><span className="text-white/40 align-sub text-[10px]">0</span><span className="text-white">Ã—(1+g) Ã· (râˆ’g) = D</span><span className="text-white/40 align-sub text-[10px]">1</span><span className="text-white"> Ã· (râˆ’g)</span>
-     </div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="V_0 = \frac{D_1}{r - g} = \sum_{t=1}^{\infty} \frac{D_t}{(1+r)^t}" />
+      </div>
      <div className="font-mono text-[10px] text-white/40 mt-2">Constraint: r &gt; g for finite convergence</div>
     </div>
 
@@ -157,7 +157,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2: INPUT PARAMETERS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <SliderInput symbol="Dâ‚€" value={d0} min={0} max={50} step={0.05} decimals={2}
@@ -201,7 +201,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* PILLAR 3: DETAILED OUTPUT MATRIX */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // DDM_ANALYTICS</div>
 
       {hazardActive ? (
@@ -335,7 +335,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* PILLAR 4: LIVE OUTPUT ANIMATION & YIELD LEDGER + ASYMPTOTIC BOUNDARY */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       {/* Asymptotic Valuation Curve with boundary line */}

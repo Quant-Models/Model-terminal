@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, Waves, DollarSign } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -668,7 +669,7 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const architectures = ['LSTM-Actor-Critic', 'TCN', 'Attention-Gated MLP'];
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4">
      {onBack && (
@@ -694,29 +695,29 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Deep Hedging RL â€” Sequential Decision Framework Under Market Friction</div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Wealth Dynamics</h3>
-        <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>W{'_{T}'} = W{'_{0}'} + &Sigma; &alpha;{'_{t}'} &Delta;S{'_{t+1}'}</div>
-         <div className="text-[10px] text-white/40 mt-1">- &Sigma; c(&Delta;&alpha;{'_{t}'}, S{'_{t}'})</div>
-         <div className="text-[10px] text-white/40">c(&Delta;&alpha;) = &kappa;S|&Delta;&alpha;| + &gamma;S(&Delta;&alpha;)^2</div>
+        <div className="pillar1-classic-typeset space-y-2">
+         <BlockMath math="W_T = W_0 + \sum \alpha_t \Delta S_{t+1}" />
+         <BlockMath math="- \sum c(\Delta \alpha_t, S_t)" />
+         <BlockMath math="c(\Delta \alpha) = \kappa S |\Delta \alpha| + \gamma S (\Delta \alpha)^2" />
         </div>
        </div>
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">Risk Objective</h3>
-        <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>min CVaR_&beta;(Z - W{'_{T}'})</div>
+        <div className="pillar1-classic-typeset space-y-2">
+         <BlockMath math="\min \text{CVaR}_\beta(Z - W_T)" />
          <div className="text-[10px] text-white/40 mt-1">Expected shortfall of hedging error tail</div>
-         <div className="text-[10px] text-white/40">+ &lambda; &middot; friction penalty</div>
+         <div className="text-[10px] text-white/40"><InlineMath math="+ \lambda \cdot \text{friction penalty}" /></div>
         </div>
        </div>
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Policy Network</h3>
-        <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>&pi;_&theta;(S{'_{t}'}, &alpha;{'_{t-1}'}, &tau;{'_{t}'}) = &alpha;{'_{t}'}</div>
+        <div className="pillar1-classic-typeset space-y-2">
+         <BlockMath math="\pi_\theta(S_t, \alpha_{t-1}, \tau_t) = \alpha_t" />
          <div className="text-[10px] text-white/40 mt-1">State-conditional target allocation</div>
          <div className="text-[10px] text-white/40">Evolutionary policy optimization</div>
         </div>
@@ -724,7 +725,7 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Filter size={14} className="text-emerald-400" />
        Market Environment &amp; RL Hyperparameters
@@ -786,7 +787,7 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       {!done && !running && (
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
         <p className="text-sm text-white/40 font-mono">Configure market parameters and execute to run Deep Hedging RL.</p>
@@ -885,7 +886,7 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       )}
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

@@ -276,7 +276,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     {/* PILLAR 1: SUBTITLE */}
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">LIMIT ORDER BOOK — DISCRETE STATE MACHINE &amp; PRICE-TIME PRIORITY PROTOCOLS</div>
-     <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+     <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
        <div className="pillar1-classic-typeset"><BlockMath math="\mathcal{L}_t = \left( \{A_i(p, q, t_{id})\}_{i=1}^{M}, \{B_j(p, q, t_{id})\}_{j=1}^{N} \right)" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="\text{OBI}_t = \frac{Q_{\text{bid}} - Q_{\text{ask}}}{Q_{\text{bid}} + Q_{\text{ask}}}, \quad S_t = p(A_1) - p(B_1)" /></div>
      </div>
@@ -286,7 +286,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      {/* PILLAR 2 - LEFT: PARAMETER CONTROLS */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <SliderInput symbol="S₀" label="Seed Mid Price" value={seedMid} min={50} max={500} step={1} decimals={2} unit="$"
@@ -322,7 +322,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* PILLAR 3 - CENTER: ENGINE OUTPUT */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -389,7 +389,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
 
      {/* PILLAR 4 - RIGHT: LIVE EXECUTION STREAM */}
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>

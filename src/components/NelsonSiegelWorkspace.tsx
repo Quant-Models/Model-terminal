@@ -1,4 +1,5 @@
 ﻿import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, DollarSign } from 'lucide-react';
 
 // ============================================================
@@ -557,7 +558,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  }, [computeResult]);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4">
      {onBack && (
@@ -585,9 +586,12 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Nelson-Siegel Yield Curve Parameterization</div>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Nelson-Siegel Yield Curve Parameterization</div>
+       <div className="pillar1-classic-typeset mb-4">
+        <BlockMath math="y(\\tau) = \\beta_0 + \\beta_1 \\cdot \\frac{1 - e^{-\\lambda\\tau}}{\\lambda\\tau} + \\beta_2 \\cdot \\left(\\frac{1 - e^{-\\lambda\\tau}}{\\lambda\\tau} - e^{-\\lambda\\tau}\\right)" />
+       </div>
+       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
        <div className="space-y-2 p-3 rounded-none bg-[#0a0b0d]/30 border border-white/5/50 text-center">
         <h3 className="text-sm font-bold text-blue-400">Level (Î²â‚€)</h3>
         <div className="text-[10px] text-white/40 font-mono">Ï„ â†’ âˆž â‡’ y â†’ Î²â‚€</div>
@@ -611,7 +615,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Filter size={14} className="text-emerald-400" />
        Calibration Controls
@@ -666,7 +670,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       {!result ? (
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
         <p className="text-sm text-white/40 font-mono">Configure parameters and run calibration.</p>
@@ -743,7 +747,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       )}
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

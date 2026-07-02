@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Eye, Zap, DollarSign, BarChart3, Play, Settings2, AlertTriangle } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow } = Math;
 
@@ -608,7 +609,7 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  }, []);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -645,61 +646,28 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Merton Structural Credit Model
       </div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-2">Firm Value Dynamics (Risk-Neutral GBM)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">dV</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> = r V</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> dt + </span>
-         <span className="text-[#f43f5e] font-bold">&sigma;</span>
-         <span className="text-sm text-white/40 align-sub">V</span>
-         <span className="text-white font-semibold"> V</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
-         <span className="text-white font-semibold"> dW</span>
-         <span className="text-sm text-white/40 align-sub">t</span>
+       <div className="space-y-3">
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-2">Firm Value Dynamics (Risk-Neutral GBM)</p>
+         <div className="pillar1-classic-typeset"><BlockMath math="dV_t = r V_t dt + \\sigma_V V_t dW_t" /></div>
+        </div>
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-[#fbbf24] font-mono uppercase tracking-wider mb-2">Equity as a Call Option on Assets</p>
+         <div className="pillar1-classic-typeset"><BlockMath math="E = V_0 N(d_1) - D e^{-rT} N(d_2)" /></div>
+        </div>
+        <div>
+         <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Distance to Default &amp; Credit Spread</p>
+         <div className="pillar1-classic-typeset"><BlockMath math="d_1 = \\frac{\\ln(V_0/D) + (r + \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="d_2 = d_1 - \\sigma_V\\sqrt{T}" /></div>
         </div>
        </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-[#fbbf24] font-mono uppercase tracking-wider mb-2">Equity as a Call Option on Assets</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">E</span>
-         <span className="text-sm text-white/40 align-sub">0</span>
-         <span className="text-white font-semibold"> = V</span>
-         <span className="text-sm text-white/40 align-sub">0</span>
-         <span className="text-white font-semibold"> N(d</span>
-         <span className="text-sm text-white/40 align-sub">1</span>
-         <span className="text-white font-semibold">) &minus; D e</span>
-         <span className="text-sm text-white/40 align-sub">&minus;rT</span>
-         <span className="text-white font-semibold"> N(d</span>
-         <span className="text-sm text-white/40 align-sub">2</span>
-         <span className="text-white font-semibold">)</span>
-        </div>
-       </div>
-       <div>
-        <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Distance to Default &amp; Credit Spread</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">DD = [ln(V</span>
-         <span className="text-sm text-white/40 align-sub">0</span>
-         <span className="text-white font-semibold">/D) + (&mu; &minus; &sigma;</span>
-         <span className="text-sm text-white/40 align-sub">V</span>
-         <span className="text-white font-semibold">&sup2;/2)T] / (&sigma;</span>
-         <span className="text-sm text-white/40 align-sub">V</span>
-         <span className="text-white font-semibold">&radic;T) &nbsp;&nbsp;|&nbsp;&nbsp; s = &minus;1/T ln(B</span>
-         <span className="text-sm text-white/40 align-sub">0</span>
-         <span className="text-white font-semibold">/D) &minus; r</span>
-        </div>
-       </div>
-      </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Settings2 size={14} className="text-[#10b981]" />
        Market Inputs &amp; Structural Parameters
@@ -732,7 +700,7 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="grid grid-cols-2 gap-3">
        <MetricBlock label="Implied Asset Value V&#x2080;" value={result.V0.toFixed(1)} color="#10b981"
         sub={'Total firm asset value $M'} />
@@ -786,7 +754,7 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

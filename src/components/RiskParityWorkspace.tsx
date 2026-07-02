@@ -148,7 +148,7 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
 
      <div className="border border-white/5 p-4 text-center">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Equal Risk Contribution â€” Governing Optimization</div>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\min_x \frac{1}{2} x^T \Sigma x - \sum_{i=1}^n \ln(x_i)" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="TRC_i = w_i \frac{(\Sigma w)_i}{\sigma(w)}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="w_i = \frac{x_i}{\sum x_j}" /></div>
@@ -162,7 +162,7 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
        <SliderInput label="Number of Core Assets" symbol="n" value={nAssets} min={3} max={8} step={1} decimals={0} subtext="Sizes the investable pool and risk budgeting grid." onChange={setNAssets} />
        <SliderInput label="High-Beta Volatility Shock" symbol="Ïƒâ‚" value={shock} min={0.10} max={0.60} step={0.005} decimals={3} subtext="Simulates sudden risk expansion in Asset 1." onChange={setShock} />
@@ -175,7 +175,7 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
        <div className="divide-y divide-white/5">
         <div className="flex justify-between items-center py-2">
@@ -202,7 +202,7 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        </div>
       </div>
 
-      <div className="lg:col-span-4 border border-white/5 p-3 space-y-3">
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
        <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
         <ResponsiveContainer width="100%" height="100%">

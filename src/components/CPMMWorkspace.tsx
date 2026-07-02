@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Droplet, Shuffle } from 'lucide-react';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin } = Math;
@@ -397,7 +398,7 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
  }, []);
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -434,43 +435,37 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Constant Product AMM Invariant
       </div>
       <div className="space-y-3">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Constant Product Invariant &amp; Swap Execution</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed font-mono">
-         <span className="text-white font-semibold">x &middot; y = k &nbsp;&nbsp;|&nbsp;&nbsp; (x + &gamma;&Delta;x)(y &minus; &Delta;y) = k</span>
-        </div>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm leading-relaxed font-mono mt-1">
-         <span className="text-white font-semibold">&Delta;y = y &middot; &gamma;&Delta;x / (x + &gamma;&Delta;x) &nbsp;&nbsp;|&nbsp;&nbsp; P</span>
-         <span className="text-sm text-white/40 align-sub">X</span>
-         <span className="text-white font-semibold"> = y / x</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="x \\cdot y = k" />
+          <div className="mt-1" />
+          <BlockMath math="\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}" />
+          <div className="mt-1" />
+          <BlockMath math="\\text{price} = \\frac{y}{x}" />
+         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-[#f43f5e] font-mono uppercase tracking-wider mb-2">Price Impact &amp; Effective Execution</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">P</span>
-         <span className="text-sm text-white/40 align-sub">eff</span>
-         <span className="text-white font-semibold"> = &Delta;y / &Delta;x = &gamma;y / (x + &gamma;&Delta;x) &nbsp;&nbsp;|&nbsp;&nbsp; I = 1 &minus; x&gamma; / (x + &gamma;&Delta;x)</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}" />
+         </div>
        </div>
        <div>
         <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Impermanent Loss</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">IL(r) = 2&radic;r / (1 + r) &minus; 1 &nbsp;&nbsp;|&nbsp;&nbsp; r = P</span>
-         <span className="text-sm text-white/40 align-sub">new</span>
-         <span className="text-white font-semibold"> / P</span>
-         <span className="text-sm text-white/40 align-sub">old</span>
-        </div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}" />
+         </div>
        </div>
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <Settings2 size={14} className="text-cyan-400" />
        Pool Configuration &amp; Trade Parameters
@@ -526,7 +521,7 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <DollarSign size={14} className="text-[#10b981]" />
        Execution Optimization &amp; Price Impact
@@ -589,7 +584,7 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

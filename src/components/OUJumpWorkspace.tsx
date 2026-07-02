@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -467,35 +468,21 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
 
     <div className="border border-white/5 p-4 text-center">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Ornstein-Uhlenbeck Mean Reversion with Jumps</div>
-     <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full">Stochastic Differential Equation</span>
-      <span className="text-white">dX</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> = Î¸(Î¼ âˆ’ X</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white">)dt + Ïƒ dW</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> + J</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> dN</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <br />
-      <span className="text-white/40 font-mono text-[10px] uppercase tracking-widest mb-2 w-full mt-2">Jump Size Distribution &amp; Half-Life</span>
-      <span className="text-white">J</span>
-      <span className="text-white/40 align-sub text-[10px]">t</span>
-      <span className="text-white"> ~ N(Î¼</span>
-      <span className="text-white/40 align-sub text-[10px]">J</span>
-      <span className="text-white">, Ïƒ</span>
-      <span className="text-white/40 align-sub text-[10px]">J</span>
-      <span className="text-white">Â²) &nbsp;&nbsp;|&nbsp;&nbsp; Ï„</span>
-      <span className="text-white/40 align-sub text-[10px]">1/2</span>
-      <span className="text-white"> = ln(2)/Î¸</span>
-     </div>
+      <div className="space-y-3">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Stochastic Differential Equation</div>
+       <div className="pillar1-classic-typeset"><BlockMath math="dS_t = \\theta(\\mu - S_t)dt + \\sigma dW_t + J_t dN_t" /></div>
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Jump Size Distribution &amp; Half-Life</div>
+       <div className="flex items-center justify-center gap-x-3 flex-wrap">
+        <div className="pillar1-classic-typeset"><BlockMath math="J_t \\sim N(\\mu_J, \\sigma_J^2)" /></div>
+        <span className="text-white/40">|</span>
+        <span className="text-white"><InlineMath math="\\tau_{1/2} = \\ln(2)/\\theta" /></span>
+       </div>
+      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
@@ -520,7 +507,7 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-4">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -564,7 +551,7 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
      </div>
 
-     <div className="lg:col-span-4 border border-white/5 p-4 space-y-3">
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5">

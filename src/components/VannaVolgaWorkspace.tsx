@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useRef } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -231,7 +232,7 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const correctionSpread = cVV - cBS;
 
  return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="flex items-center gap-4 flex-wrap">
      {onBack && (
@@ -262,98 +263,26 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-       Governing Equations - Vanna-Volga Second-Order Greek Correction System
-      </div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Linear Weight Allocation System (3x3 Matrix Inversion)</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">[ Vega</span>
-         <span className="text-sm text-white/40 align-sub">ATM</span>
-         <span className="text-white font-semibold"> Vega</span>
-         <span className="text-sm text-white/40 align-sub">25P</span>
-         <span className="text-white font-semibold"> Vega</span>
-         <span className="text-sm text-white/40 align-sub">25C</span>
-         <span className="text-white font-semibold"> ] [ w</span>
-         <span className="text-sm text-white/40 align-sub">ATM</span>
-         <span className="text-white font-semibold"> ]  [ Vega</span>
-         <span className="text-sm text-white/40 align-sub">X</span>
-         <span className="text-white font-semibold"> ]</span>
+      <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
+        Governing Equations - Vanna-Volga Second-Order Greek Correction System
+       </div>
+       <div className="pillar1-classic-typeset space-y-2">
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Linear Weight Allocation System (3x3 Matrix Inversion)</p>
+         <BlockMath math="\begin{bmatrix} Vega_{ATM} & Vega_{25P} & Vega_{25C} \\ Vanna_{ATM} & Vanna_{25P} & Vanna_{25C} \\ Volga_{ATM} & Volga_{25P} & Volga_{25C} \end{bmatrix} \begin{bmatrix} w_{ATM} \\ w_{25P} \\ w_{25C} \end{bmatrix} = \begin{bmatrix} Vega_X \\ Vanna_X \\ Volga_X \end{bmatrix}" />
         </div>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">[ Vanna</span>
-         <span className="text-sm text-white/40 align-sub">ATM</span>
-         <span className="text-white font-semibold"> Vanna</span>
-         <span className="text-sm text-white/40 align-sub">25P</span>
-         <span className="text-white font-semibold"> Vanna</span>
-         <span className="text-sm text-white/40 align-sub">25C</span>
-         <span className="text-white font-semibold"> ] [ w</span>
-         <span className="text-sm text-white/40 align-sub">25P</span>
-         <span className="text-white font-semibold"> ] = [ Vanna</span>
-         <span className="text-sm text-white/40 align-sub">X</span>
-         <span className="text-white font-semibold"> ]</span>
-        </div>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">[ Volga</span>
-         <span className="text-sm text-white/40 align-sub">ATM</span>
-         <span className="text-white font-semibold"> Volga</span>
-         <span className="text-sm text-white/40 align-sub">25P</span>
-         <span className="text-white font-semibold"> Volga</span>
-         <span className="text-sm text-white/40 align-sub">25C</span>
-         <span className="text-white font-semibold"> ] [ w</span>
-         <span className="text-sm text-white/40 align-sub">25C</span>
-         <span className="text-white font-semibold"> ]  [ Volga</span>
-         <span className="text-sm text-white/40 align-sub">X</span>
-         <span className="text-white font-semibold"> ]</span>
+        <div>
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Final Premium Overlay Correction</p>
+         <BlockMath math="C_{VV}(X) = C_{BS}(X) + w_{ATM}(O_{ATM}^{mkt} - O_{ATM}^{BS}) + w_{25P}(O_{25P}^{mkt} - O_{25P}^{BS}) + w_{25C}(O_{25C}^{mkt} - O_{25C}^{BS})" />
         </div>
        </div>
-       <div>
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Final Premium Overlay Correction</p>
-        <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-         <span className="text-white font-semibold">C</span>
-         <span className="text-xs text-white/40 align-sub">VV</span>
-         <span className="text-white font-semibold">(X) = C</span>
-         <span className="text-xs text-white/40 align-sub">BS</span>
-         <span className="text-white font-semibold">(X) + w</span>
-         <span className="text-sm text-white/40 align-sub">ATM</span>
-         <span className="text-white font-semibold">(O</span>
-         <span className="text-xs text-white/40 align-sub">ATM</span>
-         <span className="text-xs text-white/40 align-sub" style={{ verticalAlign: 'super' }}>mkt</span>
-         <span className="text-white font-semibold"> - O</span>
-         <span className="text-xs text-white/40 align-sub">ATM</span>
-         <span className="text-xs text-white/40 align-sub" style={{ verticalAlign: 'super' }}>BS</span>
-         <span className="text-white font-semibold">) + w</span>
-         <span className="text-sm text-white/40 align-sub">25P</span>
-         <span className="text-white font-semibold">(O</span>
-         <span className="text-xs text-white/40 align-sub">25P</span>
-         <span className="text-xs text-white/40 align-sub" style={{ verticalAlign: 'super' }}>mkt</span>
-         <span className="text-white font-semibold"> - O</span>
-         <span className="text-xs text-white/40 align-sub">25P</span>
-         <span className="text-xs text-white/40 align-sub" style={{ verticalAlign: 'super' }}>BS</span>
-         <span className="text-white font-semibold">) + w</span>
-         <span className="text-sm text-white/40 align-sub">25C</span>
-         <span className="text-white font-semibold">(O</span>
-         <span className="text-xs text-white/40 align-sub">25C</span>
-         <span className="text-xs text-white/40 align-sub" style={{ verticalAlign: 'super' }}>mkt</span>
-         <span className="text-white font-semibold"> - O</span>
-         <span className="text-xs text-white/40 align-sub">25C</span>
-         <span className="text-xs text-white/40 align-sub" style={{ verticalAlign: 'super' }}>BS</span>
-         <span className="text-white font-semibold">)</span>
-        </div>
+       <div className="pillar1-classic-typeset">
+        <InlineMath math="\text{Vega} = dC/d\sigma, \quad \text{Vanna} = d^2C/(dS d\sigma), \quad \text{Volga} = d^2C/d\sigma^2, \quad RR = \sigma_{25C} - \sigma_{25P}, \quad BF = (\sigma_{25C}+\sigma_{25P})/2 - \sigma_{ATM}" />
        </div>
       </div>
-      <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Vega = dC/dsigma</span>
-       <span>Vanna = d2C/(dS dsigma)</span>
-       <span>Volga = d2C/dsigma2</span>
-       <span>RR = sigma_25C - sigma_25P</span>
-       <span>BF = (sigma_25C + sigma_25P)/2 - sigma_ATM</span>
-      </div>
-     </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
        Market & Surface Quotes
@@ -380,7 +309,7 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       </div>
      </div>
 
-     <div className="lg:col-span-4 space-y-5">
+     <div className="lg:col-span-4 fluid-card space-y-5">
       <MetricBlock label="VANNA-VOLGA CORRECTED PREMIUM (C_VV)" value={'$' + cVV.toFixed(2)} color="#10b981"
        sub={'BS Base: $' + cBS.toFixed(2) + ' | Spread: ' + (correctionSpread >= 0 ? '+' : '') + correctionSpread.toFixed(4)} />
 
@@ -421,7 +350,7 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       </div>
      </div>
 
-     <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 rounded-none p-5">
+     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
         <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

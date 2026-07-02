@@ -428,16 +428,22 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Gibson-Schwartz Two-Factor Commodity Model</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Gibson-Schwartz Two-Factor Model</div>
-      <div className="space-y-3">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Coupled Stochastic Differential Equations (Risk-Neutral)</div>
-       <div className="pillar1-classic-typeset"><BlockMath math="dS_t = \\kappa(\\alpha - \\delta_t - S_t)dt + \\sigma_S dW_t^1" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math="d\\delta_t = \\kappa_\\delta(\\alpha_\\delta - \\delta_t)dt + \\sigma_\\delta dW_t^2" /></div>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Gibson-Schwartz Two-Factor Model</div>
+        <div className="space-y-3">
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Coupled Stochastic Differential Equations (Risk-Neutral)</div>
+         <div className="pillar1-classic-typeset"><BlockMath math="dS_t = \\kappa(\\alpha - \\delta_t - S_t)dt + \\sigma_S dW_t^1" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="d\\delta_t = \\kappa_\\delta(\\alpha_\\delta - \\delta_t)dt + \\sigma_\\delta dW_t^2" /></div>
+        </div>
+       </div>
       </div>
-    </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>

@@ -701,8 +701,8 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
 
     {/* HEADER */}
-    <div className="flex items-center gap-4">
-     {onBack && (
+    <div className="border border-white/5 p-4 flex items-center gap-4">
+      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-colors"
        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
@@ -722,30 +722,35 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      </div>
     </div>
 
-    {/* PILLAR 1: SUBTITLE */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS — TOKEN VALENCE AGGREGATION &amp; HYPERBOLIC NORMALIZATION</div>
-     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-      <div className="space-y-2 p-3 border border-white/5">
-       <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Contextual Valence Shifting</div>
-       <div className="pillar1-classic-typeset">
-        <BlockMath math="s'_w = n \cdot (s_w + \text{sign}(s_w) \cdot k)" />
-       </div>
-       <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
-        n = &minus;0.5 if negation in &le;3-word window &middot; k = booster sum &middot; s_w &isin; [&minus;4.0, +4.0]
-       </div>
-      </div>
-      <div className="space-y-2 p-3 border border-white/5">
-       <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Compound Score Normalization</div>
-       <div className="pillar1-classic-typeset">
-        <BlockMath math="S = \frac{\sum s'_w}{\sqrt{(\sum s'_w)^2 + \alpha}}" />
-       </div>
-       <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
-        &alpha; = 15.0 smoothing constraint &middot; S &isin; [&minus;1.0, +1.0] &middot; ultra-low latency (&lt;15ms)
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS — TOKEN VALENCE AGGREGATION &amp; HYPERBOLIC NORMALIZATION</div>
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+        <div className="space-y-2 p-3 border border-white/5">
+         <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Contextual Valence Shifting</div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="s'_w = n \cdot (s_w + \text{sign}(s_w) \cdot k)" />
+         </div>
+         <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
+          n = &minus;0.5 if negation in &le;3-word window &middot; k = booster sum &middot; s_w &isin; [&minus;4.0, +4.0]
+         </div>
+        </div>
+        <div className="space-y-2 p-3 border border-white/5">
+         <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Compound Score Normalization</div>
+         <div className="pillar1-classic-typeset">
+          <BlockMath math="S = \frac{\sum s'_w}{\sqrt{(\sum s'_w)^2 + \alpha}}" />
+         </div>
+         <div className="text-[10px] text-white/40 font-mono text-center border-t border-white/5 pt-2">
+          &alpha; = 15.0 smoothing constraint &middot; S &isin; [&minus;1.0, +1.0] &middot; ultra-low latency (&lt;15ms)
+         </div>
+        </div>
        </div>
       </div>
      </div>
-    </div>
 
     {/* GRID: 3 PILLARS */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

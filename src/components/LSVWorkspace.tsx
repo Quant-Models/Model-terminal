@@ -205,32 +205,38 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Local Stochastic Volatility (LSV)</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">
-      Governing Equations &mdash; LSV Hybrid SDE System and Gyongy's Leverage Calibration
-     </div>
-     <div className="space-y-2">
-      <div className="pb-2 border-b border-white/5">
-       <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Joint Asset-Variance SDE Dynamics</p>
-        <div className="pillar1-classic-typeset">
-         <BlockMath math="dS_t = \\mu S_t dt + \\sqrt{v_t} S_t dW_t^s" />
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">
+          Governing Equations — LSV Hybrid SDE System and Gyongy's Leverage Calibration
+        </div>
+        <div className="space-y-2">
+          <div className="pb-2 border-b border-white/5">
+            <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Joint Asset-Variance SDE Dynamics</p>
+            <div className="pillar1-classic-typeset">
+              <BlockMath math="dS_t = \mu S_t dt + \sqrt{v_t} S_t dW_t^s" />
+            </div>
+          </div>
+          <div className="pb-2 border-b border-white/5">
+            <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Stochastic Variance (CIR) Process</p>
+            <div className="pillar1-classic-typeset">
+              <BlockMath math="dv_t = \kappa(\theta - v_t)dt + \xi\sqrt{v_t} dW_t^v" />
+              <div className="mt-1" />
+              <BlockMath math="dW_t^s dW_t^v = \rho dt" />
+            </div>
+          </div>
+          <div>
+            <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Gyongy's Leverage Function</p>
+            <div className="pillar1-classic-typeset">
+              <BlockMath math="L^2 = \sigma_{LV}^2 / E[v_t | S_t = S]" />
+            </div>
+          </div>
         </div>
       </div>
-      <div className="pb-2 border-b border-white/5">
-       <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Stochastic Variance (CIR) Process</p>
-        <div className="pillar1-classic-typeset">
-         <BlockMath math="dv_t = \\kappa(\\theta - v_t)dt + \\xi\\sqrt{v_t} dW_t^v" />
-         <div className="mt-1" />
-         <BlockMath math="dW_t^s dW_t^v = \\rho dt" />
-        </div>
-      </div>
-      <div>
-       <p className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Gyongy's Leverage Function</p>
-        <div className="pillar1-classic-typeset">
-         <BlockMath math="L^2 = \\sigma_{LV}^2 / E[v_t | S_t = S]" />
-        </div>
-      </div>
-     </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

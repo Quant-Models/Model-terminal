@@ -231,8 +231,8 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
 
     {/* HEADER */}
-    <div className="flex items-center gap-4 flex-wrap">
-     {onBack && (
+     <div className="border border-white/5 p-4 flex items-center gap-4 flex-wrap">
+      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-colors"
        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
@@ -251,8 +251,12 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
     </div>
 
-    {/* PILLAR 1: SUBTITLE */}
-    <div className="border border-white/5 p-4 text-center">
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS â€” BGM FORWARD RATE SDE AND NO-ARBITRAGE DRIFT RESTRICTION</div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
        <div className="space-y-2 p-3 border border-white/5">
@@ -275,6 +279,7 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
       </div>
       </div>
+    </div>
 
      {/* GRID: 3 PILLARS */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

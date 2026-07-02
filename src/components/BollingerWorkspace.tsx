@@ -152,8 +152,8 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
-    {/* HEADER */}
-    <div className="flex items-center gap-4">
+     {/* HEADER */}
+     <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all bg-transparent border border-white/5">
@@ -175,10 +175,13 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 fluid-card bg-transparent border border-white/5 rounded-none p-6 text-center">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Rolling Gaussian Distribution Envelope & Dimensionless Z-Score Normalization</div>
+        {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
+      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Rolling Gaussian Distribution Envelope & Dimensionless Z-Score Normalization</div>
       <div className="space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Rolling Central Tendency & Volatility Baselines</p>
@@ -207,6 +210,9 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        <span><InlineMath math="Z_t" />: Dimensionless Relative Z-Score</span>
       </div>
      </div>
+    </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
      {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
      <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5 space-y-5">

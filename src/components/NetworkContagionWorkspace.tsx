@@ -414,12 +414,17 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Network Topology Financial Contagion Model</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Eisenberg-Noe Clearing Vector Fixed-Point</div>
-      <div className="space-y-3">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Clearing Vector Fixed-Point</div>
-       <div className="pillar1-classic-typeset"><BlockMath math="\\Delta E_i = \\sum_j w_{ij} \\cdot \\min(\\Delta E_j, 0)" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math="w_{ij} = \\frac{\\text{exposure}_{ij}}{\\text{capital}_i}" /></div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="space-y-3">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Clearing Vector Fixed-Point</div>
+        <div className="pillar1-classic-typeset"><BlockMath math="\\Delta E_i = \\sum_j w_{ij} \\cdot \\min(\\Delta E_j, 0)" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math="w_{ij} = \\frac{\\text{exposure}_{ij}}{\\text{capital}_i}" /></div>
+       </div>
       </div>
     </div>
 

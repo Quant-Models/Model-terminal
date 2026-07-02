@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle, Cpu, GitFork } from 'lucide-react';
 import { LineChart, Line, ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, BarChart, Bar, Legend } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -225,11 +225,16 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      <div className="border border-white/5 p-4 flex items-center gap-4">
       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Sigma size={20} /></div>
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Sharpe Ratio Optimization â€” Tangency Portfolio Solver</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Sharpe Ratio Optimization — Tangency Portfolio Solver</h1>
      </div>
 
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Objective Function &amp; Constraints â€” Quadratic Tangency Portfolio Resolver</div>
+     {/* PILLAR 1 � GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation � Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+      
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\max_w \frac{w^T \mu - R_f}{\sqrt{w^T \Sigma w}}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="w^T \mathbf{1} = 1,\quad w_i \ge 0" /></div>
@@ -238,9 +243,10 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        <span>Sharpe Ratio Objective</span>
        <span>Full Investment Constraint</span>
        <span>Long-Only Boundary</span>
-       <span>Tangency: w* âˆ Î£â»Â¹(Î¼ âˆ’ R_f)</span>
+       <span>Tangency: w* ∝ Σ⁻¹(μ − R_f)</span>
       </div>
      </div>
+    </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
@@ -254,11 +260,11 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
          subtext="Caps single-position dominance."
          onChange={setMaxWeight} />
 
-        <SliderInput label="Volatility Scaling" symbol="Ïƒ_adj" value={sigmaAdj} min={0.5} max={2.0} step={0.1} decimals={1}
+        <SliderInput label="Volatility Scaling" symbol="σ_adj" value={sigmaAdj} min={0.5} max={2.0} step={0.1} decimals={1}
          subtext="Scales all asset volatilities."
          onChange={setSigmaAdj} />
 
-        <SliderInput label="Correlation Sensitivity" symbol="Ï_adj" value={rhoAdj} min={0} max={1.0} step={0.05} decimals={2}
+        <SliderInput label="Correlation Sensitivity" symbol="ρ_adj" value={rhoAdj} min={0} max={1.0} step={0.05} decimals={2}
          subtext="Diversification multiplier."
          onChange={setRhoAdj} />
 
@@ -286,7 +292,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
           Long/Short
          </button>
         </div>
-        <p className="text-[11px] text-white/40 font-mono">{longOnly ? 'No short-selling allowed (wáµ¢ â‰¥ 0).' : 'Unconstrained weights (short-selling permitted).'}</p>
+        <p className="text-[11px] text-white/40 font-mono">{longOnly ? 'No short-selling allowed (wᵢ ≥ 0).' : 'Unconstrained weights (short-selling permitted).'}</p>
        </div>
        </div>
 
@@ -340,7 +346,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
        <div className="space-y-1.5 border border-white/5 p-3">
         <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-         <span className="text-white/60">Efficient Frontier (cyan):</span> Optimal risk-return trade-off across the portfolio universe. CAL (green): Capital Allocation Line at tangency. Raising R<sub>f</sub> pivots the CAL upward. Increasing Ï<sub>adj</sub> collapses the frontier inward.
+         <span className="text-white/60">Efficient Frontier (cyan):</span> Optimal risk-return trade-off across the portfolio universe. CAL (green): Capital Allocation Line at tangency. Raising R<sub>f</sub> pivots the CAL upward. Increasing ρ<sub>adj</sub> collapses the frontier inward.
         </div>
        </div>
       </div>

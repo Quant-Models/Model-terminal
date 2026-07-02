@@ -249,10 +249,10 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
 
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
-   <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
-    {/* HEADER */}
-    <div className="flex items-center gap-4">
-     {onBack && (
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
+     {/* HEADER */}
+     <div className="border border-white/5 p-4 flex items-center gap-4">
+      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
@@ -276,8 +276,10 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Bayesian Posterior Return Formula</div>
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
       <div className="flex justify-center">
         <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{E}[R] = \left[ (\tau\Sigma)^{-1} + P^T \Omega^{-1} P \right]^{-1} \left[ (\tau\Sigma)^{-1} \Pi + P^T \Omega^{-1} Q \right]" /></div>
       </div>

@@ -275,15 +275,21 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">VIX Style Expected Variance Model â€” Cboe Replication</h1>
      </div>
 
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Log-Contract Replication Theorem — Cboe Expected Variance Formula</div>
-      <div className="pillar1-classic-typeset">
-       <BlockMath math="\sigma_{VIX}^2 = \frac{2}{T} \sum_i \frac{\Delta K_i}{K_i^2} e^{rT} Q(K_i) - \frac{1}{T}\left(\frac{F}{K_0} - 1\right)^2" />
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Log-Contract Replication Theorem — Cboe Expected Variance Formula</div>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math="\sigma_{VIX}^2 = \frac{2}{T} \sum_i \frac{\Delta K_i}{K_i^2} e^{rT} Q(K_i) - \frac{1}{T}\left(\frac{F}{K_0} - 1\right)^2" />
+       </div>
+       <div className="pillar1-classic-typeset">
+        <InlineMath math="\Delta K_i = (K_{i+1} - K_{i-1})/2, \quad Q(K_i): \text{OTM mid-quote}, \quad K_0: \text{strike} \leq F, \quad VIX = \sigma \times 100" />
+       </div>
+       </div>
       </div>
-      <div className="pillar1-classic-typeset">
-       <InlineMath math="\Delta K_i = (K_{i+1} - K_{i-1})/2, \quad Q(K_i): \text{OTM mid-quote}, \quad K_0: \text{strike} \leq F, \quad VIX = \sigma \times 100" />
-      </div>
-     </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">

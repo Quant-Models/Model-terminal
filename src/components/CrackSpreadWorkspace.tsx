@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Percent, Flame, Gauge, Waves } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -358,7 +358,7 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
-    <div className="flex items-center gap-4 flex-wrap">
+    <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
@@ -393,7 +393,12 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
+     {/* PILLAR 1 � GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+          Governing Equation � Framework Core
+        </span>
+        <div className="pillar1-classic-typeset">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Crack Spread Valuation
       </div>
@@ -419,6 +424,7 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
          </div>
         </div>
       </div>
+        </div>
      </div>
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
@@ -458,7 +464,7 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Refinery &amp; Economic Adjustments</p>
         <SliderInput symbol="OpEx" value={opex} min={1.5} max={12.0} step={0.1} decimals={1} suffix="$/bbl" onChange={setOpex} desc="Per-barrel operating expenditure" />
-        <SliderInput symbol="Î·" value={yieldEff} min={0.95} max={1.03} step={0.005} decimals={3} suffix="" onChange={setYieldEff} desc="Catalytic efficiency multiplier" />
+        <SliderInput symbol="η" value={yieldEff} min={0.95} max={1.03} step={0.005} decimals={3} suffix="" onChange={setYieldEff} desc="Catalytic efficiency multiplier" />
         <SliderInput symbol="Q_adj" value={qualityAdj} min={-5} max={15} step={0.5} decimals={1} suffix="$/bbl" onChange={setQualityAdj} desc="API gravity &amp; sulfur penalty/premium" />
         <SliderInput symbol="T" value={T} min={1} max={18} step={1} decimals={0} suffix="mo" onChange={setT} desc="Forward curve projection window" />
       </div>

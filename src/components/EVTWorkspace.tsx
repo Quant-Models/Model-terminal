@@ -253,18 +253,22 @@ export const EVTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Extreme Value Theory — Peaks Over Threshold</h1>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Structural EVT Governing Equations — Generalized Pareto Distribution</div>
-     <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-       <div className="pillar1-classic-typeset"><BlockMath math="G_{\xi,\beta}(y) = 1 - (1 + \frac{\xi y}{\beta})^{-1/\xi}, \quad y = x - u" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math="e(u) = \mathbb{E}[X - u \mid X > u] = \frac{\beta + \xi u}{1 - \xi}" /></div>
-     </div>
-     <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
-      <span>GPD CDF: Tail excess distribution above threshold u</span>
-      <span>Mean Excess: Linear in u for GPD regime</span>
-      <span>ξ &gt; 0: Heavy-tailed (Fréchet domain)</span>
-      <span>MLE: Fits ξ, β to exceedances</span>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
+      <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+        <div className="pillar1-classic-typeset"><BlockMath math="G_{\xi,\beta}(y) = 1 - (1 + \frac{\xi y}{\beta})^{-1/\xi}, \quad y = x - u" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math="e(u) = \mathbb{E}[X - u \mid X > u] = \frac{\beta + \xi u}{1 - \xi}" /></div>
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
+       <span>GPD CDF: Tail excess distribution above threshold u</span>
+       <span>Mean Excess: Linear in u for GPD regime</span>
+       <span>ξ &gt; 0: Heavy-tailed (Fréchet domain)</span>
+       <span>MLE: Fits ξ, β to exceedances</span>
+      </div>
      </div>
     </div>
 

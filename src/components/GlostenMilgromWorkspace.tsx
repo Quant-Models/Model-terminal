@@ -210,8 +210,12 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
     </div>
 
     {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Sequential Bayesian Updating &amp; Adverse Selection Pricing</div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
      <div className="pillar1-classic-typeset space-y-2">
       <BlockMath math="P_a = \mathbb{E}[V \mid \text{Buy}], \quad P_b = \mathbb{E}[V \mid \text{Sell}]" />
       <BlockMath math="\text{Spread} = P_a - P_b = \sigma \cdot \text{PIN} + \text{tick}" />
@@ -224,6 +228,7 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        <span className="text-emerald-400">Bayesian (Sell):</span> <InlineMath math="P(V_H \mid \text{Sell}) = P(\text{Sell} \mid V_H) \cdot P(V_H) / P(\text{Sell})" />
       </div>
      </div>
+      </div>
     </div>
 
     {/* THREE-PANEL GRID */}

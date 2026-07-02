@@ -195,7 +195,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <div className="h-full w-full overflow-y-auto antialiased" style={{ backgroundColor: '#0a0b0d' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-4">
         {/* HEADER */}
-        <div className="flex items-center gap-4">
+        <div className="border border-white/5 p-4 flex items-center gap-4">
           {onBack && (
             <button onClick={onBack}
               className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
@@ -222,59 +222,65 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             PILLAR 1: THE MATHEMATICAL CORE
             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-          <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Multi-Period Discrete Forecasting & Infinite Horizon Valuation</div>
-            <div className="space-y-3">
-              <div>
-                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Enterprise Value (EV)</p>
-                <div className="pillar1-classic-typeset">
-                  <BlockMath math="V_0 = \sum_{t=1}^n \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^n}" />
+          {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+          <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+            <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+              Governing Equation — Framework Core
+            </span>
+            <div className="pillar1-classic-typeset">
+              <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Multi-Period Discrete Forecasting & Infinite Horizon Valuation</div>
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Enterprise Value (EV)</p>
+                  <div className="pillar1-classic-typeset">
+                    <BlockMath math="V_0 = \sum_{t=1}^n \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^n}" />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Terminal Value (TV)</p>
+                  <div className="pillar1-classic-typeset">
+                    <BlockMath math="TV = \frac{FCFF_n(1+g)}{WACC-g} \quad \text{or} \quad TV = EBITDA_N \times \text{Multiple}" />
+                  </div>
                 </div>
               </div>
-              <div>
-                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Terminal Value (TV)</p>
-                <div className="pillar1-classic-typeset">
-                  <BlockMath math="TV = \frac{FCFF_n(1+g)}{WACC-g} \quad \text{or} \quad TV = EBITDA_N \times \text{Multiple}" />
+
+              {/* Terminal Engine Toggle */}
+              <div className="mt-4 flex items-center justify-center gap-4">
+                <button onClick={() => setTerminalMode('gordon')}
+                  className={`px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all ${terminalMode === 'gordon' ? 'text-cyan-400 border-cyan-400/40' : 'text-white/40 border-white/10 hover:border-white/30'}`}
+                  style={{ borderRadius: 0 }}>
+                  Gordon Growth Method
+                </button>
+                <button onClick={() => setTerminalMode('ebitda')}
+                  className={`px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all ${terminalMode === 'ebitda' ? 'text-cyan-400 border-cyan-400/40' : 'text-white/40 border-white/10 hover:border-white/30'}`}
+                  style={{ borderRadius: 0 }}>
+                  EBITDA Multiple Method
+                </button>
+              </div>
+
+              {/* Diagnostic Matrix */}
+              <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+                <span><InlineMath math="FCFF_t" />: Projected Cash Flow at time t</span>
+                <span><InlineMath math="WACC" />: Weighted Average Cost of Capital</span>
+                <span><InlineMath math="g" />: Perpetuity terminal growth anchor</span>
+                <span><InlineMath math="N" />: Discrete forecast horizon (years)</span>
+                <span>TV: Terminal value ({tvLabel})</span>
+                <span>Constraint: <InlineMath math="WACC > g" /></span>
+              </div>
+
+              {/* Asymptotic Explosion Diagnostic */}
+              {nearSingularity && (
+                <div className="mt-3 p-2 border border-amber-400/30 bg-amber-400/5">
+                  <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">
+                    [ ASYMPTOTIC_DIAGNOSTIC ] WACCâˆ’g Spread = {discountSpread.toFixed(2)}% â€” {
+                      singularityHazard
+                        ? 'Denominator â†’ 0: Terminal value diverges to infinity. Reduce g below WACC.'
+                        : 'Spread narrows toward singularity threshold. Model enters high-sensitivity regime.'
+                    }
+                  </span>
                 </div>
-              </div>
+              )}
             </div>
-
-            {/* Terminal Engine Toggle */}
-            <div className="mt-4 flex items-center justify-center gap-4">
-              <button onClick={() => setTerminalMode('gordon')}
-                className={`px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all ${terminalMode === 'gordon' ? 'text-cyan-400 border-cyan-400/40' : 'text-white/40 border-white/10 hover:border-white/30'}`}
-                style={{ borderRadius: 0 }}>
-                Gordon Growth Method
-              </button>
-              <button onClick={() => setTerminalMode('ebitda')}
-                className={`px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all ${terminalMode === 'ebitda' ? 'text-cyan-400 border-cyan-400/40' : 'text-white/40 border-white/10 hover:border-white/30'}`}
-                style={{ borderRadius: 0 }}>
-                EBITDA Multiple Method
-              </button>
-            </div>
-
-            {/* Diagnostic Matrix */}
-            <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span><InlineMath math="FCFF_t" />: Projected Cash Flow at time t</span>
-              <span><InlineMath math="WACC" />: Weighted Average Cost of Capital</span>
-              <span><InlineMath math="g" />: Perpetuity terminal growth anchor</span>
-              <span><InlineMath math="N" />: Discrete forecast horizon (years)</span>
-              <span>TV: Terminal value ({tvLabel})</span>
-              <span>Constraint: <InlineMath math="WACC > g" /></span>
-            </div>
-
-            {/* Asymptotic Explosion Diagnostic */}
-            {nearSingularity && (
-              <div className="mt-3 p-2 border border-amber-400/30 bg-amber-400/5">
-                <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">
-                  [ ASYMPTOTIC_DIAGNOSTIC ] WACCâˆ’g Spread = {discountSpread.toFixed(2)}% â€” {
-                    singularityHazard
-                      ? 'Denominator â†’ 0: Terminal value diverges to infinity. Reduce g below WACC.'
-                      : 'Spread narrows toward singularity threshold. Model enters high-sensitivity regime.'
-                  }
-                </span>
-              </div>
-            )}
           </div>
 
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•

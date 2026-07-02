@@ -429,11 +429,17 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Stochastic Impermanent Loss Model</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Stochastic Impermanent Loss</div>
-     <div className="pillar1-classic-typeset">
-      <BlockMath math="\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}" />
-     </div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Stochastic Impermanent Loss</div>
+      <div className="pillar1-classic-typeset">
+       <BlockMath math="\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}" />
+      </div>
+      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

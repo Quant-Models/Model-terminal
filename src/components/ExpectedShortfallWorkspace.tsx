@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -143,19 +143,23 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Expected Shortfall (ES / CVaR)</h1>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Expected Shortfall â€” Tail Integration &amp; Coherent Risk Formulae</div>
+    {/* PILLAR 1 � GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation � Framework Core
+     </span>
+      <div className="pillar1-classic-typeset">
      <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
        <div className="pillar1-classic-typeset"><BlockMath math="ES_{\alpha} = \frac{1}{1-\alpha} \int_{\alpha}^{1} VaR_u \, du" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="ES_{\alpha} = V_0 \left[ -\mu \Delta t + \sigma \sqrt{\Delta t} \frac{\phi(Z_{\alpha})}{1-\alpha} \right]" /></div>
-     </div>
-     <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
-      <span>V<sub>0</sub>: Assets Under Management</span>
-      <span>Î¼: Return Drift</span>
-      <span>Ïƒ: Portfolio Volatility</span>
-      <span>Z<sub>Î±</sub>: Critical Value</span>
-      <span>Ï†(Z): Normal Density</span>
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
+       <span>V<sub>0</sub>: Assets Under Management</span>
+       <span>μ: Return Drift</span>
+       <span>σ: Portfolio Volatility</span>
+       <span>Z<sub>α</sub>: Critical Value</span>
+       <span>φ(Z): Normal Density</span>
+      </div>
      </div>
     </div>
 
@@ -166,23 +170,23 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-      <SliderInput label="Total Assets Under Management (Vâ‚€)" symbol="Vâ‚€" value={v0} min={1000000} max={50000000} step={500000} decimals={0} unit="$"
+      <SliderInput label="Total Assets Under Management (V₀)" symbol="V₀" value={v0} min={1000000} max={50000000} step={500000} decimals={0} unit="$"
        subtext="Absolute total capital base of portfolio."
        onChange={setV0} />
 
-      <SliderInput label="Tail Confidence Horizon (Î±)" symbol="Î±" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3}
+      <SliderInput label="Tail Confidence Horizon (α)" symbol="α" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3}
        subtext="Probability percentile for tail boundary."
        onChange={setAlpha} />
 
-      <SliderInput label="Portfolio Annualized Volatility (Ïƒ)" symbol="Ïƒ" value={sigma} min={0.05} max={0.50} step={0.005} decimals={3}
+      <SliderInput label="Portfolio Annualized Volatility (σ)" symbol="σ" value={sigma} min={0.05} max={0.50} step={0.005} decimals={3}
        subtext="Blended portfolio standard deviation."
        onChange={setSigmaVal} />
 
-      <SliderInput label="Asset Liquidation Horizon (Î”t)" symbol="Î”t" value={horizon} min={1} max={20} step={1} decimals={0} unit="d"
+      <SliderInput label="Asset Liquidation Horizon (Δt)" symbol="Δt" value={horizon} min={1} max={20} step={1} decimals={0} unit="d"
        subtext="Window to unwind positions under stress."
        onChange={setHorizon} />
 
-      <SliderInput label="Baseline Return Drift (Î¼)" symbol="Î¼" value={mu} min={-0.05} max={0.20} step={0.005} decimals={3}
+      <SliderInput label="Baseline Return Drift (μ)" symbol="μ" value={mu} min={-0.05} max={0.20} step={0.005} decimals={3}
        subtext="Annualized mean return expectation."
        onChange={setMu} />
 
@@ -211,11 +215,11 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
       <div className="border-t border-white/5 pt-2">
        <div className="font-mono text-[10px] text-white/40 space-y-1">
         <div className="flex items-center justify-between">
-         <span>Z-Score (Î±={alpha})</span>
+         <span>Z-Score (α={alpha})</span>
          <span className="text-cyan-400">{result.zAlpha.toFixed(3)}</span>
         </div>
         <div className="flex items-center justify-between">
-         <span>Ï†(Z<sub>Î±</sub>) Density</span>
+         <span>φ(Z<sub>α</sub>) Density</span>
          <span className="text-amber-400">{normalPDFValue(result.zAlpha).toFixed(4)}</span>
         </div>
        </div>
@@ -230,11 +234,11 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Structural Tail-Integration Equations</div>
        <div className="flex items-center justify-between">
         <span className="font-mono text-[10px] text-white/40">ES Integral Form</span>
-        <span className="font-mono text-xs text-white/60">ES_Î± = (1/(1âˆ’Î±)) Â· âˆ«_Î±Â¹ VaR_u du</span>
+        <span className="font-mono text-xs text-white/60">ES_α = (1/(1−α)) · ∫_α¹ VaR_u du</span>
        </div>
        <div className="flex items-center justify-between">
         <span className="font-mono text-[10px] text-white/40">ES Closed-Form</span>
-        <span className="font-mono text-xs text-white/60">ES_Î± = Vâ‚€[ âˆ’Î¼Î”t + ÏƒâˆšÎ”t Â· Ï†(Z_Î±)/(1âˆ’Î±) ]</span>
+        <span className="font-mono text-xs text-white/60">ES_α = V₀[ −μΔt + σ√Δt · φ(Z_α)/(1−α) ]</span>
        </div>
       </div>
 

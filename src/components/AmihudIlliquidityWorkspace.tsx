@@ -143,66 +143,68 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
-    <div className="flex items-center gap-4">
-     {onBack && (
-      <button onClick={onBack}
-        className="flex items-center gap-1.5 px-3 py-2 text-sm font-bold uppercase tracking-wider text-white/40 hover:text-white transition-all"
-        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-       <ArrowLeft size={14} /> Back
-      </button>
-     )}
-      <div className="w-10 h-10 flex items-center justify-center text-base font-bold"
-       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', color: '#06b6d4' }}>
-       AI
+     <div className="border border-white/5 p-4 flex items-center gap-4">
+      {onBack && (
+       <button onClick={onBack}
+         className="flex items-center gap-1.5 px-3 py-2 text-sm font-bold uppercase tracking-wider text-white/40 hover:text-white transition-all"
+         style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+        <ArrowLeft size={14} /> Back
+       </button>
+      )}
+       <div className="w-10 h-10 flex items-center justify-center text-base font-bold"
+        style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', color: '#06b6d4' }}>
+        AI
+       </div>
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Amihud Illiquidity Ratio</h1>
+       <p className="text-sm text-white/40">Empirical price impact per unit of dollar trading volume — market depth proxy</p>
       </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Amihud Illiquidity Ratio</h1>
-      <p className="text-sm text-white/40">Empirical price impact per unit of dollar trading volume — market depth proxy</p>
+       <div className="ml-auto hidden sm:flex items-center gap-3">
+        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
+         <Cpu size={12} className="text-cyan-400" />
+         <span className="text-emerald-400">AMIHUD ENGINE</span>
+         <span className="text-white/40 mx-1">|</span>
+         <span className="text-white/40">{nSteps} steps</span>
+        </div>
+        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
+         <Gauge size={12} className="text-cyan-400" />
+         <span className="text-cyan-400">I = {illiqCoeff.toFixed(4)}</span>
+        </div>
+       </div>
      </div>
-      <div className="ml-auto hidden sm:flex items-center gap-3">
-       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
-        <Cpu size={12} className="text-cyan-400" />
-        <span className="text-emerald-400">AMIHUD ENGINE</span>
-        <span className="text-white/40 mx-1">|</span>
-        <span className="text-white/40">{nSteps} steps</span>
-       </div>
-       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
-        <Gauge size={12} className="text-cyan-400" />
-        <span className="text-cyan-400">I = {illiqCoeff.toFixed(4)}</span>
-       </div>
-      </div>
-    </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Amihud Illiquidity — Absolute Price Response per Dollar Volume Unit</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="\bar{I} = \frac{1}{N} \sum_{i=1}^{N} \frac{|R_i|}{DV_i}, \quad R_i = \frac{P_i - P_{i-1}}{P_{i-1}}, \quad DV_i = q_i \cdot P_i" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\text{Depth Proxy} = \frac{1}{\bar{I}}, \quad \sigma_{\text{shock}} = \frac{|P_{\text{mid}} - P_{\text{pre}}|}{P_{\text{pre}}}" /></div>
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+       </span>
+       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+         <div className="pillar1-classic-typeset"><BlockMath math="\bar{I} = \frac{1}{N} \sum_{i=1}^{N} \frac{|R_i|}{DV_i}, \quad R_i = \frac{P_i - P_{i-1}}{P_{i-1}}, \quad DV_i = q_i \cdot P_i" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="\text{Depth Proxy} = \frac{1}{\bar{I}}, \quad \sigma_{\text{shock}} = \frac{|P_{\text{mid}} - P_{\text{pre}}|}{P_{\text{pre}}}" /></div>
+       </div>
+       <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-2xl mx-auto">
+         <div className="bg-[#0a0b0d] p-2 border border-white/10">
+          <span className="text-cyan-400 font-bold">Interval Illiquidity:</span>
+         <br />illiq_i = |R_i| / DV_i
+         <br />Scaling: ×10⁶ for readability
+        </div>
+         <div className="bg-[#0a0b0d] p-2 border border-white/10">
+          <span className="text-emerald-400 font-bold">Systemic Depth Proxy:</span>
+         <br />Depth = 1 / I_bar
+         <br />$ volume to shift price by 1%
+        </div>
+         <div className="bg-[#0a0b0d] p-2 border border-white/10">
+          <span className="text-cyan-400 font-bold">Shock Scenario:</span>
+         <br />ΔDV = X · P_mid
+         <br />Slippage = ΔP / P_pre in bps
+        </div>
+         <div className="bg-[#0a0b0d] p-2 border border-white/10">
+          <span className="text-rose-400 font-bold">Liquidity Elasticity:</span>
+         <br />ε = 1 − |P_recovery − P₀| / P₀
+         <br />ε → 1 = perfectly elastic
+        </div>
+       </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-2xl mx-auto">
-        <div className="bg-[#0a0b0d] p-2 border border-white/10">
-         <span className="text-cyan-400 font-bold">Interval Illiquidity:</span>
-        <br />illiq_i = |R_i| / DV_i
-        <br />Scaling: ×10⁶ for readability
-       </div>
-        <div className="bg-[#0a0b0d] p-2 border border-white/10">
-         <span className="text-emerald-400 font-bold">Systemic Depth Proxy:</span>
-        <br />Depth = 1 / I_bar
-        <br />$ volume to shift price by 1%
-       </div>
-        <div className="bg-[#0a0b0d] p-2 border border-white/10">
-         <span className="text-cyan-400 font-bold">Shock Scenario:</span>
-        <br />ΔDV = X · P_mid
-        <br />Slippage = ΔP / P_pre in bps
-       </div>
-        <div className="bg-[#0a0b0d] p-2 border border-white/10">
-         <span className="text-rose-400 font-bold">Liquidity Elasticity:</span>
-        <br />ε = 1 − |P_recovery − P₀| / P₀
-        <br />ε → 1 = perfectly elastic
-       </div>
-      </div>
-     </div>
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

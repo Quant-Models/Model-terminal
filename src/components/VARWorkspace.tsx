@@ -280,7 +280,12 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Vector Autoregression (VAR) â€” Multivariate Linear Stochastic Engine</h1>
         </div>
 
-        <div className="border border-white/5 p-4 text-center">
+        {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+        <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+          <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+            Governing Equation — Framework Core
+          </span>
+          <div className="pillar1-classic-typeset">
           <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Multivariate Time-Series System Autoregression</div>
           <div className="space-y-4">
            <div>
@@ -320,10 +325,11 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
            </div>
           <div className={`mt-4 inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-widest border ${isStable ? 'border-emerald-500/20 bg-emerald-500/5 text-emerald-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-400'}`}>
            [ STABILITY: Î»_max = {lambdaMax} ]
+           </div>
           </div>
-        </div>
+         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
+         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
           <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
            <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 

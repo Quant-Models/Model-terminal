@@ -382,13 +382,18 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
     <p className="font-mono text-[10px] text-white/40 text-center -mt-4">Power plant margin analytics with heat rate sensitivity, carbon cost impact, and forward curve simulation</p>
 
-      <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Spark Spread Analytics</div>
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+          Governing Equation — Framework Core
+        </span>
+        <div className="pillar1-classic-typeset">
       <div className="space-y-3">
        <div className="pillar1-classic-typeset"><BlockMath math="\\text{SparkSpread} = P_{\\text{power}} - HR \\cdot P_{\\text{gas}} - EC" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="P_{\\text{gas,BE}} = (P_{\\text{power}} - EF \\cdot C_{\\text{em}} - C_{\\text{om}}) / HR \\quad | \\quad P_{\\text{power,BE}} = HR \\cdot P_{\\text{gas}} + EF \\cdot C_{\\text{em}} + C_{\\text{om}}" /></div>
       </div>
-     </div>
+        </div>
+      </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 

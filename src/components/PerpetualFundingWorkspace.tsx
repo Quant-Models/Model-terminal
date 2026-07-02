@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Shuffle, AlertTriangle, GanttChartSquare } from 'lucide-react';
 import { BlockMath } from 'react-katex';
 
@@ -379,14 +379,19 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Perpetual Funding Rate Arbitrage Engine</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Perpetual Funding Arbitrage</div>
+    {/* PILLAR 1 � GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation � Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
      <div className="pillar1-classic-typeset space-y-2">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Funding Rate Payment Mechanics</div>
       <BlockMath math="\\text{Funding} = \\text{Position} \\times \\text{MarkPrice} \\times \\text{FundingRate}" />
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mt-3">Liquidation Price (Isolated Margin)</div>
       <BlockMath math="\\text{LiqPrice} = \\frac{\\text{EntryPrice}}{1 \\pm 1/\\text{Leverage}}" />
      </div>
+      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
@@ -421,7 +426,7 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Perpetual Leverage" symbol="Î»" value={leverage} min={1} max={20} step={0.5} decimals={1} unit="x" onChange={setLeverage} subtext="Execution leverage on perp leg" />
+       <SliderInput label="Perpetual Leverage" symbol="λ" value={leverage} min={1} max={20} step={0.5} decimals={1} unit="x" onChange={setLeverage} subtext="Execution leverage on perp leg" />
        <SliderInput label="Position Size" symbol="Q" value={positionSize} min={0.01} max={100} step={0.01} decimals={2} onChange={setPositionSize} subtext="Base currency notional" />
        <SliderInput label="Min Viable APY" symbol="APYmin" value={thresholdAPY} min={5} max={75} step={1} decimals={0} unit="%" onChange={setThresholdAPY} subtext="Trigger threshold flag" />
       </div>
@@ -429,7 +434,7 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       <div className="space-y-3 border-t border-white/5 pt-2">
        <SliderInput label="Borrow Rate" symbol="rb" value={borrowRate} min={0} max={0.30} step={0.005} decimals={3} onChange={setBorrowRate} />
        <SliderInput label="Taker Fee" symbol="c" value={feeRate} min={0.0001} max={0.01} step={0.0001} decimals={4} onChange={setFeeRate} />
-       <SliderInput label="Slippage" symbol="Î´" value={slippage} min={0} max={0.01} step={0.0001} decimals={4} onChange={setSlippage} />
+       <SliderInput label="Slippage" symbol="δ" value={slippage} min={0} max={0.01} step={0.0001} decimals={4} onChange={setSlippage} />
       </div>
      </div>
 
@@ -466,7 +471,7 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
        </div>
        <div className="grid grid-cols-3 gap-1 text-[9px] font-mono text-white/40">
         <span className="text-center">Strategy: {strategyLabels[strategy].split(' ')[0]}</span>
-        <span className="text-center">Î»: {leverage}x</span>
+        <span className="text-center">λ: {leverage}x</span>
         <span className="text-center">APY: {result.netAPY.toFixed(1)}%</span>
        </div>
       </div>
@@ -494,7 +499,7 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
 
       <div className="border border-white/5 p-2 text-center">
-       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Cranking Î» snaps the liquidation barriers inward, compressing the safe envelope.</span>
+       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Cranking λ snaps the liquidation barriers inward, compressing the safe envelope.</span>
       </div>
      </div>
 

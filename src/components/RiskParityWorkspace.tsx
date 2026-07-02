@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, Scale } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -146,18 +146,23 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Risk Parity / Equal Risk Contribution</h1>
      </div>
 
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Equal Risk Contribution â€” Governing Optimization</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="\min_x \frac{1}{2} x^T \Sigma x - \sum_{i=1}^n \ln(x_i)" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="TRC_i = w_i \frac{(\Sigma w)_i}{\sigma(w)}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="w_i = \frac{x_i}{\sum x_j}" /></div>
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Î£: Covariance Matrix</span>
-       <span>TRC: Total Risk Contribution</span>
-       <span>Ïƒ(w): Portfolio Volatility</span>
-       <span>w: Capital Allocation</span>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+         <div className="pillar1-classic-typeset"><BlockMath math="\min_x \frac{1}{2} x^T \Sigma x - \sum_{i=1}^n \ln(x_i)" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="TRC_i = w_i \frac{(\Sigma w)_i}{\sigma(w)}" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="w_i = \frac{x_i}{\sum x_j}" /></div>
+       </div>
+       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+        <span>Σ: Covariance Matrix</span>
+        <span>TRC: Total Risk Contribution</span>
+        <span>σ(w): Portfolio Volatility</span>
+        <span>w: Capital Allocation</span>
+       </div>
       </div>
      </div>
 
@@ -165,9 +170,9 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
        <SliderInput label="Number of Core Assets" symbol="n" value={nAssets} min={3} max={8} step={1} decimals={0} subtext="Sizes the investable pool and risk budgeting grid." onChange={setNAssets} />
-       <SliderInput label="High-Beta Volatility Shock" symbol="Ïƒâ‚" value={shock} min={0.10} max={0.60} step={0.005} decimals={3} subtext="Simulates sudden risk expansion in Asset 1." onChange={setShock} />
-       <SliderInput label="Low-Beta Baseline Vol" symbol="Ïƒ_b" value={base} min={0.04} max={0.15} step={0.005} decimals={3} subtext="Baseline risk for defensive components." onChange={setBase} />
-       <SliderInput label="Systemic Cross-Correlation" symbol="Ï" value={rho} min={-0.1} max={0.85} step={0.05} decimals={2} subtext="Alters covariance off-diagonal mesh." onChange={setRho} />
+       <SliderInput label="High-Beta Volatility Shock" symbol="σ₁" value={shock} min={0.10} max={0.60} step={0.005} decimals={3} subtext="Simulates sudden risk expansion in Asset 1." onChange={setShock} />
+       <SliderInput label="Low-Beta Baseline Vol" symbol="σ_b" value={base} min={0.04} max={0.15} step={0.005} decimals={3} subtext="Baseline risk for defensive components." onChange={setBase} />
+       <SliderInput label="Systemic Cross-Correlation" symbol="ρ" value={rho} min={-0.1} max={0.85} step={0.05} decimals={2} subtext="Alters covariance off-diagonal mesh." onChange={setRho} />
        <SliderInput label="Target Portfolio Leverage" symbol="L" value={leverage} min={1} max={3} step={0.1} decimals={1} unit="x" subtext="Scales total exposure to match return targets." onChange={setLeverage} />
        <div className="flex justify-between text-xs font-mono text-white/40 border-t border-white/5 pt-2">
         <span>Volatility Spread</span>
@@ -179,7 +184,7 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
        <div className="divide-y divide-white/5">
         <div className="flex justify-between items-center py-2">
-         <span className="font-mono text-xs text-white/60">Portfolio Volatility Ïƒ(w)</span>
+         <span className="font-mono text-xs text-white/60">Portfolio Volatility σ(w)</span>
          <span className="font-mono text-sm" style={{ color: '#10b981' }}>{(result.portVol * 100).toFixed(2)}%</span>
         </div>
         <div className="flex justify-between items-center py-2">

@@ -253,7 +253,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
 
     {/* HEADER */}
-    <div className="flex items-center gap-4">
+    <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-colors"
@@ -264,7 +264,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="border border-white/10 p-2">
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
-     <div className="border border-white/5 p-4 flex items-center gap-4 flex-1">
+     <div className="flex items-center gap-4 flex-1">
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Limit Order Book Simulation</h1>
       <div className="ml-auto flex items-center gap-3">
        <span className="text-[10px] font-mono text-white/40">{simSteps} steps</span>
@@ -273,9 +273,11 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
     </div>
 
-    {/* PILLAR 1: SUBTITLE */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">LIMIT ORDER BOOK — DISCRETE STATE MACHINE &amp; PRICE-TIME PRIORITY PROTOCOLS</div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
        <div className="pillar1-classic-typeset"><BlockMath math="\mathcal{L}_t = \left( \{A_i(p, q, t_{id})\}_{i=1}^{M}, \{B_j(p, q, t_{id})\}_{j=1}^{N} \right)" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="\text{OBI}_t = \frac{Q_{\text{bid}} - Q_{\text{ask}}}{Q_{\text{bid}} + Q_{\text{ask}}}, \quad S_t = p(A_1) - p(B_1)" /></div>

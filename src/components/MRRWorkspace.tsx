@@ -144,7 +144,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
-    <div className="flex items-center gap-4">
+    <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-emerald-400 transition-all"
@@ -175,8 +175,10 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">MRR Structural Decomposition â€” Three-Layer Microstructure Friction Model</div>
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation â€” Framework Core
+      </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\\Delta P_t = (\\theta + \\phi)x_t - (\\theta\\rho + \\phi)x_{t-1} + \\gamma(x_t - x_{t-1}) + \\mu_t" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="\\text{Spread} = 2(\\theta + \\phi + \\gamma), \\quad \\text{Adverse\\%} = \\frac{\\theta}{\\theta + \\phi + \\gamma}" /></div>

@@ -259,26 +259,31 @@ export const GBDTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Unified GBDT Interactive Simulator</h1>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Gradient Boosted Second-Order Taylor Optimization Framework</div>
-     <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-       <div className="pillar1-classic-typeset"><BlockMath math="\\hat{y}_i^{(t)} = \\hat{y}_i^{(t-1)} + \\eta f_t(x_i)" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math="g_i = \\frac{\\partial l}{\\partial \\hat{y}^{(t-1)}}, \\quad h_i = \\frac{\\partial^2 l}{\\partial (\\hat{y}^{(t-1)})^2}" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math="\\mathcal{L}^{(t)} \\approx \\sum \\left[ l + g_i f_t + \\tfrac12 h_i f_t^2 \\right] + \\Omega(f_t)" /></div>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Gradient Boosted Second-Order Taylor Optimization Framework</div>
+       <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+         <div className="pillar1-classic-typeset"><BlockMath math="\\hat{y}_i^{(t)} = \\hat{y}_i^{(t-1)} + \\eta f_t(x_i)" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="g_i = \\frac{\\partial l}{\\partial \\hat{y}^{(t-1)}}, \\quad h_i = \\frac{\\partial^2 l}{\\partial (\\hat{y}^{(t-1)})^2}" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="\\mathcal{L}^{(t)} \\approx \\sum \\left[ l + g_i f_t + \\tfrac12 h_i f_t^2 \\right] + \\Omega(f_t)" /></div>
+       </div>
+       <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] text-white/40 font-mono leading-relaxed max-w-4xl mx-auto">
+        <div className="border border-white/5 p-2">
+         <span className="text-emerald-400 font-bold">XGBoost:</span> Level-wise greedy pre-sorted splits
+        </div>
+        <div className="border border-white/5 p-2">
+         <span className="text-cyan-400 font-bold">LightGBM:</span> Leaf-wise GOSS asymmetric splits
+        </div>
+        <div className="border border-white/5 p-2">
+         <span className="text-amber-400 font-bold">CatBoost:</span> Oblivious symmetric ordered boosting
+        </div>
+       </div>
+      </div>
      </div>
-     <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] text-white/40 font-mono leading-relaxed max-w-4xl mx-auto">
-      <div className="border border-white/5 p-2">
-       <span className="text-emerald-400 font-bold">XGBoost:</span> Level-wise greedy pre-sorted splits
-      </div>
-      <div className="border border-white/5 p-2">
-       <span className="text-cyan-400 font-bold">LightGBM:</span> Leaf-wise GOSS asymmetric splits
-      </div>
-      <div className="border border-white/5 p-2">
-       <span className="text-amber-400 font-bold">CatBoost:</span> Oblivious symmetric ordered boosting
-      </div>
-     </div>
-    </div>
 
     {/* THREE-PANEL GRID */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

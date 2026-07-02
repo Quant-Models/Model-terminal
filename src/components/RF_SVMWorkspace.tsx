@@ -404,18 +404,24 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Random Forests &amp; SVM Unified Workbench</h1>
      </div>
 
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Consolidated Dual-Framework Classification Engine â€” Mathematical Core</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="\hat{y} = \frac{1}{B}\sum_{b=1}^{B} T_b(x) \quad \Big| \quad \hat{y} = \arg\max_{c} \sum_{b=1}^{B} \mathbb{I}(T_b(x) = c)" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\min_{w,b,\xi} \frac{1}{2}\|w\|^2 + C\sum_{i=1}^{n} \xi_i" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="W(\alpha) = \sum \alpha_i - \frac{1}{2}\sum\sum \alpha_i \alpha_j y_i y_j K(x_i, x_j)" /></div>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Consolidated Dual-Framework Classification Engine — Mathematical Core</div>
+       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+         <div className="pillar1-classic-typeset"><BlockMath math="\hat{y} = \frac{1}{B}\sum_{b=1}^{B} T_b(x) \quad \Big| \quad \hat{y} = \arg\max_{c} \sum_{b=1}^{B} \mathbb{I}(T_b(x) = c)" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="\min_{w,b,\xi} \frac{1}{2}\|w\|^2 + C\sum_{i=1}^{n} \xi_i" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math="W(\alpha) = \sum \alpha_i - \frac{1}{2}\sum\sum \alpha_i \alpha_j y_i y_j K(x_i, x_j)" /></div>
+       </div>
       </div>
      </div>
 
-     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
-       <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
+       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
+        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
        <div className="space-y-2">
         <div className="flex gap-1.5">
          {(Object.entries(modeNames) as [ModelMode, string][]).map(([key, name]) => (

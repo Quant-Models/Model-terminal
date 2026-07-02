@@ -412,7 +412,12 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">CoVaR Systemic Interdependence Model</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — CoVaR Quantile Regression</div>
       <div className="space-y-3">
        <div className="pb-2 border-b border-white/5">
@@ -428,7 +433,8 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         <div className="pillar1-classic-typeset"><BlockMath math="\\Delta\\text{CoVaR}_q^i = \\text{CoVaR}_q^{sys|R_i=\\text{VaR}_q^i} - \\text{CoVaR}_q^{sys|R_i=\\text{median}}" /></div>
        </div>
       </div>
-     </div>
+      </div>
+    </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">

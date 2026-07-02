@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -144,7 +144,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
-    <div className="flex items-center gap-4">
+     <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-amber-400 transition-all"
@@ -158,34 +158,41 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Value at Risk (VaR)</h1>
-      <p className="text-sm text-white/40">Parametric &amp; historical tail-risk measurement â€” Delta-Normal &amp; Expected Shortfall</p>
+      <p className="text-sm text-white/40">Parametric &amp; historical tail-risk measurement — Delta-Normal &amp; Expected Shortfall</p>
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— Risk Kernel Active
+       ● Risk Kernel Active
       </span>
      </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Parametric Risk &amp; Tail-Loss Equations</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="VaR_{\alpha} = -(\mu \Delta t + Z_{\alpha} \sigma \sqrt{\Delta t}) V_0" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="CVaR_{\alpha} = V_0 \left[ -\mu \Delta t + \sigma \sqrt{\Delta t} \frac{\phi(Z_{\alpha})}{1-\alpha} \right]" /></div>
+    </div>
+
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
+      <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+       <div className="pillar1-classic-typeset"><BlockMath math="VaR_{\alpha} = -(\mu \Delta t + Z_{\alpha} \sigma \sqrt{\Delta t}) V_0" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="CVaR_{\alpha} = V_0 \left[ -\mu \Delta t + \sigma \sqrt{\Delta t} \frac{\phi(Z_{\alpha})}{1-\alpha} \right]" /></div>
       </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
        <span>V<sub>0</sub>: Portfolio Value</span>
-       <span>Î¼: Mean Return</span>
-       <span>Ïƒ: Portfolio Volatility</span>
-       <span>Z<sub>Î±</sub>: Normal Critical Value</span>
-       <span>Î”t: Holding Horizon</span>
-       <span>Ï†: Normal Density</span>
+        <span>μ: Mean Return</span>
+       <span>σ: Portfolio Volatility</span>
+       <span>Z<sub>α</sub>: Normal Critical Value</span>
+       <span>Δt: Holding Horizon</span>
+       <span>φ: Normal Density</span>
       </div>
      </div>
+    </div>
 
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT) â”€â”€â”€ */}
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+     {/* ——— PILLAR 2: INPUT PARAMETERS (LEFT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
@@ -197,26 +204,26 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
         Exposure &amp; Horizon Configuration
        </h3>
 
-       <SliderInput label="Total Portfolio Valuation (Vâ‚€)" symbol="Vâ‚€" value={v0} min={1000000} max={50000000} step={500000} decimals={0}
+       <SliderInput label="Total Portfolio Valuation (V₀)" symbol="V₀" value={v0} min={1000000} max={50000000} step={500000} decimals={0}
         subtext="Current total cash valuation of the asset basket."
         formatValue={v => formatCash(v)}
         onChange={setV0} accentColor="#06b6d4" />
 
-       <SliderInput label="Statistical Confidence Level (Î±)" symbol="Î±" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3}
+       <SliderInput label="Statistical Confidence Level (α)" symbol="α" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3}
         subtext="Probability ceiling defining risk boundaries."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setAlpha} accentColor="#10b981" />
 
-       <SliderInput label="Holding Horizon (Î”t)" symbol="Î”t" value={horizon} min={1} max={20} step={1} decimals={0} unit="d"
+       <SliderInput label="Holding Horizon (Δt)" symbol="Δt" value={horizon} min={1} max={20} step={1} decimals={0} unit="d"
         subtext="Liquidation window under market stress."
         onChange={setHorizon} accentColor="#f59e0b" />
 
-       <SliderInput label="Portfolio Annual Volatility (Ïƒ)" symbol="Ïƒ" value={sigma} min={0.05} max={0.50} step={0.005} decimals={3}
+       <SliderInput label="Portfolio Annual Volatility (σ)" symbol="σ" value={sigma} min={0.05} max={0.50} step={0.005} decimals={3}
         subtext="Blended portfolio standard deviation."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setSigmaVal} accentColor="#a855f7" />
 
-       <SliderInput label="Expected Annual Return (Î¼)" symbol="Î¼" value={mu} min={-0.05} max={0.20} step={0.005} decimals={3}
+       <SliderInput label="Expected Annual Return (μ)" symbol="μ" value={mu} min={-0.05} max={0.20} step={0.005} decimals={3}
         subtext="Annualized mean return expectation."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setMu} accentColor="#3b82f6" />
@@ -247,18 +254,18 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <div className="pt-4 border-t border-white/5/60">
        <div className="text-xs text-white/40 font-mono space-y-1">
         <div className="flex justify-between">
-         <span>Z-Score (Î±={alpha})</span>
+         <span>Z-Score (α={alpha})</span>
          <span className="text-cyan-400 font-bold">{result.zAlpha.toFixed(3)}</span>
         </div>
         <div className="flex justify-between">
-         <span>Horizon ÏƒÂ·âˆšÎ”t</span>
+         <span>Horizon σ·√Δt</span>
          <span className="text-amber-400 font-bold">{(sigma * Math.sqrt(horizon / 252) * 100).toFixed(2)}%</span>
         </div>
        </div>
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) â”€â”€â”€ */}
+     {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
       {/* A) Governing Parametric & Tail-Loss Equations */}
@@ -268,10 +275,10 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        </div>
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none divide-y divide-white/5">
         <div className="flex items-center justify-center px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">VaR_Î± = âˆ’(Î¼Î”t + Z_Î±Â·ÏƒÂ·âˆšÎ”t)Â·Vâ‚€</span>
+         <span className="text-[11px] font-mono text-white/50">VaR_α = −(μΔt + Z_α·σ·√Δt)·V₀</span>
         </div>
         <div className="flex items-center justify-center px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">CVaR_Î± = Vâ‚€[ âˆ’Î¼Î”t + ÏƒâˆšÎ”t Â· Ï†(Z_Î±)/(1âˆ’Î±) ]</span>
+         <span className="text-[11px] font-mono text-white/50">CVaR_α = V₀[ −μΔt + σ√Δt · φ(Z_α)/(1−α) ]</span>
         </div>
        </div>
       </div>
@@ -341,7 +348,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <style>{`@keyframes varBlink { 50% { opacity: 0; } }`}</style>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) â”€â”€â”€ */}
+     {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
@@ -349,7 +356,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
          <ShieldAlert size={14} className="text-amber-400" />
          // REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM
         </h2>
-        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Return Distribution â€” Tail Exception Zone</p>
+        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Return Distribution — Tail Exception Zone</p>
        </div>
       </div>
 
@@ -402,7 +409,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Tail Exception Zone:</span> Glowing red vertical line marks the VaR threshold. Crimson-shaded area to its left represents extreme tail-loss region captured by Expected Shortfall (CVaR). The bell curve flattens and widens as the holding horizon (Î”t) increases, modeling the âˆšÎ”t volatility scaling rule.
+       <span className="text-white/40 font-bold">Tail Exception Zone:</span> Glowing red vertical line marks the VaR threshold. Crimson-shaded area to its left represents extreme tail-loss region captured by Expected Shortfall (CVaR). The bell curve flattens and widens as the holding horizon (Δt) increases, modeling the √Δt volatility scaling rule.
       </div>
      </div>
     </div>

@@ -172,23 +172,29 @@ export const SABRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">SABR Stochastic Volatility Model</h1>
      </div>
 
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — SABR Stochastic Volatility Coupled SDE System</div>
-      <div className="pillar1-classic-typeset space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Forward Rate Process</p>
-        <BlockMath math="dF_t = \sigma_t F_t^\beta dW_t^1" />
-       </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Volatility Process</p>
-        <BlockMath math="d\sigma_t = \nu \sigma_t dW_t^2" />
-       </div>
-       <div>
-        <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation & Hagan Expansion</p>
-        <BlockMath math="dW_t^1 dW_t^2 = \rho dt \quad | \quad \sigma_B(K) = \frac{\alpha}{(FK)^{(1-\beta)/2} [1 + \frac{(1-\beta)^2}{24}\ln^2(F/K) + \ldots]} \cdot \frac{\zeta}{x(\zeta)} \cdot [1 + \text{time\_corr} \cdot T]" />
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — SABR Stochastic Volatility Coupled SDE System</div>
+        <div className="pillar1-classic-typeset space-y-2">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Forward Rate Process</p>
+          <BlockMath math="dF_t = \sigma_t F_t^\beta dW_t^1" />
+         </div>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Volatility Process</p>
+          <BlockMath math="d\sigma_t = \nu \sigma_t dW_t^2" />
+         </div>
+         <div>
+          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation & Hagan Expansion</p>
+          <BlockMath math="dW_t^1 dW_t^2 = \rho dt \quad | \quad \sigma_B(K) = \frac{\alpha}{(FK)^{(1-\beta)/2} [1 + \frac{(1-\beta)^2}{24}\ln^2(F/K) + \ldots]} \cdot \frac{\zeta}{x(\zeta)} \cdot [1 + \text{time\_corr} \cdot T]" />
+         </div>
+        </div>
        </div>
       </div>
-     </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">

@@ -138,8 +138,8 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
-    <div className="flex items-center gap-4">
-     {onBack && (
+     <div className="border border-white/5 p-4 flex items-center gap-4">
+      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
@@ -161,10 +161,13 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Recursive Bayesian State-Space Estimation Loop</div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Recursive Bayesian State-Space Estimation Loop</div>
       <div className="space-y-3">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">State-Space Foundation</p>
@@ -199,14 +202,17 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
         <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{K}_t" />: Kalman Gain</span>
         <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{P}_t" />: Error Covariance</span>
        </div>
-     </div>
-
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
-     <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
-      <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
-       <TrendingUp size={14} className="text-cyan-400" />
-       // PARAMETER_CONTROLS // INPUT_VECTORS
       </div>
+     </div>
+    </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+      {/* ──── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ──── */}
+      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
+       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
+        <TrendingUp size={14} className="text-cyan-400" />
+        // PARAMETER_CONTROLS // INPUT_VECTORS
+       </div>
 
       <div>
        <label className="text-base font-semibold text-white block mb-2">State Evolution Kinematics</label>
@@ -514,6 +520,5 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
      </div>
     </div>
    </div>
-  </div>
- );
-};
+  );
+ };

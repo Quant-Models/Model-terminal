@@ -659,8 +659,8 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
-    <div className="flex items-center gap-4">
-     {onBack && (
+     <div className="border border-white/5 p-4 flex items-center gap-4">
+      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
@@ -682,37 +682,43 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Equations — Selective State Space Model with HiPPO Initialization &amp; Parallel Associative Scan</div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-       <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-        <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Continuous SSM</h3>
-        <div className="pillar1-classic-typeset space-y-2">
-         <BlockMath math="h'(t) = A h(t) + B x(t)" />
-         <BlockMath math="y(t) = C h(t)" />
-         <div className="text-[10px] text-white/40 mt-1">A: HiPPO-structured state transition matrix</div>
-        </div>
+   {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+   <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+    <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+     Governing Equation — Framework Core
+    </span>
+    <div className="pillar1-classic-typeset">
+     <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Equations — Selective State Space Model with HiPPO Initialization &amp; Parallel Associative Scan</div>
+     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+       <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Continuous SSM</h3>
+       <div className="pillar1-classic-typeset space-y-2">
+        <BlockMath math="h'(t) = A h(t) + B x(t)" />
+        <BlockMath math="y(t) = C h(t)" />
+        <div className="text-[10px] text-white/40 mt-1">A: HiPPO-structured state transition matrix</div>
        </div>
-       <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-        <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">ZOH Discretization</h3>
-        <div className="pillar1-classic-typeset space-y-2">
-         <BlockMath math="\bar{A} = \exp(\Delta A)" />
-         <BlockMath math="\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)B" />
-         <BlockMath math="h_t = \bar{A} h_{t-1} + \bar{B} x_t" />
-        </div>
+      </div>
+      <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+       <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">ZOH Discretization</h3>
+       <div className="pillar1-classic-typeset space-y-2">
+        <BlockMath math="\bar{A} = \exp(\Delta A)" />
+        <BlockMath math="\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)B" />
+        <BlockMath math="h_t = \bar{A} h_{t-1} + \bar{B} x_t" />
        </div>
-       <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-        <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Selection Mechanism</h3>
-        <div className="pillar1-classic-typeset space-y-2">
-         <BlockMath math="B_t = \text{Linear}_B(x_t)" />
-         <BlockMath math="C_t = \text{Linear}_C(x_t)" />
-         <BlockMath math="\Delta_t = \text{Softplus}(\text{Linear}_\Delta(x_t))" />
-         <div className="text-[10px] text-white/40 mt-1">Dynamic per-token parameters enable content-aware filtering</div>
-        </div>
+      </div>
+      <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+       <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Selection Mechanism</h3>
+       <div className="pillar1-classic-typeset space-y-2">
+        <BlockMath math="B_t = \text{Linear}_B(x_t)" />
+        <BlockMath math="C_t = \text{Linear}_C(x_t)" />
+        <BlockMath math="\Delta_t = \text{Softplus}(\text{Linear}_\Delta(x_t))" />
+        <div className="text-[10px] text-white/40 mt-1">Dynamic per-token parameters enable content-aware filtering</div>
        </div>
       </div>
      </div>
+    </div>
+   </div>
+   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

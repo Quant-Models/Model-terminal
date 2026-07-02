@@ -623,28 +623,33 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">FinBERT Financial Sentiment Analysis</h1>
      </div>
 
-     {/* PILLAR 1: GOVERNING EQUATION */}
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations â€” Bidirectional Transformer Attention Architecture</div>
-      <div className="mx-auto max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-4">
-       <div className="border border-white/5 p-3 space-y-2">
-        <div className="font-mono text-xs text-cyan-400 uppercase tracking-wider">Multi-Head Self-Attention</div>
-        <div className="pillar1-classic-typeset space-y-1">
-         <BlockMath math="\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V" />
-         <BlockMath math="\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O" />
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Bidirectional Transformer Attention Architecture</div>
+        <div className="mx-auto max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-4">
+         <div className="border border-white/5 p-3 space-y-2">
+          <div className="font-mono text-xs text-cyan-400 uppercase tracking-wider">Multi-Head Self-Attention</div>
+          <div className="pillar1-classic-typeset space-y-1">
+           <BlockMath math="\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V" />
+           <BlockMath math="\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O" />
+          </div>
+          <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">d<sub>k</sub>: key vector scaling dimension · W<sup>O</sup>: linear out-projection · h attention heads</div>
+         </div>
+         <div className="border border-white/5 p-3 space-y-2">
+          <div className="font-mono text-xs text-emerald-400 uppercase tracking-wider">Sentiment Classification Head</div>
+          <div className="pillar1-classic-typeset space-y-1">
+           <BlockMath math="P(y=c \mid x) = \frac{e^{z_c / T}}{\sum e^{z_j / T}}" />
+           <BlockMath math="S_{\text{net}} = P(\text{Positive}) - P(\text{Negative})" />
+          </div>
+          <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">{'z_c: logit for class c \u00b7 T: Temperature \u00b7 c \u2208 {Positive, Negative, Neutral}'}</div>
+         </div>
         </div>
-        <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">d<sub>k</sub>: key vector scaling dimension Â· W<sup>O</sup>: linear out-projection Â· h attention heads</div>
-       </div>
-       <div className="border border-white/5 p-3 space-y-2">
-        <div className="font-mono text-xs text-emerald-400 uppercase tracking-wider">Sentiment Classification Head</div>
-        <div className="pillar1-classic-typeset space-y-1">
-         <BlockMath math="P(y=c \mid x) = \frac{e^{z_c / T}}{\sum e^{z_j / T}}" />
-         <BlockMath math="S_{\text{net}} = P(\text{Positive}) - P(\text{Negative})" />
-        </div>
-        <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">{'z_c: logit for class c \u00b7 T: Temperature \u00b7 c \u2208 {Positive, Negative, Neutral}'}</div>
        </div>
       </div>
-     </div>
 
      {/* THREE-PANEL GRID */}
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

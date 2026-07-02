@@ -373,8 +373,12 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Climate Value at Risk (C-VaR) Framework</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Climate Value at Risk</div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
       <div className="pillar1-classic-typeset space-y-3">
        <div className="pb-2 border-b border-white/5">
         <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Climate-Adjusted Asset Valuation</div>
@@ -384,6 +388,7 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Damage Function Decomposition</div>
        <BlockMath math="D_t(S) = \lambda_{\text{phys}} \cdot H(S, \text{loc}) + \lambda_{\text{trans}} \cdot \beta_{\text{carbon}} \cdot \Delta P_{\text{CO}_2}" />
       </div>
+     </div>
      </div>
     </div>
 

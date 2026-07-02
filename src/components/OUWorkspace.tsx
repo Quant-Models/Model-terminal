@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
@@ -199,7 +199,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
-    <div className="flex items-center gap-4">
+    <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
@@ -209,23 +209,26 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      )}
      <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold"
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>
-      ð’ªð’°
+      𝒪𝒰
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Ornstein-Uhlenbeck Process (Mean-Reverting Stochastic Engine)</h1>
-      <p className="text-sm text-white/40">Continuous-time stochastic drift-diffusion â€” Models the elastic tug-of-war between equilibrium gravity and random market innovations</p>
+      <p className="text-sm text-white/40">Continuous-time stochastic drift-diffusion — Models the elastic tug-of-war between equilibrium gravity and random market innovations</p>
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-cyan-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— OU Diffusion Kernel Active
+       ● OU Diffusion Kernel Active
       </span>
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
-     <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Continuous-Time Stochastic Differential & Discrete Expectations Pipeline</div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Continuous-Time Stochastic Differential & Discrete Expectations Pipeline</div>
       <div className="space-y-3">
        <div className="pillar1-classic-typeset">
         <BlockMath math="dX_t = \\theta(\\mu - X_t)dt + \\sigma dW_t" />
@@ -242,11 +245,13 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <span><InlineMath math="X_t" />: Ornstein-Uhlenbeck State Variable</span>
       </div>
       <div className={`mt-4 pt-3 border-t border-white/5 text-xs font-mono ${isErgodic ? 'text-cyan-400' : 'text-amber-400'}`}>
-       [ STATIONARY_VARIANCE: ÏƒÂ² / 2Î¸ = {isErgodic ? asymVariance.toFixed(6) : 'âˆž'} ]
+       [ STATIONARY_VARIANCE: σ² / 2θ = {isErgodic ? asymVariance.toFixed(6) : '∞'} ]
       </div>
-     </div>
+      </div>
+    </div>
 
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+     {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
@@ -256,21 +261,21 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <div className="space-y-4">
        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider font-semibold">A) Deterministic Mean-Reversion Core</p>
 
-       <SliderInput label="Initial Dislocation (Xâ‚€)" value={x0} min={-5.00} max={5.00} step={0.05}
+       <SliderInput label="Initial Dislocation (X₀)" value={x0} min={-5.00} max={5.00} step={0.05}
         subtext="The current tracking spread spot position representing initial dislocation from fair value equilibrium."
         onChange={setX0} accentColor="#3b82f6" decimals={2} />
 
-       <SliderInput label="Long-Term Equilibrium Target (Î¼)" value={mu} min={-5.00} max={5.00} step={0.05}
+       <SliderInput label="Long-Term Equilibrium Target (μ)" value={mu} min={-5.00} max={5.00} step={0.05}
         subtext="The structural baseline level where the asset spread rests when market innovations dissipate."
         onChange={setMu} accentColor="#10b981" decimals={2} />
 
-       <SliderInput label="Reversion Velocity Factor (Î¸)" value={theta} min={-0.50} max={5.00} step={0.05}
+       <SliderInput label="Reversion Velocity Factor (θ)" value={theta} min={-0.50} max={5.00} step={0.05}
         subtext="The continuous speed multiplier governing the contraction rate of out-of-bounds price dislocations."
         onChange={setTheta} accentColor="#f43f5e" decimals={2} />
 
        <p className="text-xs text-white/40 font-mono uppercase tracking-wider font-semibold pt-1">B) Stochastic Dispersion & Timeline</p>
 
-       <SliderInput label="Instantaneous Volatility (Ïƒ)" value={sigma} min={0.01} max={1.00} step={0.01}
+       <SliderInput label="Instantaneous Volatility (σ)" value={sigma} min={0.01} max={1.00} step={0.01}
         subtext="The standard deviation scale of random stochastic white noise introduced into the asset path."
         onChange={setSigma} accentColor="#a855f7" decimals={2} />
 
@@ -332,7 +337,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
        </div>
 
-      {/* â”€â”€â”€ PILLAR 3: EXPECTED MOMENTS & DIFFUSION ANALYTICS MATRIX (CENTER â€” 4 COLUMNS) â”€â”€â”€ */}
+      {/* ─── PILLAR 3: EXPECTED MOMENTS & DIFFUSION ANALYTICS MATRIX (CENTER — 4 COLUMNS) ─── */}
       <div className="lg:col-span-4 fluid-card space-y-5">
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
         <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
@@ -349,7 +354,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
            </span>
           </div>
           <p className="text-xs font-mono text-white/40 leading-relaxed">
-           Mean-reversion velocity Î¸ â‰¤ 0 â€” the process does not converge to a stationary distribution. Asymptotic variance diverges to infinity. Set Î¸ &gt; 0 to activate ergodic analytics.
+           Mean-reversion velocity θ ≤ 0 — the process does not converge to a stationary distribution. Asymptotic variance diverges to infinity. Set θ &gt; 0 to activate ergodic analytics.
           </p>
          </div>
         )}
@@ -359,32 +364,32 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Equilibrium Stationary Distribution</div>
          <div className="border border-white/5 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Long-Term Equilibrium Mean (Î¼)</span>
+           <span className="text-[11px] font-mono text-white/40">Long-Term Equilibrium Mean (μ)</span>
            <span className="text-xs font-mono font-bold text-emerald-400 shrink-0">{mu.toFixed(4)}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Asymptotic Variance (ÏƒÂ²<sub>âˆž</sub>)</span>
+           <span className="text-[11px] font-mono text-white/40">Asymptotic Variance (σ²<sub>∞</sub>)</span>
            <span className="text-xs font-mono font-bold text-cyan-400 shrink-0">
-            {isErgodic ? asymVariance.toFixed(6) : 'âˆž'}
+            {isErgodic ? asymVariance.toFixed(6) : '∞'}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Asymptotic Std Dev (Ïƒ<sub>âˆž</sub>)</span>
+           <span className="text-[11px] font-mono text-white/40">Asymptotic Std Dev (σ<sub>∞</sub>)</span>
            <span className="text-xs font-mono font-bold text-[#a855f7] shrink-0">
-            {isErgodic ? asymStd.toFixed(4) : 'âˆž'}
+            {isErgodic ? asymStd.toFixed(4) : '∞'}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-           <span className="text-[11px] font-mono text-white/40">Instantaneous Volatility (Ïƒ)</span>
+           <span className="text-[11px] font-mono text-white/40">Instantaneous Volatility (σ)</span>
            <span className="text-xs font-mono font-bold text-[#f43f5e] shrink-0">{sigma.toFixed(4)}</span>
           </div>
          </div>
          <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
           <span className="text-white font-bold">Stationary Interpretation:</span>{' '}
           {isErgodic ? (
-           <span>The OU process pulls X<sub>t</sub> toward Î¼ with limiting variance ÏƒÂ²/(2Î¸). After approximately {halfLife.toFixed(2)} time units, the process has completed half its expected decay toward equilibrium. The Â±2Ïƒ<sub>âˆž</sub> bands contain ~95.4% of the stationary distribution mass.</span>
+           <span>The OU process pulls X<sub>t</sub> toward μ with limiting variance σ²/(2θ). After approximately {halfLife.toFixed(2)} time units, the process has completed half its expected decay toward equilibrium. The ±2σ<sub>∞</sub> bands contain ~95.4% of the stationary distribution mass.</span>
           ) : (
-           <span className="text-rose-400">Process is non-ergodic â€” no stationary distribution exists. Asymptotic moments are undefined.</span>
+           <span className="text-rose-400">Process is non-ergodic — no stationary distribution exists. Asymptotic moments are undefined.</span>
           )}
          </div>
         </div>
@@ -394,29 +399,29 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Decay Kinetics & Execution Band Analysis</div>
          <div className="border border-white/5 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Mean-Reversion Rate (Î¸)</span>
+           <span className="text-[11px] font-mono text-white/40">Mean-Reversion Rate (θ)</span>
            <span className="text-xs font-mono font-bold text-[#f43f5e] shrink-0">{theta.toFixed(4)}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Half-Life Decay (Ï„<sub>Â½</sub>)</span>
+           <span className="text-[11px] font-mono text-white/40">Half-Life Decay (τ<sub>½</sub>)</span>
            <span className="text-xs font-mono font-bold text-emerald-400 shrink-0">
-            {isErgodic ? halfLife.toFixed(4) : 'âˆž'}
+            {isErgodic ? halfLife.toFixed(4) : '∞'}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-           <span className="text-[11px] font-mono text-white/40">Upper Execution Band (+2Ïƒ<sub>âˆž</sub>)</span>
+           <span className="text-[11px] font-mono text-white/40">Upper Execution Band (+2σ<sub>∞</sub>)</span>
            <span className="text-xs font-mono font-bold text-white/60 shrink-0">
             {isErgodic ? upperBand.toFixed(4) : 'N/A'}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Lower Execution Band (âˆ’2Ïƒ<sub>âˆž</sub>)</span>
+           <span className="text-[11px] font-mono text-white/40">Lower Execution Band (−2σ<sub>∞</sub>)</span>
            <span className="text-xs font-mono font-bold text-white/60 shrink-0">
             {isErgodic ? lowerBand.toFixed(4) : 'N/A'}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-           <span className="text-[11px] font-mono text-white/40">Current Dislocation (Xâ‚€)</span>
+           <span className="text-[11px] font-mono text-white/40">Current Dislocation (X₀)</span>
            <span className="text-xs font-mono font-bold shrink-0" style={{ color: isSignalBreach ? '#f43f5e' : '#06b6d4' }}>
             {x0.toFixed(4)}
            </span>
@@ -425,11 +430,11 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
           <span className="text-white font-bold">Signal Status:</span>{' '}
           {!isErgodic ? (
-           <span className="text-amber-400">INCONCLUSIVE â€” system is non-ergodic. Set Î¸ &gt; 0 to evaluate equilibrium signal quality.</span>
+           <span className="text-amber-400">INCONCLUSIVE — system is non-ergodic. Set θ &gt; 0 to evaluate equilibrium signal quality.</span>
           ) : isSignalBreach ? (
-           <span className="text-rose-400 font-bold">BREACH DETECTED â€” Xâ‚€ lies outside the Â±2Ïƒ<sub>âˆž</sub> stationary bounds. Current dislocation exceeds 95.4% confidence interval; strong mean-reversion pressure expected.</span>
+           <span className="text-rose-400 font-bold">BREACH DETECTED — X₀ lies outside the ±2σ<sub>∞</sub> stationary bounds. Current dislocation exceeds 95.4% confidence interval; strong mean-reversion pressure expected.</span>
           ) : (
-           <span className="text-emerald-400">IN BAND â€” Xâ‚€ is within Â±2Ïƒ<sub>âˆž</sub> of the equilibrium mean. Process is operating within normal stationary variance.</span>
+           <span className="text-emerald-400">IN BAND — X₀ is within ±2σ<sub>∞</sub> of the equilibrium mean. Process is operating within normal stationary variance.</span>
           )}
          </div>
         </div>
@@ -462,13 +467,13 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </div>
          </div>
          <div className="text-[11px] font-mono text-white/40 leading-relaxed border-t border-white/5 pt-3">
-          <span className="text-white font-bold">Process Decomposition:</span> Drift scale measures the instantaneous deterministic pull toward Î¼. Diffusion scale represents the stochastic dispersion per unit time. Signal-to-Noise ratio compares expected dislocation gap to the asymptotic equilibrium standard deviation.
+          <span className="text-white font-bold">Process Decomposition:</span> Drift scale measures the instantaneous deterministic pull toward μ. Diffusion scale represents the stochastic dispersion per unit time. Signal-to-Noise ratio compares expected dislocation gap to the asymptotic equilibrium standard deviation.
          </div>
         </div>
 
         {/* Row 4: Residual Normality Matrix */}
         <div className="border border-white/5 p-3 space-y-2">
-         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Residual Normality Matrix â€” Jarque-Bera Diagnostic</div>
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Residual Normality Matrix — Jarque-Bera Diagnostic</div>
          <div className="flex items-center justify-between py-1">
           <span className="text-[11px] font-mono text-white/40">JB Statistic</span>
           <span className="text-xs font-mono font-bold text-white">{jbStat}</span>
@@ -489,7 +494,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         {/* SYSTEM VALIDATION FOOTER */}
         <div className={`mt-5 border px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider text-center ${!isErgodic ? 'border-white/5 text-rose-400' : isSignalBreach ? 'border-amber-800/80 text-amber-400' : 'border-emerald-800/80 text-emerald-400'}`}>
          {!isErgodic
-          ? '[ REVIEW // NON_ERGODIC_REGIME // SET Î¸ > 0 FOR VALIDATION ]'
+          ? '[ REVIEW // NON_ERGODIC_REGIME // SET θ > 0 FOR VALIDATION ]'
           : isSignalBreach
            ? '[ BREACH // EXECUTION_BAND_VIOLATION // MEAN_REVERSION_PRESSURE_ACTIVE ]'
            : '[ PASS // STOCHASTIC_EQUILIBRIUM_STABLE ]'}
@@ -497,7 +502,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
       </div>
 
-      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+      {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
@@ -511,7 +516,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
       {!isErgodic ? (
         <div className="flex items-center justify-center h-[340px] bg-[#0a0b0d] border border-white/5 rounded-none">
-         <p className="text-sm text-amber-400 font-mono text-center px-6">Î¸ â‰¤ 0 â€” system is non-ergodic. Set Î¸ &gt; 0 to visualize stochastic convergence trajectories.</p>
+         <p className="text-sm text-amber-400 font-mono text-center px-6">θ ≤ 0 — system is non-ergodic. Set θ &gt; 0 to visualize stochastic convergence trajectories.</p>
         </div>
        ) : (
         <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none" style={{ height: 340 }}>
@@ -559,10 +564,10 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
              return <span style={{ color: 'rgba(255,255,255,0.4)' }}>{value}</span>;
             }}
            />
-           {/* Equilibrium Î¼ baseline */}
+           {/* Equilibrium μ baseline */}
            <ReferenceLine y={mu} stroke="#10b981" strokeWidth={2} strokeDasharray="none"
-            label={{ value: 'Î¼', position: 'right', fill: '#10b981', fontSize: 11, fontFamily: 'monospace' }} />
-           {/* Â±2Ïƒ_âˆž bands */}
+            label={{ value: 'μ', position: 'right', fill: '#10b981', fontSize: 11, fontFamily: 'monospace' }} />
+           {/* ±2σ_∞ bands */}
            <ReferenceLine y={upperBand} stroke="#475569" strokeWidth={1.2} strokeDasharray="6 3" />
            <ReferenceLine y={lowerBand} stroke="#475569" strokeWidth={1.2} strokeDasharray="6 3" />
            {/* Vertical hover tracker */}
@@ -611,7 +616,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
 
        <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-        <span className="text-white/40 font-bold">Stochastic Trajectory & Fan Dynamics:</span> The thick neon green axis marks the equilibrium mean Î¼. The bold neon blue line tracks the deterministic exponential decay from Xâ‚€ â†’ Î¼. Translucent neon blue spray shows {mcPaths} Monte Carlo diffusion paths around the central trend. Dashed slate boundaries mark the Â±2Ïƒ<span className="align-sub text-[10px]">âˆž</span> execution trigger bands. Higher Î¸ pulls the trajectory and spray tighter toward Î¼; higher Ïƒ expands the spray and widens the threshold channels.
+        <span className="text-white/40 font-bold">Stochastic Trajectory & Fan Dynamics:</span> The thick neon green axis marks the equilibrium mean μ. The bold neon blue line tracks the deterministic exponential decay from X₀ → μ. Translucent neon blue spray shows {mcPaths} Monte Carlo diffusion paths around the central trend. Dashed slate boundaries mark the ±2σ<span className="align-sub text-[10px]">∞</span> execution trigger bands. Higher θ pulls the trajectory and spray tighter toward μ; higher σ expands the spray and widens the threshold channels.
        </div>
       </div>
     </div>

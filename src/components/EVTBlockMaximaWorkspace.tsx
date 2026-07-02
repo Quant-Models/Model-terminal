@@ -314,18 +314,22 @@ export const EVTBlockMaximaWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">EVT — Block Maxima</h1>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Structural GEV Governing Equations — Generalized Extreme Value Distribution</div>
-     <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-       <div className="pillar1-classic-typeset"><BlockMath math="F(x;\mu,\sigma,\xi) = \exp\left\{-\left[1+\xi\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math="\ell(\mu,\sigma,\xi) = -k\ln\sigma - (1+1/\xi)\sum\ln(1+\xi\frac{x_i-\mu}{\sigma}) - \sum(1+\xi\frac{x_i-\mu}{\sigma})^{-1/\xi}" /></div>
-     </div>
-     <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
-      <span>{'GEV CDF: exp{ -[1+\u03BE(x-\u03BC)/\u03C3]^{-1/\u03BE} }'}</span>
-      <span>μ: Location (center of maxima)</span>
-      <span>σ: Scale (spread of maxima)</span>
-      <span>ξ: Shape / Tail Index (Fréchet &gt; 0)</span>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
+      <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+        <div className="pillar1-classic-typeset"><BlockMath math="F(x;\mu,\sigma,\xi) = \exp\left\{-\left[1+\xi\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math="\ell(\mu,\sigma,\xi) = -k\ln\sigma - (1+1/\xi)\sum\ln(1+\xi\frac{x_i-\mu}{\sigma}) - \sum(1+\xi\frac{x_i-\mu}{\sigma})^{-1/\xi}" /></div>
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
+       <span>{'GEV CDF: exp{ -[1+\u03BE(x-\u03BC)/\u03C3]^{-1/\u03BE} }'}</span>
+       <span>μ: Location (center of maxima)</span>
+       <span>σ: Scale (spread of maxima)</span>
+       <span>ξ: Shape / Tail Index (Fréchet &gt; 0)</span>
+      </div>
      </div>
     </div>
 

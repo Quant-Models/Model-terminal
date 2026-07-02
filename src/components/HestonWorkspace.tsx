@@ -283,31 +283,37 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine â€” Semi-Analytical Fourier Inversion</h1>
      </div>
 
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations â€” Heston Stochastic Volatility Coupled SDE System</div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="dS_t = \mu S_t dt + \sqrt{v_t} S_t dW_t^s" />
-         </div>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations â€” Heston Stochastic Volatility Coupled SDE System</div>
+       <div className="space-y-2">
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math="dS_t = \mu S_t dt + \sqrt{v_t} S_t dW_t^s" />
+          </div>
+        </div>
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Variance Process</p>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math="dv_t = \kappa(\theta - v_t) dt + \xi\sqrt{v_t} dW_t^v" />
+          </div>
+        </div>
+        <div>
+         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation Structure</p>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math="dW_t^s \cdot dW_t^v = \rho dt \quad | \quad \text{Feller: } 2\kappa\theta > \sigma_v^2" />
+          </div>
+        </div>
        </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Variance Process</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="dv_t = \kappa(\theta - v_t) dt + \xi\sqrt{v_t} dW_t^v" />
-         </div>
+       <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+        <span><InlineMath math="S_0" />: Spot Price</span><span><InlineMath math="K" />: Strike Price</span><span><InlineMath math="T" />: Time to Maturity</span><span><InlineMath math="r" />: Risk-Free Rate</span>
+        <span><InlineMath math="v_0" />: Initial Variance</span><span><InlineMath math="\kappa" />: Mean Rev Speed</span><span><InlineMath math="\theta" />: Long-Term Variance</span><span><InlineMath math="\sigma_v" />: Vol of Vol</span><span><InlineMath math="\rho" />: Correlation</span>
        </div>
-       <div>
-        <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation Structure</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="dW_t^s \cdot dW_t^v = \rho dt \quad | \quad \text{Feller: } 2\kappa\theta > \sigma_v^2" />
-         </div>
-       </div>
-      </div>
-      <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span><InlineMath math="S_0" />: Spot Price</span><span><InlineMath math="K" />: Strike Price</span><span><InlineMath math="T" />: Time to Maturity</span><span><InlineMath math="r" />: Risk-Free Rate</span>
-       <span><InlineMath math="v_0" />: Initial Variance</span><span><InlineMath math="\kappa" />: Mean Rev Speed</span><span><InlineMath math="\theta" />: Long-Term Variance</span><span><InlineMath math="\sigma_v" />: Vol of Vol</span><span><InlineMath math="\rho" />: Correlation</span>
       </div>
      </div>
 

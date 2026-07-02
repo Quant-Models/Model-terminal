@@ -145,16 +145,18 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Fama-French 3-Factor Model</h1>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION + Factor Significance */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Regression Equation â€” Multi-Factor Equilibrium Framework</div>
-      <div className="pillar1-classic-typeset">
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Regression Equation â€” Multi-Factor Equilibrium Framework</div>
        <BlockMath math="E(R_i) - R_f = \beta_1(R_m - R_f) + \beta_2 \cdot SMB + \beta_3 \cdot HML" />
+      <div className="mt-2 inline-flex items-center gap-2 border border-white/5 px-3 py-1">
+       <span className="font-mono text-[10px] text-white/30 uppercase">Factor Significance (|p|):</span>
+       <span className="font-mono text-[10px] text-cyan-400">{factorRanking}</span>
       </div>
-     {/* PILLAR 1: Factor Significance Rankings */}
-     <div className="mt-2 inline-flex items-center gap-2 border border-white/5 px-3 py-1">
-      <span className="font-mono text-[10px] text-white/30 uppercase">Factor Significance (|p|):</span>
-      <span className="font-mono text-[10px] text-cyan-400">{factorRanking}</span>
      </div>
     </div>
 

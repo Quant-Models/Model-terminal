@@ -905,8 +905,8 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
 
     {/* HEADER */}
-    <div className="flex items-center gap-4">
-     {onBack && (
+    <div className="border border-white/5 p-4 flex items-center gap-4">
+      {onBack && (
       <button onClick={onBack}
        className="flex items-center gap-1.5 px-3 py-2 text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-colors"
        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
@@ -926,30 +926,35 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
     </div>
 
-    {/* PILLAR 1: SUBTITLE */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS — SEQUENTIAL MEMORY GATE ARCHITECTURE</div>
-     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-      <div className="space-y-2 p-3 border border-white/5">
-       <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">LSTM — Three-Gate Architecture</div>
-       <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed space-y-1">
-        <div>f<sub>t</sub> = σ(W<sub>f</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>f</sub>)</div>
-        <div>i<sub>t</sub> = σ(W<sub>i</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>i</sub>)</div>
-        <div className="text-emerald-400">c<sub>t</sub> = f<sub>t</sub> ⊙ c<sub>t-1</sub> + i<sub>t</sub> ⊙ c̃<sub>t</sub></div>
-        <div>o<sub>t</sub> = σ(W<sub>o</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>o</sub>)</div>
-        <div className="text-cyan-400">h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(c<sub>t</sub>)</div>
-       </div>
-      </div>
-      <div className="space-y-2 p-3 border border-white/5">
-       <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">GRU — Two-Gate Architecture</div>
-       <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed space-y-1">
-        <div>z<sub>t</sub> = σ(W<sub>z</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>z</sub>)</div>
-        <div>r<sub>t</sub> = σ(W<sub>r</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>r</sub>)</div>
-        <div className="text-emerald-400">h<sub>t</sub> = (1 - z<sub>t</sub>) ⊙ h<sub>t-1</sub> + z<sub>t</sub> ⊙ h̃<sub>t</sub></div>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS — SEQUENTIAL MEMORY GATE ARCHITECTURE</div>
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+        <div className="space-y-2 p-3 border border-white/5">
+         <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">LSTM — Three-Gate Architecture</div>
+         <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed space-y-1">
+          <div>f<sub>t</sub> = σ(W<sub>f</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>f</sub>)</div>
+          <div>i<sub>t</sub> = σ(W<sub>i</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>i</sub>)</div>
+          <div className="text-emerald-400">c<sub>t</sub> = f<sub>t</sub> ⊙ c<sub>t-1</sub> + i<sub>t</sub> ⊙ c̃<sub>t</sub></div>
+          <div>o<sub>t</sub> = σ(W<sub>o</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>o</sub>)</div>
+          <div className="text-cyan-400">h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(c<sub>t</sub>)</div>
+         </div>
+        </div>
+        <div className="space-y-2 p-3 border border-white/5">
+         <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">GRU — Two-Gate Architecture</div>
+         <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed space-y-1">
+          <div>z<sub>t</sub> = σ(W<sub>z</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>z</sub>)</div>
+          <div>r<sub>t</sub> = σ(W<sub>r</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>r</sub>)</div>
+          <div className="text-emerald-400">h<sub>t</sub> = (1 - z<sub>t</sub>) ⊙ h<sub>t-1</sub> + z<sub>t</sub> ⊙ h̃<sub>t</sub></div>
+         </div>
+        </div>
        </div>
       </div>
      </div>
-    </div>
 
     {/* GRID: 3 PILLARS */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

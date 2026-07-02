@@ -144,13 +144,16 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Dividend Discount Model (Gordon Growth)</h1>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Stable Perpetual-Growth Discounting</div>
-      <div className="pillar1-classic-typeset">
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Stable Perpetual-Growth Discounting</div>
        <BlockMath math="V_0 = \frac{D_1}{r - g} = \sum_{t=1}^{\infty} \frac{D_t}{(1+r)^t}" />
-      </div>
-     <div className="font-mono text-[10px] text-white/40 mt-2">Constraint: r &gt; g for finite convergence</div>
+      <div className="font-mono text-[10px] text-white/40 mt-2">Constraint: r &gt; g for finite convergence</div>
+     </div>
     </div>
 
     {/* THREE-PANEL GRID */}

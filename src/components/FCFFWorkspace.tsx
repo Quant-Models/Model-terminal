@@ -184,22 +184,27 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Free Cash Flow to Firm (FCFF)</h1>
       </div>
 
-      {/* PILLAR 1: GOVERNING EQUATION */}
-      <div className="border border-white/5 p-4 text-center">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Enterprise Discounted Cash Flow (Pre-Debt Basis)</div>
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+       </span>
        <div className="pillar1-classic-typeset">
-        <BlockMath math="EV = \sum_{t=1}^{N} \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^N}" />
-       </div>
-       <div className="pillar1-classic-typeset">
-        <InlineMath math="TV = \frac{FCFF_N \cdot (1+g_n)}{WACC - g_n}, \quad V_{equity} = EV - \text{Net Debt}, \quad P_0 = \frac{V_{equity}}{\text{Shares}}" />
-       </div>
-       {nearSingularity && (
-        <div className="mt-2 border border-amber-400/30 p-2">
-         <span className="font-mono text-[10px] text-amber-400 uppercase tracking-widest">
-          [ SAFETY_CHECK ] WACC−gₙ Spread = {discountSpread.toFixed(2)}% — {singularityHazard ? 'CIRCUIT_BREAK: DIV/0' : 'NARROW CORRIDOR'}
-         </span>
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Enterprise Discounted Cash Flow (Pre-Debt Basis)</div>
+        <div className="pillar1-classic-typeset">
+         <BlockMath math="EV = \sum_{t=1}^{N} \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^N}" />
         </div>
-       )}
+        <div className="pillar1-classic-typeset">
+         <InlineMath math="TV = \frac{FCFF_N \cdot (1+g_n)}{WACC - g_n}, \quad V_{equity} = EV - \text{Net Debt}, \quad P_0 = \frac{V_{equity}}{\text{Shares}}" />
+        </div>
+        {nearSingularity && (
+         <div className="mt-2 border border-amber-400/30 p-2">
+          <span className="font-mono text-[10px] text-amber-400 uppercase tracking-widest">
+           [ SAFETY_CHECK ] WACC−gₙ Spread = {discountSpread.toFixed(2)}% — {singularityHazard ? 'CIRCUIT_BREAK: DIV/0' : 'NARROW CORRIDOR'}
+          </span>
+         </div>
+        )}
+       </div>
       </div>
 
       {/* THREE-PANEL GRID */}

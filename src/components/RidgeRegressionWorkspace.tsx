@@ -587,29 +587,35 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Ridge Regression (L2 Regularization)</h1>
      </div>
 
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations â€” L2-Regularized Closed Form &amp; Hypersphere Geometry</div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-       <div className="space-y-3 p-4 border border-white/5">
-        <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">L2 Penalty Objective</h3>
-        <div className="pillar1-classic-typeset">
-         <BlockMath math="\min \sum (y_i - \beta_0 - \sum \beta_j x_{ij})^2 + \lambda \sum \beta_j^2" />
-        </div>
-        <div className="text-[10px] text-white/40 font-mono text-center pt-2 border-t border-white/5">
-         &lambda; (Alpha) &middot; L2 penalizes squared coefficients &rarr; asymptotic shrinkage, never to zero
-        </div>
-       </div>
-       <div className="space-y-3 p-4 border border-white/5">
-        <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">Closed-Form Solution</h3>
-        <div className="pillar1-classic-typeset">
-         <BlockMath math="\hat{\beta} = (X^\top X + \lambda I)^{-1} X^\top y" />
-        </div>
-        <div className="text-[10px] text-white/40 font-mono text-center pt-2 border-t border-white/5">
-         L2 hypersphere (&Sigma;&beta;<sub>j</sub><sup>2</sup> &le; t) has smooth corners &rarr; OLS contours intersect at non-axial points &rarr; zero coefficients impossible
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — L2-Regularized Closed Form &amp; Hypersphere Geometry</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+         <div className="space-y-3 p-4 border border-white/5">
+          <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">L2 Penalty Objective</h3>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math="\min \sum (y_i - \beta_0 - \sum \beta_j x_{ij})^2 + \lambda \sum \beta_j^2" />
+          </div>
+          <div className="text-[10px] text-white/40 font-mono text-center pt-2 border-t border-white/5">
+           &lambda; (Alpha) &middot; L2 penalizes squared coefficients &rarr; asymptotic shrinkage, never to zero
+          </div>
+         </div>
+         <div className="space-y-3 p-4 border border-white/5">
+          <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">Closed-Form Solution</h3>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math="\hat{\beta} = (X^\top X + \lambda I)^{-1} X^\top y" />
+          </div>
+          <div className="text-[10px] text-white/40 font-mono text-center pt-2 border-t border-white/5">
+           L2 hypersphere (&Sigma;&beta;<sub>j</sub><sup>2</sup> &le; t) has smooth corners &rarr; OLS contours intersect at non-axial points &rarr; zero coefficients impossible
+          </div>
+         </div>
         </div>
        </div>
       </div>
-     </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">

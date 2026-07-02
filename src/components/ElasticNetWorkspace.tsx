@@ -518,34 +518,39 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Elastic Net Regression (L1 + L2 Regularization)</h1>
      </div>
 
-     {/* PILLAR 1: GOVERNING EQUATION */}
-     <div className="border border-white/5 p-4 text-center">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Elastic Net Dual Penalty Objective &amp; Coordinate Descent Update</div>
-      <div className="mx-auto max-w-3xl grid grid-cols-1 md:grid-cols-3 gap-4">
-       <div className="border border-white/5 p-3 space-y-2">
-        <div className="font-mono text-xs text-cyan-400 uppercase tracking-wider">Dual Penalty Objective</div>
-        <div className="pillar1-classic-typeset">
-         <BlockMath math="\min \sum (y_i - \beta_0 - \sum \beta_j x_{ij})^2 + \lambda(\rho \sum |\beta_j| + \frac{1}{2}(1-\rho) \sum \beta_j^2)" />
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+        Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Elastic Net Dual Penalty Objective &amp; Coordinate Descent Update</div>
+        <div className="mx-auto max-w-3xl grid grid-cols-1 md:grid-cols-3 gap-4">
+         <div className="border border-white/5 p-3 space-y-2">
+          <div className="font-mono text-xs text-cyan-400 uppercase tracking-wider">Dual Penalty Objective</div>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math="\min \sum (y_i - \beta_0 - \sum \beta_j x_{ij})^2 + \lambda(\rho \sum |\beta_j| + \frac{1}{2}(1-\rho) \sum \beta_j^2)" />
+          </div>
+          <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">&lambda; (Alpha): total shrinkage &middot; &rho; (L1 ratio): balance sparsity vs grouping</div>
+         </div>
+         <div className="border border-white/5 p-3 space-y-2">
+          <div className="font-mono text-xs text-emerald-400 uppercase tracking-wider">Elastic Net Update</div>
+          <div className="pillar1-classic-typeset space-y-1">
+           <BlockMath math="\beta_j = S(\rho_j, \lambda\rho) / (1 + \lambda(1-\rho))" />
+           <div className="text-[9px] text-white/40"><InlineMath math="S(z, \gamma) = \text{sign}(z) \cdot \max(|z| - \gamma, 0)" /></div>
+          </div>
+          <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">L1 drives exact zeros; L2 pools correlated features</div>
+         </div>
+         <div className="border border-white/5 p-3 space-y-2">
+          <div className="font-mono text-xs text-amber-400 uppercase tracking-wider">Grouping Effect Property</div>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math="\text{Corr}(x_j, x_k) \to 1 \implies \beta_j \approx \beta_k" />
+          </div>
+          <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">Collinear features receive near-identical coefficients</div>
+         </div>
         </div>
-        <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">&lambda; (Alpha): total shrinkage &middot; &rho; (L1 ratio): balance sparsity vs grouping</div>
-       </div>
-       <div className="border border-white/5 p-3 space-y-2">
-        <div className="font-mono text-xs text-emerald-400 uppercase tracking-wider">Elastic Net Update</div>
-        <div className="pillar1-classic-typeset space-y-1">
-         <BlockMath math="\beta_j = S(\rho_j, \lambda\rho) / (1 + \lambda(1-\rho))" />
-         <div className="text-[9px] text-white/40"><InlineMath math="S(z, \gamma) = \text{sign}(z) \cdot \max(|z| - \gamma, 0)" /></div>
-        </div>
-        <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">L1 drives exact zeros; L2 pools correlated features</div>
-       </div>
-       <div className="border border-white/5 p-3 space-y-2">
-        <div className="font-mono text-xs text-amber-400 uppercase tracking-wider">Grouping Effect Property</div>
-        <div className="pillar1-classic-typeset">
-         <BlockMath math="\text{Corr}(x_j, x_k) \to 1 \implies \beta_j \approx \beta_k" />
-        </div>
-        <div className="font-mono text-[9px] text-white/40 border-t border-white/5 pt-1">Collinear features receive near-identical coefficients</div>
        </div>
       </div>
-     </div>
 
      {/* THREE-PANEL GRID */}
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

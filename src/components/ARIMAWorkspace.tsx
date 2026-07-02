@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+﻿import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, AlertTriangle, Lock, Repeat, Search, Play, Pause, StepForward, RotateCcw, ZoomOut } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -324,7 +324,7 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
     <div className="h-full w-full overflow-y-auto antialiased" style={{ backgroundColor: '#0a0b0d' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
         {/* HEADER */}
-        <div className="flex items-center gap-4">
+        <div className="border border-white/5 p-4 flex items-center gap-4">
           {onBack && (
             <button onClick={onBack}
               className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
@@ -347,55 +347,59 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* ═══════════════════════════════════════════════════════
-            PILLAR 1: THE MATHEMATICAL CORE
-            ═══════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — ARIMA(p,d,q) Non-Seasonal Difference Equation</div>
-            <div className="space-y-3">
-              <div>
-                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Differenced Representation</p>
-                <div className="pillar1-classic-typeset">
-                  <BlockMath math="\Delta^d Y_t = c + \sum_{i=1}^p \phi_i \Delta^d Y_{t-i} + \sum_{j=1}^q \theta_j \varepsilon_{t-j} + \varepsilon_t" />
-                </div>
-              </div>
-              <div>
-                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Backshift Operator Form</p>
-                <div className="pillar1-classic-typeset">
-                  <BlockMath math="\phi_p(B)(1-B)^d Y_t = c + \theta_q(B) \varepsilon_t" />
-                </div>
-              </div>
+                {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+        <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+         <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+          Governing Equation — Framework Core
+         </span>
+         <div className="pillar1-classic-typeset">
+          <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — ARIMA(p,d,q) Non-Seasonal Difference Equation</div>
+          <div className="space-y-3">
+           <div>
+            <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Differenced Representation</p>
+            <div className="pillar1-classic-typeset">
+             <BlockMath math="\Delta^d Y_t = c + \sum_{i=1}^p \phi_i \Delta^d Y_{t-i} + \sum_{j=1}^q \theta_j \varepsilon_{t-j} + \varepsilon_t" />
             </div>
-            <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span><InlineMath math="\Delta^d Y_t" />: d-th order differenced series</span>
-              <span><InlineMath math="p" />: Autoregressive lag order</span>
-              <span><InlineMath math="d" />: Integration / differencing degree</span>
-              <span><InlineMath math="q" />: Moving average error order</span>
-              <span><InlineMath math="\varepsilon_t" />: White noise innovation</span>
-              <span><InlineMath math="B" />: Backshift operator</span>
+           </div>
+           <div>
+            <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Backshift Operator Form</p>
+            <div className="pillar1-classic-typeset">
+             <BlockMath math="\phi_p(B)(1-B)^d Y_t = c + \theta_q(B) \varepsilon_t" />
             </div>
-            {/* ADF Stationarity Badge */}
-            <div className="mt-4 flex items-center justify-center gap-4 flex-wrap">
-              <div className="px-3 py-1.5 border border-white/5 bg-[#0a0b0d]">
-                <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">ADF Test Statistic</span>
-                <span className="ml-2 text-sm font-mono font-bold text-white">{adfStat.stat}</span>
-              </div>
-              <div className="px-3 py-1.5 border border-white/5 bg-[#0a0b0d]">
-                <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">P-Value</span>
-                <span className="ml-2 text-sm font-mono font-bold text-white">{adfStat.pValue}</span>
-              </div>
-              <div className="px-3 py-1.5 border border-white/5 bg-[#0a0b0d]">
-                <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Critical (1%)</span>
-                <span className="ml-2 text-sm font-mono font-bold text-white">{adfStat.critical1}</span>
-              </div>
-              <div className={`px-3 py-1.5 border ${isStationary ? 'border-emerald-400/30 text-emerald-400' : 'border-amber-400/30 text-amber-400'} bg-[#0a0b0d]`}>
-                <span className="text-xs font-mono font-bold uppercase tracking-widest">
-                  {isStationary ? 'STATIONARY // REJECT H₀' : 'NON-STATIONARY // FAIL TO REJECT H₀'}
-                </span>
-              </div>
+           </div>
+          </div>
+          <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+           <span><InlineMath math="\Delta^d Y_t" />: d-th order differenced series</span>
+           <span><InlineMath math="p" />: Autoregressive lag order</span>
+           <span><InlineMath math="d" />: Integration / differencing degree</span>
+           <span><InlineMath math="q" />: Moving average error order</span>
+           <span><InlineMath math="\varepsilon_t" />: White noise innovation</span>
+           <span><InlineMath math="B" />: Backshift operator</span>
+          </div>
+          {/* ADF Stationarity Badge */}
+          <div className="mt-4 flex items-center justify-center gap-4 flex-wrap">
+           <div className="px-3 py-1.5 border border-white/5 bg-[#0a0b0d]">
+            <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">ADF Test Statistic</span>
+            <span className="ml-2 text-sm font-mono font-bold text-white">{adfStat.stat}</span>
+           </div>
+           <div className="px-3 py-1.5 border border-white/5 bg-[#0a0b0d]">
+            <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">P-Value</span>
+            <span className="ml-2 text-sm font-mono font-bold text-white">{adfStat.pValue}</span>
+           </div>
+           <div className="px-3 py-1.5 border border-white/5 bg-[#0a0b0d]">
+            <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Critical (1%)</span>
+            <span className="ml-2 text-sm font-mono font-bold text-white">{adfStat.critical1}</span>
+           </div>
+           <div className={`px-3 py-1.5 border ${isStationary ? 'border-emerald-400/30 text-emerald-400' : 'border-amber-400/30 text-amber-400'} bg-[#0a0b0d]`}>
+            <span className="text-xs font-mono font-bold uppercase tracking-widest">
+             {isStationary ? 'STATIONARY // REJECT H₀' : 'NON-STATIONARY // FAIL TO REJECT H₀'}
+            </span>
             </div>
           </div>
+         </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
           {/* ═══════════════════════════════════════════════════════
             PILLAR 2: INPUT PARAMETERS (LEFT)

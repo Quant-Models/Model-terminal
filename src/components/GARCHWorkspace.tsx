@@ -350,30 +350,36 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">GARCH / EGARCH / TGARCH Volatility Surface</h1>
     </div>
 
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Conditional Variance Architecture</div>
-     {formulaDisplay()}
-     <div className="mt-4 pt-4 border-t border-white/5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[10px] font-mono">
-      <div>
-       <span className="text-white/40">α p-value: </span>
-       <span className={`font-bold ${pValueAlpha < 0.05 ? 'text-emerald-400' : 'text-amber-400'}`}>
-        {pValueAlpha.toFixed(4)} {pValueAlpha < 0.05 ? '[SIGNIFICANT]' : '[WEAK]'}
-       </span>
-      </div>
-      <div>
-       <span className="text-white/40">β p-value: </span>
-       <span className={`font-bold ${pValueBeta < 0.05 ? 'text-emerald-400' : 'text-amber-400'}`}>
-        {pValueBeta.toFixed(4)} {pValueBeta < 0.05 ? '[SIGNIFICANT]' : '[WEAK]'}
-       </span>
-      </div>
-      <div>
-       <span className="text-white/40">Persistence: </span>
-       <span className={`font-bold ${isStationary ? 'text-emerald-400' : 'text-amber-400'}`}>
-        α+β = {persistence.toFixed(4)} {isStationary ? '[STATIONARY]' : '[EXPLOSIVE]'}
-       </span>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+       Governing Equation — Framework Core
+      </span>
+      <div className="pillar1-classic-typeset">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Conditional Variance Architecture</div>
+       {formulaDisplay()}
+       <div className="mt-4 pt-4 border-t border-white/5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[10px] font-mono">
+        <div>
+         <span className="text-white/40">α p-value: </span>
+         <span className={`font-bold ${pValueAlpha < 0.05 ? 'text-emerald-400' : 'text-amber-400'}`}>
+          {pValueAlpha.toFixed(4)} {pValueAlpha < 0.05 ? '[SIGNIFICANT]' : '[WEAK]'}
+         </span>
+        </div>
+        <div>
+         <span className="text-white/40">β p-value: </span>
+         <span className={`font-bold ${pValueBeta < 0.05 ? 'text-emerald-400' : 'text-amber-400'}`}>
+          {pValueBeta.toFixed(4)} {pValueBeta < 0.05 ? '[SIGNIFICANT]' : '[WEAK]'}
+         </span>
+        </div>
+        <div>
+         <span className="text-white/40">Persistence: </span>
+         <span className={`font-bold ${isStationary ? 'text-emerald-400' : 'text-amber-400'}`}>
+          α+β = {persistence.toFixed(4)} {isStationary ? '[STATIONARY]' : '[EXPLOSIVE]'}
+         </span>
+        </div>
+       </div>
       </div>
      </div>
-    </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">

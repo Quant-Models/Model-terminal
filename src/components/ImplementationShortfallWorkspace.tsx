@@ -200,7 +200,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
    <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
       {/* HEADER */}
-      <div className="flex items-center gap-4">
+      <div className="border border-white/5 p-4 flex items-center gap-4">
        {onBack && (
         <button onClick={onBack}
          className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
@@ -231,9 +231,11 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-       {/* PILLAR 1: MATHEMATICAL CORE */}
-       <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Implementation Shortfall â€” Benchmark-Cost Decomposition Framework</div>
+       {/* PILLAR 1 â€” GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+       <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+         Governing Equation â€” Framework Core
+        </span>
         <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS} = \underbrace{\sum (P_{\text{fill},i} - P_{\text{arrival}}) \cdot q_i}_{\text{Execution Cost}} + \underbrace{(P_{\text{arrival}} - P_{\text{close}}) \cdot (Q - \sum q_i)}_{\text{Opportunity Cost}}" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS}_{\text{bps}} = \frac{\text{IS}}{P_{\text{arrival}} \cdot Q} \times 10000" /></div>

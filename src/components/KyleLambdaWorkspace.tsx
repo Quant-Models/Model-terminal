@@ -112,9 +112,11 @@ export const KyleLambdaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Kyle's Lambda Model</h1>
     </div>
 
-    {/* PILLAR 1: GOVERNING EQUATION */}
-    <div className="border border-white/5 p-4 text-center">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Linear Price Impact &amp; Strategic Informed Trading</div>
+    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
      <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
        <div className="pillar1-classic-typeset"><BlockMath math="\lambda = \frac{\sigma_v}{2\sigma_u}, \quad \beta = \frac{\sigma_u}{\sigma_v}, \quad P(y) = p_0 + \lambda y" /></div>
      </div>

@@ -230,11 +230,10 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-       {/* PILLAR 1 â€” GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+       {/* PILLAR 1 â€" GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
        <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
         <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-         Governing Equation â€” Framework Core
+         Governing Equation â€" Framework Core
         </span>
         <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS} = \underbrace{\sum (P_{\text{fill},i} - P_{\text{arrival}}) \cdot q_i}_{\text{Execution Cost}} + \underbrace{(P_{\text{arrival}} - P_{\text{close}}) \cdot (Q - \sum q_i)}_{\text{Opportunity Cost}}" /></div>
@@ -254,6 +253,8 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
          <span>Î·: Temporary market impact penalty on fill price</span>
         </div>
        </div>
+
+       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
        {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
        <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">

@@ -210,15 +210,24 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
     </div>
 
     {/* PILLAR 1: GOVERNING EQUATION */}
-    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+    {/* PILLAR 1 ï¿½ GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-        Governing Equation — Framework Core
+        Governing Equation ï¿½ Framework Core
       </span>
       <div className="pillar1-classic-typeset">
      <div className="pillar1-classic-typeset space-y-2">
-      <BlockMath math="P_a = \mathbb{E}[V \mid \text{Buy}], \quad P_b = \mathbb{E}[V \mid \text{Sell}]" />
-      <BlockMath math="\text{Spread} = P_a - P_b = \sigma \cdot \text{PIN} + \text{tick}" />
+       <BlockMath math={`
+\\begin{aligned}
+P_a &= \\mathbb{E}[V \\mid \\text{Buy}] \\\\
+P_b &= \\mathbb{E}[V \\mid \\text{Sell}]
+\\end{aligned}
+`} />
+       <BlockMath math={`
+\\begin{aligned}
+\\text{Spread} &= P_a - P_b = \\sigma \\cdot \\text{PIN} + \\text{tick}
+\\end{aligned}
+`} />
      </div>
      <div className="grid grid-cols-2 gap-2 mt-3 text-[10px] font-mono text-white/40 leading-relaxed max-w-2xl mx-auto">
       <div className="border border-white/5 p-2 text-left">

@@ -268,7 +268,12 @@ export const GBDTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Gradient Boosted Second-Order Taylor Optimization Framework</div>
        <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
          <div className="pillar1-classic-typeset"><BlockMath math="\\hat{y}_i^{(t)} = \\hat{y}_i^{(t-1)} + \\eta f_t(x_i)" /></div>
-         <div className="pillar1-classic-typeset"><BlockMath math="g_i = \\frac{\\partial l}{\\partial \\hat{y}^{(t-1)}}, \\quad h_i = \\frac{\\partial^2 l}{\\partial (\\hat{y}^{(t-1)})^2}" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+g_i &= \\frac{\\partial l}{\\partial \\hat{y}^{(t-1)}} \\\\
+h_i &= \\frac{\\partial^2 l}{\\partial (\\hat{y}^{(t-1)})^2}
+\\end{aligned}
+`} /></div>
          <div className="pillar1-classic-typeset"><BlockMath math="\\mathcal{L}^{(t)} \\approx \\sum \\left[ l + g_i f_t + \\tfrac12 h_i f_t^2 \\right] + \\Omega(f_t)" /></div>
        </div>
        <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] text-white/40 font-mono leading-relaxed max-w-4xl mx-auto">

@@ -174,14 +174,19 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation â€” Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\\Delta P_t = (\\theta + \\phi)x_t - (\\theta\\rho + \\phi)x_{t-1} + \\gamma(x_t - x_{t-1}) + \\mu_t" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\\text{Spread} = 2(\\theta + \\phi + \\gamma), \\quad \\text{Adverse\\%} = \\frac{\\theta}{\\theta + \\phi + \\gamma}" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\text{Spread} &= 2(\\theta + \\phi + \\gamma) \\\\
+\\text{Adverse\\%} &= \\frac{\\theta}{\\theta + \\phi + \\gamma}
+\\end{aligned}
+`} /></div>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-3xl mx-auto">
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
@@ -201,6 +206,8 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
       </div>
      </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

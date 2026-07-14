@@ -266,28 +266,34 @@ export const MonteCarloWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       </div>
      </div>
     </div>
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+         Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
-      <div className="lg:col-span-12 w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-          Governing Equation — Framework Core
-        </span>
-        <div className="pillar1-classic-typeset">
+     <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Stochastic Simulation Governing Equations</div>
+     <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+       <div className="pillar1-classic-typeset"><BlockMath math="dS_i(t) = \mu_i S_i(t) dt + \sigma_i S_i(t) dW_i(t)" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\rho &= L L^\\top \\\\
+Z_{\\text{correlated}} &= L Z_{\\text{raw}}
+\\end{aligned}
+`} /></div>
+     </div>
+     <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+      <span>GBM Continuous-Time SDE</span>
+      <span>Cholesky Correlated Shocks</span>
+      <span>Î”t = 1/12 Year (Monthly)</span>
+      <span>N = {nPaths.toLocaleString()} Paths</span>
+     </div>
+    
+       </div>
+     </div>
 
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Stochastic Simulation Governing Equations</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="dS_i(t) = \mu_i S_i(t) dt + \sigma_i S_i(t) dW_i(t)" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\rho = L L^\top,\quad Z_{\text{correlated}} = L Z_{\text{raw}}" /></div>
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>GBM Continuous-Time SDE</span>
-       <span>Cholesky Correlated Shocks</span>
-       <span>Î”t = 1/12 Year (Monthly)</span>
-       <span>N = {nPaths.toLocaleString()} Paths</span>
-      </div>
-     
-        </div>
-      </div>
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

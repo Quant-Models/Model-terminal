@@ -162,14 +162,24 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="DV_i^+ = \frac{1+\xi}{2} DV_i, \quad DV_i^- = \frac{1-\xi}{2} DV_i" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="R_i = \gamma^+ (DV_i^+)^{\alpha_1} - \gamma^- (DV_i^-)^{\alpha_2} + \varepsilon_i, \quad \bar{I}^+ = \frac{1}{N^+}\sum \frac{R_i}{DV_i^+}" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+DV_i^+ &= \\frac{1+\\xi}{2} DV_i \\\\
+DV_i^- &= \\frac{1-\\xi}{2} DV_i
+\\end{aligned}
+`} /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varepsilon_i \\\\
+\\bar{I}^+ &= \\frac{1}{N^+}\\sum \\frac{R_i}{DV_i^+}
+\\end{aligned}
+`} /></div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-2xl mx-auto">
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
@@ -184,16 +194,18 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
         <span className="text-cyan-400 font-bold">Divergence Spread:</span>
-        <br />Î”Äª = |Äªâº âˆ’ Äªâ»|
+        <br />Î”Äª = |Äªâº âˆ' Äªâ»|
         <br />Wide spread = state-dependent liquidity
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
         <span className="text-[#f59e0b] font-bold">Convexity Risk:</span>
-        <br />CR = |Î¾| Â· (Î³âº/Î³â» âˆ’ 1) Â· (1 âˆ’ Ï)
+        <br />CR = |Î¾| Â· (Î³âº/Î³â» âˆ' 1) Â· (1 âˆ' Ï)
         <br />High CR = permanent price displacement
        </div>
       </div>
      </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

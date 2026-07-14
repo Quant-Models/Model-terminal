@@ -167,9 +167,6 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-    </div>
-
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">

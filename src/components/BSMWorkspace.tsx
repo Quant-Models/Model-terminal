@@ -180,34 +180,34 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation — Framework Core
       </span>
-      <div className="pillar1-classic-typeset">
-       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Geometric Brownian Motion & Closed-Form Risk-Neutral Pricing Framework</div>
-       <div className="space-y-2">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Underlying Process — Geometric Brownian Motion (GBM)</p>
-          <div className="pillar1-classic-typeset">
-           <BlockMath math="dS_t = \mu S_t dt + \sigma S_t dW_t" />
-          </div>
+       <div className="pillar1-classic-typeset">
+        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Geometric Brownian Motion & Closed-Form Risk-Neutral Pricing Framework</div>
+        <div className="space-y-2">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Underlying Process — Geometric Brownian Motion (GBM)</p>
+           <div className="pillar1-classic-typeset">
+            <BlockMath math="dS_t = \\mu S_t \\, dt + \\sigma S_t \\, dW_t" />
+           </div>
+         </div>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Distance to Default & Option Pricing</p>
+           <div className="pillar1-classic-typeset">
+            <BlockMath math={`
+\\begin{aligned}
+d_1 &= \\frac{\\ln(S/K) + (r + \\sigma^2 / 2)T}{\\sigma \\sqrt{T}} \\\\[0.5em]
+d_2 &= d_1 - \\sigma \\sqrt{T} \\\\[0.5em]
+C &= S \\cdot N(d_1) - K \\cdot e^{-rT} \\cdot N(d_2) \\\\[0.5em]
+P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
+\\end{aligned}
+`} />
+           </div>
+         </div>
         </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Risk-Neutral Pricing Formulas</p>
-          <div className="pillar1-classic-typeset">
-           <BlockMath math="C = S \cdot N(d_1) - K \cdot e^{-rT} \cdot N(d_2) \quad | \quad P = K \cdot e^{-rT} \cdot N(-d_2) - S \cdot N(-d_1)" />
-          </div>
-        </div>
-        <div>
-         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Statistical Distance Components</p>
-          <div className="pillar1-classic-typeset">
-           <BlockMath math="d_1 = \frac{\ln(S/K) + (r + \sigma^2/2)T}{\sigma\sqrt{T}} \quad | \quad d_2 = d_1 - \sigma\sqrt{T}" />
-          </div>
-        </div>
-       </div>
        <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
         <span><InlineMath math="S" />: Active Spot Price</span>
         <span><InlineMath math="K" />: Strike Price</span>
@@ -218,6 +218,8 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
       </div>
      </div>
+
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
      {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">

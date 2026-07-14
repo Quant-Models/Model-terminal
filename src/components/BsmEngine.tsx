@@ -332,9 +332,9 @@ export const BsmEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  }
 
  const greekLabelMap: Record<string, string> = {
-  deltaCall: 'Î” Call', deltaPut: 'Î” Put', gamma: 'Î“',
-  thetaCall: 'Î˜ Call', thetaPut: 'Î˜ Put',
-  vega: 'Î½', rhoCall: 'Ï Call', rhoPut: 'Ï Put',
+  deltaCall: 'Δ Call', deltaPut: 'Δ Put', gamma: 'Γ',
+  thetaCall: 'Θ Call', thetaPut: 'Θ Put',
+  vega: 'ν', rhoCall: 'ρ Call', rhoPut: 'ρ Put',
  };
  const greekColorMap: Record<string, string> = {
   deltaCall: '#10b981', deltaPut: '#FF9F9F', gamma: '#06b6d4',
@@ -452,7 +452,7 @@ export const BsmEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <SliderInput label="Strike Price" symbol="K" value={K} min={50000} max={150000} step={100} decimals={0} onChange={setK} />
    <SliderInput label="Days to Expiry" symbol="T" value={T_days} min={1} max={365} step={1} unit="d" decimals={0} onChange={setT_days} />
    <SliderInput label="Risk-Free Rate" symbol="r" value={r_pct} min={0} max={15} step={0.1} unit="%" decimals={1} onChange={setR_pct} />
-   <SliderInput label="Implied Volatility" symbol="Ïƒ" value={sigma_pct} min={10} max={200} step={0.5} unit="%" decimals={1} onChange={setSigma_pct} />
+   <SliderInput label="Implied Volatility" symbol="σ" value={sigma_pct} min={10} max={200} step={0.5} unit="%" decimals={1} onChange={setSigma_pct} />
 
    <div className="flex items-center gap-2 pt-3 border-t border-white/5">
    <button
@@ -504,14 +504,14 @@ export const BsmEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <div>
    <div className="flex items-center gap-2 mb-3">
     <TrendingUp size={12} className="text-emerald-400" />
-    <h2 className="text-xs text-white font-semibold uppercase tracking-wider">Option Greeks â€” Risk Matrix</h2>
+    <h2 className="text-xs text-white font-semibold uppercase tracking-wider">Option Greeks — Risk Matrix</h2>
    </div>
    <div className="grid grid-cols-2 gap-2">
-    <GreekCard label="Spot Sensitivity" symbol="Î”" desc={"[dc/dS]"} value={greeks.deltaCall} />
-    <GreekCard label="Acceleration Vector" symbol="Î“" desc={"[dÂ²c/dSÂ²]"} value={greeks.gamma} />
-    <GreekCard label="Daily Decay Profile" symbol="Î˜" desc={"[dc/dt]"} value={greeks.thetaCall} />
-    <GreekCard label="Volatility Delta" symbol="Î½" desc={"[dc/dÏƒ]"} value={greeks.vega} />
-    <GreekCard label="Rate Sensitivity" symbol="Ï" desc={"[dc/dr]"} value={greeks.rhoCall} />
+    <GreekCard label="Spot Sensitivity" symbol="Δ" desc={"[dc/dS]"} value={greeks.deltaCall} />
+    <GreekCard label="Acceleration Vector" symbol="Γ" desc={"[d²c/dS²]"} value={greeks.gamma} />
+    <GreekCard label="Daily Decay Profile" symbol="Θ" desc={"[dc/dt]"} value={greeks.thetaCall} />
+    <GreekCard label="Volatility Delta" symbol="ν" desc={"[dc/dσ]"} value={greeks.vega} />
+    <GreekCard label="Rate Sensitivity" symbol="ρ" desc={"[dc/dr]"} value={greeks.rhoCall} />
    </div>
    </div>
 
@@ -559,14 +559,14 @@ export const BsmEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <div className="flex items-center gap-2">
     <span className="text-xs text-white/40 font-mono">Greek:</span>
     <select value={greekSelect} onChange={e => setGreekSelect(e.target.value)} className="bg-[#0a0b0d] border border-white/5 rounded text-xs font-mono px-1.5 py-0.5 text-white outline-none">
-     <option value="deltaCall">Î” Call</option>
-     <option value="deltaPut">Î” Put</option>
-     <option value="gamma">Î“ Gamma</option>
-     <option value="thetaCall">Î˜ Call</option>
-     <option value="thetaPut">Î˜ Put</option>
-     <option value="vega">Î½ Vega</option>
-     <option value="rhoCall">Ï Call</option>
-     <option value="rhoPut">Ï Put</option>
+     <option value="deltaCall">Δ Call</option>
+     <option value="deltaPut">Δ Put</option>
+     <option value="gamma">Γ Gamma</option>
+     <option value="thetaCall">Θ Call</option>
+     <option value="thetaPut">Θ Put</option>
+     <option value="vega">ν Vega</option>
+     <option value="rhoCall">ρ Call</option>
+     <option value="rhoPut">ρ Put</option>
     </select>
     </div>
    )}

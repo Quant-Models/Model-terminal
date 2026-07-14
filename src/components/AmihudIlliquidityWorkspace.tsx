@@ -173,14 +173,25 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
        </div>
      </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
       <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core
        </span>
        <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-         <div className="pillar1-classic-typeset"><BlockMath math="\bar{I} = \frac{1}{N} \sum_{i=1}^{N} \frac{|R_i|}{DV_i}, \quad R_i = \frac{P_i - P_{i-1}}{P_{i-1}}, \quad DV_i = q_i \cdot P_i" /></div>
-         <div className="pillar1-classic-typeset"><BlockMath math="\text{Depth Proxy} = \frac{1}{\bar{I}}, \quad \sigma_{\text{shock}} = \frac{|P_{\text{mid}} - P_{\text{pre}}|}{P_{\text{pre}}}" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\bar{I} &= \\frac{1}{N} \\sum_{i=1}^{N} \\frac{|R_i|}{DV_i} \\\\
+R_i &= \\frac{P_i - P_{i-1}}{P_{i-1}} \\\\
+DV_i &= q_i \\cdot P_i
+\\end{aligned}
+`} /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\text{Depth Proxy} &= \\frac{1}{\\bar{I}} \\\\
+\\sigma_{\\text{shock}} &= \\frac{|P_{\\text{mid}} - P_{\\text{pre}}|}{P_{\\text{pre}}}
+\\end{aligned}
+`} /></div>
        </div>
        <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-2xl mx-auto">
          <div className="bg-[#0a0b0d] p-2 border border-white/10">
@@ -205,6 +216,8 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
         </div>
        </div>
       </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { LineChart, Line, ReferenceLine, ReferenceDot } from 'recharts';
@@ -157,8 +157,8 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
-      <div className="lg:col-span-12 w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
         <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
           Governing Equation — Framework Core
         </span>
@@ -176,9 +176,10 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
        <span>r: Risk-Free Rate</span>
        <span>G(F): Growth Rate</span>
       </div>
-     
-        </div>
-      </div>
+       </div>
+     </div>
+
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

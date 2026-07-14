@@ -190,7 +190,12 @@ export const SABRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
          </div>
          <div>
           <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation & Hagan Expansion</p>
-          <BlockMath math="dW_t^1 dW_t^2 = \rho dt \quad | \quad \sigma_B(K) = \frac{\alpha}{(FK)^{(1-\beta)/2} [1 + \frac{(1-\beta)^2}{24}\ln^2(F/K) + \ldots]} \cdot \frac{\zeta}{x(\zeta)} \cdot [1 + \text{time\_corr} \cdot T]" />
+           <BlockMath math={`
+\\begin{aligned}
+dW_t^1 \\, dW_t^2 &= \\rho \\, dt \\\\
+\\sigma_B(K) &= \\frac{\\alpha}{(FK)^{(1-\\beta)/2} [1 + \\frac{(1-\\beta)^2}{24}\\ln^2(F/K) + \\ldots]} \\cdot \\frac{\\zeta}{x(\\zeta)} \\cdot [1 + \\text{time\\_corr} \\cdot T]
+\\end{aligned}
+`} />
          </div>
         </div>
        </div>

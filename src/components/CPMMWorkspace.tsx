@@ -463,7 +463,12 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        <div>
         <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Impermanent Loss</p>
          <div className="pillar1-classic-typeset">
-          <BlockMath math="\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}" />
+          <BlockMath math={`
+\\begin{aligned}
+\\text{IL} &= \\frac{2\\sqrt{r}}{1+r} - 1 \\\\
+r &= \\frac{P_1}{P_0}
+\\end{aligned}
+`} />
          </div>
        </div>
       </div>

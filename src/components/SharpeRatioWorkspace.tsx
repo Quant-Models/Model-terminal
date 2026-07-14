@@ -228,16 +228,20 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Sharpe Ratio Optimization â€” Tangency Portfolio Solver</h1>
      </div>
 
-     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 ï¿½ GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
       <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation — Framework Core
+       Governing Equation ï¿½ Framework Core
       </span>
       <div className="pillar1-classic-typeset">
       
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="\max_w \frac{w^T \mu - R_f}{\sqrt{w^T \Sigma w}}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="w^T \mathbf{1} = 1,\quad w_i \ge 0" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\max_w \\quad &\\frac{w^T \\mu - R_f}{\\sqrt{w^T \\Sigma w}} \\\\
+\\text{s.t.} \\quad &w^T \\mathbf{1} = 1, \\quad w_i \\ge 0
+\\end{aligned}
+`} /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span>Sharpe Ratio Objective</span>

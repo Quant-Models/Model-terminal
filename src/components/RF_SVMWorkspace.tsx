@@ -412,7 +412,12 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <div className="pillar1-classic-typeset">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Consolidated Dual-Framework Classification Engine — Mathematical Core</div>
        <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-         <div className="pillar1-classic-typeset"><BlockMath math="\hat{y} = \frac{1}{B}\sum_{b=1}^{B} T_b(x) \quad \Big| \quad \hat{y} = \arg\max_{c} \sum_{b=1}^{B} \mathbb{I}(T_b(x) = c)" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\hat{y}_{\\text{RF}} &= \\frac{1}{B}\\sum_{b=1}^{B} T_b(x) \\\\
+\\hat{y}_{\\text{SVM}} &= \\arg\\max_{c} \\sum_{b=1}^{B} \\mathbb{I}(T_b(x) = c)
+\\end{aligned}
+`} /></div>
          <div className="pillar1-classic-typeset"><BlockMath math="\min_{w,b,\xi} \frac{1}{2}\|w\|^2 + C\sum_{i=1}^{n} \xi_i" /></div>
          <div className="pillar1-classic-typeset"><BlockMath math="W(\alpha) = \sum \alpha_i - \frac{1}{2}\sum\sum \alpha_i \alpha_j y_i y_j K(x_i, x_j)" /></div>
        </div>

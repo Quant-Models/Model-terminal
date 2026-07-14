@@ -390,7 +390,12 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </span>
       <div className="pillar1-classic-typeset">
        <div className="space-y-3">
-        <div className="pillar1-classic-typeset"><BlockMath math="\\text{SRISK}_i = \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}], \\quad k = \\text{capital requirement}" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\text{SRISK}_i &= \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}] \\\\
+k &= \\text{capital requirement}
+\\end{aligned}
+`} /></div>
        </div>
       </div>
     </div>

@@ -323,32 +323,38 @@ export const HRPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
-      <div className="lg:col-span-12 w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-          Governing Equation — Framework Core
-        </span>
-        <div className="pillar1-classic-typeset">
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+         Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
 
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Hierarchical Risk Parity â€” Governing Mathematics</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="d_{i,j} = \sqrt{\frac{1}{2}(1 - \rho_{i,j})}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\alpha = 1 - \frac{V_1}{V_1 + V_2}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="W_{\text{left}} = \alpha W_p, \quad W_{\text{right}} = (1-\alpha) W_p" /></div>
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Ï: Correlation Matrix</span>
-       <span>d: Metric Distance</span>
-       <span>V: Cluster Variance</span>
-       <span>Î±: Bisection Factor</span>
-       <span>W: Capital Allocation</span>
-      </div>
-     
-        </div>
-      </div>
+     <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Hierarchical Risk Parity — Governing Mathematics</div>
+     <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+       <div className="pillar1-classic-typeset"><BlockMath math="d_{i,j} = \sqrt{\frac{1}{2}(1 - \rho_{i,j})}" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="\alpha = 1 - \frac{V_1}{V_1 + V_2}" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+W_{\\text{left}} &= \\alpha \\, W_p \\\\
+W_{\\text{right}} &= (1-\\alpha) \\, W_p
+\\end{aligned}
+`} /></div>
+     </div>
+     <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+      <span>Ï: Correlation Matrix</span>
+      <span>d: Metric Distance</span>
+      <span>V: Cluster Variance</span>
+      <span>Î±: Bisection Factor</span>
+      <span>W: Capital Allocation</span>
+     </div>
+    
+       </div>
+     </div>
 
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT) â”€â”€â”€ */}
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+
+     {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />

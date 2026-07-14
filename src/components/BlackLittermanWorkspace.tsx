@@ -274,8 +274,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+     {/* ─── PILLAR 1: GOVERNING EQUATION ─── */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation — Framework Core
@@ -293,7 +292,9 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT) â”€â”€â”€ */}
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+
+     {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />

@@ -241,14 +241,25 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€” Framework Core
+       Governing Equation — Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="PIN = \\frac{\\alpha \\mu}{\\alpha \\mu + \\epsilon_b + \\epsilon_s}, \\quad \\epsilon_b = \\epsilon_s = \\epsilon" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\\mathcal{L}(B,S \\mid \\theta) = (1-\\alpha) e^{-2\\epsilon} \\frac{\\epsilon^{B+S}}{B! S!} + \\alpha(1-\\delta) e^{-(\\epsilon+\\mu)} \\frac{(\\epsilon+\\mu)^B}{B!} e^{-\\epsilon} \\frac{\\epsilon^S}{S!} + \\alpha\\delta e^{-\\epsilon} \\frac{\\epsilon^B}{B!} e^{-(\\epsilon+\\mu)} \\frac{(\\epsilon+\\mu)^S}{S!}" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\text{PIN} &= \\frac{\\alpha \\mu}{\\alpha \\mu + \\epsilon_b + \\epsilon_s} \\\\
+\\epsilon_b &= \\epsilon_s = \\epsilon
+\\end{aligned}
+`} /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\mathcal{L}(B,S \\mid \\theta) &= (1-\\alpha) e^{-2\\epsilon} \\frac{\\epsilon^{B+S}}{B! S!} \\\\
+&\\quad + \\alpha(1-\\delta) e^{-(\\epsilon+\\mu)} \\frac{(\\epsilon+\\mu)^B}{B!} e^{-\\epsilon} \\frac{\\epsilon^S}{S!} \\\\
+&\\quad + \\alpha\\delta e^{-\\epsilon} \\frac{\\epsilon^B}{B!} e^{-(\\epsilon+\\mu)} \\frac{(\\epsilon+\\mu)^S}{S!}
+\\end{aligned}
+`} /></div>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-3xl mx-auto">
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
@@ -268,6 +279,8 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
       </div>
      </div>
+
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">

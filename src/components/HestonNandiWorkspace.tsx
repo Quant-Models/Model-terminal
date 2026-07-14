@@ -265,7 +265,12 @@ export const HestonNandiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
          </div>
          <div>
           <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Stationarity & Long-Run Variance</p>
-          <BlockMath math="P = \beta + \alpha\gamma^2 < 1 \quad | \quad h_{long} = (\omega + \alpha) / (1 - P)" />
+           <BlockMath math={`
+\\begin{aligned}
+P &= \\beta + \\alpha\\gamma^2 < 1 \\\\
+h_{long} &= (\\omega + \\alpha) / (1 - P)
+\\end{aligned}
+`} />
          </div>
         </div>
        <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">

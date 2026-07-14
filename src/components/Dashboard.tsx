@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, TrendingUp, Zap, AlertTriangle, Binary, GitBranch, Sigma } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
+import { BlockMath, InlineMath } from 'react-katex';
 
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
 import type { FinancialDomain, FinancialModel } from '../shared/types/models';
@@ -1950,41 +1951,56 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
       {/* 3-COLUMN GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-       {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+       {/* --- PILLAR 1: GOVERNING EQUATION --- */}
        <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations â€” Black-Scholes-Merton Closed-Form Framework</div>
-        <div className="space-y-3">
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Distance to Default & Option Pricing</p>
-          <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">dâ‚</span><span className="font-mono text-white/40">= [ln(S/K)+(r+ÏƒÂ²/2)T]/(ÏƒâˆšT)</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">dâ‚‚</span><span className="font-mono text-white/40">= dâ‚âˆ’ÏƒâˆšT</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">C</span><span className="font-mono text-white/40">= SÂ·N(dâ‚)âˆ’KÂ·eâ»Ê³áµ€Â·N(dâ‚‚)</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">P</span><span className="font-mono text-white/40">= KÂ·eâ»Ê³áµ€Â·N(âˆ’dâ‚‚)âˆ’SÂ·N(âˆ’dâ‚)</span>
+        <div className="pillar1-classic-typeset">
+         <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations — Black-Scholes-Merton Closed-Form Framework</div>
+         <div className="space-y-3">
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Distance to Default &amp; Option Pricing</p>
+           <div className="pillar1-classic-typeset">
+            <BlockMath math={`
+\\begin{aligned}
+d_1 &= \\frac{\\ln(S/K) + (r + \\sigma^2 / 2)T}{\\sigma \\sqrt{T}} \\\\[0.5em]
+d_2 &= d_1 - \\sigma \\sqrt{T} \\\\[0.5em]
+C &= S \\cdot N(d_1) - K \\cdot e^{-rT} \\cdot N(d_2) \\\\[0.5em]
+P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
+\\end{aligned}
+`} />
+           </div>
+          </div>
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">First-Order Greeks</p>
+           <div className="pillar1-classic-typeset">
+            <BlockMath math={`
+\\begin{aligned}
+\\Delta_{\\text{call}} &= N(d_1) \\\\[0.5em]
+\\Delta_{\\text{put}} &= N(d_1) - 1 \\\\[0.5em]
+\\nu &= S \\cdot \\sqrt{T} \\cdot N'(d_1) / 100 \\\\[0.5em]
+\\rho &= K \\cdot T \\cdot e^{-rT} \\cdot N(d_2) / 100
+\\end{aligned}
+`} />
+           </div>
+          </div>
+          <div>
+           <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Second-Order &amp; Time Decay</p>
+           <div className="pillar1-classic-typeset">
+            <BlockMath math={`
+\\begin{aligned}
+\\Gamma &= \\frac{N'(d_1)}{S \\cdot \\sigma \\sqrt{T}} \\\\[0.5em]
+\\Theta &= \\frac{-S \\cdot N'(d_1) \\cdot \\sigma}{2 \\sqrt{T}} \\mp r \\cdot K \\cdot e^{-rT} \\cdot N(\\pm d_2) \\quad (\\text{divided by } 365)
+\\end{aligned}
+`} />
+           </div>
           </div>
          </div>
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">First-Order Greeks</p>
-          <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">Î”call</span><span className="font-mono text-white/40">= N(dâ‚)</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">Î”put</span><span className="font-mono text-white/40">= N(dâ‚)âˆ’1</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">Î½</span><span className="font-mono text-white/40">= SÂ·âˆšTÂ·N'(dâ‚)/100</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">Ï</span><span className="font-mono text-white/40">= KÂ·TÂ·eâ»Ê³áµ€Â·N(dâ‚‚)/100</span>
-          </div>
-         </div>
-         <div>
-          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Second-Order & Time Decay</p>
-          <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">Î“</span><span className="font-mono text-white/40">= N'(dâ‚)/(SÂ·ÏƒâˆšT)</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">Î¸</span><span className="font-mono text-white/40">= [âˆ’SÂ·N'(dâ‚)Â·Ïƒ/(2âˆšT) âˆ“ rÂ·KÂ·eâ»Ê³áµ€Â·N(Â±dâ‚‚)]/365</span>
-          </div>
+         <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+          <span><InlineMath math="S" />: Spot Price</span>
+          <span><InlineMath math="K" />: Strike Price</span>
+          <span><InlineMath math="T" />: Time to Expiration</span>
+          <span><InlineMath math="r" />: Risk-Free Rate</span>
+          <span><InlineMath math="\\sigma" />: Volatility</span>
+          <span><InlineMath math="N(\\cdot)" />: Normal CDF</span>
          </div>
         </div>
        </div>

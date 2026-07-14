@@ -343,16 +343,20 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* PILLAR 1 â€” GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€” Framework Core
+       Governing Equation — Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\bar{P} = \frac{\sum_{i=1}^{N} q_i p_i}{\sum_{i=1}^{N} q_i}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="C_{\text{BM}} = \text{Side} \times \left( \frac{\bar{P} - P_{\text{BM}}}{P_{\text{BM}}} \right) \times 10{,}000" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="P_{\text{VWAP}} = \frac{\sum_{k} V_k P_k}{\sum_{k} V_k}, \quad P_{\text{TWAP}} = \frac{1}{M}\sum_{m=1}^{M} P_m" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+P_{\\text{VWAP}} &= \\frac{\\sum_{k} V_k P_k}{\\sum_{k} V_k} \\\\
+P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
+\\end{aligned}
+`} /></div>
        </div>
        <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="I_{\text{Expected}} = \alpha \cdot \sigma_{\text{Daily}} \cdot \left( \frac{X}{\text{ADV}} \right)^\beta + \frac{\text{Spread}_0}{2}" /></div>
@@ -365,6 +369,8 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <span>Î±, Î²: Microstructure regression coefficients</span>
       </div>
      </div>
+
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
      {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">

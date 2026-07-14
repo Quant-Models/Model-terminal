@@ -344,31 +344,36 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
-      <div className="lg:col-span-12 w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-          Governing Equation — Framework Core
-        </span>
-        <div className="pillar1-classic-typeset">
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+         Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
 
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Sortino Governing Equations â€” Downside Deviation Framework</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="\max_w \frac{w^\top \mu - R_t}{\sigma_d}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\sigma_d = \sqrt{\frac{1}{N} \sum_{i=1}^{N} \min(0, R_{p,i} - R_t)^2}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="w^\top \mathbf{1} = 1, \quad w_i \ge 0" /></div>
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Sortino Objective: max_w excess return per unit downside risk</span>
-       <span>Semi-Variance: Î£ min(0, R_i âˆ’ R_t)Â²</span>
-       <span>Budget Constraint: wáµ€1 = 1</span>
-       <span>Downside Co-Movement: Î£_d</span>
-      </div>
-     
-        </div>
-      </div>
+     <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Sortino Governing Equations — Downside Deviation Framework</div>
+     <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\max_w \\quad &\\frac{w^\\top \\mu - R_t}{\\sigma_d} \\\\
+\\sigma_d &= \\sqrt{\\frac{1}{N} \\sum_{i=1}^{N} \\min(0, R_{p,i} - R_t)^2} \\\\
+w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
+\\end{aligned}
+`} /></div>
+     </div>
+     <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+      <span>Sortino Objective: max_w excess return per unit downside risk</span>
+      <span>Semi-Variance: Î£ min(0, R_i — R_t)Â²</span>
+      <span>Budget Constraint: wáµ€1 = 1</span>
+      <span>Downside Co-Movement: Î£_d</span>
+     </div>
+    
+       </div>
+     </div>
 
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT) â”€â”€â”€ */}
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+
+     {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <GitFork size={14} className="text-cyan-400" />

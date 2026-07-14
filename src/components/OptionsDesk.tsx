@@ -2,6 +2,7 @@
 import ReactECharts from 'echarts-for-react';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
+import { BlockMath, InlineMath } from 'react-katex';
 
 function normCdf(x: number): number {
   const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
@@ -251,62 +252,49 @@ export const OptionsDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-          {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+          {/* --- PILLAR 1: GOVERNING EQUATION --- */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Black-Scholes-Merton & Binomial Option Pricing Frameworks</div>
+           <div className="pillar1-classic-typeset">
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Black-Scholes-Merton &amp; Binomial Option Pricing Frameworks</div>
             <div className="space-y-2">
-              <div className="pb-2 border-b border-white/5">
-                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Underlying Process â€” Geometric Brownian Motion (GBM)</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-                  <span className="font-mono text-white font-semibold">dS</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-white font-semibold">= Î¼ S</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-white font-semibold">dt + Ïƒ S</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                  <span className="font-mono text-white font-semibold">dW</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">t</span>
-                </div>
+             <div className="pb-2 border-b border-white/5">
+              <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Underlying Process — Geometric Brownian Motion (GBM)</p>
+              <div className="pillar1-classic-typeset">
+               <BlockMath math="dS_t = \mu S_t \, dt + \sigma S_t \, dW_t" />
               </div>
-              <div className="pb-2 border-b border-white/5">
-                <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Closed-Form Prices (BSM)</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-                  <span className="font-mono text-white font-semibold">C = SÂ·N(d</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">1</span>
-                  <span className="font-mono text-white font-semibold">) âˆ’ KÂ·e</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">âˆ’rT</span>
-                  <span className="font-mono text-white font-semibold">Â·N(d</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">2</span>
-                  <span className="font-mono text-white font-semibold">)</span>
-                  <span className="font-mono text-white/40 mx-1">|</span>
-                  <span className="font-mono text-white font-semibold">P = KÂ·e</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">âˆ’rT</span>
-                  <span className="font-mono text-white font-semibold">Â·N(âˆ’d</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">2</span>
-                  <span className="font-mono text-white font-semibold">) âˆ’ SÂ·N(âˆ’d</span>
-                  <span className="text-sm font-mono text-white/40 align-sub">1</span>
-                  <span className="font-mono text-white font-semibold">)</span>
-                </div>
+             </div>
+             <div className="pb-2 border-b border-white/5">
+              <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Closed-Form Prices (BSM)</p>
+              <div className="pillar1-classic-typeset">
+               <BlockMath math={`
+\\begin{aligned}
+C &= S \\cdot N(d_1) - K \\cdot e^{-rT} \\cdot N(d_2) \\\\[0.5em]
+P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
+\\end{aligned}
+`} />
               </div>
-              <div>
-                <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Statistical Distance Components</p>
-                <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-                  <span className="font-mono text-white font-semibold">d</span>
-                  <span className="text-xs font-mono text-white/40 align-sub">1</span>
-                  <span className="font-mono text-white font-semibold">= [ ln(S/K) + (r + ÏƒÂ²/2)T ] / (ÏƒâˆšT)</span>
-                  <span className="font-mono text-white/40 mx-2">|</span>
-                  <span className="font-mono text-white font-semibold">d</span>
-                  <span className="text-xs font-mono text-white/40 align-sub">2</span>
-                  <span className="font-mono text-white font-semibold">= d</span>
-                  <span className="text-xs font-mono text-white/40 align-sub">1</span>
-                  <span className="font-mono text-white font-semibold">âˆ’ ÏƒâˆšT</span>
-                </div>
+             </div>
+             <div>
+              <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Statistical Distance Components</p>
+              <div className="pillar1-classic-typeset">
+               <BlockMath math={`
+\\begin{aligned}
+d_1 &= \\frac{ \\ln(S/K) + (r + \\sigma^2 / 2)T }{ \\sigma \\sqrt{T} } \\\\[0.5em]
+d_2 &= d_1 - \\sigma \\sqrt{T}
+\\end{aligned}
+`} />
               </div>
+             </div>
             </div>
-            <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span>S: Spot Price</span> <span>K: Strike</span> <span>T: Time (Yrs)</span>
-              <span>r: Risk-Free Rate</span> <span>Ïƒ: Volatility</span> <span>N(Â·): Normal CDF</span>
+            <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+             <span><InlineMath math="S" />: Spot Price</span>
+             <span><InlineMath math="K" />: Strike</span>
+             <span><InlineMath math="T" />: Time (Yrs)</span>
+             <span><InlineMath math="r" />: Risk-Free Rate</span>
+             <span><InlineMath math="\\sigma" />: Volatility</span>
+             <span><InlineMath math="N(\\cdot)" />: Normal CDF</span>
             </div>
+           </div>
           </div>
 
           {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}

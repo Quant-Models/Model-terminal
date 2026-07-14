@@ -306,7 +306,12 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
         <div>
          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation Structure</p>
           <div className="pillar1-classic-typeset">
-           <BlockMath math="dW_t^s \cdot dW_t^v = \rho dt \quad | \quad \text{Feller: } 2\kappa\theta > \sigma_v^2" />
+           <BlockMath math={`
+\\begin{aligned}
+dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
+\\text{Feller: } \\quad 2\\kappa\\theta &> \\sigma_v^2
+\\end{aligned}
+`} />
           </div>
         </div>
        </div>

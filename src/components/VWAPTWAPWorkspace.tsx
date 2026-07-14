@@ -249,17 +249,26 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* PILLAR 1 â€” GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 â€" GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€” Framework Core
+       Governing Equation â€" Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
        {algoMode === 'vwap' ? (
-         <div className="pillar1-classic-typeset"><BlockMath math="\text{VWAP} = \frac{\sum_{i=1}^{n} P_i V_i}{\sum_{i=1}^{n} V_i}, \quad v_t = X \cdot \frac{V_t}{V_{\text{total}}}" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\text{VWAP} &= \\frac{\\sum_{i=1}^{n} P_i V_i}{\\sum_{i=1}^{n} V_i} \\\\
+v_t &= X \\cdot \\frac{V_t}{V_{\\text{total}}}
+\\end{aligned}
+`} /></div>
         ) : (
-         <div className="pillar1-classic-typeset"><BlockMath math="\text{TWAP} = \frac{\sum_{j=1}^{N} P_j}{N}, \quad x_j = \frac{X}{N}" /></div>
+         <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\text{TWAP} &= \\frac{\\sum_{j=1}^{N} P_j}{N} \\\\
+x_j &= \\frac{X}{N}
+\\end{aligned}
+`} /></div>
        )}
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
@@ -272,14 +281,15 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
        ) : (
         <>
          <span>TWAP: Time-weighted average benchmark</span>
-         <span>Linear diagonal â€” equal slices across N intervals</span>
+         <span>Linear diagonal â€" equal slices across N intervals</span>
          <span>Disregards volume spikes or lulls entirely</span>
         </>
        )}
       </div>
      </div>
 
-     {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+      {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <GitFork size={14} className="text-cyan-400" />

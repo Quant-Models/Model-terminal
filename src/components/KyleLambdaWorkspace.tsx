@@ -118,7 +118,13 @@ export const KyleLambdaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       Governing Equation — Framework Core
      </span>
      <div className="flex items-center justify-center gap-x-1 flex-wrap font-mono text-sm">
-       <div className="pillar1-classic-typeset"><BlockMath math="\lambda = \frac{\sigma_v}{2\sigma_u}, \quad \beta = \frac{\sigma_u}{\sigma_v}, \quad P(y) = p_0 + \lambda y" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\lambda &= \\frac{\\sigma_v}{2\\sigma_u} \\\\
+\\beta &= \\frac{\\sigma_u}{\\sigma_v} \\\\
+P(y) &= p_0 + \\lambda y
+\\end{aligned}
+`} /></div>
      </div>
     </div>
 

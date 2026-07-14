@@ -248,21 +248,25 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-     {/* PILLAR 1 â€” GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 â€" GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€” Framework Core
+       Governing Equation â€" Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="\min_{x(t)} J(x) = \mathbb{E}[\text{Cost}(x)] + \lambda \cdot \mathbb{V}[\text{Cost}(x)]" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{E}[\text{Cost}] = \sum \tau_i \gamma(v_i) + \sum \tau_i \eta(v_i)" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{V}[\text{Cost}] = \sigma^2 \sum \tau_i x_i^2" /></div>
-       </div>
-       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
-        <div className="pillar1-classic-typeset"><BlockMath math="k = \sqrt{\frac{\lambda \sigma^2}{\eta}}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="x(t) = X \cdot \frac{\sinh(k(T-t))}{\sinh(kT)}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\gamma(v_t) = \gamma \cdot v_t, \quad \eta(v_t) = \eta \cdot v_t" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="\min_{x(t)} J(x) = \mathbb{E}[\text{Cost}(x)] + \lambda \cdot \mathbb{V}[\text{Cost}(x)]" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{E}[\text{Cost}] = \sum \tau_i \gamma(v_i) + \sum \tau_i \eta(v_i)" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{V}[\text{Cost}] = \sigma^2 \sum \tau_i x_i^2" /></div>
+      </div>
+      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
+       <div className="pillar1-classic-typeset"><BlockMath math="k = \sqrt{\frac{\lambda \sigma^2}{\eta}}" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math="x(t) = X \cdot \frac{\sinh(k(T-t))}{\sinh(kT)}" /></div>
+       <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\gamma(v_t) &= \\gamma \\cdot v_t \\\\
+\\eta(v_t) &= \\eta \\cdot v_t
+\\end{aligned}
+`} /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span>J(x): Objective = Expected Cost + Î» Â· Variance</span>
@@ -273,7 +277,8 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       </div>
      </div>
 
-     {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+      {/* PILLAR 2: INPUT PARAMETERS (LEFT) */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <GitFork size={14} className="text-cyan-400" />

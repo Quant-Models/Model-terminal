@@ -604,7 +604,12 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
          </div>
          <div>
           <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Zero-Coupon Bond Pricing Formula</p>
-          <BlockMath math="P(t,T) = A(t,T) e^{-B(t,T) r_t} \quad | \quad B(t,T) = \frac{1 - e^{-a(T-t)}}{a}" />
+           <BlockMath math={`
+\\begin{aligned}
+P(t,T) &= A(t,T) \\, e^{-B(t,T) \\, r_t} \\\\
+B(t,T) &= \\frac{1 - e^{-a(T-t)}}{a}
+\\end{aligned}
+`} />
          </div>
         </div>
        </div>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, DollarSign, AlertTriangle, Repeat, Save, Printer } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -218,10 +218,6 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-            PILLAR 1: THE MATHEMATICAL CORE
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
           <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
             <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
@@ -239,7 +235,12 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 <div>
                   <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Terminal Value (TV)</p>
                   <div className="pillar1-classic-typeset">
-                    <BlockMath math="TV = \frac{FCFF_n(1+g)}{WACC-g} \quad \text{or} \quad TV = EBITDA_N \times \text{Multiple}" />
+                    <BlockMath math={`
+\\begin{aligned}
+TV &= \\frac{FCFF_n(1+g)}{WACC-g} \\\\
+\\text{or} \\quad TV &= EBITDA_N \\times \\text{Multiple}
+\\end{aligned}
+`} />
                   </div>
                 </div>
               </div>
@@ -283,6 +284,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
           </div>
 
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             PILLAR 2: INPUT PARAMETERS (LEFT PANEL)
             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}

@@ -43,8 +43,8 @@ export const PinnParams = ({ params = {}, onChange }: { params?: Record<string, 
     { key: 'K', label: 'Strike Price (K)', defaultVal: 100.0 },
     { key: 'T', label: 'Time to Maturity (T)', defaultVal: 1.0 },
     { key: 'r', label: 'Risk-free Rate (r)', defaultVal: 0.05 },
-    { key: 'sigma', label: 'Volatility (Ïƒ)', defaultVal: 0.2 },
-    { key: 'lambda_pde', label: 'PDE Penalty (Î»)', defaultVal: 100.0 },
+    { key: 'sigma', label: 'Volatility (σ)', defaultVal: 0.2 },
+    { key: 'lambda_pde', label: 'PDE Penalty (λ)', defaultVal: 100.0 },
     { key: 'epochs', label: 'Training Epochs', defaultVal: 100 },
     { key: 'lr', label: 'Learning Rate (lr)', defaultVal: 0.01 },
   ];
@@ -195,12 +195,12 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'PINNS': return 'âˆ‚V/âˆ‚t + Â½ÏƒÂ²SÂ²âˆ‚Â²V/âˆ‚SÂ² + rSâˆ‚V/âˆ‚S âˆ’ rV = 0 (Physics-Informed NN solves BSM PDE)';
-      case 'TDA': return 'Hâ‚–(X) = ker(âˆ‚â‚–) / im(âˆ‚â‚–â‚Šâ‚) (Persistent Homology of Filtration)';
-      case 'QSVC': return 'f(x) = Î£áµ¢ Î±áµ¢ K(xáµ¢, x) (Quantum Kernel: K(x,z) = |âŸ¨Ï†(x)|Ï†(z)âŸ©|Â²)';
-      case 'TIMEGAN': return 'min_G max_D V(D,G) = ð”¼â‚“[log D(x)] + ð”¼_z[log(1âˆ’D(G(z)))] (GANs for Time Series)';
-      case 'RL_HEDGER': return 'Q(s,a) â† Q(s,a) + Î±[r + Î³Â·maxâ‚â€²Q(sâ€²,aâ€²) âˆ’ Q(s,a)] (Deep Q-Learning Hedging)';
-      case 'SVM': return 'min Â½||w||Â² + CÂ·Î£áµ¢ Î¾áµ¢ s.t. yáµ¢(wÂ·xáµ¢+b) â‰¥ 1âˆ’Î¾áµ¢ (Kernel SVM Classification)';
+      case 'PINNS': return '∂V/∂t + ½σ²S²∂²V/∂S² + rS∂V/∂S − rV = 0 (Physics-Informed NN solves BSM PDE)';
+      case 'TDA': return 'Topological Data Analysis — Persistent Homology';
+      case 'QSVC': return 'f(x) = Σᵢ αᵢ K(xᵢ, x) (Quantum Kernel: K(x,z) = |⟨φ(x)|φ(z)⟩|²)';
+      case 'TIMEGAN': return 'min_G max_D V(D,G) = 𝔼_x[log D(x)] + 𝔼_z[log(1−D(G(z)))] (GANs for Time Series)';
+      case 'RL_HEDGER': return 'Q(s,a) ← Q(s,a) + α[r + γ·max_{a′}Q(s′,a′) − Q(s,a)] (Deep Q-Learning Hedging)';
+      case 'SVM': return 'min ½||w||² + C·Σᵢ ξᵢ s.t. yᵢ(w·xᵢ+b) ≥ 1−ξᵢ (Kernel SVM Classification)';
       default: return '';
     }
   })();
@@ -208,7 +208,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
   const eqName = (() => {
     switch (modelTab) {
       case 'PINNS': return 'Physics-Informed Neural Networks (PINNs) for PDE Solving';
-      case 'TDA': return 'Topological Data Analysis â€” Persistent Homology';
+      case 'TDA': return 'Topological Data Analysis — Persistent Homology';
       case 'QSVC': return 'Quantum Support Vector Classifier (Quantum Kernel Method)';
       case 'TIMEGAN': return 'Time-Series Generative Adversarial Networks (TimeGAN)';
       case 'RL_HEDGER': return 'Reinforcement Learning for Option Hedging (DQN)';
@@ -288,12 +288,12 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
               <span className="font-mono text-white font-semibold">{eqLabel}</span>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              {modelTab === 'PINNS' && <> <span>S: Spot</span> <span>K: Strike</span> <span>T: Time</span> <span>r: Rate</span> <span>Ïƒ: Vol</span> <span>Î»â‚š: PDE Penalty</span> </>}
+              {modelTab === 'PINNS' && <> <span>S: Spot</span> <span>K: Strike</span> <span>T: Time</span> <span>r: Rate</span> <span>σ: Vol</span> <span>λ_p: PDE Penalty</span> </>}
               {modelTab === 'TIMEGAN' && <> <span>G: Generator</span> <span>D: Discriminator</span> <span>z: Noise Latent</span> <span>tcost: Transaction Cost</span> </>}
-              {modelTab === 'RL_HEDGER' && <> <span>Q: Action-Value</span> <span>Î±: Learning Rate</span> <span>Î³: Discount</span> <span>Îµ: Exploration</span> <span>tcost: Slippage</span> </>}
+              {modelTab === 'RL_HEDGER' && <> <span>Q: Action-Value</span> <span>α: Learning Rate</span> <span>γ: Discount</span> <span>ε: Exploration</span> <span>tcost: Slippage</span> </>}
               {modelTab === 'SVM' && <> <span>w: Weight Vector</span> <span>C: Regularization</span> <span>K: Kernel Function</span> <span>Î¾: Slack Variables</span> </>}
-              {modelTab === 'TDA' && <> <span>Hâ‚–: Homology Group</span> <span>Î²â‚–: Betti Number</span> <span>d: Distance</span> <span>f: Filtration</span> </>}
-              {modelTab === 'QSVC' && <> <span>|ÏˆâŸ©: Quantum State</span> <span>K: Kernel</span> <span>Ï†: Feature Map</span> <span>Q: Qubits</span> </>}
+              {modelTab === 'TDA' && <> <span>Hₙ: Homology Group</span> <span>βₙ: Betti Number</span> <span>d: Distance</span> <span>f: Filtration</span> </>}
+              {modelTab === 'QSVC' && <> <span>|ψ⟩: Quantum State</span> <span>K: Kernel</span> <span>φ: Feature Map</span> <span>Q: Qubits</span> </>}
             </div>
           </div>
 
@@ -318,7 +318,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
                 <>
                   <SliderInput label="Spot Price (Sâ‚€)" value={S0} min={10} max={500} step={1} subtext="Initial spot price for PDE domain." onChange={setS0} accentColor="#3b82f6" decimals={0} />
                   <SliderInput label="Time to Maturity (T)" value={T} min={0.1} max={5} step={0.1} subtext="PDE time horizon in years." onChange={setT} accentColor="#06b6d4" decimals={1} suffix="y" />
-                  <SliderInput label="Volatility (Ïƒ)" value={sigma} min={0.05} max={0.5} step={0.01} subtext="BSM volatility parameter." onChange={setSigma} accentColor="#10b981" decimals={2} />
+                  <SliderInput label="Volatility (σ)" value={sigma} min={0.05} max={0.5} step={0.01} subtext="BSM volatility parameter." onChange={setSigma} accentColor="#10b981" decimals={2} />
                   <SliderInput label="Learning Rate (lr)" value={lr} min={0.0001} max={0.1} step={0.001} subtext="Adam optimizer step size." onChange={setLr} accentColor="#a855f7" decimals={4} />
                   <SliderInput label="Epochs" value={episodes} min={10} max={500} step={10} subtext="NN training iterations." onChange={setEpisodes} accentColor="#f59e0b" decimals={0} />
                 </>
@@ -366,7 +366,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
                   { label: 'Final Loss', val: (finalLoss * 100).toFixed(4), color: '#10B981' },
                   { label: 'Avg PnL', val: avgPnl.toFixed(4) + '%', color: '#06b6d4' },
                   { label: 'Terminal Value', val: finalPrice.toFixed(2), color: '#8b5cf6' },
-                  { label: 'Volatility (Ïƒ)', val: (sigma * 100).toFixed(1) + '%', color: '#f59e0b' },
+                  { label: 'Volatility (σ)', val: (sigma * 100).toFixed(1) + '%', color: '#f59e0b' },
                   { label: 'Iterations', val: String(episodes), color: '#F43F5E' },
                 ].map(g => (
                   <div key={g.label} className="flex justify-between items-center bg-[#0a0b0d] p-2 rounded border border-white/5">

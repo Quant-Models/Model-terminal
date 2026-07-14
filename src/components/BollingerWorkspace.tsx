@@ -186,13 +186,23 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Rolling Central Tendency & Volatility Baselines</p>
          <div className="pillar1-classic-typeset">
-          <BlockMath math="\mu_t = \frac{1}{n} \sum_{i=1}^n P_{t-i} \quad | \quad \sigma_t = \sqrt{\frac{1}{n} \sum_{i=1}^n (P_{t-i} - \mu_t)^2}" />
+           <BlockMath math={`
+\\begin{aligned}
+\\mu_t &= \\frac{1}{n} \\sum_{i=1}^n P_{t-i} \\\\
+\\sigma_t &= \\sqrt{\\frac{1}{n} \\sum_{i=1}^n (P_{t-i} - \\mu_t)^2}
+\\end{aligned}
+`} />
          </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Parametric Volatility Envelope Channels</p>
          <div className="pillar1-classic-typeset">
-          <BlockMath math="\text{Upper}_t = \mu_t + k \cdot \sigma_t \quad | \quad \text{Lower}_t = \mu_t - k \cdot \sigma_t" />
+           <BlockMath math={`
+\\begin{aligned}
+\\text{Upper}_t &= \\mu_t + k \\cdot \\sigma_t \\\\
+\\text{Lower}_t &= \\mu_t - k \\cdot \\sigma_t
+\\end{aligned}
+`} />
          </div>
        </div>
        <div>

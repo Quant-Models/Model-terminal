@@ -260,7 +260,12 @@ export const EVTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </span>
      <div className="pillar1-classic-typeset">
       <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-        <div className="pillar1-classic-typeset"><BlockMath math="G_{\xi,\beta}(y) = 1 - (1 + \frac{\xi y}{\beta})^{-1/\xi}, \quad y = x - u" /></div>
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+G_{\\xi,\\beta}(y) &= 1 - \\left(1 + \\frac{\\xi y}{\\beta}\\right)^{-1/\\xi} \\\\
+y &= x - u
+\\end{aligned}
+`} /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="e(u) = \mathbb{E}[X - u \mid X > u] = \frac{\beta + \xi u}{1 - \xi}" /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">

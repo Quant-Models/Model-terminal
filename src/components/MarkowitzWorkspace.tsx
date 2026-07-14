@@ -303,29 +303,35 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
-      <div className="lg:col-span-12 w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-          Governing Equation — Framework Core
-        </span>
-        <div className="pillar1-classic-typeset">
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
+       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+         Governing Equation — Framework Core
+       </span>
+       <div className="pillar1-classic-typeset">
 
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Optimization Objective</div>
-      <div className="flex justify-center">
-        <div className="pillar1-classic-typeset"><BlockMath math="\min_{w} \frac{1}{2} w^T \Sigma w - \lambda w^T \mu \quad \text{s.t.} \quad \sum w_i = 1, \; w_i \ge 0" /></div>
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>w: Optimal Portfolio Weights</span>
-       <span>Î¼: Expected Returns Vector</span>
-       <span>Î£: Covariance Matrix</span>
-       <span>Î»: Risk Aversion</span>
-      </div>
-     
-        </div>
-      </div>
+     <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Optimization Objective</div>
+     <div className="flex justify-center">
+        <div className="pillar1-classic-typeset"><BlockMath math={`
+\\begin{aligned}
+\\min_{w} \\quad &\\frac{1}{2} w^T \\Sigma w - \\lambda w^T \\mu \\\\
+\\text{s.t.} \\quad &\\sum w_i = 1, \\; w_i \\ge 0
+\\end{aligned}
+`} /></div>
+     </div>
+     <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+      <span>w: Optimal Portfolio Weights</span>
+      <span>Î¼: Expected Returns Vector</span>
+      <span>Î£: Covariance Matrix</span>
+      <span>Î»: Risk Aversion</span>
+     </div>
+    
+       </div>
+     </div>
 
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT) â”€â”€â”€ */}
+     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
+
+     {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />

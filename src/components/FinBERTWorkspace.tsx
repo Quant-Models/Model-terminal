@@ -385,14 +385,14 @@ const LinguisticSaliencyMap: React.FC<{
    ctx.fillStyle = 'rgba(245, 158, 11, 0.6)';
    ctx.font = '9px JetBrains Mono, monospace';
    ctx.textAlign = 'center';
-   ctx.fillText('â–² High Confidence Threshold â€” fewer active classifications', w / 2, h - 6);
+   ctx.fillText('â–² High Confidence Threshold — fewer active classifications', w / 2, h - 6);
   } else if (threshold < 0.3) {
    ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
    ctx.fillRect(0, 0, w, h);
    ctx.fillStyle = 'rgba(34, 211, 238, 0.6)';
    ctx.font = '9px JetBrains Mono, monospace';
    ctx.textAlign = 'center';
-   ctx.fillText('â–¼ Low Confidence Threshold â€” expanded sentiment classifications', w / 2, h - 6);
+   ctx.fillText('â–¼ Low Confidence Threshold — expanded sentiment classifications', w / 2, h - 6);
   }
  }, [results, threshold, temperature]);
 

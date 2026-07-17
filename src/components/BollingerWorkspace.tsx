@@ -166,7 +166,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
      <div>
       <h1 className="text-xl font-bold text-slate-100 tracking-tight">Bollinger Bands & Rolling Z-Score Framework (Dynamic Volatility Normalization Engine)</h1>
-      <p className="text-sm text-white/40">Rolling Gaussian distribution envelope â€” Adaptive volatility channel mapping via localized mean reversion and dimensionless Z-score scaling</p>
+      <p className="text-sm text-white/40">Rolling Gaussian distribution envelope — Adaptive volatility channel mapping via localized mean reversion and dimensionless Z-score scaling</p>
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-transparent border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
@@ -267,7 +267,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
          subtext="The standard deviation scaling factor adjusting the width and compression of the outer Bollinger bands."
          onChange={setMultiplierK} decimals={1} />
 
-        <SliderInput symbol="Â±Z_crit" value={zCrit} min={1.0} max={3.5} step={0.1}
+        <SliderInput symbol="±Z_crit" value={zCrit} min={1.0} max={3.5} step={0.1}
          subtext="The strict normalized statistical limits triggering algorithmic mean-reversion entries or breakout execution lines."
          onChange={setZCrit} decimals={1} />
       </div>
@@ -292,7 +292,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
           </span>
          </div>
          <p className="text-xs font-mono text-white/40 leading-relaxed">
-          |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} â‰¥ Z<span className="align-sub">crit</span> = {zCrit.toFixed(1)}. Price has breached the {zCrit.toFixed(1)}Ïƒ threshold. Initiate mean-reversion or breakout execution sequence.
+          |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} â‰¥ Z<span className="align-sub">crit</span> = {zCrit.toFixed(1)}. Price has breached the {zCrit.toFixed(1)}σ threshold. Initiate mean-reversion or breakout execution sequence.
          </p>
         </div>
        )}
@@ -307,7 +307,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
           </span>
          </div>
          <p className="text-xs font-mono text-white/40 leading-relaxed">
-          Price has breached the Bollinger envelope while bandwidth ({bandwidth.toFixed(2)}) confirms elevated volatility expansion. The underlying mean-reversion assumption is violated â€” trending regime in effect.
+          Price has breached the Bollinger envelope while bandwidth ({bandwidth.toFixed(2)}) confirms elevated volatility expansion. The underlying mean-reversion assumption is violated — trending regime in effect.
          </p>
         </div>
        )}
@@ -321,7 +321,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
            {currentZ >= 0 ? '+' : ''}{currentZ.toFixed(4)}
           </div>
           <div className="text-[11px] font-mono mt-2" style={{ color: isZBreach ? '#10b981' : 'rgba(255,255,255,0.4)' }}>
-           {isZBreach ? 'âœ¦ BREACH ACTIVE â€” Outside critical threshold' : 'Within normal range'}
+           {isZBreach ? 'âœ¦ BREACH ACTIVE — Outside critical threshold' : 'Within normal range'}
           </div>
          </div>
         </div>
@@ -338,7 +338,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
           <div className="p-2.5 border-b border-white/5 font-bold text-right" style={{ color: '#10b981' }}>{pctB.toFixed(2)}</div>
           <div className="p-2.5 border-r border-b border-white/5 text-white/40">Current Spot Price (P<span className="align-sub text-[9px]">t</span>)</div>
           <div className="p-2.5 border-b border-white/5 font-bold text-right text-white/80">{currentPrice.toFixed(2)}</div>
-          <div className="p-2.5 border-r border-b border-white/5 text-white/40">Rolling Center Baseline (Î¼<span className="align-sub text-[9px]">t</span>)</div>
+          <div className="p-2.5 border-r border-b border-white/5 text-white/40">Rolling Center Baseline (μ<span className="align-sub text-[9px]">t</span>)</div>
           <div className="p-2.5 border-b border-white/5 font-bold text-right text-white/80">{currentMu.toFixed(2)}</div>
           <div className="p-2.5 border-r border-white/5 text-white/40">Upper Volatility Band Line</div>
           <div className="p-2.5 font-bold text-right text-cyan-400">{currentUpper.toFixed(2)}</div>
@@ -349,13 +349,13 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
          <span className="text-slate-100 font-bold">Execution Ledger Summary:</span>{' '}
          {isZBreach ? (
-          <span className="text-emerald-400 font-bold">TAIL SIGNAL â€” |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} â‰¥ {zCrit.toFixed(1)}Ïƒ. Breach confirmed. Execution threshold activated.</span>
+          <span className="text-emerald-400 font-bold">TAIL SIGNAL — |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} â‰¥ {zCrit.toFixed(1)}σ. Breach confirmed. Execution threshold activated.</span>
          ) : isRegimeShift ? (
-          <span className="text-rose-400 font-bold">REGIME SHIFT â€” Price outside bands with elevated bandwidth ({bandwidth.toFixed(2)}). Trending breakout in effect. Mean-reversion routines suspended.</span>
+          <span className="text-rose-400 font-bold">REGIME SHIFT — Price outside bands with elevated bandwidth ({bandwidth.toFixed(2)}). Trending breakout in effect. Mean-reversion routines suspended.</span>
          ) : isSqueeze ? (
-          <span className="text-amber-400 font-bold">SQUEEZE DETECTED â€” Bandwidth compressed below 4%. Low-volatility contraction phase. Prepare for directional expansion.</span>
+          <span className="text-amber-400 font-bold">SQUEEZE DETECTED — Bandwidth compressed below 4%. Low-volatility contraction phase. Prepare for directional expansion.</span>
          ) : (
-          <span>Normal volatility regime â€” all metrics within expected ranges. Monitoring channels for divergence signals.</span>
+          <span>Normal volatility regime — all metrics within expected ranges. Monitoring channels for divergence signals.</span>
          )}
         </div>
        </div>
@@ -387,7 +387,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
 
       <div className="space-y-2">
        <div className=" bg-transparent border border-white/5 rounded-none p-2">
-        <p className="text-[10px] font-mono text-white/40 mb-1 text-center">Canvas A â€” Price Envelope & Volatility Channels</p>
+        <p className="text-[10px] font-mono text-white/40 mb-1 text-center">Canvas A — Price Envelope & Volatility Channels</p>
         <div style={{ height: 150 }}>
          <ResponsiveContainer width="100%" height={150}>
           <ComposedChart data={chartData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -414,7 +414,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        </div>
 
        <div className=" bg-transparent border border-white/5 rounded-none p-2">
-        <p className="text-[10px] font-mono text-white/40 mb-1 text-center">Canvas B â€” Rolling Z-Score Normalization Track</p>
+        <p className="text-[10px] font-mono text-white/40 mb-1 text-center">Canvas B — Rolling Z-Score Normalization Track</p>
         <div style={{ height: 150 }}>
          <ResponsiveContainer width="100%" height={150}>
           <ComposedChart data={chartData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -441,7 +441,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
       </div>
 
       <div className="mt-2 text-xs font-mono text-white/40 bg-transparent p-3 rounded-none border border-white/5 leading-relaxed text-center">
-       <span className="text-slate-100 font-bold">Volatility Envelope Dynamics:</span> Canvas A plots the raw price vector enclosed within the rolling Bollinger Bands (neon blue) and center baseline (dashed slate). Canvas B isolates the dimensionless Z-score with Â±Z<span className="align-sub text-[10px]">crit</span> amber thresholds. Slide any parameter to watch the bands and Z-score react instantly.
+       <span className="text-slate-100 font-bold">Volatility Envelope Dynamics:</span> Canvas A plots the raw price vector enclosed within the rolling Bollinger Bands (neon blue) and center baseline (dashed slate). Canvas B isolates the dimensionless Z-score with ±Z<span className="align-sub text-[10px]">crit</span> amber thresholds. Slide any parameter to watch the bands and Z-score react instantly.
       </div>
      </div>
     </div>

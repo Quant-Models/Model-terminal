@@ -214,7 +214,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
        </div>
        <div>
         <h1 className="text-xl font-bold text-white tracking-tight">Implementation Shortfall</h1>
-        <p className="text-sm text-white/40">Adaptive benchmark-cost execution â€” tracking error driven participation</p>
+        <p className="text-sm text-white/40">Adaptive benchmark-cost execution — tracking error driven participation</p>
        </div>
        <div className="ml-auto hidden sm:flex items-center gap-3">
         <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">
@@ -247,9 +247,9 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
         </div>
         <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
          <span>IS = Execution Cost + Opportunity Cost (Perold 1988)</span>
-         <span>ÏµÏ„ = Tracking Error (shares ahead/behind schedule)</span>
+         <span>ϵÏ„ = Tracking Error (shares ahead/behind schedule)</span>
          <span>vÏ„: Adaptive participation rate, clamped to [1%, vmax]</span>
-         <span>Îº: Adaptation sensitivity to tracking error</span>
+         <span>κ: Adaptation sensitivity to tracking error</span>
          <span>Î·: Temporary market impact penalty on fill price</span>
         </div>
        </div>
@@ -278,7 +278,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
           onChange={setHorizon} accentColor="#06b6d4" />
 
          <SliderInput label="Arrival Benchmark ($P_{arrival}$)" value={arrivalPrice} min={10} max={500} step={0.5} decimals={2}
-          subtext="Decision price at order entry â€” all slippage measured against this."
+          subtext="Decision price at order entry — all slippage measured against this."
           formatValue={v => `$${v.toFixed(2)}`}
           onChange={setArrivalPrice} accentColor="#f59e0b" />
 
@@ -286,7 +286,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
           Market Microstructure
          </h3>
 
-         <SliderInput label="Asset Volatility (Ïƒ)" value={volatility} min={0.01} max={0.10} step={0.001} decimals={3}
+         <SliderInput label="Asset Volatility (σ)" value={volatility} min={0.01} max={0.10} step={0.001} decimals={3}
           subtext="Price variance per unit time."
           formatValue={v => `${(v * 100).toFixed(1)}%`}
           onChange={setVolatility} accentColor="#3b82f6" />
@@ -309,7 +309,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
           formatValue={v => `${(v * 100).toFixed(0)}%`}
           onChange={setVMax} accentColor="#10b981" />
 
-         <SliderInput label="Adaptation Sensitivity (Îº)" value={kappa} min={0} max={5} step={0.1} decimals={1}
+         <SliderInput label="Adaptation Sensitivity (κ)" value={kappa} min={0} max={5} step={0.1} decimals={1}
           subtext="0 = naive VWAP slicing, 5 = hyper-aggressive tracking error correction."
           onChange={setKappa} accentColor="#06b6d4" />
         </div>
@@ -325,10 +325,10 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
          </div>
          <div className="bg-[#0a0b0d] border border-white/5 rounded-none divide-y divide-white/5">
           <div className="flex items-center justify-center px-3 py-2.5">
-           <span className="text-[11px] font-mono text-white/50">IS = Î£(Pfill,i - Pá´€Ê€Ê€Éªá´ á´€ÊŸ)Â·qi + (Pá´€Ê€Ê€Éªá´ á´€ÊŸ - Pá´„ÊŸá´sá´‡)Â·(Q - Î£qi)</span>
+           <span className="text-[11px] font-mono text-white/50">IS = Σ(Pfill,i - Pá´€Ê€Ê€Éªá´ á´€ÊŸ)·qi + (Pá´€Ê€Ê€Éªá´ á´€ÊŸ - Pá´„ÊŸá´sá´‡)·(Q - Σqi)</span>
           </div>
           <div className="flex items-center justify-center px-3 py-2.5">
-           <span className="text-[11px] font-mono text-white/50">vÏ„ = vbase Â· (1 + Îº Â· ÎµÏ„ / (Ïƒ Â· âˆšÏ„)) clamped to [1%, vmax]</span>
+           <span className="text-[11px] font-mono text-white/50">vÏ„ = vbase · (1 + κ · εÏ„ / (σ · âˆšÏ„)) clamped to [1%, vmax]</span>
           </div>
          </div>
         </div>
@@ -432,7 +432,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
            <Target size={14} className="text-cyan-400" />
            Cumulative IS P&L Curve
           </h2>
-          <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Implementation shortfall vs. arrival benchmark â€” fills over time</p>
+          <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Implementation shortfall vs. arrival benchmark — fills over time</p>
          </div>
         </div>
 
@@ -483,7 +483,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
         </div>
 
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-          <span className="text-white/40 font-bold">Interaction Physics:</span> Base Participation UP <span className="text-cyan-400">accelerates fill accumulation</span> â€” IS curve steepens as more shares execute near arrival. Adaptation Sensitivity (Îº) UP <span className="text-emerald-400">introduces oscillation in the participation rate</span> as the engine over-corrects for tracking error. Volatility UP <span className="text-rose-400">widens fill price scatter</span> around the arrival benchmark, degrading IS quality.
+          <span className="text-white/40 font-bold">Interaction Physics:</span> Base Participation UP <span className="text-cyan-400">accelerates fill accumulation</span> — IS curve steepens as more shares execute near arrival. Adaptation Sensitivity (κ) UP <span className="text-emerald-400">introduces oscillation in the participation rate</span> as the engine over-corrects for tracking error. Volatility UP <span className="text-rose-400">widens fill price scatter</span> around the arrival benchmark, degrading IS quality.
          </div>
        </div>
       </div>

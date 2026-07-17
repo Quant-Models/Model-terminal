@@ -280,7 +280,7 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
      <div className="border border-white/5 p-4 flex items-center gap-4">
       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><TrendingUp size={20} /></div>
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine â€” Semi-Analytical Fourier Inversion</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine — Semi-Analytical Fourier Inversion</h1>
      </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
@@ -289,7 +289,7 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        Governing Equation — Framework Core
       </span>
       <div className="pillar1-classic-typeset">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations â€” Heston Stochastic Volatility Coupled SDE System</div>
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Heston Stochastic Volatility Coupled SDE System</div>
        <div className="space-y-2">
         <div className="pb-2 border-b border-white/5">
          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
@@ -329,27 +329,27 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Core Market Variables</p>
         <div className="space-y-2">
-         <SliderInput label="Spot Price" symbol="Sâ‚€" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price â€” drives intrinsic moneyness" />
-         <SliderInput label="Strike Price" symbol="K" value={K} min={10} max={500} step={0.5} decimals={2} onChange={setK} subtext="Option exercise price â€” determines payoff at expiration" />
+         <SliderInput label="Spot Price" symbol="Sâ‚€" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price — drives intrinsic moneyness" />
+         <SliderInput label="Strike Price" symbol="K" value={K} min={10} max={500} step={0.5} decimals={2} onChange={setK} subtext="Option exercise price — determines payoff at expiration" />
         </div>
        </div>
 
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Contract Dimensions</p>
         <div className="space-y-2">
-         <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.05} max={5.0} step={0.05} decimals={2} onChange={setT} subtext="Time until option expiration in years â€” theta decay horizon" />
-         <SliderInput label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.2} step={0.001} decimals={3} onChange={setR} subtext="Continuous risk-free interest rate â€” discounting factor" />
+         <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.05} max={5.0} step={0.05} decimals={2} onChange={setT} subtext="Time until option expiration in years — theta decay horizon" />
+         <SliderInput label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.2} step={0.001} decimals={3} onChange={setR} subtext="Continuous risk-free interest rate — discounting factor" />
         </div>
        </div>
 
        <div>
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Stochastic Volatility Parameters</p>
         <div className="space-y-2">
-         <SliderInput label="Initial Variance" symbol="vâ‚€" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (ÏƒÂ²) â€” starting volatility level" />
-         <SliderInput label="Mean Rev Speed" symbol="Îº" value={kappa} min={0.1} max={10.0} step={0.1} decimals={1} onChange={setKappa} subtext="Speed of variance mean reversion â€” higher = faster pull to Î¸" />
-         <SliderInput label="Long-Term Variance" symbol="Î¸" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance â€” the level vâ‚€ reverts toward" />
-         <SliderInput label="Vol of Volatility" symbol="Ïƒáµ¥" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process â€” controls smile convexity" />
-         <SliderInput label="Correlation" symbol="Ï" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-var correlation â€” negative Ï produces leverage effect (down moves spike vol)" />
+         <SliderInput label="Initial Variance" symbol="vâ‚€" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (σ²) — starting volatility level" />
+         <SliderInput label="Mean Rev Speed" symbol="κ" value={kappa} min={0.1} max={10.0} step={0.1} decimals={1} onChange={setKappa} subtext="Speed of variance mean reversion — higher = faster pull to θ" />
+         <SliderInput label="Long-Term Variance" symbol="θ" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance — the level vâ‚€ reverts toward" />
+         <SliderInput label="Vol of Volatility" symbol="σáµ¥" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process — controls smile convexity" />
+         <SliderInput label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-var correlation — negative ρ produces leverage effect (down moves spike vol)" />
         </div>
        </div>
       </div>
@@ -419,7 +419,7 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
 
        <div className="space-y-1.5 border border-white/5 p-3">
         <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-         <span className="text-white/60">Premium Dynamics:</span> The solid yellow line maps intrinsic payoff at expiration. The dashed cyan curve traces the Heston stochastic premium. Adjusting Ï toward extreme negative values skews PnL asymmetry (leverage effect); increasing Ïƒáµ¥ expands tail horizons.
+         <span className="text-white/60">Premium Dynamics:</span> The solid yellow line maps intrinsic payoff at expiration. The dashed cyan curve traces the Heston stochastic premium. Adjusting ρ toward extreme negative values skews PnL asymmetry (leverage effect); increasing σáµ¥ expands tail horizons.
         </div>
        </div>
       </div>

@@ -148,7 +148,7 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Kelly Criterion</h1>
-      <p className="text-sm text-white/40">Matrix-optimal geometric capital sizing â€” maximizing long-term wealth compounding</p>
+      <p className="text-sm text-white/40">Matrix-optimal geometric capital sizing — maximizing long-term wealth compounding</p>
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
@@ -164,15 +164,15 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         </span>
         <div className="pillar1-classic-typeset">
 
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Kelly Capital Sizing â€” Governing Matrix Equations</div>
+      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Kelly Capital Sizing — Governing Matrix Equations</div>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="F^* = \Sigma^{-1}(\mu - r \mathbf{1})" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="G(F) = r + F^T(\mu - r) - \frac{1}{2} F^T \Sigma F" /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span>F*: Optimal Kelly Vector</span>
-       <span>Î¼: Expected Returns</span>
-       <span>Î£: Covariance Matrix</span>
+       <span>μ: Expected Returns</span>
+       <span>Σ: Covariance Matrix</span>
        <span>r: Risk-Free Rate</span>
        <span>G(F): Growth Rate</span>
       </div>
@@ -191,11 +191,11 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         Return, Risk &amp; Scaling Controls
        </h3>
 
-        <SliderInput label="Target Return / Alpha (Î¼)" symbol="Î¼" value={targetMu} min={-0.05} max={0.25} step={0.005} decimals={3}
+        <SliderInput label="Target Return / Alpha (μ)" symbol="μ" value={targetMu} min={-0.05} max={0.25} step={0.005} decimals={3}
          subtext="Forecasted return from alpha model."
          onChange={setTargetMu} />
 
-        <SliderInput label="Systemic Volatility Baseline (Ïƒ)" symbol="Ïƒ" value={sigma} min={0.10} max={0.50} step={0.01} decimals={2}
+        <SliderInput label="Systemic Volatility Baseline (σ)" symbol="σ" value={sigma} min={0.10} max={0.50} step={0.01} decimals={2}
          subtext="Market noise and variance baseline."
          onChange={setSigmaVal} />
 
@@ -320,7 +320,7 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Growth Curve:</span> The dot on the parabola marks the current portfolio location. Moving g down slides the dot left from the peak; raising Ïƒ collapses the entire curve.
+       <span className="text-white/40 font-bold">Growth Curve:</span> The dot on the parabola marks the current portfolio location. Moving g down slides the dot left from the peak; raising σ collapses the entire curve.
       </div>
      </div>
     </div>

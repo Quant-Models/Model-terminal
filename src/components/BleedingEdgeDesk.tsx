@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
+import { BlockMath } from 'react-katex';
 import { ParamInput } from './ParamInput';
 
 const SliderInput: React.FC<{
@@ -195,12 +196,12 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'PINNS': return '∂V/∂t + ½σ²S²∂²V/∂S² + rS∂V/∂S − rV = 0 (Physics-Informed NN solves BSM PDE)';
-      case 'TDA': return 'Topological Data Analysis — Persistent Homology';
-      case 'QSVC': return 'f(x) = Σᵢ αᵢ K(xᵢ, x) (Quantum Kernel: K(x,z) = |⟨φ(x)|φ(z)⟩|²)';
-      case 'TIMEGAN': return 'min_G max_D V(D,G) = 𝔼_x[log D(x)] + 𝔼_z[log(1−D(G(z)))] (GANs for Time Series)';
-      case 'RL_HEDGER': return 'Q(s,a) ← Q(s,a) + α[r + γ·max_{a′}Q(s′,a′) − Q(s,a)] (Deep Q-Learning Hedging)';
-      case 'SVM': return 'min ½||w||² + C·Σᵢ ξᵢ s.t. yᵢ(w·xᵢ+b) ≥ 1−ξᵢ (Kernel SVM Classification)';
+      case 'PINNS': return '\\frac{\\partial V}{\\partial t} + \\tfrac{1}{2}\\sigma^2 S^2 \\frac{\\partial^2 V}{\\partial S^2} + rS\\frac{\\partial V}{\\partial S} - rV = 0';
+      case 'TDA': return '\\text{Topological Data Analysis — Persistent Homology}';
+      case 'QSVC': return 'f(x) = \\sum_i \\alpha_i K(x_i, x), \\quad K(x,z) = |\\langle\\phi(x)|\\phi(z)\\rangle|^2';
+      case 'TIMEGAN': return '\\min_G \\max_D\\; V(D,G) = \\mathbb{E}_x[\\log D(x)] + \\mathbb{E}_z[\\log(1 - D(G(z)))]';
+      case 'RL_HEDGER': return 'Q(s,a) \\leftarrow Q(s,a) + \\alpha\\left[r + \\gamma \\max_{a\'} Q(s\',a\') - Q(s,a)\\right]';
+      case 'SVM': return '\\min \\tfrac{1}{2}\\|w\\|^2 + C\\sum_i \\xi_i \\;\\text{s.t.}\\; y_i(w \\cdot x_i + b) \\geq 1 - \\xi_i';
       default: return '';
     }
   })();
@@ -275,7 +276,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>BE</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Bleeding Edge Desk â€” AI, Quantum & Advanced Analytics</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Bleeding Edge Desk — AI, Quantum & Advanced Analytics</h1>
             <p className="text-sm text-white/40">PINNs, Topological Data Analysis, Quantum ML, TimeGAN, RL Hedging & SVM.</p>
           </div>
         </div>
@@ -283,17 +284,17 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-              <span className="font-mono text-white font-semibold">{eqLabel}</span>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation &mdash; {eqName}</div>
+            <div className="pillar1-classic-typeset">
+              <BlockMath math={eqLabel} />
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              {modelTab === 'PINNS' && <> <span>S: Spot</span> <span>K: Strike</span> <span>T: Time</span> <span>r: Rate</span> <span>σ: Vol</span> <span>λ_p: PDE Penalty</span> </>}
+              {modelTab === 'PINNS' && <> <span>S: Spot</span> <span>K: Strike</span> <span>T: Time</span> <span>r: Rate</span> <span>{'\u03C3'}: Vol</span> <span>{'\u03BB'}_p: PDE Penalty</span> </>}
               {modelTab === 'TIMEGAN' && <> <span>G: Generator</span> <span>D: Discriminator</span> <span>z: Noise Latent</span> <span>tcost: Transaction Cost</span> </>}
-              {modelTab === 'RL_HEDGER' && <> <span>Q: Action-Value</span> <span>α: Learning Rate</span> <span>γ: Discount</span> <span>ε: Exploration</span> <span>tcost: Slippage</span> </>}
-              {modelTab === 'SVM' && <> <span>w: Weight Vector</span> <span>C: Regularization</span> <span>K: Kernel Function</span> <span>Î¾: Slack Variables</span> </>}
-              {modelTab === 'TDA' && <> <span>Hₙ: Homology Group</span> <span>βₙ: Betti Number</span> <span>d: Distance</span> <span>f: Filtration</span> </>}
-              {modelTab === 'QSVC' && <> <span>|ψ⟩: Quantum State</span> <span>K: Kernel</span> <span>φ: Feature Map</span> <span>Q: Qubits</span> </>}
+              {modelTab === 'RL_HEDGER' && <> <span>Q: Action-Value</span> <span>{'\u03B1'}: Learning Rate</span> <span>{'\u03B3'}: Discount</span> <span>{'\u03B5'}: Exploration</span> <span>tcost: Slippage</span> </>}
+              {modelTab === 'SVM' && <> <span>w: Weight Vector</span> <span>C: Regularization</span> <span>K: Kernel Function</span> <span>{'\u03BE'}: Slack Variables</span> </>}
+              {modelTab === 'TDA' && <> <span>H_n: Homology Group</span> <span>{'\u03B2'}_n: Betti Number</span> <span>d: Distance</span> <span>f: Filtration</span> </>}
+              {modelTab === 'QSVC' && <> <span>|{'\u03C8'}{'\u27E9'}: Quantum State</span> <span>K: Kernel</span> <span>{'\u03C6'}: Feature Map</span> <span>Q: Qubits</span> </>}
             </div>
           </div>
 

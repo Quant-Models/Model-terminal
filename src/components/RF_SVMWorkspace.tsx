@@ -315,8 +315,8 @@ function generateConvergence(mode: ModelMode, nTrees: number, cValue: number, ke
 const modeColors: Record<ModelMode, string> = { RANDOM_FOREST: '#22c55e', SVM: '#f97316' };
 const modeNames: Record<ModelMode, string> = { RANDOM_FOREST: 'Random Forest', SVM: 'Support Vector Machine' };
 const modeGrowth: Record<ModelMode, string> = {
- RANDOM_FOREST: 'Bagging ensemble of B independent unpruned decision trees â€” bootstrap aggregation decorrelates estimators via random feature subspace sampling',
- SVM: 'Max-margin hyperplane in projected Hilbert space â€” kernel trick bypasses explicit coordinate mapping via Mercer\'s theorem',
+ RANDOM_FOREST: 'Bagging ensemble of B independent unpruned decision trees — bootstrap aggregation decorrelates estimators via random feature subspace sampling',
+ SVM: 'Max-margin hyperplane in projected Hilbert space — kernel trick bypasses explicit coordinate mapping via Mercer\'s theorem',
 };
 
 const kernelNames: Record<KernelType, string> = { Linear: 'Linear', Polynomial: 'Polynomial', RBF: 'RBF (Radial Basis Function)' };
@@ -459,7 +459,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        )}
        {mode === 'SVM' && (
         <>
-         <SliderInput label="Regularization Constraint (C)" symbol="C" value={cValue} min={0.01} max={100} step={0.1} decimals={2} subtext="Soft-margin error penalty â€” lower = wider margin, higher = stricter boundary" onChange={setCValue} />
+         <SliderInput label="Regularization Constraint (C)" symbol="C" value={cValue} min={0.01} max={100} step={0.1} decimals={2} subtext="Soft-margin error penalty — lower = wider margin, higher = stricter boundary" onChange={setCValue} />
          <div className="space-y-1.5">
           <span className="font-mono text-xs text-white/60">Kernel</span>
           <div className="flex gap-1.5">
@@ -473,7 +473,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
            ))}
           </div>
          </div>
-         <SliderInput label="Kernel Gamma (Î³)" symbol="Î³" value={gamma} min={0.01} max={10} step={0.1} decimals={2} subtext="Radius of influence for RBF kernel â€” high values cause localized overfitting" onChange={setGamma} />
+         <SliderInput label="Kernel Gamma (γ)" symbol="γ" value={gamma} min={0.01} max={10} step={0.1} decimals={2} subtext="Radius of influence for RBF kernel — high values cause localized overfitting" onChange={setGamma} />
         </>
        )}
        <button onClick={() => setSimKey(k => k + 1)} className="w-full py-2 text-[10px] font-mono font-bold uppercase tracking-widest border border-white/10 text-white/60 hover:bg-white/5 transition-all">

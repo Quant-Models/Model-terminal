@@ -61,7 +61,7 @@ export const KellyParams = ({ params = {}, onChange }: { params?: Record<string,
 
 export const BlParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
-    { key: 'lambda', label: 'Risk Aversion (Î»)', defaultVal: 2.5 },
+    { key: 'lambda', label: 'Risk Aversion (λ)', defaultVal: 2.5 },
     { key: 'tau', label: 'Scalar (Ï„)', defaultVal: 0.05 },
     { key: 'delta', label: 'Delta', defaultVal: 0.1 },
     { key: 'views', label: 'Views (k)', defaultVal: 3 },
@@ -83,7 +83,7 @@ export const BlParams = ({ params = {}, onChange }: { params?: Record<string, an
 
 export const CvarOptParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
-    { key: 'alpha', label: 'Confidence (Î±)', defaultVal: 0.95 },
+    { key: 'alpha', label: 'Confidence (α)', defaultVal: 0.95 },
     { key: 'scenarios', label: 'Scenarios (N)', defaultVal: 10000 },
     { key: 'target', label: 'Target Ret', defaultVal: 8.5 },
   ];
@@ -163,9 +163,9 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
   const eqLabel = (() => {
     switch (modelTab) {
       case 'KELLY': return 'f* = (pb âˆ’ q) / b = (p(b+1) âˆ’ 1) / b';
-      case 'BLACK_LITTERMAN': return 'E[R] = [(Ï„Î£)â»Â¹ + Páµ€Î©â»Â¹P]â»Â¹[(Ï„Î£)â»Â¹Î  + Páµ€Î©â»Â¹Q]';
-      case 'CVAR': return 'CVaR_Î± = (1/(1âˆ’Î±))Â·âˆ«â‚‹âˆž^{VaR_Î±} xÂ·f(x)dx';
-      case 'APT': return 'E[Ráµ¢] = R_f + Î²áµ¢â‚Fâ‚ + Î²áµ¢â‚‚Fâ‚‚ + ... + Î²áµ¢â‚–Fâ‚– + Îµáµ¢';
+      case 'BLACK_LITTERMAN': return 'E[R] = [(Ï„Σ)â»Â¹ + Páµ€Ωâ»Â¹P]â»Â¹[(Ï„Σ)â»Â¹Î  + Páµ€Ωâ»Â¹Q]';
+      case 'CVAR': return 'CVaR_α = (1/(1âˆ’α))·âˆ«â‚‹âˆž^{VaR_α} x·f(x)dx';
+      case 'APT': return 'E[Ráµ¢] = R_f + βáµ¢â‚Fâ‚ + βáµ¢â‚‚Fâ‚‚ + ... + βáµ¢â‚–Fâ‚– + εáµ¢';
       default: return '';
     }
   })();
@@ -222,7 +222,7 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>PD</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Portfolio Desk â€” Allocation, Optimization & Risk Analytics</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Portfolio Desk — Allocation, Optimization & Risk Analytics</h1>
             <p className="text-sm text-white/40">Kelly Criterion, Black-Litterman, CVaR Optimization & Arbitrage Pricing Theory.</p>
           </div>
         </div>
@@ -230,15 +230,15 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
               <span className="font-mono text-white font-semibold">{eqLabel}</span>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
               {modelTab === 'KELLY' && <> <span>f*: Optimal Fraction</span> <span>p: Win Probability</span> <span>b: Win/Loss Ratio</span> <span>q = 1âˆ’p</span> </>}
-              {modelTab === 'BLACK_LITTERMAN' && <> <span>Î : Equilibrium Returns</span> <span>P: Views Matrix</span> <span>Î©: View Uncertainty</span> <span>Ï„: Scalar</span> <span>Î£: Covariance</span> </>}
-              {modelTab === 'CVAR' && <> <span>Î±: Confidence Level</span> <span>VaR: Value-at-Risk</span> <span>f(x): Loss PDF</span> </>}
-              {modelTab === 'APT' && <> <span>Î²áµ¢â‚–: Factor Loadings</span> <span>Fâ‚–: Factor Returns</span> <span>R_f: Risk-Free</span> <span>Îµ: Idiosyncratic</span> </>}
+              {modelTab === 'BLACK_LITTERMAN' && <> <span>Î : Equilibrium Returns</span> <span>P: Views Matrix</span> <span>Ω: View Uncertainty</span> <span>Ï„: Scalar</span> <span>Σ: Covariance</span> </>}
+              {modelTab === 'CVAR' && <> <span>α: Confidence Level</span> <span>VaR: Value-at-Risk</span> <span>f(x): Loss PDF</span> </>}
+              {modelTab === 'APT' && <> <span>βáµ¢â‚–: Factor Loadings</span> <span>Fâ‚–: Factor Returns</span> <span>R_f: Risk-Free</span> <span>ε: Idiosyncratic</span> </>}
             </div>
           </div>
 
@@ -269,12 +269,12 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
               )}
               {modelTab === 'BLACK_LITTERMAN' && (
                 <>
-                  <SliderInput label="Risk Aversion (Î»)" value={lambda} min={0.5} max={5} step={0.1} subtext="Investor risk aversion coefficient." onChange={setLambda} accentColor="#3b82f6" decimals={1} />
+                  <SliderInput label="Risk Aversion (λ)" value={lambda} min={0.5} max={5} step={0.1} subtext="Investor risk aversion coefficient." onChange={setLambda} accentColor="#3b82f6" decimals={1} />
                   <SliderInput label="Scalar (Ï„)" value={tau} min={0.01} max={0.2} step={0.01} subtext="Uncertainty scaling of prior." onChange={setTau} accentColor="#06b6d4" decimals={2} />
                 </>
               )}
               {modelTab === 'CVAR' && (
-                <SliderInput label="Confidence Level (Î±)" value={alpha} min={0.8} max={0.99} step={0.01} subtext="VaR/CVaR confidence threshold." onChange={setAlpha} accentColor="#3b82f6" decimals={2} />
+                <SliderInput label="Confidence Level (α)" value={alpha} min={0.8} max={0.99} step={0.01} subtext="VaR/CVaR confidence threshold." onChange={setAlpha} accentColor="#3b82f6" decimals={2} />
               )}
               {modelTab === 'APT' && (
                 <>
@@ -315,7 +315,7 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                   ] : modelTab === 'BLACK_LITTERMAN' ? [
                     { label: 'Sharpe Ratio', val: computed.sharpe.toFixed(2), color: '#10B981' },
                     { label: 'Risk Premium', val: ((computed.blReturn - rf) * 100).toFixed(2) + '%', color: '#06b6d4' },
-                    { label: 'Prior Return', val: (rf + lambda * tau) * 100 > 0 ? ((rf + lambda * tau) * 100).toFixed(2) + '%' : 'â€”', color: '#8b5cf6' },
+                    { label: 'Prior Return', val: (rf + lambda * tau) * 100 > 0 ? ((rf + lambda * tau) * 100).toFixed(2) + '%' : '—', color: '#8b5cf6' },
                   ] : modelTab === 'CVAR' ? [
                     { label: 'VaR (95%)', val: (computed.cvar * 0.8 * 100).toFixed(2) + '%', color: '#10B981' },
                     { label: 'Tail Risk', val: (computed.cvar * 1.2 * 100).toFixed(2) + '%', color: '#06b6d4' },

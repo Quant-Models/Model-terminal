@@ -651,7 +651,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   }, [latS, latK, latT, latRDec, latSigmaDec, latN, latIsCall, latIsAmerican, latIsTrinomial, latBSM.value]);
 
   /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     HESTON STOCHASTIC VOLATILITY ENGINE â€” Inline Functions & Pipeline
+     HESTON STOCHASTIC VOLATILITY ENGINE — Inline Functions & Pipeline
      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
   type Complex = [number, number];
   const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
@@ -846,7 +846,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   }, [hS0, hK, hT, hR, hV0, hKappa, hTheta, hSigmaV, hRho]);
 
   /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     SABR STOCHASTIC VOLATILITY MODEL â€” Hagan Asymptotic Approximation
+     SABR STOCHASTIC VOLATILITY MODEL — Hagan Asymptotic Approximation
      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
   function sabrATMVol(F: number, T: number, alpha: number, beta: number, nu: number, rho: number): number {
    if (F <= 0 || alpha <= 0) return 0;
@@ -928,7 +928,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   }, [sabrF, sabrT, sabrAlpha, sabrBeta, sabrNu, sabrRho]);
 
   /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     LOCAL VOLATILITY SURFACE â€” Dupire Inversion Engine
+     LOCAL VOLATILITY SURFACE — Dupire Inversion Engine
      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
   const lv_r = lvRPct / 100;
@@ -1044,7 +1044,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
      }, [lvS0, lvRPct, lvQPct, lvSigmaATMPct, lvSkewDK, lvSlopeDT]);
 
   /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     VIX EXPECTED VARIANCE â€” Cboe Log-Contract Replication Engine
+     VIX EXPECTED VARIANCE — Cboe Log-Contract Replication Engine
      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
   const vix_T = vixDays / 365;
   const vix_r = vixRPct / 100;
@@ -1702,7 +1702,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
       </button>
       <div>
        <h1 className="text-xl font-bold text-white tracking-tight">Bollinger Bands & Rolling Z-Score Framework (Dynamic Volatility Normalization Engine)</h1>
-       <p className="text-sm text-white/60">User-driven asset vector â€” Adaptive volatility channel mapping via localized mean reversion and dimensionless Z-score scaling</p>
+       <p className="text-sm text-white/60">User-driven asset vector — Adaptive volatility channel mapping via localized mean reversion and dimensionless Z-score scaling</p>
       </div>
       <div className="ml-auto hidden sm:block">
        <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 uppercase tracking-wider font-mono">â— User Data Active</span>
@@ -1712,39 +1712,29 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
      {/* 3-COLUMN GRID */}
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+      {/* --- PILLAR 1: GOVERNING EQUATION --- */}
       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations â€” Rolling Volatility Normalization Framework</div>
-       <div className="space-y-3">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Mean & Dispersion</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">Î¼</span><span className="font-mono text-white/40">= (1/N)Â·Î£P</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">Ïƒ</span><span className="font-mono text-white/40">= âˆš[(1/(Nâˆ’1))Â·Î£(Pâˆ’Î¼)Â²]</span>
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations — Rolling Volatility Normalization Framework</div>
+       <div className="pillar1-classic-typeset">
+        <div className="space-y-3">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Mean &amp; Dispersion</p>
+          <BlockMath math={`\\begin{aligned} \\mu &= \\frac{1}{N} \\sum_{i=1}^{N} P_i \\\\[0.5em] \\sigma &= \\sqrt{\\frac{1}{N-1} \\sum_{i=1}^{N} (P_i - \\mu)^2} \\end{aligned}`} />
          </div>
-        </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Bands & Z-Score</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">BÂ±</span><span className="font-mono text-white/40">= Î¼ Â± kÏƒ</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">Z</span><span className="font-mono text-white/40">= (Pâˆ’Î¼)/Ïƒ</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">%B</span><span className="font-mono text-white/40">= (Pâˆ’Bâ‚‹)/(Bâ‚Šâˆ’Bâ‚‹)</span>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Bands &amp; Z-Score</p>
+          <BlockMath math={`\\begin{aligned} B_{\\pm} &= \\mu \\pm k\\sigma \\\\[0.5em] Z &= \\frac{P - \\mu}{\\sigma} \\\\[0.5em] \\%B &= \\frac{P - B_{-}}{B_{+} - B_{-}} \\end{aligned}`} />
          </div>
-        </div>
-        <div>
-         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Breach Condition</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">Flag</span><span className="font-mono text-white/40">= |Z| &gt; Z<sub className="text-white/40">crit</sub></span>
+         <div>
+          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Breach Condition</p>
+          <BlockMath math={`\\text{Flag} = |Z| > Z_{\\text{crit}}`} />
          </div>
         </div>
        </div>
       </div>
 
       {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          PILLAR 2 â€” USER DATA PORTAL (LEFT)
+          PILLAR 2 — USER DATA PORTAL (LEFT)
           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5 space-y-5">
        <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
@@ -1793,12 +1783,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
 
         <SliderInput label="Rolling Lookback Window Horizon (n)" value={bLookbackN} min={5} max={200} step={1} subtext="Default: 20 periods" onChange={setBLookbackN} accentColor="#3b82f6" decimals={0} />
         <SliderInput label="Volatility Scale Multiplier (k)" value={bMultiplierK} min={1.0} max={4.0} step={0.1} subtext="Default: 2.0" onChange={setBMultiplierK} accentColor="#06b6d4" decimals={1} />
-        <SliderInput label="Critical Z-Score Entry Thresholds (Â±Z_crit)" value={bZCrit} min={1.0} max={3.5} step={0.1} subtext="Default: 2.0" onChange={setBZCrit} accentColor="#10b981" decimals={1} />
+        <SliderInput label="Critical Z-Score Entry Thresholds (±Z_crit)" value={bZCrit} min={1.0} max={3.5} step={0.1} subtext="Default: 2.0" onChange={setBZCrit} accentColor="#10b981" decimals={1} />
        </div>
       </div>
 
       {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          PILLAR 3 â€” OUTPUT MATRIX (CENTER)
+          PILLAR 3 — OUTPUT MATRIX (CENTER)
           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div className="lg:col-span-4 space-y-5">
        <div className="bg-[#0a0b0d] border border-white/5 p-5">
@@ -1818,7 +1808,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
              {bollingerPipeline.currentZ >= 0 ? '+' : ''}{bollingerPipeline.currentZ.toFixed(4)}
             </div>
             <div className="text-[11px] font-mono mt-2" style={{ color: Math.abs(bollingerPipeline.currentZ) >= bZCrit ? '#10b981' : 'rgba(255,255,255,0.4)' }}>
-             {Math.abs(bollingerPipeline.currentZ) >= bZCrit ? 'âœ¦ BREACH ACTIVE â€” Outside critical threshold' : 'Within normal range'}
+             {Math.abs(bollingerPipeline.currentZ) >= bZCrit ? 'âœ¦ BREACH ACTIVE — Outside critical threshold' : 'Within normal range'}
             </div>
            </div>
           </div>
@@ -1831,7 +1821,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
              <span className="text-sm font-mono font-bold text-emerald-400 uppercase tracking-widest">[ ALGORITHMIC SIGNAL BREACH // TAIL EXTREME DETECTED // ENTRY CONDITION VALIDATED ]</span>
             </div>
             <p className="text-xs font-mono text-white/60 leading-relaxed">
-             |Z<sub>t</sub>| = {Math.abs(bollingerPipeline.currentZ).toFixed(2)} â‰¥ Z<sub>crit</sub> = {bZCrit.toFixed(1)}. Price has breached the {bZCrit.toFixed(1)}Ïƒ threshold. Initiate mean-reversion or breakout execution sequence.
+             |Z<sub>t</sub>| = {Math.abs(bollingerPipeline.currentZ).toFixed(2)} â‰¥ Z<sub>crit</sub> = {bZCrit.toFixed(1)}. Price has breached the {bZCrit.toFixed(1)}σ threshold. Initiate mean-reversion or breakout execution sequence.
             </p>
            </div>
           )}
@@ -1843,7 +1833,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
             <div className="grid grid-cols-2 gap-0 text-xs font-mono">
              <div className="p-2.5 border-r border-b border-white/5 text-white/60">User-Defined Spot Price (P<sub>t</sub>)</div>
              <div className="p-2.5 border-b border-white/5 font-bold text-right text-white/80">{bollingerPipeline.currentPrice.toFixed(2)}</div>
-             <div className="p-2.5 border-r border-b border-white/5 text-white/60">Calculated Rolling Mean Baseline (Î¼<sub>t</sub>)</div>
+             <div className="p-2.5 border-r border-b border-white/5 text-white/60">Calculated Rolling Mean Baseline (μ<sub>t</sub>)</div>
              <div className="p-2.5 border-b border-white/5 font-bold text-right text-white/80">{bollingerPipeline.currentMu.toFixed(2)}</div>
              <div className="p-2.5 border-r border-b border-white/5 text-white/60">Systemic Volatility Bandwidth Compression Ratio</div>
              <div className="p-2.5 border-b border-white/5 font-bold text-right" style={{ color: bollingerPipeline.bandwidth > 0 && bollingerPipeline.bandwidth < 0.04 ? '#f59e0b' : '#06b6d4' }}>{bollingerPipeline.bandwidth.toFixed(2)}</div>
@@ -1862,7 +1852,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
       </div>
 
       {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          PILLAR 4 â€” VISUALIZATION (RIGHT)
+          PILLAR 4 — VISUALIZATION (RIGHT)
           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5">
        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
@@ -1874,7 +1864,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
        {!bollingerPipeline.error && bollingerPipeline.chartData.length > 0 ? (
         <div className="space-y-2">
          <div className="bg-[#0a0b0d] border border-white/5 p-2">
-          <p className="text-[10px] font-mono text-white/60 mb-1 text-center">Canvas A â€” Price Envelope & Volatility Channels</p>
+          <p className="text-[10px] font-mono text-white/60 mb-1 text-center">Canvas A — Price Envelope & Volatility Channels</p>
           <div style={{ height: 150 }}>
            <ResponsiveContainer width="100%" height={150}>
             <ComposedChart data={bollingerPipeline.chartData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -1895,7 +1885,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
           </div>
          </div>
          <div className="bg-[#0a0b0d] border border-white/5 p-2">
-          <p className="text-[10px] font-mono text-white/60 mb-1 text-center">Canvas B â€” Rolling Z-Score Normalization Track</p>
+          <p className="text-[10px] font-mono text-white/60 mb-1 text-center">Canvas B — Rolling Z-Score Normalization Track</p>
           <div style={{ height: 150 }}>
            <ResponsiveContainer width="100%" height={150}>
             <ComposedChart data={bollingerPipeline.chartData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -2006,7 +1996,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        </div>
 
        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           PILLAR 2 â€” INPUT PARAMETERS (LEFT)
+           PILLAR 2 — INPUT PARAMETERS (LEFT)
            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5 space-y-5">
        <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
@@ -2021,13 +2011,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          subtext="Remaining contract life in days (annualized as T/365). Default: 30d." onChange={setBsmDays} accentColor="#10b981" decimals={0} suffix="d" />
         <SliderInput label="Risk-Free Interest Rate (r)" value={bsmR} min={0} max={15} step={0.1}
          subtext="Annualized yield on risk-free sovereign debt. Default: 4.5%." onChange={setBsmR} accentColor="#a855f7" decimals={1} suffix="%" />
-        <SliderInput label="Implied Asset Volatility (Ïƒ)" value={bsmSigma} min={5} max={150} step={0.5}
+        <SliderInput label="Implied Asset Volatility (σ)" value={bsmSigma} min={5} max={150} step={0.5}
          subtext="Annualized standard deviation of asset returns. Default: 65.0%." onChange={setBsmSigma} accentColor="#f59e0b" decimals={1} suffix="%" />
        </div>
       </div>
 
       {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          PILLAR 3 â€” OUTPUT MATRIX (CENTER)
+          PILLAR 3 — OUTPUT MATRIX (CENTER)
           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div className="lg:col-span-4 space-y-5">
 
@@ -2041,13 +2031,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <div className="border border-white/5 p-5 text-center">
           <div className="text-xs text-white/60 font-mono uppercase tracking-wider mb-2">CALL PRICE</div>
           <div className="text-3xl sm:text-4xl font-bold font-mono tracking-tight" style={{ color: '#10b981' }}>
-           ${bsmPipeline.error ? 'â€”' : bsmPipeline.callPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+           ${bsmPipeline.error ? '—' : bsmPipeline.callPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
          </div>
          <div className="border border-white/5 p-5 text-center">
           <div className="text-xs text-white/60 font-mono uppercase tracking-wider mb-2">PUT PRICE</div>
           <div className="text-3xl sm:text-4xl font-bold font-mono tracking-tight" style={{ color: '#f43f5e' }}>
-           ${bsmPipeline.error ? 'â€”' : bsmPipeline.putPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+           ${bsmPipeline.error ? '—' : bsmPipeline.putPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
          </div>
         </div>
@@ -2057,7 +2047,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <div className="bg-[#0a0b0d] border border-white/5 p-5">
         <div className="flex items-center gap-2 mb-3">
          <span className="w-2 h-2 bg-cyan-400" />
-         <span className="text-[10px] font-mono text-white/60 uppercase tracking-wider">OPTION GREEKS â€” RISK MATRIX</span>
+         <span className="text-[10px] font-mono text-white/60 uppercase tracking-wider">OPTION GREEKS — RISK MATRIX</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -2065,45 +2055,45 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <div className="border border-white/5 p-3">
           <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î” Spot Sensitivity [dc/dS]</div>
           <div className="text-lg font-bold font-mono mt-1" style={{ color: '#10b981' }}>
-           {bsmPipeline.error ? 'â€”' : (() => { const v = bsmContractTab === 'CALL' ? bsmPipeline.callDelta : bsmPipeline.putDelta; return `${v >= 0 ? '+' : ''}${v.toFixed(4)}`; })()}
+           {bsmPipeline.error ? '—' : (() => { const v = bsmContractTab === 'CALL' ? bsmPipeline.callDelta : bsmPipeline.putDelta; return `${v >= 0 ? '+' : ''}${v.toFixed(4)}`; })()}
           </div>
           <div className="text-[9px] text-white/40 font-mono mt-0.5">N(dâ‚) | N(dâ‚)âˆ’1</div>
          </div>
 
          {/* Î“ Acceleration Vector */}
          <div className="border border-white/5 p-3">
-          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î“ Acceleration Vector [dÂ²c/dSÂ²]</div>
+          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î“ Acceleration Vector [d²c/dS²]</div>
           <div className="text-lg font-bold font-mono mt-1" style={{ color: '#10b981' }}>
-           {bsmPipeline.error ? 'â€”' : `${bsmPipeline.gamma >= 0 ? '+' : ''}${bsmPipeline.gamma.toFixed(4)}`}
+           {bsmPipeline.error ? '—' : `${bsmPipeline.gamma >= 0 ? '+' : ''}${bsmPipeline.gamma.toFixed(4)}`}
           </div>
-          <div className="text-[9px] text-white/40 font-mono mt-0.5">Nâ€²(dâ‚) / (SÂ·ÏƒÂ·âˆšT)</div>
+          <div className="text-[9px] text-white/40 font-mono mt-0.5">Nâ€²(dâ‚) / (S·σ·âˆšT)</div>
          </div>
 
-         {/* Î¸ Daily Decay Profile */}
+         {/* θ Daily Decay Profile */}
          <div className="border border-white/5 p-3">
-          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î¸ Daily Decay Profile [dc/dt]</div>
+          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">θ Daily Decay Profile [dc/dt]</div>
           <div className="text-lg font-bold font-mono mt-1 text-rose-400">
-           {bsmPipeline.error ? 'â€”' : (() => { const v = bsmContractTab === 'CALL' ? bsmPipeline.thetaCall : bsmPipeline.thetaPut; return `${v >= 0 ? '+' : ''}${v.toFixed(4)}`; })()}
+           {bsmPipeline.error ? '—' : (() => { const v = bsmContractTab === 'CALL' ? bsmPipeline.thetaCall : bsmPipeline.thetaPut; return `${v >= 0 ? '+' : ''}${v.toFixed(4)}`; })()}
           </div>
-          <div className="text-[9px] text-white/40 font-mono mt-0.5">âˆ‚c/âˆ‚T Â· (1/365)</div>
+          <div className="text-[9px] text-white/40 font-mono mt-0.5">âˆ‚c/âˆ‚T · (1/365)</div>
          </div>
 
-         {/* Î½ Volatility Delta */}
+         {/* ν Volatility Delta */}
          <div className="border border-white/5 p-3">
-          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î½ Volatility Delta [dc/dÏƒ]</div>
+          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">ν Volatility Delta [dc/dσ]</div>
           <div className="text-lg font-bold font-mono mt-1" style={{ color: '#10b981' }}>
-           {bsmPipeline.error ? 'â€”' : `${bsmPipeline.vega >= 0 ? '+' : ''}${bsmPipeline.vega.toFixed(4)}`}
+           {bsmPipeline.error ? '—' : `${bsmPipeline.vega >= 0 ? '+' : ''}${bsmPipeline.vega.toFixed(4)}`}
           </div>
-          <div className="text-[9px] text-white/40 font-mono mt-0.5">SÂ·âˆšTÂ·Nâ€²(dâ‚) / 100</div>
+          <div className="text-[9px] text-white/40 font-mono mt-0.5">S·âˆšT·Nâ€²(dâ‚) / 100</div>
          </div>
 
-         {/* Ï Rate Sensitivity */}
+         {/* ρ Rate Sensitivity */}
          <div className="border border-white/5 p-3">
-          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Ï Rate Sensitivity [dc/dr]</div>
+          <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">ρ Rate Sensitivity [dc/dr]</div>
           <div className="text-lg font-bold font-mono mt-1" style={{ color: '#10b981' }}>
-           {bsmPipeline.error ? 'â€”' : (() => { const v = bsmContractTab === 'CALL' ? bsmPipeline.rhoCall : bsmPipeline.rhoPut; return `${v >= 0 ? '+' : ''}${v.toFixed(4)}`; })()}
+           {bsmPipeline.error ? '—' : (() => { const v = bsmContractTab === 'CALL' ? bsmPipeline.rhoCall : bsmPipeline.rhoPut; return `${v >= 0 ? '+' : ''}${v.toFixed(4)}`; })()}
           </div>
-          <div className="text-[9px] text-white/40 font-mono mt-0.5">KÂ·TÂ·eâ»Ê³áµ€Â·N(dâ‚‚) / 100</div>
+          <div className="text-[9px] text-white/40 font-mono mt-0.5">K·T·eâ»Ê³áµ€·N(dâ‚‚) / 100</div>
          </div>
 
          {/* Active Contract Status */}
@@ -2114,7 +2104,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          </div>
         </div>
 
-        {/* System Guardrail Sentinel â€” Gamma Warning */}
+        {/* System Guardrail Sentinel — Gamma Warning */}
         {!bsmPipeline.error && bsmPipeline.isGammaWarning && (
          <div className="mt-3 border border-amber-500/40 p-3 text-center" style={{ background: 'rgba(251,191,36,0.06)' }}>
           <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
@@ -2126,7 +2116,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       </div>
 
       {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          PILLAR 4 â€” VISUALIZATION (RIGHT)
+          PILLAR 4 — VISUALIZATION (RIGHT)
           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5">
        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
@@ -2150,7 +2140,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
        {!bsmPipeline.error ? (
         <div className="border border-white/5 p-2">
-         <p className="text-[10px] font-mono text-white/60 mb-1 text-center">{bsmContractTab === 'CALL' ? 'Call' : 'Put'} Option Value â€” Intrinsic & Theoretical Premium</p>
+         <p className="text-[10px] font-mono text-white/60 mb-1 text-center">{bsmContractTab === 'CALL' ? 'Call' : 'Put'} Option Value — Intrinsic & Theoretical Premium</p>
          <div style={{ height: 280 }}>
           <ResponsiveContainer width="100%" height={280}>
            <LineChart data={bsmPipeline.payoffData} key={bsmContractTab} margin={{ top: 8, right: 12, bottom: 8, left: 0 }}>
@@ -2184,7 +2174,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        )}
 
        <div className="mt-2 text-xs font-mono text-white/60 bg-[#0a0b0d] p-3 border border-white/5 text-center">
-        <span className="text-white font-bold">Premium Dynamics:</span> The dashed slate line maps the intrinsic payoff at expiration (kinked at K). The neon curve traces the theoretical BSM premium across spot prices. Increasing Ïƒ warps the curve upward; decreasing T collapses it onto the intrinsic skeleton. The white vertical marker pinpoints the current spot price S.
+        <span className="text-white font-bold">Premium Dynamics:</span> The dashed slate line maps the intrinsic payoff at expiration (kinked at K). The neon curve traces the theoretical BSM premium across spot prices. Increasing σ warps the curve upward; decreasing T collapses it onto the intrinsic skeleton. The white vertical marker pinpoints the current spot price S.
        </div>
       </div>
      </div>
@@ -2203,7 +2193,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <Binary size={18} className="text-cyan-400" />
       </div>
       <div>
-       <h1 className="text-xl font-bold text-white tracking-tight">Binomial & Multinomial Lattice Models â€” Discrete-Time Backward Induction Engine</h1>
+       <h1 className="text-xl font-bold text-white tracking-tight">Binomial & Multinomial Lattice Models — Discrete-Time Backward Induction Engine</h1>
       <p className="text-sm text-white/60">CRR lattice for American/exotic option pricing with backward induction through state trees.</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
@@ -2215,28 +2205,22 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
      {/* 3-COLUMN GRID */}
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+      {/* --- PILLAR 1: GOVERNING EQUATION --- */}
       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations â€” Binomial & Multinomial Lattice Framework</div>
-       <div className="space-y-3">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Evolution</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">u</span><span className="font-mono text-white/40">= e{'{'}ÏƒÂ·âˆšÎ”t{'}'}, d = e{'{'}-ÏƒÂ·âˆšÎ”t{'}'}</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">p</span><span className="font-mono text-white/40">= (e{'{'}rÂ·Î”t{'}'}âˆ’d)/(uâˆ’d)</span>
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations — Binomial &amp; Multinomial Lattice Framework</div>
+       <div className="pillar1-classic-typeset">
+        <div className="space-y-3">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Evolution</p>
+          <BlockMath math={`\\begin{aligned} u &= e^{\\sigma \\sqrt{\\Delta t}}, \quad d = e^{-\\sigma \\sqrt{\\Delta t}} \\\\[0.5em] p &= \\frac{e^{r \\Delta t} - d}{u - d} \\end{aligned}`} />
          </div>
-        </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Backward Induction</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">V</span><span className="font-mono text-white/40">= e{'{'}-rÂ·Î”t{'}'}[pÂ·V<sub className="text-white/40">u</sub> + (1âˆ’p)Â·V<sub className="text-white/40">d</sub>]</span>
-          </div>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Backward Induction</p>
+          <BlockMath math={`V = e^{-r \\Delta t} \\left[ p \\cdot V_u + (1 - p) \\cdot V_d \\right]`} />
          </div>
          <div>
           <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Trinomial Extension</p>
-          <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">V</span><span className="font-mono text-white/40">= e{'{'}-rÂ·Î”t{'}'}[p<sub className="text-white/40">u</sub>Â·V<sub className="text-white/40">u</sub> + p<sub className="text-white/40">m</sub>Â·V<sub className="text-white/40">m</sub> + p<sub className="text-white/40">d</sub>Â·V<sub className="text-white/40">d</sub>]</span>
+          <BlockMath math={`V = e^{-r \\Delta t} \\left[ p_u \\cdot V_u + p_m \\cdot V_m + p_d \\cdot V_d \\right]`} />
          </div>
         </div>
        </div>
@@ -2307,7 +2291,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <SliderInput label="Risk-Free Rate (r)" value={latR} min={0} max={15} step={0.5}
         subtext="Continuous compounding baseline yield. Default: 4.5%."
         onChange={setLatR} accentColor="#a855f7" decimals={1} suffix="%" />
-       <SliderInput label="Annualized Asset Volatility (Ïƒ)" value={latSigma} min={5} max={150} step={1}
+       <SliderInput label="Annualized Asset Volatility (σ)" value={latSigma} min={5} max={150} step={1}
         subtext="Parametric dispersion width for u and d. Default: 65.0%."
         onChange={setLatSigma} accentColor="#f59e0b" decimals={1} suffix="%" />
        <SliderInput label="Lattice Step Resolution (N)" value={latN} min={10} max={100} step={1}
@@ -2351,7 +2335,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
            </div>
           </div>
 
-          {/* B) Discrete Grid Greeks Approximation â€” 2-column row grid */}
+          {/* B) Discrete Grid Greeks Approximation — 2-column row grid */}
           <div className="mb-4">
            <div className="flex items-center gap-2 mb-2">
             <span className="w-2 h-2 bg-cyan-400" />
@@ -2363,19 +2347,19 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
              <div className="text-lg font-bold font-mono text-emerald-400 mt-1">
               {latPipeline.delta.toFixed(4)}
              </div>
-             <div className="text-[9px] text-white/40 font-mono mt-0.5">Î”_disc = (Vâ‚,â‚ âˆ’ Vâ‚,â‚€) / (SÂ·u âˆ’ SÂ·d)</div>
+             <div className="text-[9px] text-white/40 font-mono mt-0.5">Î”_disc = (Vâ‚,â‚ âˆ’ Vâ‚,â‚€) / (S·u âˆ’ S·d)</div>
             </div>
             <div className="border border-white/5 p-3">
              <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î“ Discrete Gamma Curvature</div>
              <div className="text-lg font-bold font-mono text-cyan-400 mt-1">
               {latPipeline.gamma.toFixed(4)}
              </div>
-             <div className="text-[9px] text-white/40 font-mono mt-0.5">(Î”u âˆ’ Î”d) / Â½Â·(dS_up + dS_down)</div>
+             <div className="text-[9px] text-white/40 font-mono mt-0.5">(Î”u âˆ’ Î”d) / ½·(dS_up + dS_down)</div>
             </div>
            </div>
           </div>
 
-          {/* C) Model Calibration Tracking â€” Dedicated Card */}
+          {/* C) Model Calibration Tracking — Dedicated Card */}
           <div className="border border-white/5 p-3 mb-3">
            <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider mb-2">MODEL CALIBRATION TRACKING (Anti-Hardcoding Engine)</div>
            <div className="grid grid-cols-2 gap-3">
@@ -2393,7 +2377,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
            </div>
           </div>
 
-           {/* D) System Boundary Sentinel â€” Blinking Warning */}
+           {/* D) System Boundary Sentinel — Blinking Warning */}
            {latIsAmerican && latPipeline.earlyExerciseCount > 0 && (
             <div className="border border-rose-500/40 p-3 text-center lattice-sentinel" style={{ background: 'rgba(244,63,94,0.06)' }}>
              <span className="text-xs font-mono font-bold text-rose-400 uppercase tracking-widest">
@@ -2434,14 +2418,14 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         {/* Canvas A: Lattice Price Node Tree */}
         <div className="border border-white/5 p-2 mb-3">
          <p className="text-[10px] font-mono text-white/60 mb-1 text-center">
-          Canvas A â€” Lattice Node Envelope ({latIsCall ? 'CALL' : 'PUT'} Frontier)
+          Canvas A — Lattice Node Envelope ({latIsCall ? 'CALL' : 'PUT'} Frontier)
          </p>
          <div style={{ height: 200 }}>
           <ResponsiveContainer width="100%" height={200}>
            <AreaChart data={[...latPipeline.treeNodes].sort((a, b) => a.step - b.step)}>
             <XAxis dataKey="step" stroke="rgba(255,255,255,0.4)" fontSize={9}
              axisLine={false} tickLine={false}
-             label={{ value: 'Timeline Step â†’', position: 'insideBottomRight', offset: -4, fill: 'rgba(255,255,255,0.4)', fontSize: 8, fontFamily: 'monospace' }} />
+             label={{ value: 'Timeline Step →', position: 'insideBottomRight', offset: -4, fill: 'rgba(255,255,255,0.4)', fontSize: 8, fontFamily: 'monospace' }} />
             <YAxis stroke="rgba(255,255,255,0.4)" fontSize={9} axisLine={false} tickLine={false}
              domain={['dataMin - 5000', 'dataMax + 5000']} hide={true} />
             <Tooltip
@@ -2470,14 +2454,14 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          {/* Canvas B: Convergence Chart */}
          <div className="border border-white/5 p-2">
           <p className="text-[10px] font-mono text-white/60 mb-1 text-center">
-           Canvas B â€” Real-Time Convergence vs. Dynamic BSM Baseline (Step 2 â†’ N)
+           Canvas B — Real-Time Convergence vs. Dynamic BSM Baseline (Step 2 → N)
           </p>
          <div style={{ height: 200 }}>
           <ResponsiveContainer width="100%" height={200}>
            <LineChart data={latPipeline.convergenceData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
             <CartesianGrid stroke="rgba(255,255,255,0.04)" opacity={0.2} strokeDasharray="3 3" />
             <XAxis dataKey="step" stroke="rgba(255,255,255,0.4)" fontSize={9} axisLine={false} tickLine={false}
-             label={{ value: 'Step Resolution (5 â†’ N)', position: 'bottom', fill: 'rgba(255,255,255,0.4)', fontSize: 8, fontFamily: 'monospace' }} />
+             label={{ value: 'Step Resolution (5 → N)', position: 'bottom', fill: 'rgba(255,255,255,0.4)', fontSize: 8, fontFamily: 'monospace' }} />
             <YAxis stroke="rgba(255,255,255,0.4)" fontSize={9} axisLine={false} tickLine={false}
              domain={['dataMin - 10', 'dataMax + 10']} hide={true} />
             <Tooltip
@@ -2505,7 +2489,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         </div>
 
         <div className="mt-2 text-xs font-mono text-white/60 bg-[#0a0b0d] p-3 border border-white/5 text-center">
-         <span className="text-white font-bold">Baseline Reciprocity:</span> The lattice value track (neon blue) is recomputed at sampled steps 5â†’N. The dashed BSM reference reads from the identical dynamic baseline variable as the Model Calibration card â€” no hardcoded constants. Drag N higher to watch the characteristic geometric dampening oscillation settle onto the analytical line.
+         <span className="text-white font-bold">Baseline Reciprocity:</span> The lattice value track (neon blue) is recomputed at sampled steps 5→N. The dashed BSM reference reads from the identical dynamic baseline variable as the Model Calibration card — no hardcoded constants. Drag N higher to watch the characteristic geometric dampening oscillation settle onto the analytical line.
         </div>
        </>
       ) : (
@@ -2559,30 +2543,22 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+      {/* --- PILLAR 1: GOVERNING EQUATION --- */}
       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations â€” Heston Stochastic Volatility Framework</div>
-       <div className="space-y-3">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Underlying & Variance Process</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">dS</span><span className="font-mono text-white/40">= Î¼Â·SÂ·dt + âˆšvâ‚œÂ·SÂ·dWâ‚</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">dvâ‚œ</span><span className="font-mono text-white/40">= Îº(Î¸âˆ’vâ‚œ)dt + Ïƒáµ¥Â·âˆšvâ‚œÂ·dWâ‚‚</span>
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations — Heston Stochastic Volatility Framework</div>
+       <div className="pillar1-classic-typeset">
+        <div className="space-y-3">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Underlying &amp; Variance Process</p>
+          <BlockMath math={`\\begin{aligned} dS &= \\mu \\cdot S \\cdot dt + \\sqrt{v_t} \\cdot S \\cdot dW_1 \\\\[0.5em] dv_t &= \\kappa(\\theta - v_t)\\,dt + \\xi \\cdot \\sqrt{v_t} \\cdot dW_2 \\end{aligned}`} />
          </div>
-        </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Correlation & Pricing</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">dWâ‚Â·dWâ‚‚</span><span className="font-mono text-white/40">= ÏÂ·dt</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">C(Sâ‚œ,vâ‚œ)</span><span className="font-mono text-white/40">= Sâ‚œÂ·Pâ‚ âˆ’ KÂ·eâ»Ê³áµ€Â·Pâ‚‚</span>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Correlation &amp; Pricing</p>
+          <BlockMath math={`\\begin{aligned} dW_1 \\cdot dW_2 &= \\rho \\cdot dt \\\\[0.5em] C(S_0, v_0) &= S_0 \\cdot \\Pi_1 - K \\cdot e^{-rT} \\cdot \\Pi_2 \\end{aligned}`} />
          </div>
-        </div>
-        <div>
-         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Fourier Inversion</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">Pâ±¼</span><span className="font-mono text-white/40">= Â½ + (1/Ï€)Â·âˆ«â‚€{'{'}âˆž{'}'} Re[e{'{'}-iÂ·Ï†Â·ln(K){'}'}Â·fâ±¼(Ï†)/(iÂ·Ï†)] dÏ†</span>
+         <div>
+          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Fourier Inversion</p>
+          <BlockMath math={`\\Pi_{1,2} = \\frac{1}{2} + \\frac{1}{\\pi} \\int_0^{\\infty} \\text{Re}\\left[\\frac{e^{-i \\cdot \\phi \\cdot \\ln(K)} \\cdot f_{1,2}(\\phi)}{i \\cdot \\phi}\\right] d\\phi`} />
          </div>
         </div>
        </div>
@@ -2600,10 +2576,10 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Core Market Variables</p>
        <div className="space-y-4">
         <SliderInput label="Spot Price (Sâ‚€)" value={hS0} min={10} max={500} step={0.5}
-         subtext="Current underlying asset price â€” drives intrinsic moneyness."
+         subtext="Current underlying asset price — drives intrinsic moneyness."
          onChange={setHS0} accentColor="#3b82f6" decimals={2} />
         <SliderInput label="Strike Price (K)" value={hK} min={10} max={500} step={0.5}
-         subtext="Option exercise price â€” determines payoff at expiration."
+         subtext="Option exercise price — determines payoff at expiration."
          onChange={setHK} accentColor="#06b6d4" decimals={2} />
        </div>
       </div>
@@ -2613,10 +2589,10 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Contract Dimensions</p>
        <div className="space-y-4">
         <SliderInput label="Time to Maturity (T)" value={hT} min={0.05} max={5.0} step={0.05}
-         subtext="Time until option expiration in years â€” theta decay horizon."
+         subtext="Time until option expiration in years — theta decay horizon."
          onChange={setHT} accentColor="#10b981" decimals={2} suffix="yr" />
         <SliderInput label="Risk-Free Rate (r)" value={hR} min={0} max={0.2} step={0.001}
-         subtext="Continuous risk-free interest rate â€” discounting factor."
+         subtext="Continuous risk-free interest rate — discounting factor."
          onChange={setHR} accentColor="#a855f7" decimals={3} />
        </div>
       </div>
@@ -2626,19 +2602,19 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Stochastic Volatility Parameters</p>
        <div className="space-y-4">
         <SliderInput label="Initial Variance (vâ‚€)" value={hV0} min={0.01} max={1.0} step={0.001}
-         subtext="Current instantaneous variance (ÏƒÂ²) â€” starting volatility level."
+         subtext="Current instantaneous variance (σ²) — starting volatility level."
          onChange={setHV0} accentColor="#f59e0b" decimals={3} />
-        <SliderInput label="Mean Rev Speed (Îº)" value={hKappa} min={0.1} max={10.0} step={0.1}
-         subtext="Speed of variance mean reversion â€” higher = faster pull to Î¸."
+        <SliderInput label="Mean Rev Speed (κ)" value={hKappa} min={0.1} max={10.0} step={0.1}
+         subtext="Speed of variance mean reversion — higher = faster pull to θ."
          onChange={setHKappa} accentColor="#10b981" decimals={1} />
-        <SliderInput label="Long-Term Variance (Î¸)" value={hTheta} min={0.01} max={1.0} step={0.001}
-         subtext="Long-run average variance â€” the level vâ‚€ reverts toward."
+        <SliderInput label="Long-Term Variance (θ)" value={hTheta} min={0.01} max={1.0} step={0.001}
+         subtext="Long-run average variance — the level vâ‚€ reverts toward."
          onChange={setHTheta} accentColor="#8b5cf6" decimals={3} />
-        <SliderInput label="Vol of Volatility (Ïƒáµ¥)" value={hSigmaV} min={0.01} max={2.0} step={0.001}
-         subtext="Volatility of the variance process â€” controls smile convexity."
+        <SliderInput label="Vol of Volatility (σáµ¥)" value={hSigmaV} min={0.01} max={2.0} step={0.001}
+         subtext="Volatility of the variance process — controls smile convexity."
          onChange={setHSigmaV} accentColor="#f43f5e" decimals={3} />
-        <SliderInput label="Correlation (Ï)" value={hRho} min={-0.99} max={0.99} step={0.01}
-         subtext="Spot-var correlation â€” negative Ï produces leverage effect (down moves spike vol)."
+        <SliderInput label="Correlation (ρ)" value={hRho} min={-0.99} max={0.99} step={0.01}
+         subtext="Spot-var correlation — negative ρ produces leverage effect (down moves spike vol)."
          onChange={setHRho} accentColor="#06b6d4" decimals={2} />
        </div>
       </div>
@@ -2669,11 +2645,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        </div>
       </div>
 
-      {/* 3C: Extended Risk Sensitivity â€” 2x3 Greeks Grid */}
+      {/* 3C: Extended Risk Sensitivity — 2x3 Greeks Grid */}
       <div className="bg-[#0a0b0d] border border-white/5 p-5">
        <div className="flex items-center gap-2 mb-3">
         <span className="w-2 h-2 bg-cyan-400" />
-        <span className="text-[10px] font-mono text-white/60 uppercase tracking-wider">OPTION GREEKS â€” RISK MATRIX</span>
+        <span className="text-[10px] font-mono text-white/60 uppercase tracking-wider">OPTION GREEKS — RISK MATRIX</span>
        </div>
        <div className="grid grid-cols-2 gap-2">
         <div className="border border-white/5 p-3">
@@ -2682,27 +2658,27 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <div className="text-[9px] text-white/40 font-mono mt-0.5">Call Option Delta</div>
         </div>
         <div className="border border-white/5 p-3">
-         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î“ Acceleration Vector [dÂ²C/dSÂ²]</div>
+         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î“ Acceleration Vector [d²C/dS²]</div>
          <div className="text-lg font-bold font-mono text-cyan-400 mt-1">{hestPipeline.greeks.gamma.toFixed(4)}</div>
          <div className="text-[9px] text-white/40 font-mono mt-0.5">Convexity / Gamma</div>
         </div>
         <div className="border border-white/5 p-3">
-         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î¸ Daily Decay Profile [dC/dT]</div>
+         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">θ Daily Decay Profile [dC/dT]</div>
          <div className="text-lg font-bold font-mono text-[#fb7185] mt-1">{hestPipeline.greeks.thetaDecay.toFixed(4)}</div>
          <div className="text-[9px] text-white/40 font-mono mt-0.5">Annualized Theta</div>
         </div>
         <div className="border border-white/5 p-3">
-         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Î½ Volatility Delta (Vega) [dC/dÏƒáµ¥]</div>
+         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">ν Volatility Delta (Vega) [dC/dσáµ¥]</div>
          <div className="text-lg font-bold font-mono text-[#c084fc] mt-1">{hestPipeline.greeks.vega.toFixed(4)}</div>
          <div className="text-[9px] text-white/40 font-mono mt-0.5">Vol of Vol Sensitivity</div>
         </div>
         <div className="border border-white/5 p-3">
-         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Vanna (DDeltaDVol) [dÂ²C/dS dÏƒáµ¥]</div>
+         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Vanna (DDeltaDVol) [d²C/dS dσáµ¥]</div>
          <div className="text-lg font-bold font-mono text-[#60a5fa] mt-1">{hestPipeline.greeks.vanna.toFixed(4)}</div>
          <div className="text-[9px] text-white/40 font-mono mt-0.5">Cross Spot-Vol Sensitivity</div>
         </div>
         <div className="border border-white/5 p-3">
-         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Volga (DVegaDVol) [dÂ²C/dÏƒáµ¥Â²]</div>
+         <div className="text-[10px] text-white/60 font-mono uppercase tracking-wider">Volga (DVegaDVol) [d²C/dσáµ¥²]</div>
          <div className="text-lg font-bold font-mono text-[#f59e0b] mt-1">{hestPipeline.greeks.volga.toFixed(4)}</div>
          <div className="text-[9px] text-white/40 font-mono mt-0.5">Vol-of-Vol Convexity</div>
         </div>
@@ -2714,7 +2690,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <div className="flex items-center justify-between">
         <span className="text-xs text-white/60 font-bold uppercase tracking-wider font-mono flex items-center gap-2">
          <ShieldAlert size={14} className={hestPipeline.fellerStable ? 'text-emerald-400' : 'text-rose-400'} />
-         Feller Condition: 2ÎºÎ¸ â‰¥ Ïƒáµ¥Â²
+         Feller Condition: 2κθ â‰¥ σáµ¥²
         </span>
         <span className="text-sm font-mono font-bold" style={{ color: hestPipeline.fellerStable ? '#34d399' : '#fb7185' }}>
          {hestPipeline.fellerVal.toFixed(4)}
@@ -2723,7 +2699,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <div className="mt-2 text-[10px] font-mono leading-relaxed" style={{ color: hestPipeline.fellerStable ? 'rgba(52,211,153,0.7)' : 'rgba(251,113,133,0.7)' }}>
         {hestPipeline.fellerStable
          ? 'âœ“ Feller condition satisfied: variance process remains strictly positive (mean reversion dominates volatility of volatility). Pathological instabilities are structurally contained; the stochastic volatility dynamics are well-posed.'
-         : 'âš  Feller condition violated: variance is at material risk of hitting zero (absorbing boundary). Consider increasing Îº (mean reversion speed) or Î¸ (long-run variance), or decreasing Ïƒáµ¥ (vol of vol) to restore structural stability.'
+         : 'âš  Feller condition violated: variance is at material risk of hitting zero (absorbing boundary). Consider increasing κ (mean reversion speed) or θ (long-run variance), or decreasing σáµ¥ (vol of vol) to restore structural stability.'
         }
        </div>
       </div>
@@ -2738,13 +2714,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <Activity size={14} className="text-cyan-400" />
          // REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM
         </h2>
-        <p className="text-[10px] font-mono text-white/60 uppercase tracking-widest">Call Option Payoff & PnL Profile â€” Heston Stochastic Vol</p>
+        <p className="text-[10px] font-mono text-white/60 uppercase tracking-widest">Call Option Payoff & PnL Profile — Heston Stochastic Vol</p>
        </div>
       </div>
 
       <div className="border border-white/5 p-2">
        <p className="text-[10px] font-mono text-white/60 mb-1 text-center">
-        Payoff at Expiry vs Dynamic PnL (Heston) â€” Spot Spectrum
+        Payoff at Expiry vs Dynamic PnL (Heston) — Spot Spectrum
        </p>
        <div style={{ height: 260 }}>
         <ResponsiveContainer width="100%" height={260}>
@@ -2777,7 +2753,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       </div>
 
       <div className="mt-2 text-[10px] font-mono text-white/60 p-3 border border-white/5 leading-relaxed text-center">
-       <span className="text-white/60 font-bold">Premium Dynamics:</span> The solid yellow line maps the intrinsic payoff at expiration (kinked at K). The dashed neon-blue curve traces the active Heston stochastic premium across the spot spectrum. Adjusting Ï toward extreme negative values skews the PnL asymmetry (leverage effect); increasing Ïƒáµ¥ expands tail horizons upward.
+       <span className="text-white/60 font-bold">Premium Dynamics:</span> The solid yellow line maps the intrinsic payoff at expiration (kinked at K). The dashed neon-blue curve traces the active Heston stochastic premium across the spot spectrum. Adjusting ρ toward extreme negative values skews the PnL asymmetry (leverage effect); increasing σáµ¥ expands tail horizons upward.
       </div>
      </div>
 
@@ -2805,7 +2781,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         VOLATILITY SMILE
        </span>
       </h1>
-      <p className="text-sm text-white/60">Hagan asymptotic approximation â€” parametric Black implied volatility smile generation</p>
+      <p className="text-sm text-white/60">Hagan asymptotic approximation — parametric Black implied volatility smile generation</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="w-1.5 h-1.5" style={{ backgroundColor: '#10b981' }} />
@@ -2816,36 +2792,22 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+      {/* --- PILLAR 1: GOVERNING EQUATION --- */}
       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations â€” SABR Stochastic Volatility Smile Framework</div>
-       <div className="space-y-3">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Forward & Vol Dynamics</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">dF</span><span className="font-mono text-white/40">= Î±Â·F{'{'}Î²{'}'}Â·dWâ‚</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">dÎ±</span><span className="font-mono text-white/40">= Î½Â·Î±Â·dWâ‚‚</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">dWâ‚Â·dWâ‚‚</span><span className="font-mono text-white/40">= ÏÂ·dt</span>
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations — SABR Stochastic Volatility Smile Framework</div>
+       <div className="pillar1-classic-typeset">
+        <div className="space-y-3">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Forward &amp; Vol Dynamics</p>
+          <BlockMath math={`\\begin{aligned} dF &= \\alpha \\cdot F^{\\beta} \\cdot dW_1 \\\\[0.5em] d\\alpha &= \\nu \\cdot \\alpha \\cdot dW_2 \\\\[0.5em] dW_1 \\cdot dW_2 &= \\rho \\cdot dt \\end{aligned}`} />
          </div>
-        </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Hagan Asymptotic Implied Vol</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">Ïƒ<sub className="text-white/40">B</sub>(F,K)</span><span className="font-mono text-white/40">â‰ˆ Î± / [F{'{'}(1-Î²)/2{'}'}Â·K{'{'}(1-Î²)/2{'}'}] Â· {'{'}1 âˆ’ Â½(1âˆ’Î²âˆ’ÏÂ·Î»)Â·ln(F/K) + ...{'}'}</span>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Hagan Asymptotic Implied Vol</p>
+          <BlockMath math={`\\sigma_B(F,K) \\approx \\frac{\\alpha}{F^{(1-\\beta)/2} \\cdot K^{(1-\\beta)/2}} \\cdot \\left\\{1 - \\frac{1}{2}(1 - \\beta - \\rho \\cdot \\nu) \\cdot \\ln(F/K) + \\ldots \\right\\}`} />
          </div>
-        </div>
-        <div>
-         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Parameter Roles</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">Î±</span><span className="font-mono text-white/40">= Vol Level</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">Î²</span><span className="font-mono text-white/40">= Elasticity (0=Normal, 1=Lognormal)</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">Î½</span><span className="font-mono text-white/40">= Vol of Vol</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">Ï</span><span className="font-mono text-white/40">= Spot-Vol Correlation</span>
+         <div>
+          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Parameter Roles</p>
+          <BlockMath math={`\\begin{aligned} \\alpha &= \\text{Vol Level}, \quad \\beta = \\text{Elasticity (0=Normal, 1=Lognormal)} \\\\[0.5em] \\nu &= \\text{Vol of Vol}, \quad \\rho = \\text{Spot-Vol Correlation} \\end{aligned}`} />
          </div>
         </div>
        </div>
@@ -2862,10 +2824,10 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Market Baseline Vectors</p>
         <div className="space-y-4">
          <SliderInput label="Forward Price (F)" value={sabrF} min={10} max={500} step={0.5}
-          subtext="Forward rate of the underlying â€” center of the smile."
+          subtext="Forward rate of the underlying — center of the smile."
           onChange={setSabrF} accentColor="#3b82f6" decimals={2} />
         <SliderInput label="Time to Maturity (T)" value={sabrT} min={0.1} max={5.0} step={0.05}
-         subtext="Time to option expiration in years â€” decay horizon of vol."
+         subtext="Time to option expiration in years — decay horizon of vol."
          onChange={setSabrT} accentColor="#10b981" decimals={2} suffix="yr" />
        </div>
       </div>
@@ -2873,17 +2835,17 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       <div>
        <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Calibration Coefficients</p>
        <div className="space-y-4">
-        <SliderInput label="Initial Vol (Î± / Alpha)" value={sabrAlpha} min={0.01} max={1.5} step={0.001}
-         subtext="Base instantaneous vol level â€” scales the entire smile vertically."
+        <SliderInput label="Initial Vol (α / Alpha)" value={sabrAlpha} min={0.01} max={1.5} step={0.001}
+         subtext="Base instantaneous vol level — scales the entire smile vertically."
          onChange={setSabrAlpha} accentColor="#f59e0b" decimals={3} />
-        <SliderInput label="Elasticity (Î² / Beta)" value={sabrBeta} min={0} max={1.0} step={0.001}
+        <SliderInput label="Elasticity (β / Beta)" value={sabrBeta} min={0} max={1.0} step={0.001}
          subtext="Backbone shape: 0=Normal/Bachelier, 0.5=CEV, 1=Lognormal/Black."
          onChange={setSabrBeta} accentColor="#10b981" decimals={3} />
-        <SliderInput label="Vol of Vol (Î½ / Nu)" value={sabrNu} min={0.01} max={2.0} step={0.001}
-         subtext="Vol of vol â€” drives wing convexity; higher Î½ = deeper smile."
+        <SliderInput label="Vol of Vol (ν / Nu)" value={sabrNu} min={0.01} max={2.0} step={0.001}
+         subtext="Vol of vol — drives wing convexity; higher ν = deeper smile."
          onChange={setSabrNu} accentColor="#f43f5e" decimals={3} />
-        <SliderInput label="Correlation (Ï / Rho)" value={sabrRho} min={-0.99} max={0.99} step={0.01}
-         subtext="Spot-vol correlation â€” negative Ï = downside skew (equity), positive Ï = upside skew (FX)."
+        <SliderInput label="Correlation (ρ / Rho)" value={sabrRho} min={-0.99} max={0.99} step={0.01}
+         subtext="Spot-vol correlation — negative ρ = downside skew (equity), positive ρ = upside skew (FX)."
          onChange={setSabrRho} accentColor="#06b6d4" decimals={2} />
        </div>
       </div>
@@ -2892,7 +2854,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
        <div className="lg:col-span-4 space-y-5">
 
-        {/* 3B: Real-Time Model Pricing â€” ATM Implied Volatility hero metric */}
+        {/* 3B: Real-Time Model Pricing — ATM Implied Volatility hero metric */}
        <div className="bg-[#0a0b0d] border border-white/5 p-5">
         <div className="flex items-center gap-2 mb-4">
          <span className="w-2 h-2 bg-emerald-400" />
@@ -2901,23 +2863,23 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          </span>
         </div>
          <div className="border border-white/5 p-6 text-center" style={{ background: 'rgba(222,255,154,0.03)', boxShadow: 'inset 0 0 40px rgba(222,255,154,0.03)' }}>
-          <div className="text-[10px] text-white/40 font-mono uppercase tracking-wider mb-3">Ïƒ_ATM â€” Hagan Asymptotic Approximation</div>
+          <div className="text-[10px] text-white/40 font-mono uppercase tracking-wider mb-3">σ_ATM — Hagan Asymptotic Approximation</div>
           <div className="text-5xl sm:text-6xl font-bold font-mono tracking-tight" style={{ color: '#10b981', textShadow: '0 0 30px rgba(222,255,154,0.15)' }}>
-           {sabrPipeline.atmVol > 0 ? `${(sabrPipeline.atmVol * 100).toFixed(2)}%` : <WaitingFallback label="Adjust Î±, Î², Î½ to initialize" />}
+           {sabrPipeline.atmVol > 0 ? `${(sabrPipeline.atmVol * 100).toFixed(2)}%` : <WaitingFallback label="Adjust α, β, ν to initialize" />}
           </div>
          <div className="mt-4 flex items-center justify-center gap-3 text-[10px] font-mono flex-wrap">
-          <span className="text-white/40">Î² = <span className="text-[#10b981]">{sabrBeta.toFixed(2)}</span></span>
+          <span className="text-white/40">β = <span className="text-[#10b981]">{sabrBeta.toFixed(2)}</span></span>
           <span className="text-white/20">|</span>
           <span className="text-white/40">{sabrBeta < 0.01 ? 'Normal (Bachelier)' : sabrBeta > 0.99 ? 'Lognormal (Black)' : `CEV Regime`}</span>
           <span className="text-white/20">|</span>
-          <span className="text-white/40">Î½ = <span className="text-[#f43f5e]">{sabrNu.toFixed(2)}</span></span>
+          <span className="text-white/40">ν = <span className="text-[#f43f5e]">{sabrNu.toFixed(2)}</span></span>
           <span className="text-white/20">|</span>
-          <span className="text-white/40">Ï = <span className="text-cyan-400">{sabrRho >= 0 ? '+' : ''}{sabrRho.toFixed(2)}</span></span>
+          <span className="text-white/40">ρ = <span className="text-cyan-400">{sabrRho >= 0 ? '+' : ''}{sabrRho.toFixed(2)}</span></span>
          </div>
         </div>
        </div>
 
-        {/* 3C: Parametric Shape & Sensitivities Matrix â€” 2-column dashboard grid */}
+        {/* 3C: Parametric Shape & Sensitivities Matrix — 2-column dashboard grid */}
         <div className="bg-[#0a0b0d] border border-white/5 p-5">
          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div className="flex items-center gap-2">
@@ -2940,7 +2902,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
            {(sabrPipeline.backboneSlope * 100).toFixed(4)}%
           </div>
           <div className="text-[9px] text-white/40 font-mono mt-1.5 leading-relaxed">
-           Implied backbone slope based on Î²-layer exponent = <span className="text-[#10b981]">{sabrBeta.toFixed(2)}</span>. Tracks dÏƒ/dF along the volatility backbone â€” lower Î² amplifies inverse skew.
+           Implied backbone slope based on β-layer exponent = <span className="text-[#10b981]">{sabrBeta.toFixed(2)}</span>. Tracks dσ/dF along the volatility backbone — lower β amplifies inverse skew.
           </div>
          </div>
          <div className="border border-white/5 p-4 transition-colors hover:border-[#f59e0b]/20">
@@ -2952,13 +2914,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
            {sabrPipeline.convexityIntensity.toFixed(4)}
           </div>
           <div className="text-[9px] text-white/40 font-mono mt-1.5 leading-relaxed">
-           Curvature acceleration coefficient â€” driven by Î½ = <span className="text-[#f43f5e]">{sabrNu.toFixed(3)}</span>. Higher Î½ inflates wing convexity, deepening the smile asymptote.
+           Curvature acceleration coefficient — driven by ν = <span className="text-[#f43f5e]">{sabrNu.toFixed(3)}</span>. Higher ν inflates wing convexity, deepening the smile asymptote.
           </div>
          </div>
         </div>
        </div>
 
-       {/* 3D: System Boundary Sentinel â€” parametric surface status indicator */}
+       {/* 3D: System Boundary Sentinel — parametric surface status indicator */}
        <div className="bg-[#0a0b0d] border border-white/5 p-4">
         <div className="flex items-center gap-3">
          <ShieldAlert size={16} className={sabrPipeline.isStable ? 'text-emerald-400' : 'text-rose-400'} />
@@ -2974,8 +2936,8 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         </div>
         <div className="mt-2 text-[9px] font-mono leading-relaxed" style={{ color: sabrPipeline.isStable ? 'rgba(52,211,153,0.65)' : 'rgba(251,113,133,0.65)' }}>
          {sabrPipeline.isStable
-          ? 'Î± > 0.01, Î½ < 1.5, |Ï| < 0.98 â€” all Hagan expansion validity conditions satisfied. The parametric surface is well-behaved and arbitrage-free within the calibrated domain.'
-          : 'Boundary limit detected. Extreme parameter values may produce invalid tail inversions or negative implied vol at distant strikes. Consider reducing Î½ below 1.5 or adjusting Ï toward zero.'}
+          ? 'α > 0.01, ν < 1.5, |ρ| < 0.98 — all Hagan expansion validity conditions satisfied. The parametric surface is well-behaved and arbitrage-free within the calibrated domain.'
+          : 'Boundary limit detected. Extreme parameter values may produce invalid tail inversions or negative implied vol at distant strikes. Consider reducing ν below 1.5 or adjusting ρ toward zero.'}
         </div>
        </div>
 
@@ -2989,13 +2951,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           <Activity size={14} className="text-cyan-400" />
           // REAL_TIME_LEDGER // SMILE_CURVE
          </h2>
-         <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest">Parametric Implied Volatility Smile â€” Hagan Approximation</p>
+         <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest">Parametric Implied Volatility Smile — Hagan Approximation</p>
         </div>
        </div>
 
        <div className="border border-white/5 p-3">
         <p className="text-[9px] font-mono text-white/40 mb-2 text-center">
-         SABR Parametric IV Smile â€” Black Implied Volatility by Strike
+         SABR Parametric IV Smile — Black Implied Volatility by Strike
         </p>
         <div style={{ height: 260 }}>
          <ResponsiveContainer width="100%" height={260}>
@@ -3019,14 +2981,14 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
             labelStyle={{ fontWeight: 'bold', color: '#fff', fontSize: '10px', marginBottom: '4px' }}
             labelFormatter={(label: number) => `Strike K = $${label.toFixed(2)}`}
             formatter={(value: number, name: string) => {
-             const labels: Record<string, string> = { iv: 'SABR Implied Vol', atm: 'Ïƒ ATM Reference' };
+             const labels: Record<string, string> = { iv: 'SABR Implied Vol', atm: 'σ ATM Reference' };
              const colors: Record<string, string> = { iv: '#10b981', atm: '#64748b' };
              return [<span style={{ color: colors[name] || '#fff' }}>{`${value.toFixed(2)}%`}</span>, <span style={{ color: 'rgba(255,255,255,0.4)' }}>{labels[name] || name}</span>];
             }}
            />
            <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '6px' }}
             formatter={(value: string) => {
-             const labels: Record<string, string> = { iv: 'SABR Smile', atm: 'Ïƒ ATM Level' };
+             const labels: Record<string, string> = { iv: 'SABR Smile', atm: 'σ ATM Level' };
              return <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '8px', fontFamily: 'monospace' }}>{labels[value] || value}</span>;
             }} />
            <Area type="monotone" dataKey="iv" name="iv" stroke="#10b981" strokeWidth={2.5}
@@ -3041,13 +3003,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         </div>
         <div className="mt-2 flex items-center justify-between text-[9px] font-mono text-white/40 px-1 border-t border-white/5/60 pt-2">
          <span>Skew Î”IV: <span className={sabrPipeline.smileSkew >= 0 ? 'text-cyan-400' : 'text-[#f43f5e]'}>{sabrPipeline.smileSkew >= 0 ? '+' : ''}{sabrPipeline.smileSkew.toFixed(2)}%</span></span>
-          <span>Ïƒ_ATM: <span className="text-emerald-400">{sabrPipeline.atmVol > 0 ? `${(sabrPipeline.atmVol * 100).toFixed(2)}%` : <span className="text-amber-400/80 text-[8px] animate-pulse uppercase tracking-widest font-mono">SNAPSHOT PENDING</span>}</span></span>
-          <span>Î½: <span className="text-[#f43f5e]">{sabrNu.toFixed(2)}</span></span>
+          <span>σ_ATM: <span className="text-emerald-400">{sabrPipeline.atmVol > 0 ? `${(sabrPipeline.atmVol * 100).toFixed(2)}%` : <span className="text-amber-400/80 text-[8px] animate-pulse uppercase tracking-widest font-mono">SNAPSHOT PENDING</span>}</span></span>
+          <span>ν: <span className="text-[#f43f5e]">{sabrNu.toFixed(2)}</span></span>
         </div>
        </div>
 
         <div className="mt-2 text-[9px] font-mono text-white/40 p-3 border border-white/5 leading-relaxed text-center">
-         <span className="text-white font-bold">Parametric Smile Dynamics:</span> The neon curve maps the continuous SABR implied volatility smile across the strike spectrum. Î± scales the entire curve vertically. Ï tilt produces the characteristic skew (negative Ï â†’ downside vol elevation for equities; positive Ï â†’ upside skew for FX). Î½ amplifies wing convexity, deepening the smile. The horizontal dashed reference marks the ATM volatility level from the Hagan approximation.
+         <span className="text-white font-bold">Parametric Smile Dynamics:</span> The neon curve maps the continuous SABR implied volatility smile across the strike spectrum. α scales the entire curve vertically. ρ tilt produces the characteristic skew (negative ρ → downside vol elevation for equities; positive ρ → upside skew for FX). ν amplifies wing convexity, deepening the smile. The horizontal dashed reference marks the ATM volatility level from the Hagan approximation.
         </div>
        </div>
 
@@ -3086,30 +3048,22 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-       {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+       {/* --- PILLAR 1: GOVERNING EQUATION --- */}
        <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations â€” Local Volatility / Dupire Inversion Framework</div>
-        <div className="space-y-3">
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Dupire Local Volatility Formula</p>
-          <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">Ïƒ<sub className="text-white/40">loc</sub>Â²(K,T)</span><span className="font-mono text-white/40">= [âˆ‚C/âˆ‚T + (râˆ’q)Â·KÂ·âˆ‚C/âˆ‚K + qÂ·C] / [Â½Â·KÂ²Â·âˆ‚Â²C/âˆ‚KÂ²]</span>
+        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations — Local Volatility / Dupire Inversion Framework</div>
+        <div className="pillar1-classic-typeset">
+         <div className="space-y-3">
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Dupire Local Volatility Formula</p>
+           <BlockMath math={`\\sigma_{\\text{loc}}^2(K,T) = \\frac{\\frac{\\partial C}{\\partial T} + (r - q) \\cdot K \\cdot \\frac{\\partial C}{\\partial K} + q \\cdot C}{\\frac{1}{2} \\cdot K^2 \\cdot \\frac{\\partial^2 C}{\\partial K^2}}`} />
           </div>
-         </div>
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Surface Construction</p>
-          <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">âˆ‚C/âˆ‚T</span><span className="font-mono text-white/40">= Calendar Spread</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">âˆ‚C/âˆ‚K</span><span className="font-mono text-white/40">= Risk-Neutral Digital</span>
-           <span className="mx-2 text-white/40">|</span>
-           <span className="font-mono text-white font-semibold">âˆ‚Â²C/âˆ‚KÂ²</span><span className="font-mono text-white/40">= Risk-Neutral PDF</span>
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Surface Construction</p>
+           <BlockMath math={`\\begin{aligned} \\frac{\\partial C}{\\partial T} &= \\text{Calendar Spread}, \quad \\frac{\\partial C}{\\partial K} = \\text{Risk-Neutral Digital} \\\\[0.5em] \\frac{\\partial^2 C}{\\partial K^2} &= \\text{Risk-Neutral PDF} \\end{aligned}`} />
           </div>
-         </div>
-         <div>
-          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Forward PDE</p>
-          <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-           <span className="font-mono text-white font-semibold">âˆ‚C/âˆ‚T</span><span className="font-mono text-white/40">= Â½Â·Ïƒ<sub className="text-white/40">loc</sub>Â²Â·KÂ²Â·âˆ‚Â²C/âˆ‚KÂ² âˆ’ (râˆ’q)Â·KÂ·âˆ‚C/âˆ‚K âˆ’ qÂ·C</span>
+          <div>
+           <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Forward PDE</p>
+           <BlockMath math={`\\frac{\\partial C}{\\partial T} = \\frac{1}{2} \\sigma_{\\text{loc}}^2 \\cdot K^2 \\cdot \\frac{\\partial^2 C}{\\partial K^2} - (r - q) \\cdot K \\cdot \\frac{\\partial C}{\\partial K} - q \\cdot C`} />
           </div>
          </div>
         </div>
@@ -3126,10 +3080,10 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Market Baseline Vectors</p>
          <div className="space-y-4">
           <SliderInput label="Spot Price (Sâ‚€)" value={lvS0} min={50} max={200} step={0.5}
-           subtext="Current underlying asset price â€” anchor of the surface."
+           subtext="Current underlying asset price — anchor of the surface."
            onChange={setLvS0} accentColor="#3b82f6" decimals={2} />
           <SliderInput label="Risk-Free Rate (r)" value={lvRPct} min={0} max={15} step={0.1}
-           subtext="Continuous risk-free interest rate â€” discounting factor."
+           subtext="Continuous risk-free interest rate — discounting factor."
            onChange={setLvRPct} accentColor="#a855f7" decimals={1} suffix="%" />
           <SliderInput label="Dividend Yield (q)" value={lvQPct} min={0} max={10} step={0.1}
            subtext="Continuous dividend payout yield."
@@ -3140,14 +3094,14 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <div>
         <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Volatility Surface Controls</p>
         <div className="space-y-4">
-         <SliderInput label="ATM Vol Floor (Ïƒ_ATM)" value={lvSigmaATMPct} min={10} max={100} step={0.5}
+         <SliderInput label="ATM Vol Floor (σ_ATM)" value={lvSigmaATMPct} min={10} max={100} step={0.5}
           subtext="Baseline at-the-money implied volatility level."
           onChange={setLvSigmaATMPct} accentColor="#10b981" decimals={1} suffix="%" />
-         <SliderInput label="Strike Skew (dÏƒ/dK)" value={lvSkewDK} min={-0.05} max={0.05} step={0.001}
-          subtext="Volatility slope across strikes â€” negative = downside skew."
+         <SliderInput label="Strike Skew (dσ/dK)" value={lvSkewDK} min={-0.05} max={0.05} step={0.001}
+          subtext="Volatility slope across strikes — negative = downside skew."
           onChange={setLvSkewDK} accentColor="#f43f5e" decimals={3} />
-         <SliderInput label="Term Structure (dÏƒ/dT)" value={lvSlopeDT} min={-0.1} max={0.1} step={0.001}
-          subtext="Volatility slope across maturities â€” positive = contango."
+         <SliderInput label="Term Structure (dσ/dT)" value={lvSlopeDT} min={-0.1} max={0.1} step={0.001}
+          subtext="Volatility slope across maturities — positive = contango."
           onChange={setLvSlopeDT} accentColor="#06b6d4" decimals={3} />
         </div>
        </div>
@@ -3156,7 +3110,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
        <div className="lg:col-span-4 space-y-5">
 
-        {/* 3B: Real-Time Local Volatility Node Core â€” hero metric */}
+        {/* 3B: Real-Time Local Volatility Node Core — hero metric */}
        <div className="bg-[#0a0b0d] border border-white/5 p-5">
         <div className="flex items-center gap-2 mb-4">
          <span className="w-2 h-2 bg-emerald-400" />
@@ -3165,23 +3119,23 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          </span>
         </div>
          <div className="border border-white/5 p-6 text-center" style={{ background: 'rgba(222,255,154,0.03)', boxShadow: 'inset 0 0 40px rgba(222,255,154,0.03)' }}>
-          <div className="text-[10px] text-white/40 font-mono uppercase tracking-wider mb-3">Ïƒ_Loc(Sâ‚€, T_mid) â€” Dupire Instantaneous Vol at Mid-Tenure</div>
+          <div className="text-[10px] text-white/40 font-mono uppercase tracking-wider mb-3">σ_Loc(Sâ‚€, T_mid) — Dupire Instantaneous Vol at Mid-Tenure</div>
           <div className="text-5xl sm:text-6xl font-bold font-mono tracking-tight" style={{ color: '#10b981', textShadow: '0 0 30px rgba(222,255,154,0.15)' }}>
-           {lvPipeline.sigmaLocMid > 0 ? `${(lvPipeline.sigmaLocMid * 100).toFixed(2)}%` : <WaitingFallback label="Adjust Ïƒ_ATM or skew to initialize" />}
+           {lvPipeline.sigmaLocMid > 0 ? `${(lvPipeline.sigmaLocMid * 100).toFixed(2)}%` : <WaitingFallback label="Adjust σ_ATM or skew to initialize" />}
           </div>
          <div className="mt-4 flex items-center justify-center gap-3 text-[10px] font-mono flex-wrap">
           <span className="text-white/40">Sâ‚€ = <span className="text-[#3b82f6]">{lvS0.toFixed(1)}</span></span>
           <span className="text-white/20">|</span>
           <span className="text-white/40">T_mid = <span className="text-emerald-400">0.50Y</span></span>
           <span className="text-white/20">|</span>
-          <span className="text-white/40">Ïƒ_ATM = <span className="text-emerald-400">{lvSigmaATMPct.toFixed(1)}%</span></span>
+          <span className="text-white/40">σ_ATM = <span className="text-emerald-400">{lvSigmaATMPct.toFixed(1)}%</span></span>
           <span className="text-white/20">|</span>
-          <span className="text-white/40">dÏƒ/dK = <span className={lvSkewDK >= 0 ? 'text-cyan-400' : 'text-[#f43f5e]'}>{lvSkewDK >= 0 ? '+' : ''}{lvSkewDK.toFixed(3)}</span></span>
+          <span className="text-white/40">dσ/dK = <span className={lvSkewDK >= 0 ? 'text-cyan-400' : 'text-[#f43f5e]'}>{lvSkewDK >= 0 ? '+' : ''}{lvSkewDK.toFixed(3)}</span></span>
          </div>
         </div>
        </div>
 
-        {/* 3C: Arbitrage & Stability Diagnostic Ledger â€” 2-column data row */}
+        {/* 3C: Arbitrage & Stability Diagnostic Ledger — 2-column data row */}
         <div className="bg-[#0a0b0d] border border-white/5 p-5">
          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div className="flex items-center gap-2">
@@ -3205,7 +3159,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
            {lvPipeline.pdfTotal.toFixed(4)}
           </div>
           <div className="text-[9px] font-mono mt-1" style={{ color: Math.abs(lvPipeline.pdfTotal - 1) < 0.05 ? 'rgba(52,211,153,0.7)' : 'rgba(251,113,133,0.7)' }}>
-           {Math.abs(lvPipeline.pdfTotal - 1) < 0.05 ? 'âœ“ VALIDATED â€” Total probability mass converges to unity. Breeden-Litzenberger density integration verified.' : 'âš  DIVERGENCE â€” Total probability mass deviates from 1.0. Surface may permit static arbitrage.'}
+           {Math.abs(lvPipeline.pdfTotal - 1) < 0.05 ? 'âœ“ VALIDATED — Total probability mass converges to unity. Breeden-Litzenberger density integration verified.' : 'âš  DIVERGENCE — Total probability mass deviates from 1.0. Surface may permit static arbitrage.'}
           </div>
          </div>
          {/* Right: Calendar Spread Arbitrage Sentinel */}
@@ -3226,7 +3180,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
             </div>
            ) : (
             <div className="text-[9px] font-mono text-emerald-400/70">
-             CALENDAR VARIANCE: STABLE â€” âˆ‚C/âˆ‚T &gt; 0. The surface is free of calendar spread arbitrage across the mid-tenure horizon.
+             CALENDAR VARIANCE: STABLE — âˆ‚C/âˆ‚T &gt; 0. The surface is free of calendar spread arbitrage across the mid-tenure horizon.
             </div>
            )}
           </div>
@@ -3244,13 +3198,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           <Activity size={14} className="text-cyan-400" />
           // REAL_TIME_LEDGER // LOCAL_VOL_SURFACE
          </h2>
-         <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest">Local Vol Surface Topology â€” Ïƒ_Loc by Strike &amp; Maturity</p>
+         <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest">Local Vol Surface Topology — σ_Loc by Strike &amp; Maturity</p>
         </div>
        </div>
 
        <div className="border border-white/5 p-3">
         <p className="text-[9px] font-mono text-white/40 mb-2 text-center">
-         Cross-Sectional Local Volatility Slices â€” Dupire Inversion
+         Cross-Sectional Local Volatility Slices — Dupire Inversion
         </p>
         <div style={{ height: 260 }}>
          <ResponsiveContainer width="100%" height={260}>
@@ -3276,7 +3230,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
            <YAxis tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 8 }} axisLine={false} tickLine={false} width={42}
             domain={['dataMin - 1', 'dataMax + 1']}
             tickFormatter={(v: number) => `${v.toFixed(1)}%`}
-            label={{ value: 'Ïƒ_Loc (%)', angle: -90, position: 'insideLeft', fill: 'rgba(255,255,255,0.4)', fontSize: 8, fontFamily: 'monospace', offset: 0 }} />
+            label={{ value: 'σ_Loc (%)', angle: -90, position: 'insideLeft', fill: 'rgba(255,255,255,0.4)', fontSize: 8, fontFamily: 'monospace', offset: 0 }} />
            <Tooltip
             contentStyle={{ backgroundColor: '#0a0b0d', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '0px', fontSize: '10px', padding: '8px 12px', fontFamily: 'monospace' }}
             labelStyle={{ fontWeight: 'bold', color: '#fff', fontSize: '10px', marginBottom: '4px' }}
@@ -3310,12 +3264,12 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <span><span className="text-cyan-400">â—</span> 0.25Y</span>
          <span><span className="text-emerald-400">â—</span> 0.50Y</span>
          <span><span className="text-[#f59e0b]">â—</span> 1.00Y</span>
-         <span>Ïƒ_ATM: <span className="text-emerald-400">{lvSigmaATMPct.toFixed(1)}%</span></span>
+         <span>σ_ATM: <span className="text-emerald-400">{lvSigmaATMPct.toFixed(1)}%</span></span>
         </div>
        </div>
 
        <div className="mt-2 text-[9px] font-mono text-white/40 p-3 border border-white/5 leading-relaxed text-center">
-        <span className="text-white font-bold">Surface Dynamics:</span> Three contour maps cross-sectional local volatility slices from Dupire inversion. <span style={{ color: '#06b6d4' }}>Near-Term (0.25Y)</span> exhibits sharper curvature near the forward. <span style={{ color: '#10b981' }}>Mid-Term (0.50Y)</span> anchors the surface anchor. <span style={{ color: '#f59e0b' }}>Long-Term (1.00Y)</span> decays toward ATM baseline. Steep negative dÏƒ/dK produces a pronounced left-wing vol cliff.
+        <span className="text-white font-bold">Surface Dynamics:</span> Three contour maps cross-sectional local volatility slices from Dupire inversion. <span style={{ color: '#06b6d4' }}>Near-Term (0.25Y)</span> exhibits sharper curvature near the forward. <span style={{ color: '#10b981' }}>Mid-Term (0.50Y)</span> anchors the surface anchor. <span style={{ color: '#f59e0b' }}>Long-Term (1.00Y)</span> decays toward ATM baseline. Steep negative dσ/dK produces a pronounced left-wing vol cliff.
        </div>
       </div>
 
@@ -3354,32 +3308,22 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-      {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+      {/* --- PILLAR 1: GOVERNING EQUATION --- */}
       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations â€” VIX Expected Variance / CBOE Replication Framework</div>
-       <div className="space-y-3">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Expected Variance (Model-Free)</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">ÏƒÂ²</span><span className="font-mono text-white/40">= (2/T)Â·{'{'}Î£áµ¢ [Î”Káµ¢ / Káµ¢Â²]Â·eÊ³áµ€Â·Q(Káµ¢) âˆ’ [(F/Kâ‚€âˆ’1)]Â²{'}'}</span>
+       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equations — VIX Expected Variance / CBOE Replication Framework</div>
+       <div className="pillar1-classic-typeset">
+        <div className="space-y-3">
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Expected Variance (Model-Free)</p>
+          <BlockMath math={`\\sigma^2 = \\frac{2}{T} \\sum_{i} \\left[ \\frac{\\Delta K_i}{K_i^2} \\cdot e^{rT} \\cdot Q(K_i) \\right] - \\left(\\frac{F}{K_0} - 1\\right)^{2}`} />
          </div>
-        </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">VIX Value</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">VIX</span><span className="font-mono text-white/40">= 100 Â· âˆšÏƒÂ²</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">ÏƒÂ²</span><span className="font-mono text-white/40">= ÏƒÂ²â‚â‚‚Â·(Tâ‚/Tâ‚ƒâ‚€)Â·[(Tâ‚‚âˆ’Tâ‚ƒâ‚€)/(Tâ‚‚âˆ’Tâ‚)] + ÏƒÂ²â‚‚â‚‚Â·(Tâ‚‚/Tâ‚ƒâ‚€)Â·[(Tâ‚ƒâ‚€âˆ’Tâ‚)/(Tâ‚‚âˆ’Tâ‚)]</span>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">VIX Value</p>
+          <BlockMath math={`\\begin{aligned} \\text{VIX} &= 100 \\cdot \\sqrt{\\sigma^2} \\\\[0.5em] \\sigma^2 &= \\sigma_1^2 \\cdot \\frac{T_1}{T_{30}} \\cdot \\frac{T_2 - T_{30}}{T_2 - T_1} + \\sigma_2^2 \\cdot \\frac{T_2}{T_{30}} \\cdot \\frac{T_{30} - T_1}{T_2 - T_1} \\end{aligned}`} />
          </div>
-        </div>
-        <div>
-         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Components</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
-          <span className="font-mono text-white font-semibold">Q(Káµ¢)</span><span className="font-mono text-white/40">= Â½[P(Káµ¢)+C(Káµ¢)]</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">Kâ‚€</span><span className="font-mono text-white/40">= Forward-At-The-Money Strike</span>
-          <span className="mx-2 text-white/40">|</span>
-          <span className="font-mono text-white font-semibold">Tâ‚ƒâ‚€</span><span className="font-mono text-white/40">= 30/365</span>
+         <div>
+          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Components</p>
+          <BlockMath math={`\\begin{aligned} Q(K_i) &= \\tfrac{1}{2}\\left[P(K_i) + C(K_i)\\right] \\\\[0.5em] K_0 &= \\text{Forward-At-The-Money Strike}, \quad T_{30} = \\tfrac{30}{365} \\end{aligned}`} />
          </div>
         </div>
        </div>
@@ -3405,7 +3349,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           subtext="Continuous risk-free interest rate."
           onChange={setVixRPct} accentColor="#f59e0b" decimals={1} suffix="%" />
          <SliderInput label="Forward Price (F)" value={vixF} min={4000} max={5000} step={5}
-          subtext="Forward index level (S&P 500 proxy) â€” anchor of the option strip."
+          subtext="Forward index level (S&P 500 proxy) — anchor of the option strip."
           onChange={setVixF} accentColor="#10b981" decimals={0} />
         </div>
        </div>
@@ -3414,7 +3358,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
       <div className="lg:col-span-4 space-y-5">
 
-       {/* 3B: Expected Variance Pricing Metrics â€” hero cards */}
+       {/* 3B: Expected Variance Pricing Metrics — hero cards */}
        <div className="bg-[#0a0b0d] border border-white/5 p-5">
         <div className="flex items-center gap-2 mb-4">
          <span className="w-2 h-2 bg-emerald-400" />
@@ -3424,7 +3368,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         </div>
         <div className="grid grid-cols-2 gap-4">
          <div className="border border-white/5 p-5 text-center" style={{ background: 'rgba(222,255,154,0.03)' }}>
-          <div className="text-[9px] text-white/40 font-mono uppercase tracking-wider mb-2">TOTAL EXPECTED VARIANCE (ÏƒÂ²)</div>
+          <div className="text-[9px] text-white/40 font-mono uppercase tracking-wider mb-2">TOTAL EXPECTED VARIANCE (σ²)</div>
           <div className="text-3xl sm:text-4xl font-bold font-mono tracking-tight" style={{ color: '#10b981', textShadow: '0 0 20px rgba(222,255,154,0.12)' }}>
            {vixPipeline.hasData ? vixPipeline.totalVariance.toFixed(6) : <WaitingFallback label="Adjust F or n to initialize" />}
           </div>
@@ -3447,7 +3391,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         </div>
        </div>
 
-        {/* 3C: Integration Diagnostic Ledger â€” 2-column */}
+        {/* 3C: Integration Diagnostic Ledger — 2-column */}
         <div className="bg-[#0a0b0d] border border-white/5 p-5">
          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div className="flex items-center gap-2">
@@ -3483,14 +3427,14 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           </div>
           <div className="text-[9px] text-white/40 font-mono mt-1">
            {vixPipeline.tailTruncated
-            ? 'Zero-bid nodes detected â€” tail of the strike strip was truncated. Variance may be understated.'
-            : 'Full strike strip integrated â€” no zero-bid truncation. Variance estimate includes full tail mass.'}
+            ? 'Zero-bid nodes detected — tail of the strike strip was truncated. Variance may be understated.'
+            : 'Full strike strip integrated — no zero-bid truncation. Variance estimate includes full tail mass.'}
           </div>
          </div>
         </div>
        </div>
 
-       {/* 3D: System Status Guardrail â€” boundary breach warning */}
+       {/* 3D: System Status Guardrail — boundary breach warning */}
        {vixPipeline.boundaryBreach && vixPipeline.hasData && (
         <div className="border border-rose-500/40 p-4 text-center" style={{ background: 'rgba(244,63,94,0.06)' }}>
          <AlertTriangle size={16} className="text-rose-400 mx-auto mb-2" />
@@ -3498,7 +3442,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           [ DATA BOUNDARY BREACH // INTEGRATION INCOMPLETE // STRIKE STRIP TOO NARROW ]
          </span>
          <div className="text-[10px] font-mono text-rose-300 mt-1 leading-relaxed">
-           Forward price F = ${vixF.toFixed(0)} falls outside the available strike range ({vixPipeline.hasData ? `$${Math.min(...vixPipeline.chain.map(c => c.strike)).toFixed(0)} â€” $${Math.max(...vixPipeline.chain.map(c => c.strike)).toFixed(0)}` : <span className="text-amber-400/80 text-[8px] animate-pulse uppercase tracking-widest font-mono">SNAPSHOT PENDING</span>}). The variance integral is incomplete. Widen the strike strip or adjust F.
+           Forward price F = ${vixF.toFixed(0)} falls outside the available strike range ({vixPipeline.hasData ? `$${Math.min(...vixPipeline.chain.map(c => c.strike)).toFixed(0)} — $${Math.max(...vixPipeline.chain.map(c => c.strike)).toFixed(0)}` : <span className="text-amber-400/80 text-[8px] animate-pulse uppercase tracking-widest font-mono">SNAPSHOT PENDING</span>}). The variance integral is incomplete. Widen the strike strip or adjust F.
          </div>
         </div>
        )}
@@ -3507,17 +3451,17 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         {!vixPipeline.boundaryBreach && vixPipeline.hasData && (
          <div className="border border-emerald-500/30 p-3 text-center" style={{ background: 'rgba(52,211,153,0.04)' }}>
           <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest">
-           PARAMETRIC SURFACE STATUS: STABLE â€” Integration Strip Fully Captured
+           PARAMETRIC SURFACE STATUS: STABLE — Integration Strip Fully Captured
           </span>
          </div>
         )}
 
-        {/* Pre-Flight Check Failure â€” INSUFFICIENT DATA card */}
+        {/* Pre-Flight Check Failure — INSUFFICIENT DATA card */}
         {!vixPipeline.preFlight.ok && vixPipeline.chain.length > 0 && (
          <div className="border border-amber-500/40 p-4 text-center" style={{ background: 'rgba(245,158,11,0.06)' }}>
           <AlertTriangle size={16} className="text-amber-400 mx-auto mb-2" />
           <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
-           [ INSUFFICIENT DATA â€” PRE-FLIGHT CHECK FAILED ]
+           [ INSUFFICIENT DATA — PRE-FLIGHT CHECK FAILED ]
           </span>
           <div className="text-[10px] font-mono text-amber-300 mt-1 leading-relaxed">
            {vixPipeline.preFlight.reason}
@@ -3525,7 +3469,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
   </div>
   )}
 
-        {/* Empty chain â€” no data at all */}
+        {/* Empty chain — no data at all */}
         {vixPipeline.chain.length === 0 && (
          <div className="border border-slate-700/40 p-3 text-center" style={{ background: 'rgba(255,255,255,0.03)' }}>
           <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
@@ -3536,7 +3480,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
        </div>
 
-      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â€” Option Contribution Profile â”€â”€â”€ */}
+      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) — Option Contribution Profile â”€â”€â”€ */}
       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5">
        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
         <div>
@@ -3544,13 +3488,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           <Activity size={14} className="text-cyan-400" />
           // REAL_TIME_LEDGER // CONTRIBUTION_PROFILE
          </h2>
-         <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest">Option Weight Contribution Profile â€” Î”K/KÂ² by Strike</p>
+         <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest">Option Weight Contribution Profile — Î”K/K² by Strike</p>
         </div>
        </div>
 
        <div className="border border-white/5 p-3">
         <p className="text-[9px] font-mono text-white/40 mb-2 text-center">
-         Weighted Option Contribution â€” Cboe Variance Replication (Î”K_i / K_iÂ² Â· e<sup>rT</sup> Â· Q(K_i))
+         Weighted Option Contribution — Cboe Variance Replication (Î”K_i / K_i² · e<sup>rT</sup> · Q(K_i))
         </p>
          <div style={{ height: 260 }}>
           {vixPipeline.hasData && vixPipeline.contributions.length > 0 ? (
@@ -3608,7 +3552,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        </div>
 
        <div className="mt-2 text-[9px] font-mono text-white/40 p-3 border border-white/5 leading-relaxed text-center">
-        <span className="text-white font-bold">Contribution Physics:</span> The profile maps the weighted contribution of each option node to the total expected variance. The U-shape reflects the <span className="text-cyan-400">1/KÂ²</span> weighting â€” downside OTM puts carry heavier mathematical mass. The vertical cyan marker denotes the forward price F. A truncated tail (zero-bid nodes) will narrow the domain, potentially understating the true variance.
+        <span className="text-white font-bold">Contribution Physics:</span> The profile maps the weighted contribution of each option node to the total expected variance. The U-shape reflects the <span className="text-cyan-400">1/K²</span> weighting — downside OTM puts carry heavier mathematical mass. The vertical cyan marker denotes the forward price F. A truncated tail (zero-bid nodes) will narrow the domain, potentially understating the true variance.
        </div>
       </div>
 
@@ -3633,7 +3577,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          CLOSED-FORM FT
         </span>
        </h1>
-       <p className="text-sm text-white/60">Discrete-time GARCH(1,1) with leverage â€” closed-form option pricing via Fourier transform inversion</p>
+       <p className="text-sm text-white/60">Discrete-time GARCH(1,1) with leverage — closed-form option pricing via Fourier transform inversion</p>
       </div>
       <div className="ml-auto hidden sm:flex items-center gap-3">
        <div className="w-1.5 h-1.5" style={{ backgroundColor: '#10b981' }} />
@@ -3646,7 +3590,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-        Governing Equations â€” Heston-Nandi GARCH(1,1) Return &amp; Variance Dynamics
+        Governing Equations — Heston-Nandi GARCH(1,1) Return &amp; Variance Dynamics
        </div>
        <div className="space-y-2">
         <div className="pb-2 border-b border-white/5">
@@ -3699,11 +3643,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Market Environment</p>
         <div className="space-y-4">
          <SliderInput label="Asset Spot Price (Sâ‚€)" value={hnS0} min={10} max={300} step={0.5}
-          subtext="Current underlying asset price â€” anchor of the option valuation." onChange={setHnS0} accentColor="#3b82f6" decimals={2} />
+          subtext="Current underlying asset price — anchor of the option valuation." onChange={setHnS0} accentColor="#3b82f6" decimals={2} />
          <SliderInput label="Strike Price Target (K)" value={hnK} min={10} max={300} step={0.5}
-          subtext="Option exercise price â€” determines payoff at expiration." onChange={setHnK} accentColor="#f59e0b" decimals={2} />
+          subtext="Option exercise price — determines payoff at expiration." onChange={setHnK} accentColor="#f59e0b" decimals={2} />
          <SliderInput label="Days to Expiration (T)" value={hnT_days} min={10} max={252} step={1}
-          subtext="Total option lifespan in trading days â€” time decay horizon." onChange={setHnT_days} accentColor="#10b981" decimals={0} suffix="d" />
+          subtext="Total option lifespan in trading days — time decay horizon." onChange={setHnT_days} accentColor="#10b981" decimals={0} suffix="d" />
          <SliderInput label="Daily Risk-Free Rate (r)" value={hnR_daily} min={0} max={0.0005} step={0.00001}
           subtext="Continuously compounded daily risk-free rate." onChange={setHnR_daily} accentColor="#10b981" decimals={5} />
         </div>
@@ -3716,11 +3660,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           subtext="Starting variance anchor (20% vol â‰ˆ 0.040)." onChange={setHnH1} accentColor="#f43f5e" decimals={4} />
          <SliderInput label="Baseline Variance (Ï‰ / Omega)" value={hnOmega} min={1e-7} max={1e-5} step={1e-7}
           subtext="Constant lower-bound variance floor." onChange={setHnOmega} accentColor="#8b5cf6" decimals={7} />
-         <SliderInput label="Shock Intensity (Î± / Alpha)" value={hnAlpha} min={1e-7} max={1e-5} step={1e-7}
+         <SliderInput label="Shock Intensity (α / Alpha)" value={hnAlpha} min={1e-7} max={1e-5} step={1e-7}
           subtext="How aggressively variance reacts to innovations." onChange={setHnAlpha} accentColor="#06b6d4" decimals={7} />
-         <SliderInput label="Persistence (Î² / Beta)" value={hnBeta} min={0.10} max={0.95} step={0.01}
+         <SliderInput label="Persistence (β / Beta)" value={hnBeta} min={0.10} max={0.95} step={0.01}
           subtext="Variance clustering memory coefficient." onChange={setHnBeta} accentColor="#10b981" decimals={3} />
-         <SliderInput label="Leverage (Î³ / Gamma)" value={hnGamma} min={10} max={200} step={1}
+         <SliderInput label="Leverage (γ / Gamma)" value={hnGamma} min={10} max={200} step={1}
           subtext="Asymmetry factor driving the volatility skew via z_t interaction." onChange={setHnGamma} accentColor="#f59e0b" decimals={1} />
         </div>
        </div>
@@ -3729,7 +3673,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
       <div className="lg:col-span-4 space-y-5">
 
-       {/* 3B: Real-Time Model Pricing â€” Call/Put Hero Metric */}
+       {/* 3B: Real-Time Model Pricing — Call/Put Hero Metric */}
        <div className="bg-[#0a0b0d] border border-white/5 p-5">
         <div className="flex items-center gap-2 mb-4">
          <span className="w-2 h-2 bg-emerald-400" />
@@ -3764,7 +3708,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         </div>
        </div>
 
-       {/* 3C: Volatility Econometric Health Ledger â€” 2-column */}
+       {/* 3C: Volatility Econometric Health Ledger — 2-column */}
        <div className="bg-[#0a0b0d] border border-white/5 p-5">
         <div className="flex items-center gap-2 mb-4">
          <Activity size={12} className="text-cyan-400" />
@@ -3821,7 +3765,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        </div>
       </div>
 
-      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â€” Volatility Term Structure â”€â”€â”€ */}
+      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) — Volatility Term Structure â”€â”€â”€ */}
       <div className="lg:col-span-4 bg-[#0a0b0d] border border-white/5 p-5">
        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
         <div>
@@ -3835,7 +3779,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
        <div className="border border-white/5 p-3">
         <p className="text-[9px] font-mono text-white/40 mb-2 text-center">
-         Expected Conditional Volatility Horizon Profile â€” sqrt(E[h_t]) vs Time
+         Expected Conditional Volatility Horizon Profile — sqrt(E[h_t]) vs Time
         </p>
         <div style={{ height: 260 }}>
          <ResponsiveContainer width="100%" height={260}>
@@ -3903,7 +3847,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          FRACTIONAL SDE
         </span>
        </h1>
-       <p className="text-sm text-white/60">Rough volatility with fractional Brownian motion â€” power-law skew decay reproducing real-world short-dated tail risk</p>
+       <p className="text-sm text-white/60">Rough volatility with fractional Brownian motion — power-law skew decay reproducing real-world short-dated tail risk</p>
       </div>
       <div className="ml-auto hidden sm:flex items-center gap-3">
        <div className="w-1.5 h-1.5" style={{ backgroundColor: '#10b981' }} />
@@ -3916,7 +3860,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATIONS â”€â”€â”€ */}
       <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-        Governing Equations â€” Rough Bergomi rBergomi Stochastic Volatility Dynamics
+        Governing Equations — Rough Bergomi rBergomi Stochastic Volatility Dynamics
        </div>
        <div className="space-y-2">
         <div className="pb-2 border-b border-white/5">
@@ -3981,9 +3925,9 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Market Environment</p>
         <div className="space-y-4">
          <SliderInput label="Asset Spot Price (Sâ‚€)" value={rbS0} min={50} max={250} step={0.5}
-          subtext="Current underlying asset price â€” anchor of the smile surface." onChange={setRbS0} accentColor="#3b82f6" decimals={2} />
+          subtext="Current underlying asset price — anchor of the smile surface." onChange={setRbS0} accentColor="#3b82f6" decimals={2} />
          <SliderInput label="Baseline Vol / Forward Variance (&xi;â‚€)" value={rbXi0} min={0.05} max={1.00} step={0.01}
-          subtext="Base volatility level â€” shifts entire implied vol surface." onChange={setRbXi0} accentColor="#3b82f6" decimals={2} suffix="%" />
+          subtext="Base volatility level — shifts entire implied vol surface." onChange={setRbXi0} accentColor="#3b82f6" decimals={2} suffix="%" />
          <SliderInput label="Risk-Free Rate (r)" value={rbR} min={0.00} max={0.15} step={0.001}
           subtext="Continuous risk-free funding rate for the pricing numeraire." onChange={setRbR} accentColor="#3b82f6" decimals={3} />
         </div>
@@ -3992,12 +3936,12 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <div>
         <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider font-mono mb-2">Rough Volatility Coefficients</p>
         <div className="space-y-4">
-         <SliderInput label="Hurst Exponent (H) â€” Roughness" value={rbH} min={0.02} max={0.49} step={0.01}
+         <SliderInput label="Hurst Exponent (H) — Roughness" value={rbH} min={0.02} max={0.49} step={0.01}
           subtext="Lower H = rougher paths. Approaches Brownian at Hâ‰¥0.45." onChange={setRbH} accentColor="#10b981" decimals={2} />
          <SliderInput label="Vol-of-Vol Amplitude (&eta;)" value={rbEta} min={0.10} max={2.50} step={0.01}
-          subtext="Controls convexity â€” amplifies smile wings uniformly." onChange={setRbEta} accentColor="#10b981" decimals={2} />
+          subtext="Controls convexity — amplifies smile wings uniformly." onChange={setRbEta} accentColor="#10b981" decimals={2} />
          <SliderInput label="Vol-Spot Leverage (&rho;)" value={rbRho} min={-0.99} max={0.00} step={0.01}
-          subtext="Negative for equity index skew. Ïâ†’0 flattens asymmetric slant." onChange={setRbRho} accentColor="#10b981" decimals={2} />
+          subtext="Negative for equity index skew. ρ→0 flattens asymmetric slant." onChange={setRbRho} accentColor="#10b981" decimals={2} />
         </div>
        </div>
       </div>
@@ -4014,14 +3958,14 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         <p className="text-[10px] text-white/40 font-mono uppercase tracking-wider">Structural Fractional SDE</p>
         <div className="bg-[#0a0b0d] border border-white/5 p-3 space-y-2">
          <div className="flex items-center gap-3 flex-wrap text-xs font-mono leading-relaxed">
-          <span className="text-white">v<sub>t</sub> = &xi;â‚€ Â· exp(&eta;&radic;(2H)Â·Y<sub>t</sub> &minus; &frac12;&eta;<sup>2</sup>t<sup>2H</sup>)</span>
+          <span className="text-white">v<sub>t</sub> = &xi;â‚€ · exp(&eta;&radic;(2H)·Y<sub>t</sub> &minus; &frac12;&eta;<sup>2</sup>t<sup>2H</sup>)</span>
          </div>
          <div className="flex items-center gap-3 flex-wrap text-xs font-mono leading-relaxed">
           <span className="text-white">Y<sub>t</sub> = &int;â‚€<sup>t</sup> (t&minus;s)<sup>H&minus;0.5</sup> dW<sub>s</sub><sup>V</sup></span>
          </div>
          <div className="flex items-center gap-3 flex-wrap text-xs font-mono leading-relaxed">
           <span className="text-white/40">Cross-Correlation: </span>
-          <span className="text-white">dW<sup>S</sup> Â· dW<sup>V</sup> = &rho;Â·dt</span>
+          <span className="text-white">dW<sup>S</sup> · dW<sup>V</sup> = &rho;·dt</span>
          </div>
         </div>
        </div>
@@ -4048,14 +3992,14 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <div className="bg-[#0a0b0d] border border-white/5 p-2.5">
           <p className="text-[9px] text-white/40 font-mono uppercase tracking-wider">Anti-Persistence Ratio</p>
           <p className="text-sm font-bold font-mono mt-0.5" style={{ color: '#10b981' }}>
-           {rbPipeline.antiPersistence !== undefined ? (rbPipeline.antiPersistence).toFixed(4) : 'â€”'}
+           {rbPipeline.antiPersistence !== undefined ? (rbPipeline.antiPersistence).toFixed(4) : '—'}
           </p>
           <p className="text-[9px] text-white/40 font-mono">2H &minus; 1</p>
          </div>
          <div className="bg-[#0a0b0d] border border-white/5 p-2.5">
           <p className="text-[9px] text-white/40 font-mono uppercase tracking-wider">Near-Term Smile Curvature</p>
           <p className="text-sm font-bold font-mono mt-0.5" style={{ color: '#10b981' }}>
-           {rbPipeline.curvatureIntensity !== undefined ? (rbPipeline.curvatureIntensity).toFixed(4) : 'â€”'}
+           {rbPipeline.curvatureIntensity !== undefined ? (rbPipeline.curvatureIntensity).toFixed(4) : '—'}
           </p>
           <p className="text-[9px] text-white/40 font-mono">&frac12;&eta;<sup>2</sup> T<sup>2H&minus;1</sup></p>
          </div>
@@ -4205,7 +4149,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           <span className="text-white/40 font-bold">
            {(() => {
             const s = mvoResult.sigma;
-            if (!s || s.length === 0) return 'â€”';
+            if (!s || s.length === 0) return '—';
             const offDiag: number[] = [];
             for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) offDiag.push(s[i][j] / (s[i][i] * s[j][j]));
             const avg = offDiag.reduce((a, b) => a + b, 0) / Math.max(1, offDiag.length);
@@ -4280,7 +4224,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
          <div className="bg-[#0a0b0d] border border-white/5 p-2.5">
           <p className="text-[9px] text-white/40 font-mono uppercase tracking-wider">Return / Risk Ratio</p>
           <p className="text-sm font-bold font-mono mt-0.5" style={{ color: '#10b981' }}>
-           {mvoResult.portfolioVol > 0 ? ((mvoResult.portfolioReturn / mvoResult.portfolioVol)).toFixed(2) : 'â€”'}
+           {mvoResult.portfolioVol > 0 ? ((mvoResult.portfolioReturn / mvoResult.portfolioVol)).toFixed(2) : '—'}
           </p>
           <p className="text-[9px] text-white/40 font-mono">&mu;<sub>p</sub> / &sigma;<sub>p</sub></p>
          </div>
@@ -4427,7 +4371,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           subtext="CAPM equilibrium risk aversion coefficient scaling the prior." onChange={setBlLambda} accentColor="#06b6d4" decimals={1} />
 
         <SliderInput label="Uncertainty Scalar (&tau;)" value={blTau} min={0.005} max={0.20} step={0.005}
-          subtext="Prior covariance shrinkage â€” lower &tau; means stronger prior conviction." onChange={setBlTau} accentColor="#10b981" decimals={3} />
+          subtext="Prior covariance shrinkage — lower &tau; means stronger prior conviction." onChange={setBlTau} accentColor="#10b981" decimals={3} />
 
         <SliderInput label="View Target Return (Q)" value={blQTarget} min={0.00} max={0.20} step={0.005}
           subtext="Subjective view on first asset's absolute return." onChange={setBlQTarget} accentColor="#a855f7" decimals={3} />
@@ -4811,21 +4755,21 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       <span className="text-cyan-400 text-xs font-bold">1.</span>
       <div>
       <span className="text-xs text-white font-bold">Define your goal</span>
-      <p className="text-sm text-white/40">Pricing â†’ Derivatives desk | Forecasting â†’ Time-Series desk | Risk â†’ Portfolio desk</p>
+      <p className="text-sm text-white/40">Pricing → Derivatives desk | Forecasting → Time-Series desk | Risk → Portfolio desk</p>
       </div>
      </div>
      <div className="flex items-start gap-2">
       <span className="text-cyan-400 text-xs font-bold">2.</span>
       <div>
       <span className="text-xs text-white font-bold">Select your asset class</span>
-      <p className="text-sm text-white/40">Equities â†’ Factor models | Crypto â†’ DeFi desk | FX â†’ Garman-Kohlhagen or GARCH</p>
+      <p className="text-sm text-white/40">Equities → Factor models | Crypto → DeFi desk | FX → Garman-Kohlhagen or GARCH</p>
       </div>
      </div>
      <div className="flex items-start gap-2">
       <span className="text-cyan-400 text-xs font-bold">3.</span>
       <div>
       <span className="text-xs text-white font-bold">Configure parameters</span>
-      <p className="text-sm text-white/40">Adjust inputs in the engine panel â€” each model has sensible defaults pre-filled</p>
+      <p className="text-sm text-white/40">Adjust inputs in the engine panel — each model has sensible defaults pre-filled</p>
       </div>
      </div>
      <div className="flex items-start gap-2">
@@ -4906,8 +4850,8 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
    </div>
    </div>
    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-6 pt-4 border-t border-white/5">
-   <span className="text-xs text-white/40 font-mono">&copy; {new Date().getFullYear()} Model Terminal â€” Institutional Quant Framework. All rights reserved.</span>
-   <span className="text-xs text-white/40 font-mono">v3.2.1 â€” Build 2026.06</span>
+   <span className="text-xs text-white/40 font-mono">&copy; {new Date().getFullYear()} Model Terminal — Institutional Quant Framework. All rights reserved.</span>
+   <span className="text-xs text-white/40 font-mono">v3.2.1 — Build 2026.06</span>
    </div>
   </div>
   </footer>
@@ -4985,7 +4929,7 @@ print(data["option_price"])`}
       { name: 'Time-Series Vector Core Engine', status: 'OPERATIONAL', uptime: '99.97%', color: '#10b981' },
       { name: 'WebSocket Live Order-Routing Data Pipeline', status: 'OPERATIONAL', uptime: '14ms Latency', color: '#10b981' },
       { name: 'Risk Factor Model Integration Layer', status: 'OPERATIONAL', uptime: '99.94%', color: '#10b981' },
-      { name: 'Scenario Data Feed Aggregator', status: 'DEGRADED', uptime: '98.2% â€” Partial Tick Delay', color: '#f59e0b' },
+      { name: 'Scenario Data Feed Aggregator', status: 'DEGRADED', uptime: '98.2% — Partial Tick Delay', color: '#f59e0b' },
      ].map((node, i) => (
       <div key={i} className="p-4 flex items-center justify-between" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
       <div className="flex items-center gap-3">
@@ -4993,7 +4937,7 @@ print(data["option_price"])`}
        <span className="text-xs text-white font-medium">{node.name}</span>
       </div>
       <span className="text-xs font-mono" style={{ color: node.color }}>
-       [ {node.status} â€” {node.uptime} ]
+       [ {node.status} — {node.uptime} ]
       </span>
       </div>
      ))}
@@ -5006,7 +4950,7 @@ print(data["option_price"])`}
      <p className="text-xs text-white/50">Latest engine improvements and version history.</p>
      <div className="space-y-3">
      {[
-      { version: 'v3.2.1', date: '2026-06-11', notes: ['Deployed Garman-Kohlhagen FX Pricing Engine', 'Optimized multi-strike Open Interest matrix memory allocation', 'Added Realized GARCH variant to volatility desk', 'Fixed edge case in Heston characteristic function for Tâ†’0'] },
+      { version: 'v3.2.1', date: '2026-06-11', notes: ['Deployed Garman-Kohlhagen FX Pricing Engine', 'Optimized multi-strike Open Interest matrix memory allocation', 'Added Realized GARCH variant to volatility desk', 'Fixed edge case in Heston characteristic function for T→0'] },
       { version: 'v3.2.0', date: '2026-05-28', notes: ['Introduced Rough Bergomi volatility model (rough Heston extension)', 'Added CPMM and Concentrated Liquidity models to DeFi desk', 'New WebSocket endpoint for live Greeks streaming', '50% faster Monte Carlo portfolio simulations via GPU offload'] },
       { version: 'v3.1.0', date: '2026-05-10', notes: ['Full Quant Academy module with interactive tutorials', 'Enhanced Model Comparison view with correlation heatmaps', 'API rate limiting and per-key usage analytics dashboard', 'Fixed Almgren-Chriss execution cost calculation for large block trades'] },
       { version: 'v3.0.0', date: '2026-04-15', notes: ['Major platform rewrite: 80 models across 11 domains', 'New Bleeding Edge & Quantum Finance desk', 'Risk disclaimer and compliance framework overhaul', 'Dark slate UI refresh with glassmorphic design system'] },
@@ -5032,7 +4976,7 @@ print(data["option_price"])`}
     {activeFooterModal === 'privacy-policy' && (
     <div className="space-y-4">
      <h3 className="text-xs font-bold text-white">Data Protection & Encryption Protocols</h3>
-     <p>All data transmitted through the Model Terminal platform is encrypted using TLS 1.3 (Transport Layer Security) in transit and AES-256-GCM at rest. Broker API credentials submitted through the platform are masked using server-side key-derivation functions â€” the raw secret is never stored in plaintext.</p>
+     <p>All data transmitted through the Model Terminal platform is encrypted using TLS 1.3 (Transport Layer Security) in transit and AES-256-GCM at rest. Broker API credentials submitted through the platform are masked using server-side key-derivation functions — the raw secret is never stored in plaintext.</p>
      <h3 className="text-xs font-bold text-white">API Key Handling</h3>
      <p>User-inputted Broker API secrets and authentication tokens are encrypted using envelope encryption with a per-user key wrapping mechanism. Decryption occurs only in-memory during active session initialization and is never persisted to disk or logged.</p>
      <h3 className="text-xs font-bold text-white">Zero Server-Side Storage of Trading Logic</h3>
@@ -5059,7 +5003,7 @@ print(data["option_price"])`}
      <h3 className="text-xs font-bold text-white">Digital Subscription Terms</h3>
      <p>Institutional Tier subscriptions are billed on a month-to-month basis. Billing cycles are processed automatically at the start of each subscription period. All fees are non-refundable except as expressly stated below or as required by applicable consumer protection law.</p>
      <h3 className="text-xs font-bold text-white">Cancellation & Downgrades</h3>
-     <p>You may cancel your Institutional subscription at any time by navigating to Account Settings â†’ Subscription Management. Upon cancellation, your tier will be immediately downgraded to Free Tier for the next billing cycle. You will retain Institutional access for the remainder of the current paid billing period. No partial refunds are issued for unused days within a billing cycle.</p>
+     <p>You may cancel your Institutional subscription at any time by navigating to Account Settings → Subscription Management. Upon cancellation, your tier will be immediately downgraded to Free Tier for the next billing cycle. You will retain Institutional access for the remainder of the current paid billing period. No partial refunds are issued for unused days within a billing cycle.</p>
      <h3 className="text-xs font-bold text-white">30-Day Money-Back Guarantee</h3>
      <p>If you are not satisfied with the Institutional Tier within the first 30 days of your initial subscription, contact support@model-terminal.io for a full refund. This guarantee applies only once per customer and only to the initial subscription purchase.</p>
      <div className="p-3 text-sm text-white/50" style={{ border: '1px solid rgba(251,191,36,0.15)', background: 'rgba(251,191,36,0.04)' }}>

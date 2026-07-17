@@ -133,7 +133,7 @@ export const SABRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
  const betaLabel = useMemo(() => {
   if (beta < 0.01) return 'Normal (Bachelier)';
   if (beta > 0.99) return 'Lognormal (Black)';
-  return `CEV (Î²=${beta.toFixed(2)})`;
+  return `CEV (β=${beta.toFixed(2)})`;
  }, [beta]);
 
  const pipeline = useMemo(() => {
@@ -204,12 +204,12 @@ dW_t^1 \\, dW_t^2 &= \\rho \\, dt \\\\
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
-       <SliderInput label="Forward Price" symbol="F" value={F} min={10} max={500} step={0.5} decimals={2} onChange={setF} desc="Forward rate of the underlying â€” center of the smile" />
-       <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.1} max={5.0} step={0.05} decimals={2} onChange={setT} desc="Time to option expiration in years â€” decay horizon of vol" />
-       <SliderInput label="Initial Volatility" symbol="Î±" value={alpha} min={0.01} max={1.5} step={0.001} decimals={3} onChange={setAlpha} desc="Base instantaneous vol level â€” scales the entire smile vertically" />
-       <SliderInput label="Elasticity Exponent" symbol="Î²" value={beta} min={0} max={1.0} step={0.001} decimals={3} onChange={setBeta} desc="Backbone shape: 0=Normal, 0.5=CEV, 1=Lognormal (Black)" />
-       <SliderInput label="Vol of Volatility" symbol="Î½" value={nu} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setNu} desc="Vol of vol â€” drives wing convexity; higher Î½ = deeper smile" />
-       <SliderInput label="Correlation" symbol="Ï" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} desc="Spot-vol correlation â€” negative Ï = downside skew, positive Ï = upside skew" />
+       <SliderInput label="Forward Price" symbol="F" value={F} min={10} max={500} step={0.5} decimals={2} onChange={setF} desc="Forward rate of the underlying — center of the smile" />
+       <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.1} max={5.0} step={0.05} decimals={2} onChange={setT} desc="Time to option expiration in years — decay horizon of vol" />
+       <SliderInput label="Initial Volatility" symbol="α" value={alpha} min={0.01} max={1.5} step={0.001} decimals={3} onChange={setAlpha} desc="Base instantaneous vol level — scales the entire smile vertically" />
+       <SliderInput label="Elasticity Exponent" symbol="β" value={beta} min={0} max={1.0} step={0.001} decimals={3} onChange={setBeta} desc="Backbone shape: 0=Normal, 0.5=CEV, 1=Lognormal (Black)" />
+       <SliderInput label="Vol of Volatility" symbol="ν" value={nu} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setNu} desc="Vol of vol — drives wing convexity; higher ν = deeper smile" />
+       <SliderInput label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} desc="Spot-vol correlation — negative ρ = downside skew, positive ρ = upside skew" />
       </div>
 
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
@@ -259,7 +259,7 @@ dW_t^1 \\, dW_t^2 &= \\rho \\, dt \\\\
        </div>
        <div className="space-y-1.5 border border-white/5 p-3">
         <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-         <span className="text-white/60">Smile Dynamics:</span> Î± scales entire curve vertically. Ï produces skew. Î½ amplifies wing convexity.
+         <span className="text-white/60">Smile Dynamics:</span> α scales entire curve vertically. ρ produces skew. ν amplifies wing convexity.
         </div>
        </div>
       </div>

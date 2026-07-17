@@ -257,7 +257,7 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         Governing Equation — Framework Core
       </span>
       <div className="pillar1-classic-typeset">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS â€” BGM FORWARD RATE SDE AND NO-ARBITRAGE DRIFT RESTRICTION</div>
+     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS — BGM FORWARD RATE SDE AND NO-ARBITRAGE DRIFT RESTRICTION</div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
        <div className="space-y-2 p-3 border border-white/5">
         <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">Forward Rate Dynamics</div>
@@ -300,7 +300,7 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         subtext="Base instantaneous vol level" onChange={setA} />
        <SliderInput symbol="b" label="Vol Hump Modifier" value={b} min={0.00} max={0.40} step={0.01} decimals={3}
         subtext="Drives the humped shape of the volatility term structure" onChange={setB} />
-       <SliderInput symbol="Î²" label="Correlation Decay" value={beta} min={0.01} max={0.50} step={0.01} decimals={3}
+       <SliderInput symbol="β" label="Correlation Decay" value={beta} min={0.01} max={0.50} step={0.01} decimals={3}
         subtext="Controls how independently tenors move" onChange={setBeta} />
        <SliderInput symbol="M" label="MC Paths" value={M_paths} min={5} max={50} step={1} decimals={0}
         subtext="Number of simulated Monte Carlo path renderings" onChange={setM_paths} />

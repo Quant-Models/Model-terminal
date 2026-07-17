@@ -284,10 +284,10 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span>Î : Market Implied Returns</span>
-       <span>Î£: Covariance Matrix</span>
+       <span>Σ: Covariance Matrix</span>
        <span>Ï„: Prior Uncertainty Scalar</span>
        <span>P: Picking Matrix</span>
-       <span>Î©: View Variance</span>
+       <span>Ω: View Variance</span>
        <span>Q: View Returns</span>
       </div>
      </div>
@@ -306,7 +306,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         Market &amp; View Parameters
        </h3>
 
-        <SliderInput symbol="Î»" value={lambda} min={1} max={5} step={0.1} decimals={1}
+        <SliderInput symbol="λ" value={lambda} min={1} max={5} step={0.1} decimals={1}
          subtext="Governs global market risk aversion scaling."
          onChange={setLambda} />
 
@@ -318,8 +318,8 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
          subtext="Localized absolute bet on Asset 1."
          onChange={setQTarget} />
 
-        <SliderInput symbol="Î©" value={confidence} min={0} max={100} step={1} decimals={0} unit="%"
-         subtext="Maps to the Î© matrix diagonal element."
+        <SliderInput symbol="Ω" value={confidence} min={0} max={100} step={1} decimals={0} unit="%"
+         subtext="Maps to the Ω matrix diagonal element."
          onChange={setConfidence} />
 
         <SliderInput symbol="n" value={nAssets} min={4} max={8} step={1} decimals={0}
@@ -354,7 +354,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        {/* SECTION 1 */}
        <div className="space-y-3 mb-5">
         <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider border-b border-white/5 pb-1.5">
-         Section 1 âˆ Realized Active Weight Deviation / Core Variance
+         Section 1 — Realized Active Weight Deviation / Core Variance
         </h3>
         <div className="border border-white/5 p-3 space-y-2 w-full min-w-0 max-w-full box-border" style={{ backgroundColor: '#0a0b0d' }}>
          <div className="flex items-center justify-between gap-2">
@@ -381,9 +381,9 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3 w-full min-w-0 max-w-full box-border" style={{ backgroundColor: '#0a0b0d' }}>
          <span className="text-white font-bold">Benchmark Verdict:</span>{' '}
          {isBeatingBenchmark ? (
-          <span className="text-emerald-400">SUPERIOR â€” The posterior active weight deviation of {(totalActiveDev * 100).toFixed(2)}% from market-cap weights is compensated by an Information Ratio of {result.infoRatio.toFixed(3)}. This confirms the investor views extracted valid alpha signals without over-concentrating tracking error.</span>
+          <span className="text-emerald-400">SUPERIOR — The posterior active weight deviation of {(totalActiveDev * 100).toFixed(2)}% from market-cap weights is compensated by an Information Ratio of {result.infoRatio.toFixed(3)}. This confirms the investor views extracted valid alpha signals without over-concentrating tracking error.</span>
          ) : (
-          <span className="text-amber-400">DEGRADED â€” Active weight deviation of {(totalActiveDev * 100).toFixed(2)}% generates tracking error of {result.trackingErr.toFixed(4)} without commensurate compensation.</span>
+          <span className="text-amber-400">DEGRADED — Active weight deviation of {(totalActiveDev * 100).toFixed(2)}% generates tracking error of {result.trackingErr.toFixed(4)} without commensurate compensation.</span>
          )}
         </div>
        </div>
@@ -391,7 +391,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        {/* SECTION 2 */}
        <div className="space-y-3 mb-5">
         <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider border-b border-white/5 pb-1.5">
-         Section 2 âˆ View-to-Prior Confidence Entropy / Information Gain
+         Section 2 — View-to-Prior Confidence Entropy / Information Gain
         </h3>
         <div className="border border-white/5 p-3 space-y-2 w-full min-w-0 max-w-full box-border" style={{ backgroundColor: '#0a0b0d' }}>
          <div className="flex items-center justify-between gap-2">
@@ -424,7 +424,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        {/* SECTION 3 */}
        <div className="space-y-3">
         <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider border-b border-white/5 pb-1.5">
-         Section 3 âˆ Cost vs Risk Trade-offs
+         Section 3 — Cost vs Risk Trade-offs
         </h3>
         <div className="border border-white/5 p-3 space-y-2 w-full min-w-0 max-w-full box-border" style={{ backgroundColor: '#0a0b0d' }}>
          <div className="flex items-center justify-between gap-2">
@@ -447,7 +447,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3 w-full min-w-0 max-w-full box-border" style={{ backgroundColor: '#0a0b0d' }}>
          <span className="text-white font-bold">Final Systemic Evaluation:</span>{' '}
          {result.overfit ? (
-          <span className="text-amber-400">OVERFIT DETECTED â€” The Black-Litterman conditioning failed to prevent extreme corner-solution behavior. With max weight of {(result.maxWeight * 100).toFixed(1)}% and MVO flip risk at {mvoCornerFlipRisk.toFixed(0)}%.</span>
+          <span className="text-amber-400">OVERFIT DETECTED — The Black-Litterman conditioning failed to prevent extreme corner-solution behavior. With max weight of {(result.maxWeight * 100).toFixed(1)}% and MVO flip risk at {mvoCornerFlipRisk.toFixed(0)}%.</span>
          ) : turnoverStability > 50 ? (
           <span className="text-emerald-400">The Bayesian conditioning successfully stabilized the optimization. With turnover stability at {turnoverStability.toFixed(0)}% and max concentration at {(result.maxWeight * 100).toFixed(1)}%.</span>
          ) : (

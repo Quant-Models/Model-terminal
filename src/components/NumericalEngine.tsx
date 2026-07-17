@@ -57,7 +57,7 @@ export const MonteCarloParams = ({ params, onChange }: { params: Record<string, 
     { key: 'K', label: 'Strike (K)', defaultVal: 100 },
     { key: 'T', label: 'Time (T)', defaultVal: 1.0 },
     { key: 'r', label: 'Rate (r)', defaultVal: 0.05 },
-    { key: 'sigma', label: 'Vol (Ïƒ)', defaultVal: 0.2 },
+    { key: 'sigma', label: 'Vol (σ)', defaultVal: 0.2 },
     { key: 'N', label: 'Iterations (N)', defaultVal: 10000 }
   ];
   return (
@@ -82,7 +82,7 @@ export const FdmParams = ({ params, onChange }: { params: Record<string, any>; o
     { key: 'K', label: 'Strike (K)', defaultVal: 100 },
     { key: 'T', label: 'Time (T)', defaultVal: 1.0 },
     { key: 'r', label: 'Rate (r)', defaultVal: 0.05 },
-    { key: 'sigma', label: 'Vol (Ïƒ)', defaultVal: 0.2 },
+    { key: 'sigma', label: 'Vol (σ)', defaultVal: 0.2 },
     { key: 'M', label: 'Price Steps (M)', defaultVal: 100 },
     { key: 'N', label: 'Time Steps (N)', defaultVal: 100 }
   ];
@@ -169,8 +169,8 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
   const fdmFormula = '\\frac{\\partial V}{\\partial t} + \\frac{1}{2}\\sigma^2 S^2 \\frac{\\partial^2 V}{\\partial S^2} + rS \\frac{\\partial V}{\\partial S} - rV = 0 \\quad \\text{(Crank-Nicolson Finite Difference Scheme)}';
 
   const eqName = modelTab === 'MONTE_CARLO'
-    ? 'Monte Carlo Simulation â€” Risk-Neutral Expectation via Law of Large Numbers'
-    : 'Finite Difference Method â€” PDE Discretization (Crank-Nicolson)';
+    ? 'Monte Carlo Simulation — Risk-Neutral Expectation via Law of Large Numbers'
+    : 'Finite Difference Method — PDE Discretization (Crank-Nicolson)';
 
   const mcPathOption = useMemo(() => {
     if (modelTab !== 'MONTE_CARLO' || !('paths' in result)) return {};
@@ -237,7 +237,7 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>NE</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Numerical Engine â€” Monte Carlo & Finite Difference Methods</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Numerical Engine — Monte Carlo & Finite Difference Methods</h1>
             <p className="text-sm text-white/40">Risk-neutral pricing via simulation and PDE discretization for derivative valuation.</p>
           </div>
         </div>
@@ -276,7 +276,7 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
               <SliderInput label="Strike (K)" value={K} min={10} max={500} step={1} subtext="Option strike price." onChange={setK} accentColor="#06b6d4" decimals={0} />
               <SliderInput label="Time to Maturity (T)" value={T} min={0.1} max={5} step={0.1} subtext="Time horizon in years." onChange={setT} accentColor="#10b981" decimals={1} suffix="y" />
               <SliderInput label="Risk-Free Rate (r)" value={r} min={0} max={0.15} step={0.005} subtext="Continuous compounding rate." onChange={setR} accentColor="#a855f7" decimals={3} />
-              <SliderInput label="Volatility (Ïƒ)" value={sigma} min={0.05} max={0.5} step={0.01} subtext="Annualized standard deviation." onChange={setSigma} accentColor="#f59e0b" decimals={2} />
+              <SliderInput label="Volatility (σ)" value={sigma} min={0.05} max={0.5} step={0.01} subtext="Annualized standard deviation." onChange={setSigma} accentColor="#f59e0b" decimals={2} />
               {modelTab === 'MONTE_CARLO' && (
                 <SliderInput label="Iterations (N)" value={N} min={1000} max={100000} step={1000} subtext="Number of simulation paths." onChange={setN} accentColor="#10b981" decimals={0} />
               )}
@@ -299,7 +299,7 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
               <span className="text-xs text-white/40 font-mono uppercase tracking-wider">{modelTab === 'MONTE_CARLO' ? 'MC Call Option Price' : 'FDM Call Option Price'}</span>
               <div className="text-2xl font-bold font-mono mt-1" style={{ color: '#10b981' }}>
-                ${'price' in result ? (result.price as number).toFixed(4) : 'â€”'}
+                ${'price' in result ? (result.price as number).toFixed(4) : '—'}
               </div>
             </div>
 
@@ -313,7 +313,7 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
                   { label: 'Spot (Sâ‚€)', val: S0.toFixed(2), color: '#10B981' },
                   { label: 'Strike (K)', val: K.toFixed(2), color: '#06b6d4' },
                   { label: 'Time (T)', val: T.toFixed(2) + 'y', color: '#8b5cf6' },
-                  { label: 'Vol (Ïƒ)', val: (sigma * 100).toFixed(1) + '%', color: '#f59e0b' },
+                  { label: 'Vol (σ)', val: (sigma * 100).toFixed(1) + '%', color: '#f59e0b' },
                   { label: modelTab === 'MONTE_CARLO' ? 'Paths (N)' : 'Grid (MÃ—N)', val: modelTab === 'MONTE_CARLO' ? N.toLocaleString() : `${M}Ã—${Nsteps}`, color: '#F43F5E' },
                 ].map(g => (
                   <div key={g.label} className="flex justify-between items-center bg-[#0a0b0d] p-2 rounded border border-white/5">
@@ -325,7 +325,7 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
 
             <div className="text-[10px] font-mono text-white/40 leading-relaxed bg-[#0a0b0d] p-3 rounded-none border border-white/5">
-              <span className="text-white/80 font-bold">Numerical Insight:</span> {modelTab === 'MONTE_CARLO' ? `MC converges at O(1/âˆšN). With N=${N.toLocaleString()} paths, standard error â‰ˆ ${(sigma * S0 / Math.sqrt(N)).toFixed(4)}. Increase N for higher precision.` : `FDM uses Crank-Nicolson (O(Î”tÂ², Î”SÂ²)). Grid ${M}Ã—${Nsteps} yields a tridiagonal system solved iteratively. Stability requires ÏƒÂ²Î”t/Î”SÂ² â‰¤ 1.`}
+              <span className="text-white/80 font-bold">Numerical Insight:</span> {modelTab === 'MONTE_CARLO' ? `MC converges at O(1/âˆšN). With N=${N.toLocaleString()} paths, standard error â‰ˆ ${(sigma * S0 / Math.sqrt(N)).toFixed(4)}. Increase N for higher precision.` : `FDM uses Crank-Nicolson (O(Î”t², Î”S²)). Grid ${M}Ã—${Nsteps} yields a tridiagonal system solved iteratively. Stability requires σ²Î”t/Î”S² â‰¤ 1.`}
             </div>
           </div>
 

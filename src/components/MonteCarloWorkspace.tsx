@@ -315,17 +315,17 @@ Z_{\\text{correlated}} &= L Z_{\\text{raw}}
         formatValue={v => `${v} Years`}
         onChange={setHorizon} accentColor="#06b6d4" />
 
-       <SliderInput label="Portfolio Asset Drift (Î¼)" symbol="Î¼" value={mu} min={-0.05} max={0.25} step={0.005} decimals={3}
+       <SliderInput label="Portfolio Asset Drift (μ)" symbol="μ" value={mu} min={-0.05} max={0.25} step={0.005} decimals={3}
         subtext="Forward-looking annualized drift."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setMu} accentColor="#f59e0b" />
 
-       <SliderInput label="Composite Volatility (Ïƒ)" symbol="Ïƒ" value={sigma} min={0.05} max={0.50} step={0.01} decimals={2}
+       <SliderInput label="Composite Volatility (σ)" symbol="σ" value={sigma} min={0.05} max={0.50} step={0.01} decimals={2}
         subtext="Annualized standard deviation."
         formatValue={v => `${(v * 100).toFixed(0)}%`}
         onChange={setSigmaVal} accentColor="#a855f7" />
 
-       <SliderInput label="Cross-Asset Correlation (Ï)" symbol="Ï" value={rho} min={-0.20} max={0.85} step={0.05} decimals={2}
+       <SliderInput label="Cross-Asset Correlation (ρ)" symbol="ρ" value={rho} min={-0.20} max={0.85} step={0.05} decimals={2}
         subtext="Correlation coordinate between assets."
         onChange={setRho} accentColor="#3b82f6" />
 
@@ -351,7 +351,7 @@ Z_{\\text{correlated}} &= L Z_{\\text{raw}}
 
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-       <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Terminal Wealth â€” Median Path (50th Percentile)</p>
+       <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Terminal Wealth — Median Path (50th Percentile)</p>
        <p className="text-3xl font-extrabold font-mono tracking-tight text-cyan-400">
         {formatCurrency(medianTerminal)}
        </p>
@@ -451,7 +451,7 @@ Z_{\\text{correlated}} &= L Z_{\\text{raw}}
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Fan Dynamics:</span> Raising Ïƒ expands the spray trumpet-shape; activating rebalancing compresses the envelope toward the median line.
+       <span className="text-white/40 font-bold">Fan Dynamics:</span> Raising σ expands the spray trumpet-shape; activating rebalancing compresses the envelope toward the median line.
       </div>
      </div>
     </div>

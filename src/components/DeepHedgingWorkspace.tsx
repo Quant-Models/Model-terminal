@@ -749,11 +749,11 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
          <SliderInput symbol="K" value={K} min={50} max={200} step={5}
           subtext="" onChange={setK} />
         </div>
-        <SliderInput symbol="Ïƒ" value={sigma} min={0.05} max={0.5} step={0.05}
+        <SliderInput symbol="σ" value={sigma} min={0.05} max={0.5} step={0.05}
          subtext="Underlying asset annualized volatility." onChange={setSigma} />
-        <SliderInput symbol="Îº" value={kappa} min={0.0005} max={0.005} step={0.0005}
+        <SliderInput symbol="κ" value={kappa} min={0.0005} max={0.005} step={0.0005}
          subtext="Linear bid-ask spread penalty per turnover." onChange={setKappa} />
-        <SliderInput symbol="Î»" value={riskAversion} min={0.1} max={5} step={0.1}
+        <SliderInput symbol="λ" value={riskAversion} min={0.1} max={5} step={0.1}
          subtext="CVaR penalty weight against tracking error." onChange={setRiskAversion} />
        <div className="flex items-center justify-between bg-[#0a0b0d] p-3 rounded-none border border-white/5">
         <span className="text-sm text-white/40 font-medium">Neural Backbone</span>
@@ -916,7 +916,7 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed space-y-1">
          <p><span className="text-white/40 font-bold">Hedging Envelope:</span> Cyan price path with Neon Cyan Policy Band. Green triangles = buy rebalancing, Red = sell.</p>
          <p><span className="text-white/40 font-bold">RL vs BS Delta:</span> Cyan histogram shows RL policy tracking error distribution; Violet shows Black-Scholes delta-hedge baseline.</p>
-         <p><span className="text-white/40 font-bold">Amber Area:</span> Cumulative shortfall convergence â€” rising slope indicates persistent under-hedging.</p>
+         <p><span className="text-white/40 font-bold">Amber Area:</span> Cumulative shortfall convergence — rising slope indicates persistent under-hedging.</p>
          <p><span className="text-white/40 font-bold">&kappa; Increase:</span> Higher transaction costs widen the policy band; RL learns to rebalance less frequently.</p>
         </div>
        </>

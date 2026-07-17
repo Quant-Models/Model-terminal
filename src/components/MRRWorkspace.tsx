@@ -158,7 +158,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Madhavan-Richardson-Roomans (MRR) Model</h1>
-      <p className="text-sm text-white/40">Structural trade-by-trade spread decomposition â€” adverse selection, inventory, and processing costs</p>
+      <p className="text-sm text-white/40">Structural trade-by-trade spread decomposition — adverse selection, inventory, and processing costs</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
@@ -177,7 +177,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€” Framework Core
+       Governing Equation — Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math="\\Delta P_t = (\\theta + \\phi)x_t - (\\theta\\rho + \\phi)x_{t-1} + \\gamma(x_t - x_{t-1}) + \\mu_t" /></div>
@@ -190,18 +190,18 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-3xl mx-auto">
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
-        <span className="text-rose-400 font-bold">Adverse Selection (Î¸):</span>
+        <span className="text-rose-400 font-bold">Adverse Selection (θ):</span>
          <br />{'\u03B8'}(x_t - {'\u03C1'}x{'{t-1}'}) updates V_t
         <br />Permanent information impact
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
         <span className="text-amber-400 font-bold">Inventory Holding (Ï†):</span>
-        <br />M_t = V_t + Ï†Â·x_t
+        <br />M_t = V_t + Ï†·x_t
         <br />MM skew to balance inventory
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
-        <span className="text-sky-400 font-bold">Processing Cost (Î³):</span>
-        <br />Î³Â·Î”x_t transient friction
+        <span className="text-sky-400 font-bold">Processing Cost (γ):</span>
+        <br />γ·Î”x_t transient friction
         <br />Fees, clearing, dealer rents
        </div>
       </div>
@@ -259,7 +259,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
-       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Sequential Trade Decomposition â€” Three-Layer MRR Estimator</div>
+       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Sequential Trade Decomposition — Three-Layer MRR Estimator</div>
        <div className="flex justify-center text-[10px] font-mono">
         <span className="text-white/40">Generate x_t ~ AR(1) with {'\u03C1'} update V{'{t-1}'} = V_t + {'\u03B8'}(x_t - {'\u03C1'}x{'{t-1}'}) + {'\u03B5'} compute M_t = V_t + {'\u03C6'}x_t execute P_t = P{'{t-1}'} + {'\u0394'}P_t</span>
        </div>
@@ -271,7 +271,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         {totalSpread.toFixed(3)}
        </div>
        <p className="text-[11px] text-white/40 font-mono mt-1">
-        2(Î¸ + Ï† + Î³) = 2({theta.toFixed(3)} + {phi.toFixed(3)} + {gamma.toFixed(3)})
+        2(θ + Ï† + γ) = 2({theta.toFixed(3)} + {phi.toFixed(3)} + {gamma.toFixed(3)})
        </p>
       </div>
 
@@ -284,7 +284,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="flex justify-between items-center px-4 py-3">
          <div>
           <span className="text-sm text-white/40 font-medium">Adverse Selection</span>
-          <p className="text-[10px] text-white/40 font-mono">Permanent information asymmetry cost (Î¸)</p>
+          <p className="text-[10px] text-white/40 font-mono">Permanent information asymmetry cost (θ)</p>
          </div>
          <span className="font-mono text-sm font-bold text-rose-400">
           {adverseSelectionPct.toFixed(1)}%
@@ -302,7 +302,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="flex justify-between items-center px-4 py-3">
          <div>
           <span className="text-sm text-white/40 font-medium">Order Processing</span>
-          <p className="text-[10px] text-white/40 font-mono">Transient execution friction fee (Î³)</p>
+          <p className="text-[10px] text-white/40 font-mono">Transient execution friction fee (γ)</p>
          </div>
          <span className="font-mono text-sm font-bold text-sky-400">
           {processingPct.toFixed(1)}%
@@ -310,7 +310,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         </div>
         <div className="flex justify-between items-center px-4 py-3">
          <div>
-          <span className="text-sm text-white/40 font-medium">Î¸ (Adverse Selection)</span>
+          <span className="text-sm text-white/40 font-medium">θ (Adverse Selection)</span>
           <p className="text-[10px] text-white/40 font-mono">Scalar coefficient</p>
          </div>
          <span className="font-mono text-sm font-bold text-rose-400">{theta.toFixed(3)}</span>
@@ -324,7 +324,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         </div>
         <div className="flex justify-between items-center px-4 py-3">
          <div>
-          <span className="text-sm text-white/40 font-medium">Î³ (Processing)</span>
+          <span className="text-sm text-white/40 font-medium">γ (Processing)</span>
           <p className="text-[10px] text-white/40 font-mono">Scalar coefficient</p>
          </div>
          <span className="font-mono text-sm font-bold text-sky-400">{gamma.toFixed(3)}</span>
@@ -343,7 +343,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         ? '[ HIGH ADVERSE SELECTION // PERMANENT PRICE IMPACT DOMINATES // TOXIC FLOW ]'
         : adverseSelectionPct > 40
         ? '[ MODERATE INFORMATION ASYMMETRY // INVENTORY AND PROCESSING BALANCED ]'
-        : 'MARKET: EFFICIENT â€” SPREAD DOMINATED BY FRICTIONAL TRANSACTION COSTS'}
+        : 'MARKET: EFFICIENT — SPREAD DOMINATED BY FRICTIONAL TRANSACTION COSTS'}
       </div>
      </div>
 
@@ -354,11 +354,11 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <Eye size={14} className="text-[#06b6d4]" />
          Intraday Microstructure Price Layering
         </h2>
-        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Trade execution prices (P_t) vs efficient value (V_t) â€” three-layer decomposition</p>
+        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Trade execution prices (P_t) vs efficient value (V_t) — three-layer decomposition</p>
        </div>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Price Layering â€” Trade Nodes (Green=Buy/Red=Sell) + Efficient Value (Cyan Line)</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Price Layering — Trade Nodes (Green=Buy/Red=Sell) + Efficient Value (Cyan Line)</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 260 }}>
        <ResponsiveContainer width="100%" height={260}>
         <ComposedChart data={chartData} margin={{ top: 8, right: 10, bottom: 6, left: 6 }}>
@@ -386,7 +386,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-[#06b6d4] inline-block" /> V_t (Efficient)</span>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Spread Component Magnitudes per Trade â€” Stacked Cost Attribution</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Spread Component Magnitudes per Trade — Stacked Cost Attribution</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 80 }}>
        <ResponsiveContainer width="100%" height={80}>
         <ComposedChart data={trades.slice(-50)} margin={{ top: 2, right: 10, bottom: 2, left: 6 }}>
@@ -417,7 +417,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Interaction Physics:</span> Increasing Ï (persistence) makes consecutive buy/sell nodes cluster â€” the cyan V_t line dampens its reaction, recognizing sequential trades as expected institutional chains rather than information shocks. Spiking Î¸ makes V_t snap tightly to P_t with sharp, permanent staircase steps that do not revert, visually demonstrating toxic order flow driving permanent alpha leakage rather than temporary inventory imbalances.
+       <span className="text-white/40 font-bold">Interaction Physics:</span> Increasing ρ (persistence) makes consecutive buy/sell nodes cluster — the cyan V_t line dampens its reaction, recognizing sequential trades as expected institutional chains rather than information shocks. Spiking θ makes V_t snap tightly to P_t with sharp, permanent staircase steps that do not revert, visually demonstrating toxic order flow driving permanent alpha leakage rather than temporary inventory imbalances.
       </div>
      </div>
     </div>

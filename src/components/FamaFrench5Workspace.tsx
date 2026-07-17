@@ -70,8 +70,8 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
  // PILLAR 4: Multi-line chart data with 5-factor variance delta paths
  const chartData = useMemo(() => {
   const regimes = [
-   { name: 'âˆ’2Ïƒ', mult: 0.4 }, { name: 'âˆ’1Ïƒ', mult: 0.7 },
-   { name: 'Base', mult: 1.0 }, { name: '+1Ïƒ', mult: 1.3 }, { name: '+2Ïƒ', mult: 1.6 },
+   { name: 'âˆ’2σ', mult: 0.4 }, { name: 'âˆ’1σ', mult: 0.7 },
+   { name: 'Base', mult: 1.0 }, { name: '+1σ', mult: 1.3 }, { name: '+2σ', mult: 1.6 },
   ];
   return regimes.map(r => ({
    regime: r.name,
@@ -102,7 +102,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </button>
      )}
      <div className="border border-white/10 p-2">
-      <span className="font-mono text-sm text-cyan-400">Î±</span>
+      <span className="font-mono text-sm text-cyan-400">α</span>
      </div>
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Fama-French 5-Factor Model</h1>
     </div>
@@ -113,7 +113,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
       Governing Equation — Framework Core
      </span>
      <div className="pillar1-classic-typeset">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Five-Factor Pricing Framework</div>
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Five-Factor Pricing Framework</div>
        <BlockMath math="E(R_i) - R_f = \beta_1(R_m-R_f) + \beta_2 \cdot SMB + \beta_3 \cdot HML + \beta_4 \cdot RMW + \beta_5 \cdot CMA" />
       <div className="flex items-center justify-center gap-4 mt-2">
        <span className="font-mono text-[9px] text-emerald-400/60">RMW = Robust Minus Weak Profitability</span>
@@ -125,7 +125,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
     {/* THREE-PANEL GRID */}
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
 
-     {/* PILLAR 2: INPUT PARAMETERS â€” 7 SLIDER TRACKS */}
+     {/* PILLAR 2: INPUT PARAMETERS — 7 SLIDER TRACKS */}
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
@@ -140,19 +140,19 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
        <SliderInput label="Value Premium Spread" symbol="HML" value={hml} min={-5} max={10} step={0.05} decimals={2} unit="%"
         subtext="Excess return of high book-to-market over growth." onChange={setHml} />
        <SliderInput label="Profitability Premium" symbol="RMW" value={rmw} min={-5} max={10} step={0.05} decimals={2} unit="%"
-        subtext="Robust Minus Weak Profitability â€” high-op profit spread." onChange={setRmw} />
+        subtext="Robust Minus Weak Profitability — high-op profit spread." onChange={setRmw} />
        <SliderInput label="Investment Premium" symbol="CMA" value={cma} min={-5} max={10} step={0.05} decimals={2} unit="%"
-        subtext="Conservative Minus Aggressive â€” low-investment spread." onChange={setCma} />
+        subtext="Conservative Minus Aggressive — low-investment spread." onChange={setCma} />
       </div>
 
       <div className="space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider border-l border-white/20 pl-2">Factor Loading Coefficients</div>
-       <SliderInput label="Market Beta" symbol="Î²_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
-       <SliderInput label="Size Beta" symbol="Î²_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
-       <SliderInput label="Value Beta" symbol="Î²_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
-       <SliderInput label="Profitability Beta" symbol="Î²_RMW" value={betaRmw} min={-2} max={2} step={0.01} decimals={2}
+       <SliderInput label="Market Beta" symbol="β_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
+       <SliderInput label="Size Beta" symbol="β_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
+       <SliderInput label="Value Beta" symbol="β_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
+       <SliderInput label="Profitability Beta" symbol="β_RMW" value={betaRmw} min={-2} max={2} step={0.01} decimals={2}
         subtext="Exposure to profitability factor spread." onChange={setBetaRmw} />
-       <SliderInput label="Investment Beta" symbol="Î²_CMA" value={betaCma} min={-2} max={2} step={0.01} decimals={2}
+       <SliderInput label="Investment Beta" symbol="β_CMA" value={betaCma} min={-2} max={2} step={0.01} decimals={2}
         subtext="Exposure to investment conservatism factor." onChange={setBetaCma} />
       </div>
 
@@ -168,7 +168,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
 
-     {/* PILLAR 3: DETAILED OUTPUT â€” 5-FACTOR CONTRIBUTION TABLE */}
+     {/* PILLAR 3: DETAILED OUTPUT — 5-FACTOR CONTRIBUTION TABLE */}
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // FAMAFRENCH5_ANALYTICS</div>
 
@@ -212,17 +212,17 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
        </div>
        <div className="flex items-center gap-2">
         <span className={`font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 border ${hasOutperformance ? 'text-emerald-400 border-emerald-400/30' : 'text-emerald-400 border-amber-400/30'}`}>
-         {hasOutperformance ? 'Î±5F OUTPERFORM' : 'Î±5F UNDERPERFORM'}
+         {hasOutperformance ? 'α5F OUTPERFORM' : 'α5F UNDERPERFORM'}
         </span>
         <span className="font-mono text-[10px] text-white/40">Residual: {Math.abs(alphaDiff).toFixed(2)}pp</span>
        </div>
       </div>
 
-      {/* Row 3: RÂ² Macro Tracking Fit */}
+      {/* Row 3: R² Macro Tracking Fit */}
       <div className="border border-white/5 p-3 space-y-1.5">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">RÂ² Macro Tracking Fit Error</div>
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">R² Macro Tracking Fit Error</div>
        <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] text-white/40">Factor Model RÂ² (5-Factor Capture)</span>
+        <span className="font-mono text-[10px] text-white/40">Factor Model R² (5-Factor Capture)</span>
         <span className="font-mono text-sm text-cyan-400">{Math.min(totalVariance / (totalVariance + Math.abs(alphaDiff * 0.1) + 0.01) * 100, 99.9).toFixed(1)}%</span>
        </div>
        <div className="flex items-center justify-between">
@@ -234,7 +234,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
       {/* Structural Diagnosis */}
       {Math.abs(alphaDiff) > 2.0 ? (
        <div className="border border-amber-400/20 p-3 text-center">
-        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">{'[ WARNING // ALPHA OUT OF BOUNDS â€” RESIDUAL EXCESS > Â±2pp ]'}</span>
+        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">{'[ WARNING // ALPHA OUT OF BOUNDS — RESIDUAL EXCESS > ±2pp ]'}</span>
        </div>
       ) : (
         <div className="border border-emerald-400/20 p-3 text-center">
@@ -243,7 +243,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
        )}
      </div>
 
-     {/* PILLAR 4: STREAM LIVE LEDGER â€” 5-FACTOR VARIANCE CHART */}
+     {/* PILLAR 4: STREAM LIVE LEDGER — 5-FACTOR VARIANCE CHART */}
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
@@ -283,7 +283,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
         <span className="font-mono text-xs text-white">{(computations.hml + computations.rmw + computations.cma).toFixed(2)}%</span>
        </div>
        <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] text-white/40">Variance Explained (RÂ²)</span>
+        <span className="font-mono text-[10px] text-white/40">Variance Explained (R²)</span>
         <span className="font-mono text-xs text-white">{Math.min(totalVariance / (totalVariance + Math.abs(alphaDiff * 0.1) + 0.01) * 100, 99.9).toFixed(1)}%</span>
        </div>
       </div>

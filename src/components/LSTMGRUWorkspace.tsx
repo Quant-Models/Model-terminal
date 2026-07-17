@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Cpu, Sigma, Activity, Brain, Zap, Eye } from 'lucide-react';
-// BlockMath, InlineMath available but unused in this file
+import { BlockMath } from 'react-katex';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -931,29 +931,23 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation — Framework Core
       </span>
-      <div className="pillar1-classic-typeset">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">GOVERNING EQUATIONS — SEQUENTIAL MEMORY GATE ARCHITECTURE</div>
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-        <div className="space-y-2 p-3 border border-white/5">
-         <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">LSTM — Three-Gate Architecture</div>
-         <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed space-y-1">
-          <div>f<sub>t</sub> = σ(W<sub>f</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>f</sub>)</div>
-          <div>i<sub>t</sub> = σ(W<sub>i</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>i</sub>)</div>
-          <div className="text-emerald-400">c<sub>t</sub> = f<sub>t</sub> ⊙ c<sub>t-1</sub> + i<sub>t</sub> ⊙ c̃<sub>t</sub></div>
-          <div>o<sub>t</sub> = σ(W<sub>o</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>o</sub>)</div>
-          <div className="text-cyan-400">h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(c<sub>t</sub>)</div>
+       <div className="pillar1-classic-typeset">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Sequential Memory Gate Architecture</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+         <div className="space-y-2 p-3 border border-white/5">
+          <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">LSTM — Three-Gate Architecture</div>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math={`\\begin{aligned} f_t &= \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f) \\\\[0.3em] i_t &= \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i) \\\\[0.3em] c_t &= f_t \\odot c_{t-1} + i_t \\odot \\tilde{c}_t \\\\[0.3em] o_t &= \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o) \\\\[0.3em] h_t &= o_t \\odot \\tanh(c_t) \\end{aligned}`} />
+          </div>
          </div>
-        </div>
-        <div className="space-y-2 p-3 border border-white/5">
-         <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">GRU — Two-Gate Architecture</div>
-         <div className="text-[10px] text-white/60 font-mono text-center leading-relaxed space-y-1">
-          <div>z<sub>t</sub> = σ(W<sub>z</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>z</sub>)</div>
-          <div>r<sub>t</sub> = σ(W<sub>r</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>r</sub>)</div>
-          <div className="text-emerald-400">h<sub>t</sub> = (1 - z<sub>t</sub>) ⊙ h<sub>t-1</sub> + z<sub>t</sub> ⊙ h̃<sub>t</sub></div>
+         <div className="space-y-2 p-3 border border-white/5">
+          <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider text-center">GRU — Two-Gate Architecture</div>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math={`\\begin{aligned} z_t &= \\sigma(W_z \\cdot [h_{t-1}, x_t] + b_z) \\\\[0.3em] r_t &= \\sigma(W_r \\cdot [h_{t-1}, x_t] + b_r) \\\\[0.3em] h_t &= (1 - z_t) \\odot h_{t-1} + z_t \\odot \\tilde{h}_t \\end{aligned}`} />
+          </div>
          </div>
         </div>
        </div>
-      </div>
      </div>
 
     {/* GRID: 3 PILLARS */}

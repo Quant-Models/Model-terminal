@@ -142,18 +142,18 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      )}
       <div className="w-10 h-10 flex items-center justify-center text-base font-bold"
        style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', color: '#06b6d4' }}>
-       AÂ²
+       A²
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Asymmetric Amihud Illiquidity Ratio</h1>
-      <p className="text-sm text-white/40">Directional volume decomposition â€” non-linear price impact under structural skew</p>
+      <p className="text-sm text-white/40">Directional volume decomposition — non-linear price impact under structural skew</p>
      </div>
       <div className="ml-auto hidden sm:flex items-center gap-3">
        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
         <Cpu size={12} className="text-cyan-400" />
-        <span className="text-emerald-400">AÂ² ENGINE</span>
+        <span className="text-emerald-400">A² ENGINE</span>
         <span className="text-white/40 mx-1">|</span>
-        <span className="text-white/40">Î¾ = {xi.toFixed(2)}</span>
+        <span className="text-white/40">ξ = {xi.toFixed(2)}</span>
        </div>
        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
         <Gauge size={12} className="text-cyan-400" />
@@ -182,27 +182,27 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
 `} /></div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/40 font-mono leading-relaxed max-w-2xl mx-auto">
-       <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
-         <span className="text-emerald-400 font-bold">Buy-Side Impact (Î¾ {'>'} 0):</span>
-        <br />DVâº = (1+Î¾)/2 Ã— DV
-        <br />Impact = Î³âº Ã— (DVâº)^Î±â‚
+        <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
+          <span className="text-emerald-400 font-bold">Buy-Side Impact ({'\u03be'} {'>'} 0):</span>
+         <br />DV{'\u207a'} = (1+{'\u03be'})/2 {'\u00d7'} DV
+         <br />Impact = {'\u03b3'}{'\u207a'} {'\u00d7'} (DV{'\u207a'})^{'\u03b1'}{'\u2081'}
+        </div>
+        <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
+          <span className="text-rose-400 font-bold">Sell-Side Impact ({'\u03be'} {'<'} 0):</span>
+         <br />DV{'\u207b'} = (1-{'\u03be'})/2 {'\u00d7'} DV
+         <br />Impact = {'\u03b3'}{'\u207b'} {'\u00d7'} (DV{'\u207b'})^{'\u03b1'}{'\u2082'}
+        </div>
+        <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
+         <span className="text-cyan-400 font-bold">Divergence Spread:</span>
+         <br />{'\u0394'}I = |I{'\u207a'} {'\u2212'} I{'\u207b'}|
+         <br />Wide spread = state-dependent liquidity
+        </div>
+        <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
+         <span className="text-[#f59e0b] font-bold">Convexity Risk:</span>
+         <br />CR = |{'\u03be'}| {'\u00b7'} ({'\u03b3'}{'\u207a'}/{'\u03b3'}{'\u207b'} {'\u2212'} 1) {'\u00b7'} (1 {'\u2212'} {'\u03c1'})
+         <br />High CR = permanent price displacement
+        </div>
        </div>
-       <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
-         <span className="text-rose-400 font-bold">Sell-Side Impact (Î¾ {'<'} 0):</span>
-        <br />DVâ» = (1-Î¾)/2 Ã— DV
-        <br />Impact = Î³â» Ã— (DVâ»)^Î±â‚‚
-       </div>
-       <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
-        <span className="text-cyan-400 font-bold">Divergence Spread:</span>
-        <br />Î”Äª = |Äªâº âˆ' Äªâ»|
-        <br />Wide spread = state-dependent liquidity
-       </div>
-       <div className="bg-[#0a0b0d] p-2 rounded border border-white/10">
-        <span className="text-[#f59e0b] font-bold">Convexity Risk:</span>
-        <br />CR = |Î¾| Â· (Î³âº/Î³â» âˆ' 1) Â· (1 âˆ' Ï)
-        <br />High CR = permanent price displacement
-       </div>
-      </div>
      </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -217,15 +217,15 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
         Market Structure Parameters
        </h3>
 
-        <SliderInput symbol="Î¾" value={xi} min={-1} max={1} step={0.05} decimals={2}
+        <SliderInput symbol="ξ" value={xi} min={-1} max={1} step={0.05} decimals={2}
          subtext="-1 = pure selling, 0 = symmetric, +1 = pure buying."
          onChange={setXi} />
 
-        <SliderInput symbol="Î³âº/Î³â»" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
+        <SliderInput symbol="γâº/γâ»" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
          subtext="Relative slope resistance: buys vs sells."
          onChange={setGammaRatio} />
 
-        <SliderInput symbol="Ï" value={replenishRate} min={0} max={1} step={0.05} decimals={2}
+        <SliderInput symbol="ρ" value={replenishRate} min={0} max={1} step={0.05} decimals={2}
          subtext="Speed of LOB queue healing post-exhaustion."
          onChange={setReplenishRate} />
 
@@ -233,7 +233,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
          subtext="Initial pricing anchor."
          onChange={setP0} />
 
-        <SliderInput symbol="Ïƒ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
+        <SliderInput symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
          subtext="Background variance of asset returns."
          onChange={setSigma} />
 
@@ -256,9 +256,9 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
 
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
-       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Directional Volume Decomposition â€” Non-Linear Elasticity Protocol</div>
+       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Directional Volume Decomposition — Non-Linear Elasticity Protocol</div>
        <div className="flex justify-center text-[10px] font-mono">
-        <span className="text-white/40">Decompose DV â†’ DVâº, DVâ» via Î¾ â†’ apply power-law scaling with directional multipliers â†’ aggregate directional Äª coefficients</span>
+        <span className="text-white/40">Decompose DV → DVâº, DVâ» via ξ → apply power-law scaling with directional multipliers → aggregate directional Äª coefficients</span>
        </div>
       </div>
 
@@ -329,7 +329,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
         <div className="flex justify-between items-center px-4 py-3">
          <div>
           <span className="text-sm text-white/40 font-medium">Non-Linear Impact Threshold</span>
-          <p className="text-[10px] text-white/40 font-mono">Saturation point where convex impact â†’ linear</p>
+          <p className="text-[10px] text-white/40 font-mono">Saturation point where convex impact → linear</p>
          </div>
          <span className="font-mono text-sm font-bold text-cyan-400">{nonLinearThreshold.toFixed(4)}</span>
         </div>
@@ -365,7 +365,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
         ? '[ CRITICAL // SEVERE DIRECTIONAL ASYMMETRY // STRUCTURAL IMBALANCE DETECTED ]'
         : convexityRisk > 0.3
         ? '[ ADVISORY // ELEVATED CONVEXITY RISK // PERMANENT PRICE DISPLACEMENT POSSIBLE ]'
-        : 'MARKET: SYMMETRIC â€” DIRECTIONAL IMBALANCE WITHIN ACCEPTABLE BOUNDS'}
+        : 'MARKET: SYMMETRIC — DIRECTIONAL IMBALANCE WITHIN ACCEPTABLE BOUNDS'}
       </div>
      </div>
 
@@ -380,7 +380,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
        </div>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Price Trajectory â€” Convex Skew Under Asymmetric Volume Injection</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Price Trajectory — Convex Skew Under Asymmetric Volume Injection</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 200 }}>
        <ResponsiveContainer width="100%" height={200}>
         <ComposedChart data={priceHistory} margin={{ top: 8, right: 10, bottom: 6, left: 6 }}>
@@ -396,7 +396,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
        </ResponsiveContainer>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume Decomposition â€” Emerald (DVâº) / Crimson (DVâ») with Skew Offset</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume Decomposition — Emerald (DVâº) / Crimson (DVâ») with Skew Offset</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 130 }}>
        <ResponsiveContainer width="100%" height={130}>
         <ComposedChart data={priceHistory} margin={{ top: 4, right: 10, bottom: 2, left: 6 }}>
@@ -412,7 +412,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
        </ResponsiveContainer>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Return Profile â€” Directional Volatility Signature</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Return Profile — Directional Volatility Signature</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 80 }}>
        <ResponsiveContainer width="100%" height={80}>
         <AreaChart data={priceHistory} margin={{ top: 2, right: 10, bottom: 2, left: 6 }}>
@@ -438,7 +438,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Interaction Physics:</span> Sliding Î¾ toward +1.0 (Heavy Buying Bias) color-shifts volume bars to emerald green. The cyan price line warps from random walk into a convex upward trajectory â€” overhead liquidity evaporation accelerates alpha leakage. Increasing the Elasticity Asymmetry Ratio (Î³âº/Î³â») steepens the buy-side impact curve. The price spline visibly bends as non-linear liquidity layers absorb or yield to institutional blocks.
+       <span className="text-white/40 font-bold">Interaction Physics:</span> Sliding ξ toward +1.0 (Heavy Buying Bias) color-shifts volume bars to emerald green. The cyan price line warps from random walk into a convex upward trajectory — overhead liquidity evaporation accelerates alpha leakage. Increasing the Elasticity Asymmetry Ratio (γâº/γâ») steepens the buy-side impact curve. The price spline visibly bends as non-linear liquidity layers absorb or yield to institutional blocks.
       </div>
      </div>
     </div>

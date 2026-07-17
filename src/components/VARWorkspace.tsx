@@ -277,7 +277,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="border border-white/5 p-4 flex items-center gap-4">
           {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
           <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Sigma size={20} /></div>
-          <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Vector Autoregression (VAR) â€” Multivariate Linear Stochastic Engine</h1>
+          <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Vector Autoregression (VAR) — Multivariate Linear Stochastic Engine</h1>
         </div>
 
         {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
@@ -286,37 +286,22 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             Governing Equation — Framework Core
           </span>
           <div className="pillar1-classic-typeset">
-          <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Multivariate Time-Series System Autoregression</div>
+          <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Multivariate Time-Series System Autoregression</div>
           <div className="space-y-4">
            <div>
-            <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">VAR(p) â€” Vector Autoregression Compact Matrix Form</p>
+            <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">VAR(p) — Vector Autoregression Compact Matrix Form</p>
             <div className="pillar1-classic-typeset">
              <BlockMath math="\\mathbf{Y}_t = \\mathbf{c} + \\Pi_1 \\mathbf{Y}_{t-1} + \\Pi_2 \\mathbf{Y}_{t-2} + \\dots + \\Pi_p \\mathbf{Y}_{t-p} + \\varepsilon_t" />
             </div>
            </div>
            <div>
-            <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">{varSymbols[0]}-{varSymbols[1]} System â€” Expanded Bivariate Form (Lag {p} Shown for Lag 1)</p>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-             <span className="font-mono text-white font-semibold">{varSymbols[0]}</span><span className="text-sm font-mono text-white/40 align-sub">t</span>
-             <span className="font-mono text-white font-semibold">= c</span><span className="text-sm font-mono text-white/40 align-sub">1</span>
-             <span className="font-mono text-white font-semibold">+ Ï†</span><span className="text-sm font-mono text-white/40 align-sub">11</span>
-             <span className="font-mono text-white font-semibold">{varSymbols[0]}</span><span className="text-sm font-mono text-white/40 align-sub">tâˆ’1</span>
-             <span className="font-mono text-white font-semibold">+ Ï†</span><span className="text-sm font-mono text-white/40 align-sub">12</span>
-             <span className="font-mono text-white font-semibold">{varSymbols[1]}</span><span className="text-sm font-mono text-white/40 align-sub">tâˆ’1</span>
-             <span className="font-mono text-white font-semibold">+ Îµ</span><span className="text-sm font-mono text-white/40 align-sub">1t</span>
-            </div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed mt-1">
-             <span className="font-mono text-white font-semibold">{varSymbols[1]}</span><span className="text-sm font-mono text-white/40 align-sub">t</span>
-             <span className="font-mono text-white font-semibold">= c</span><span className="text-sm font-mono text-white/40 align-sub">2</span>
-             <span className="font-mono text-white font-semibold">+ Ï†</span><span className="text-sm font-mono text-white/40 align-sub">21</span>
-             <span className="font-mono text-white font-semibold">{varSymbols[0]}</span><span className="text-sm font-mono text-white/40 align-sub">tâˆ’1</span>
-             <span className="font-mono text-white font-semibold">+ Ï†</span><span className="text-sm font-mono text-white/40 align-sub">22</span>
-             <span className="font-mono text-white font-semibold">{varSymbols[1]}</span><span className="text-sm font-mono text-white/40 align-sub">tâˆ’1</span>
-             <span className="font-mono text-white font-semibold">+ Îµ</span><span className="text-sm font-mono text-white/40 align-sub">2t</span>
+            <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">{varSymbols[0]}–{varSymbols[1]} System — Expanded Bivariate Form (Lag {p} Shown for Lag 1)</p>
+             <div className="pillar1-classic-typeset">
+              <BlockMath math={`\\begin{aligned} ${varSymbols[0]}_t &= c_1 + \\phi_{11}\\, ${varSymbols[0]}_{t-1} + \\phi_{12}\\, ${varSymbols[1]}_{t-1} + \\varepsilon_{1t} \\\\[0.4em] ${varSymbols[1]}_t &= c_2 + \\phi_{21}\\, ${varSymbols[0]}_{t-1} + \\phi_{22}\\, ${varSymbols[1]}_{t-1} + \\varepsilon_{2t} \\end{aligned}`} />
+             </div>
             </div>
            </div>
-          </div>
-           <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+            <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
             <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{Y}_t" />: Endogenous Variable Vector</span>
             <span className="pillar1-classic-typeset"><InlineMath math="\\Pi_i" />: Coefficient Mapping Matrix (k×k)</span>
             <span className="pillar1-classic-typeset"><InlineMath math="\\varepsilon_t" />: Covariant White Noise Innovation</span>
@@ -324,7 +309,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             <span>k: System Dimension ({k} variables)</span>
            </div>
           <div className={`mt-4 inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-widest border ${isStable ? 'border-emerald-500/20 bg-emerald-500/5 text-emerald-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-400'}`}>
-           [ STABILITY: Î»_max = {lambdaMax} ]
+           [ STABILITY: λ_max = {lambdaMax} ]
            </div>
           </div>
          </div>
@@ -360,7 +345,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                  subtext="The multi-step forward-looking path vector projected by the integrated system."
                  onChange={setH} decimals={0} />
 
-               <SliderInput label="Contemporaneous Covariance Shock Factor (Î£)" symbol="Î£" value={shockSigma} min={0.1} max={3.0} step={0.1}
+               <SliderInput label="Contemporaneous Covariance Shock Factor (Σ)" symbol="Σ" value={shockSigma} min={0.1} max={3.0} step={0.1}
                  subtext="The simulated scaling standard deviation applied to the white noise innovation vector."
                  onChange={setShockSigma} decimals={1} />
             </div>
@@ -415,12 +400,12 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               <div className="border border-amber-400/20 p-3 text-center">
                <Zap size={14} className="inline mr-1 text-amber-400" />
                <span className="font-mono text-xs text-amber-400 uppercase tracking-widest">[ SYSTEM FAULT // VECTOR SYSTEM IS UNSTABLE ]</span>
-               <div className="font-mono text-[10px] text-white/40 mt-2">Î»_max = {lambdaMax} &ge; 1.0 â€” reduce lag depth</div>
+               <div className="font-mono text-[10px] text-white/40 mt-2">λ_max = {lambdaMax} &ge; 1.0 — reduce lag depth</div>
               </div>
             ) : null}
 
             <div className="border border-white/5 p-3 space-y-1.5">
-             <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Maximum Characteristic Root [Î»<span className="align-sub">max</span>]</div>
+             <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Maximum Characteristic Root [λ<span className="align-sub">max</span>]</div>
              <div className="flex items-center justify-between">
               <span className="text-2xl font-bold font-mono" style={{ color: isStable ? '#10b981' : '#f43f5e' }}>{lambdaMax}</span>
               <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-1 border ${isStable ? 'text-emerald-400 border-emerald-500/20' : 'text-rose-400 border-rose-500/30'}`}>{isStable ? 'STABLE' : 'EXPLOSIVE'}</span>
@@ -441,7 +426,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               <span className={`font-mono text-sm ${portmanteauPValue < 0.05 ? 'text-amber-400' : 'text-emerald-400'}`}>{portmanteauPValue}</span>
              </div>
              <div className="flex justify-between items-center py-2">
-              <span className="font-mono text-xs text-white/60">Log-Det Î£</span>
+              <span className="font-mono text-xs text-white/60">Log-Det Σ</span>
               <span className="font-mono text-sm text-white">{logDetSigma}</span>
              </div>
             </div>
@@ -467,7 +452,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 const isOwn = item.impulse === item.response;
                 return (
                   <div key={idx} className="border border-white/5 p-1">
-                    <p className="text-[9px] font-mono text-white/40 text-center mb-1">{impName} â†’ {resName}</p>
+                    <p className="text-[9px] font-mono text-white/40 text-center mb-1">{impName} → {resName}</p>
                     <ResponsiveContainer width="100%" height={70}>
                       <ComposedChart data={item.data} margin={{ top: 2, right: 2, bottom: 2, left: 0 }}
                         onMouseMove={handleChartMouseMove} onMouseLeave={handleChartMouseLeave}>
@@ -507,7 +492,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
            <div className="space-y-1.5 border border-white/5 p-3">
             <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-             <span className="text-white/60">IRF Dynamic Impact Grid:</span> A +1Ïƒ orthogonalized shock is applied to the column variable at t=0. Each cell tracks the transmission decay and peak attenuation across the row variable over {h} forward periods.
+             <span className="text-white/60">IRF Dynamic Impact Grid:</span> A +1σ orthogonalized shock is applied to the column variable at t=0. Each cell tracks the transmission decay and peak attenuation across the row variable over {h} forward periods.
             </div>
            </div>
           </div>

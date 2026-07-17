@@ -21,28 +21,28 @@ const fmt = (s: string) => s.replace(/\\\\/g, '\\');
 
 const PARAM_ANNOTATIONS: Record<string, { definition: string; significance: string; impact: string }> = {
  S0: { definition: 'Current spot/underlying price of the asset', significance: 'Foundation of all derivative pricing; intrinsic value reference', impact: 'Increasing Sâ‚€ raises call premiums linearly via intrinsic value' },
- K: { definition: 'Strike price â€” the fixed price at which the option can be exercised', significance: 'Defines moneyness and intrinsic value boundaries', impact: 'Increasing K lowers call value; higher strike reduces likelihood of ITM expiry' },
+ K: { definition: 'Strike price — the fixed price at which the option can be exercised', significance: 'Defines moneyness and intrinsic value boundaries', impact: 'Increasing K lowers call value; higher strike reduces likelihood of ITM expiry' },
  T: { definition: 'Time to expiration in years', significance: 'Horizon for probability of exercise and time decay', impact: 'Increasing T expands the time-value premium of both Calls and Puts' },
  r: { definition: 'Risk-free interest rate (continuous compounding)', significance: 'Opportunity cost of capital; discounting factor', impact: 'Increasing r raises call values (lower PV of strike) and lowers puts' },
- sigma: { definition: 'Volatility â€” annualized standard deviation of returns', significance: 'Primary driver of option time value and risk premium', impact: 'Increasing Ïƒ expands the distribution of terminal prices, raising all option premiums' },
+ sigma: { definition: 'Volatility — annualized standard deviation of returns', significance: 'Primary driver of option time value and risk premium', impact: 'Increasing σ expands the distribution of terminal prices, raising all option premiums' },
  v0: { definition: 'Initial variance level in stochastic volatility models', significance: 'Starting point for variance process evolution', impact: 'Higher vâ‚€ increases near-term option premiums and skew steepness' },
- kappa: { definition: 'Mean-reversion speed of the variance process', significance: 'Rate at which variance reverts to its long-term mean', impact: 'Higher Îº pulls variance back faster, reducing persistence of volatility shocks' },
- theta: { definition: 'Long-term mean level of variance', significance: 'Anchor level for variance process', impact: 'Higher Î¸ raises the entire term structure of volatility expectations' },
- sigma_v: { definition: 'Volatility of volatility â€” volatility of the variance process', significance: 'Controls kurtosis and tail thickness of returns', impact: 'Higher Ïƒ_v increases volatility-of-volatility, fattening tails and raising OTM option premiums' },
- rho: { definition: 'Correlation between asset returns and variance shocks', significance: 'Captures leverage effect', impact: 'Negative Ï creates negative skew; lowering Ï reduces call prices and raises put prices' },
+ kappa: { definition: 'Mean-reversion speed of the variance process', significance: 'Rate at which variance reverts to its long-term mean', impact: 'Higher κ pulls variance back faster, reducing persistence of volatility shocks' },
+ theta: { definition: 'Long-term mean level of variance', significance: 'Anchor level for variance process', impact: 'Higher θ raises the entire term structure of volatility expectations' },
+ sigma_v: { definition: 'Volatility of volatility — volatility of the variance process', significance: 'Controls kurtosis and tail thickness of returns', impact: 'Higher σ_v increases volatility-of-volatility, fattening tails and raising OTM option premiums' },
+ rho: { definition: 'Correlation between asset returns and variance shocks', significance: 'Captures leverage effect', impact: 'Negative ρ creates negative skew; lowering ρ reduces call prices and raises put prices' },
  omega: { definition: 'Intercept term in variance dynamics', significance: 'Base level of variance independent of past shocks', impact: 'Higher Ï‰ raises baseline volatility floor, increasing all option premiums' },
- alpha: { definition: 'ARCH effect â€” sensitivity to recent squared returns', significance: 'Reaction to new market information', impact: 'Higher Î± makes volatility more responsive to recent returns, increasing short-term variance' },
- beta: { definition: 'GARCH persistence â€” impact of past variance', significance: 'Memory of volatility process', impact: 'Higher Î² increases volatility persistence, lengthening shock half-life' },
- nu: { definition: 'Vol-of-vol parameter in SABR/Rough models', significance: 'Controls the volatility process stochasticity', impact: 'Higher Î½ increases the curvature of the volatility smile' },
+ alpha: { definition: 'ARCH effect — sensitivity to recent squared returns', significance: 'Reaction to new market information', impact: 'Higher α makes volatility more responsive to recent returns, increasing short-term variance' },
+ beta: { definition: 'GARCH persistence — impact of past variance', significance: 'Memory of volatility process', impact: 'Higher β increases volatility persistence, lengthening shock half-life' },
+ nu: { definition: 'Vol-of-vol parameter in SABR/Rough models', significance: 'Controls the volatility process stochasticity', impact: 'Higher ν increases the curvature of the volatility smile' },
  H: { definition: 'Hurst exponent for rough volatility models', significance: 'Measures roughness/smoothness of volatility paths', impact: 'Lower H (near 0.1) creates rougher volatility paths with higher small-time behavior' },
- lambda_j: { definition: 'Jump intensity â€” expected number of jumps per year', significance: 'Frequency of discontinuous price movements', impact: 'Higher Î» increases probability of jumps, raising OTM premiums especially for short tenors' },
- mu_j: { definition: 'Mean jump size in log-returns', significance: 'Direction and magnitude of average jump', impact: 'Negative Î¼_j creates negative skew; larger magnitude increases asymmetry' },
- sigma_j: { definition: 'Standard deviation of jump size', significance: 'Dispersion of jump magnitudes', impact: 'Higher Ïƒ_j fattens tails for jump risk, raising deep OTM option values' },
- delta: { definition: 'Delta â€” first derivative of option price w.r.t. spot', significance: 'Hedge ratio; directional exposure measure', impact: 'Higher delta means more directional sensitivity to underlying moves' },
- gamma: { definition: 'Gamma â€” second derivative of option price w.r.t. spot', significance: 'Rate of change of delta; convexity measure', impact: 'Higher gamma requires more frequent delta rebalancing for delta-neutral portfolios' },
- vega: { definition: 'Vega â€” sensitivity of option price to volatility changes', significance: 'Exposure to implied volatility regime shifts', impact: 'Higher vega means greater profit/loss from volatility changes' },
- theta_val: { definition: 'Theta â€” time decay of option price', significance: 'Rate of erosion of time value per day', impact: 'More negative theta accelerates losses for long option positions as expiry approaches' },
- mu: { definition: 'Drift â€” expected rate of return of the underlying', significance: 'Trend assumption for price evolution', impact: 'Higher Î¼ increases expected future prices, raising call values under risk-neutral measure' },
+ lambda_j: { definition: 'Jump intensity — expected number of jumps per year', significance: 'Frequency of discontinuous price movements', impact: 'Higher λ increases probability of jumps, raising OTM premiums especially for short tenors' },
+ mu_j: { definition: 'Mean jump size in log-returns', significance: 'Direction and magnitude of average jump', impact: 'Negative μ_j creates negative skew; larger magnitude increases asymmetry' },
+ sigma_j: { definition: 'Standard deviation of jump size', significance: 'Dispersion of jump magnitudes', impact: 'Higher σ_j fattens tails for jump risk, raising deep OTM option values' },
+ delta: { definition: 'Delta — first derivative of option price w.r.t. spot', significance: 'Hedge ratio; directional exposure measure', impact: 'Higher delta means more directional sensitivity to underlying moves' },
+ gamma: { definition: 'Gamma — second derivative of option price w.r.t. spot', significance: 'Rate of change of delta; convexity measure', impact: 'Higher gamma requires more frequent delta rebalancing for delta-neutral portfolios' },
+ vega: { definition: 'Vega — sensitivity of option price to volatility changes', significance: 'Exposure to implied volatility regime shifts', impact: 'Higher vega means greater profit/loss from volatility changes' },
+ theta_val: { definition: 'Theta — time decay of option price', significance: 'Rate of erosion of time value per day', impact: 'More negative theta accelerates losses for long option positions as expiry approaches' },
+ mu: { definition: 'Drift — expected rate of return of the underlying', significance: 'Trend assumption for price evolution', impact: 'Higher μ increases expected future prices, raising call values under risk-neutral measure' },
  N: { definition: 'Number of simulations or time steps', significance: 'Computational resolution of numerical methods', impact: 'Higher N reduces discretization bias but increases computation time linearly' },
  nDays: { definition: 'Number of trading/observation days', significance: 'Time horizon for time-series models', impact: 'More days improves statistical estimation but may introduce regime instability' },
  p: { definition: 'Autoregressive order in ARIMA/AR models', significance: 'Number of lagged observations in the AR component', impact: 'Higher p captures longer autocorrelation patterns but risks overfitting' },
@@ -153,13 +153,13 @@ const PARAM_GLOSSARY: Record<string, { short: string; long: string }> = {
  T: { short: 'Time to maturity in years', long: 'Time remaining until option expiry. More time increases the probability of the option expiring in-the-money and expands the time-value premium for both calls and puts via the square-root-of-time rule in volatility scaling.' },
  r: { short: 'Risk-free interest rate', long: 'The continuously compounded annualized return on risk-free assets. Higher rates increase call values (lower present value of the strike cost) and decrease put values in the BSM framework.' },
  sigma: { short: 'Annualized volatility', long: 'The standard deviation of log-returns over one year. Increasing volatility expands the terminal price distribution, raising the probability of extreme moves and therefore increasing time-value premiums for all options.' },
- sigma_v: { short: 'Vol-of-vol parameter', long: 'The volatility of the variance process in stochastic volatility models. Higher Ïƒ_v increases the kurtosis of the return distribution, raising out-of-the-money option prices on both sides via thicker tails.' },
+ sigma_v: { short: 'Vol-of-vol parameter', long: 'The volatility of the variance process in stochastic volatility models. Higher σ_v increases the kurtosis of the return distribution, raising out-of-the-money option prices on both sides via thicker tails.' },
  v0: { short: 'Initial variance', long: 'Starting value of the instantaneous variance process. Higher initial variance increases near-term option premiums, especially for short-dated options, as the volatility process has less time to revert to its mean.' },
- kappa: { short: 'Mean-reversion speed', long: 'The rate at which the variance process is pulled back to its long-term mean Î¸. A higher Îº causes volatility shocks to dissipate faster, reducing the persistence of volatility regimes and flattening the term structure.' },
- theta: { short: 'Long-term variance mean', long: 'The level to which the variance process reverts over long horizons. Increasing Î¸ raises the entire term structure of forward variances, lifting premiums across all tenors.' },
- rho: { short: 'Spot-variance correlation', long: 'Correlation between the Brownian motions driving the spot price and variance processes. Negative Ï (the leverage effect) creates negative skew in the implied volatility surface by coupling downward price moves with rising volatility.' },
- alpha: { short: 'Weight on recent shocks', long: 'The ARCH coefficient controlling sensitivity to the most recent squared return innovation. A higher Î± increases the responsiveness of current volatility to new market information.' },
- beta: { short: 'Persistence coefficient', long: 'The GARCH coefficient controlling the weight on past variance. Higher Î² creates longer memory in the volatility process, with the persistence measured by Î± + Î² (close to 1 indicates high persistence).' },
+ kappa: { short: 'Mean-reversion speed', long: 'The rate at which the variance process is pulled back to its long-term mean θ. A higher κ causes volatility shocks to dissipate faster, reducing the persistence of volatility regimes and flattening the term structure.' },
+ theta: { short: 'Long-term variance mean', long: 'The level to which the variance process reverts over long horizons. Increasing θ raises the entire term structure of forward variances, lifting premiums across all tenors.' },
+ rho: { short: 'Spot-variance correlation', long: 'Correlation between the Brownian motions driving the spot price and variance processes. Negative ρ (the leverage effect) creates negative skew in the implied volatility surface by coupling downward price moves with rising volatility.' },
+ alpha: { short: 'Weight on recent shocks', long: 'The ARCH coefficient controlling sensitivity to the most recent squared return innovation. A higher α increases the responsiveness of current volatility to new market information.' },
+ beta: { short: 'Persistence coefficient', long: 'The GARCH coefficient controlling the weight on past variance. Higher β creates longer memory in the volatility process, with the persistence measured by α + β (close to 1 indicates high persistence).' },
  omega: { short: 'Baseline variance intercept', long: 'The constant term in GARCH-style variance equations. Sets the floor level of conditional variance when all other terms are zero, anchoring the volatility baseline.' },
 };
 
@@ -317,12 +317,12 @@ const modelIconLetter = (modelId: string) => {
 
 const paramSymbol = (key: string): string => {
  const symbolMap: Record<string, string> = {
- S0: 'Sâ‚€', K: 'K', T: 'T', r: 'r', v0: 'Î½â‚€', kappa: 'Îº', theta: 'Î¸',
- sigma_v: 'Ïƒáµ¥', rho: 'Ï', omega: 'Ï‰', alpha: 'Î±', beta: 'Î²', gamma: 'Î³',
- sigma: 'Ïƒ', nu: 'Î½', H: 'H', phi: 'Ï†', xi: 'Î¾', lambda: 'Î»',
- lambda_j: 'Î»â±¼', mu_j: 'Î¼â±¼', sigma_j: 'Ïƒâ±¼', delta: 'Î´', N: 'N',
+ S0: 'Sâ‚€', K: 'K', T: 'T', r: 'r', v0: 'νâ‚€', kappa: 'κ', theta: 'θ',
+ sigma_v: 'σáµ¥', rho: 'ρ', omega: 'Ï‰', alpha: 'α', beta: 'β', gamma: 'γ',
+ sigma: 'σ', nu: 'ν', H: 'H', phi: 'Ï†', xi: 'ξ', lambda: 'λ',
+ lambda_j: 'λâ±¼', mu_j: 'μâ±¼', sigma_j: 'σâ±¼', delta: 'δ', N: 'N',
  nDays: 'n', nEstimators: 'nâ‚‘', maxDepth: 'd', epochs: 'E', lr: 'Î·',
- mu: 'Î¼', epsilon: 'Îµ', p: 'p', F: 'F', d: 'd', b: 'b', a: 'a', c: 'c',
+ mu: 'μ', epsilon: 'ε', p: 'p', F: 'F', d: 'd', b: 'b', a: 'a', c: 'c',
  r0: 'râ‚€', fcff: 'FCFF', growthRate: 'g', wacc: 'WACC',
  terminalGrowth: 'g_T', nYears: 'n_y', mkt_rf: 'Mkt-Rf',
  smb: 'SMB', hml: 'HML', rmw: 'RMW', cma: 'CMA',
@@ -711,7 +711,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
      <div>
       <span className="text-xs text-white/40 font-bold text-white/40 uppercase tracking-wider">{label}</span>
       <div className="flex items-baseline gap-2 mt-1">
-      <PulseValue value={primary !== undefined ? (primary < 1 ? primary.toFixed(6) : primary.toFixed(4)) : 'â€”'}
+      <PulseValue value={primary !== undefined ? (primary < 1 ? primary.toFixed(6) : primary.toFixed(4)) : '—'}
        className="text-lg font-bold font-mono" style={{ color: '#10b981' }} />
       {unit && <span className="text-xs font-mono text-white/40">{unit}</span>}
       </div>

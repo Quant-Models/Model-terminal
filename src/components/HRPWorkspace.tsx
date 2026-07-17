@@ -342,10 +342,10 @@ W_{\\text{right}} &= (1-\\alpha) \\, W_p
 `} /></div>
      </div>
      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-      <span>Ï: Correlation Matrix</span>
+      <span>ρ: Correlation Matrix</span>
       <span>d: Metric Distance</span>
       <span>V: Cluster Variance</span>
-      <span>Î±: Bisection Factor</span>
+      <span>α: Bisection Factor</span>
       <span>W: Capital Allocation</span>
      </div>
     
@@ -370,7 +370,7 @@ W_{\\text{right}} &= (1-\\alpha) \\, W_p
          subtext="Dynamically re-sizes the clustering matrix."
          onChange={setNAssets} />
 
-        <SliderInput label="Base Market Correlation Drift" symbol="Ï" value={corrDrift} min={-0.2} max={0.9} step={0.05} decimals={2}
+        <SliderInput label="Base Market Correlation Drift" symbol="ρ" value={corrDrift} min={-0.2} max={0.9} step={0.05} decimals={2}
          subtext="Injects global systemic correlation shifts."
          onChange={setCorrDrift} />
 
@@ -393,7 +393,7 @@ className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
           readOnly
          />
         </div>
-        <p className="text-[11px] text-white/40 leading-relaxed font-mono">Single â†’ Complete â†’ Average â†’ Ward linkage rule.</p>
+        <p className="text-[11px] text-white/40 leading-relaxed font-mono">Single → Complete → Average → Ward linkage rule.</p>
         <style>{`
          input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: #a855f7; cursor: pointer; border: 2px solid #0a0b0d; }
          input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: #a855f7; cursor: pointer; border: 2px solid #0a0b0d; }
@@ -404,7 +404,7 @@ className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
          subtext="Rolling horizon for return estimation."
          onChange={setLookback} />
 
-        <SliderInput label="Global Volatility Cap Target" symbol="Ïƒ_c" value={volCap} min={5} max={30} step={0.5} decimals={1} unit="%"
+        <SliderInput label="Global Volatility Cap Target" symbol="σ_c" value={volCap} min={5} max={30} step={0.5} decimals={1} unit="%"
          subtext="Maximum portfolio volatility ceiling."
          onChange={setVolCap} />
       </div>
@@ -433,12 +433,12 @@ className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
        </div>
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none divide-y divide-white/5">
         <div className="flex items-center justify-between px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">d(i,j) = âˆš(Â½ Â· (1 âˆ’ Ï(i,j)))</span>
+         <span className="text-[11px] font-mono text-white/50">d(i,j) = âˆš(½ · (1 âˆ’ ρ(i,j)))</span>
          <span className="text-[11px] font-mono font-bold text-cyan-400">{corrMatrix.length}Ã—{corrMatrix.length} distance matrix</span>
         </div>
         <div className="flex items-center justify-between px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">Î± = 1 âˆ’ Vâ‚/(Vâ‚+Vâ‚‚)</span>
-         <span className="text-[11px] font-mono font-bold text-emerald-400">Î± = {result.topLevelAlpha.toFixed(4)}</span>
+         <span className="text-[11px] font-mono text-white/50">α = 1 âˆ’ Vâ‚/(Vâ‚+Vâ‚‚)</span>
+         <span className="text-[11px] font-mono font-bold text-emerald-400">α = {result.topLevelAlpha.toFixed(4)}</span>
         </div>
        </div>
       </div>

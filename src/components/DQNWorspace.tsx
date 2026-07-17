@@ -757,7 +757,7 @@ export const DQNWorspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
      <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">DQN Mathematical Core â€” Bellman Optimality &amp; Experience Replay</div>
+      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">DQN Mathematical Core — Bellman Optimality &amp; Experience Replay</div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Bellman Equation</h3>
@@ -769,7 +769,7 @@ export const DQNWorspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">MSBE Loss</h3>
         <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>L(&theta;) = &#x1D0C;[(r + &gamma;maxQ(s',a';&theta;â») - Q(s,a;&theta;))Â²]</div>
+         <div>L(&theta;) = &#x1D0C;[(r + &gamma;maxQ(s',a';&theta;â») - Q(s,a;&theta;))²]</div>
          <div className="text-[10px] text-white/40 mt-1">Mean-squared Bellman error minimization</div>
         </div>
        </div>
@@ -992,7 +992,7 @@ export const DQNWorspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed space-y-1">
          <p><span className="text-white/40 font-bold">Price Chart & Execution:</span> Blue price line. Green â— = Long, Red â— = Short, Gray â— = Cash. Pulsing node = current step.</p>
          <p><span className="text-white/40 font-bold">Q(s,a) Action Bars:</span> Height represents learned action preference weight. Green bar = Long, Red = Short, Gray = Cash.</p>
-         <p><span className="text-white/40 font-bold">&epsilon;=1.0:</span> Bars bounce randomly; chart flashes all colors â€” pure exploration.</p>
+         <p><span className="text-white/40 font-bold">&epsilon;=1.0:</span> Bars bounce randomly; chart flashes all colors — pure exploration.</p>
          <p><span className="text-white/40 font-bold">&epsilon;&darr;0:</span> Dominant bar locks in; execution path stabilizes into a structured strategy.</p>
         </div>
        </>

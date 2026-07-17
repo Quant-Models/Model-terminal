@@ -232,7 +232,7 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Almgren-Chriss Framework</h1>
-      <p className="text-sm text-white/40">Optimal execution â€” expected cost + variance penalty minimization</p>
+      <p className="text-sm text-white/40">Optimal execution — expected cost + variance penalty minimization</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">
@@ -269,10 +269,10 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
 `} /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>J(x): Objective = Expected Cost + Î» Â· Variance</span>
-       <span>Î³(v) = Î³ Â· v: Permanent impact (information leakage)</span>
-       <span>Î·(v) = Î· Â· v: Temporary impact (order book depth)</span>
-       <span>ÏƒÂ² Â· Î£ Ï„áµ¢ xáµ¢Â²: Dollarized timing risk</span>
+       <span>{'J(x): Objective = Expected Cost + \u03BB'} \u00b7 {'Variance'}</span>
+       <span>{'\u03B3(v) = \u03B3'} \u00b7 {'v: Permanent impact (information leakage)'}</span>
+       <span>{'\u03B7(v) = \u03B7'} \u00b7 {'v: Temporary impact (order book depth)'}</span>
+       <span>{'\u03c3'}{'\u00b2'} {'\u00b7'} {'\u03a3'} {'\u03c4_i x_i'}{'\u00b2'}: Dollarized timing risk</span>
        <span>sinh/cosh: Euler-Lagrange closed-form solution</span>
       </div>
      </div>
@@ -303,17 +303,17 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
         Market Microstructure
        </h3>
 
-       <SliderInput label="Asset Volatility (Ïƒ)" value={volatility} min={0.01} max={0.10} step={0.001} decimals={3}
+       <SliderInput label="Asset Volatility (σ)" value={volatility} min={0.01} max={0.10} step={0.001} decimals={3}
         subtext="Price variance per unit time."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setVolatility} accentColor="#3b82f6" />
 
        <SliderInput label="Temporary Impact Coeff (Î·)" value={tempImpact} min={0.01} max={0.50} step={0.005} decimals={3}
-        subtext="Liquidity premium â€” order book depth cost."
+        subtext="Liquidity premium — order book depth cost."
         onChange={setTempImpact} accentColor="#ef4444" />
 
-       <SliderInput label="Permanent Impact Coeff (Î³)" value={permImpact} min={1e-6} max={1e-4} step={1e-6} decimals={6}
-        subtext="Information leakage â€” structural mid-price shift."
+       <SliderInput label="Permanent Impact Coeff (γ)" value={permImpact} min={1e-6} max={1e-4} step={1e-6} decimals={6}
+        subtext="Information leakage — structural mid-price shift."
         formatValue={v => v.toExponential(1)}
         onChange={setPermImpact} accentColor="#f59e0b" />
 
@@ -321,8 +321,8 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
         Strategic Control
        </h3>
 
-        <SliderInput label="Risk Aversion (Î»)" value={lambda} min={0} max={10} step={0.1} decimals={1}
-         subtext="Risk aversion intensity â€” 0.0 = passive slicing, 10.0 = rapid liquidation."
+        <SliderInput label="Risk Aversion (λ)" value={lambda} min={0} max={10} step={0.1} decimals={1}
+         subtext="Risk aversion intensity — 0.0 = passive slicing, 10.0 = rapid liquidation."
          onChange={setLambda} accentColor="#a855f7"
          formatValue={v => v.toFixed(1)} />
       </div>
@@ -435,7 +435,7 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
          <TrendingUp size={14} className="text-cyan-400" />
          Optimal Position Decay Curve
         </h2>
-        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Almgren-Chriss sinh/cosh trajectory â€” inventory over time</p>
+        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Almgren-Chriss sinh/cosh trajectory — inventory over time</p>
        </div>
       </div>
 

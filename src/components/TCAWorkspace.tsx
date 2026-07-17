@@ -366,7 +366,7 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
        <span>C_BM: Benchmark-relative cost in basis points</span>
        <span>Side = +1 Buy, âˆ’1 Sell</span>
        <span>I_Expected: Pre-trade power-law impact estimate</span>
-       <span>Î±, Î²: Microstructure regression coefficients</span>
+       <span>α, β: Microstructure regression coefficients</span>
       </div>
      </div>
 
@@ -418,7 +418,7 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
         </div>
        </div>
 
-       <SliderInput label="Daily Volatility (Ïƒ)" value={volatility} min={0.005} max={0.05} step={0.001} decimals={3}
+       <SliderInput label="Daily Volatility (σ)" value={volatility} min={0.005} max={0.05} step={0.001} decimals={3}
         subtext="Historical daily price variance."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setVolatility} accentColor="#3b82f6" />
@@ -584,7 +584,7 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
        <h3 className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2 mb-3">
         <BarChart3 size={12} className="text-cyan-400" />
-        Fill Execution Histogram â€” Size Ã— Venue
+        Fill Execution Histogram — Size Ã— Venue
        </h3>
        <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none" style={{ height: 160 }}>
         <ResponsiveContainer width="100%" height={160}>

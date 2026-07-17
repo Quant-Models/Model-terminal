@@ -129,7 +129,7 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
           Governing Equation — Framework Core
         </span>
         <div className="pillar1-classic-typeset">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations â€” Rough Bergomi Fractional Stochastic Volatility System</div>
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Rough Bergomi Fractional Stochastic Volatility System</div>
       <div className="space-y-2">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
@@ -156,11 +156,11 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
        <SliderInput label="Spot Price" symbol="Sâ‚€" value={S0} min={50} max={250} step={1} decimals={2} onChange={setS0} desc="Baseline asset valuation target" />
-       <SliderInput label="Base Vol Floor" symbol="Ïƒ/Î¾â‚€" value={xi0} min={0.05} max={1.0} step={0.01} decimals={3} onChange={setXi0} desc="Baseline implied volatility / forward variance floor" />
+       <SliderInput label="Base Vol Floor" symbol="σ/ξâ‚€" value={xi0} min={0.05} max={1.0} step={0.01} decimals={3} onChange={setXi0} desc="Baseline implied volatility / forward variance floor" />
        <SliderInput label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.15} step={0.001} decimals={3} onChange={setR} desc="Continuous macro funding rate" />
        <SliderInput label="Hurst Exponent" symbol="H" value={H} min={0.02} max={0.49} step={0.01} decimals={3} onChange={setH} desc="Lower = rougher, modeling real-world high-frequency clustering" />
        <SliderInput label="Vol-of-Vol" symbol="Î·" value={eta} min={0.10} max={2.50} step={0.01} decimals={2} onChange={setEta} desc="Regulates the overall amplitude of the volatility smile" />
-       <SliderInput label="Leverage Correlation" symbol="Ï" value={rho} min={-0.99} max={0.00} step={0.01} decimals={2} onChange={setRho} desc="Deeply negative for index asset skew profiles" />
+       <SliderInput label="Leverage Correlation" symbol="ρ" value={rho} min={-0.99} max={0.00} step={0.01} decimals={2} onChange={setRho} desc="Deeply negative for index asset skew profiles" />
       </div>
 
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
@@ -207,7 +207,7 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
        </div>
        <div className="space-y-1.5 border border-white/5 p-3">
         <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-         <span className="text-white/60">Compressing H</span> causes 1W curve to pivot into near-vertical volatility cliff. Adjusting Î· flares all wings upward. Moving Ï toward 0 flattens skew.
+         <span className="text-white/60">Compressing H</span> causes 1W curve to pivot into near-vertical volatility cliff. Adjusting Î· flares all wings upward. Moving ρ toward 0 flattens skew.
         </div>
        </div>
       </div>

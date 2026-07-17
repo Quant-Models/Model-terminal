@@ -328,14 +328,14 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Sortino Ratio Optimization</h1>
-      <p className="text-sm text-white/40">Downside semi-covariance engine â€” isolating "bad" volatility from upside growth</p>
+      <p className="text-sm text-white/40">Downside semi-covariance engine — isolating "bad" volatility from upside growth</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
        <Cpu size={12} className="text-cyan-400" />
        <span className="text-emerald-400">ENGINE ACTIVE</span>
        <span className="text-white/40 mx-1">|</span>
-       <span className="text-white/40">{nAssets}x{nAssets} Î£_d</span>
+       <span className="text-white/40">{nAssets}x{nAssets} Σ_d</span>
       </div>
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
        <Gauge size={12} className="text-cyan-400" />
@@ -363,9 +363,9 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
      </div>
      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
       <span>Sortino Objective: max_w excess return per unit downside risk</span>
-      <span>Semi-Variance: Î£ min(0, R_i — R_t)Â²</span>
+      <span>Semi-Variance: Σ min(0, R_i — R_t)²</span>
       <span>Budget Constraint: wáµ€1 = 1</span>
-      <span>Downside Co-Movement: Î£_d</span>
+      <span>Downside Co-Movement: Σ_d</span>
      </div>
     
        </div>
@@ -389,17 +389,17 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setR_t} accentColor="#10b981" />
 
-       <SliderInput label="Downside Deviation Cap (Ïƒ<sub>d</sub> Max)" value={downsideDevCap} min={0.05} max={0.30} step={0.005} decimals={3}
+       <SliderInput label="Downside Deviation Cap (σ<sub>d</sub> Max)" value={downsideDevCap} min={0.05} max={0.30} step={0.005} decimals={3}
         subtext="Structural ceiling on portfolio downside volatility."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setDownsideDevCap} accentColor="#06b6d4" />
 
-       <SliderInput label="Asset Channel Volatility Scaling (Ïƒ<sub>adj</sub>)" value={sigmaAdj} min={0.5} max={2.0} step={0.1} decimals={1}
+       <SliderInput label="Asset Channel Volatility Scaling (σ<sub>adj</sub>)" value={sigmaAdj} min={0.5} max={2.0} step={0.1} decimals={1}
         subtext="Scales all asset channel volatilities."
         formatValue={v => `${v.toFixed(1)}x`}
         onChange={setSigmaAdj} accentColor="#f59e0b" />
 
-       <SliderInput label="Downside Skewness Penalty (Î»<sub>skew</sub>)" value={skewnessPenalty} min={0} max={2.0} step={0.1} decimals={1}
+       <SliderInput label="Downside Skewness Penalty (λ<sub>skew</sub>)" value={skewnessPenalty} min={0} max={2.0} step={0.1} decimals={1}
         subtext="Penalty intensity applied to fat-tail downside events."
         onChange={setSkewnessPenalty} accentColor="#f43f5e" />
 
@@ -427,7 +427,7 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
           Short-Sellers Enabled
          </button>
         </div>
-        <p className="text-[11px] text-white/40 font-mono">{longOnly ? 'No short-selling allowed (wáµ¢ â‰¥ 0).' : 'Short-selling permitted â€” higher downside exposure may occur.'}</p>
+        <p className="text-[11px] text-white/40 font-mono">{longOnly ? 'No short-selling allowed (wáµ¢ â‰¥ 0).' : 'Short-selling permitted — higher downside exposure may occur.'}</p>
        </div>
       </div>
      </div>
@@ -442,10 +442,10 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
        </div>
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none divide-y divide-white/5">
         <div className="flex items-center justify-center px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">Sortino = (wáµ€Â·Î¼ âˆ’ Râ‚œ) / Ïƒ_d</span>
+         <span className="text-[11px] font-mono text-white/50">Sortino = (wáµ€·μ âˆ’ Râ‚œ) / σ_d</span>
         </div>
         <div className="flex items-center justify-center px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">Ïƒ_dÂ² = (1/N) Â· Î£ min(0, R_p,i âˆ’ Râ‚œ)Â²</span>
+         <span className="text-[11px] font-mono text-white/50">σ_d² = (1/N) · Σ min(0, R_p,i âˆ’ Râ‚œ)²</span>
         </div>
        </div>
       </div>
@@ -466,7 +466,7 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
           <p className="text-lg font-bold text-cyan-400">{excessAboveMar.toFixed(2)}%</p>
          </div>
          <div>
-          <p className="text-white/40">Downside Deviation (Ïƒ_d)</p>
+          <p className="text-white/40">Downside Deviation (σ_d)</p>
           <p className="text-lg font-bold text-emerald-400">{downsideDevPct.toFixed(2)}%</p>
          </div>
         </div>
@@ -522,7 +522,7 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
          <BarChart3 size={14} className="text-cyan-400" />
          Downside-Focused Distribution
         </h2>
-        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Probability Density â€” Returns vs Target Hurdle</p>
+        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Probability Density — Returns vs Target Hurdle</p>
        </div>
       </div>
 
@@ -562,7 +562,7 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
       </div>
 
       <div className="mt-2 flex items-center justify-center gap-4 text-[10px] font-mono text-white/40">
-       <span className="flex items-center gap-1"><span className="w-3 h-3 bg-gradient-to-b from-red-500/60 to-red-500/10 rounded inline-block" /> Downside Tail (Ïƒ<sub>d</sub>)</span>
+       <span className="flex items-center gap-1"><span className="w-3 h-3 bg-gradient-to-b from-red-500/60 to-red-500/10 rounded inline-block" /> Downside Tail (σ<sub>d</sub>)</span>
        <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-emerald-400 inline-block" /> Return Distribution</span>
        <span className="flex items-center gap-1"><span className="w-3 h-0 border-t-2 border-dashed border-slate-400 inline-block" /> MAR Threshold</span>
       </div>

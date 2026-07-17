@@ -72,8 +72,8 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
 
  const chartData = useMemo(() => {
   const regimes = [
-   { name: 'âˆ’2Ïƒ', mult: 0.4 }, { name: 'âˆ’1Ïƒ', mult: 0.7 },
-   { name: 'Base', mult: 1.0 }, { name: '+1Ïƒ', mult: 1.3 }, { name: '+2Ïƒ', mult: 1.6 },
+   { name: 'âˆ’2σ', mult: 0.4 }, { name: 'âˆ’1σ', mult: 0.7 },
+   { name: 'Base', mult: 1.0 }, { name: '+1σ', mult: 1.3 }, { name: '+2σ', mult: 1.6 },
   ];
   return regimes.map(r => {
    const base = computations.rfContrib;
@@ -118,12 +118,12 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
   const residual = mockMarketYield - er;
   return [
    { label: 'Rf Contribution', value: computations.rfContrib, op: 'BASE' },
-   { label: 'Î²_MKT Ã— MRP Premium', value: computations.mktContrib, op: '+' },
-   { label: 'Î²_SMB Ã— Size Premium', value: computations.smbContrib, op: '+' },
-   { label: 'Î²_HML Ã— Value Premium', value: computations.hmlContrib, op: '+' },
+   { label: 'β_MKT Ã— MRP Premium', value: computations.mktContrib, op: '+' },
+   { label: 'β_SMB Ã— Size Premium', value: computations.smbContrib, op: '+' },
+   { label: 'β_HML Ã— Value Premium', value: computations.hmlContrib, op: '+' },
    { label: '= E(Ri) Multi-Factor', value: er, op: '=' },
    { label: 'Market Yield âˆ’ E(Ri)', value: residual, op: '=' },
-   { label: 'â†’ Residual Alpha (Î±)', value: residual, op: 'Î±' },
+   { label: '→ Residual Alpha (α)', value: residual, op: 'α' },
   ];
  }, [computations, mockMarketYield]);
 
@@ -140,7 +140,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       </button>
      )}
      <div className="border border-white/10 p-2">
-      <span className="font-mono text-sm text-cyan-400">Î±</span>
+      <span className="font-mono text-sm text-cyan-400">α</span>
      </div>
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Fama-French 3-Factor Model</h1>
     </div>
@@ -151,7 +151,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       Governing Equation — Framework Core
      </span>
      <div className="pillar1-classic-typeset">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Regression Equation â€” Multi-Factor Equilibrium Framework</div>
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Regression Equation — Multi-Factor Equilibrium Framework</div>
        <BlockMath math="E(R_i) - R_f = \beta_1(R_m - R_f) + \beta_2 \cdot SMB + \beta_3 \cdot HML" />
       <div className="mt-2 inline-flex items-center gap-2 border border-white/5 px-3 py-1">
        <span className="font-mono text-[10px] text-white/30 uppercase">Factor Significance (|p|):</span>
@@ -183,9 +183,9 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
 
       <div className="space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider border-l border-white/20 pl-2">Asset Exposure Coefficients</div>
-        <SliderInput label="Market Factor Beta" symbol="Î²_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
-        <SliderInput label="Size Factor Beta" symbol="Î²_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
-        <SliderInput label="Value Factor Beta" symbol="Î²_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
+        <SliderInput label="Market Factor Beta" symbol="β_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
+        <SliderInput label="Size Factor Beta" symbol="β_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
+        <SliderInput label="Value Factor Beta" symbol="β_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
       </div>
 
       <button onClick={() => { setComputing(true); setTimeout(() => setComputing(false), 600); }}
@@ -209,17 +209,17 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        </div>
        <div className="flex items-center gap-2">
         <span className={`font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 border ${hasOutperformance ? 'text-emerald-400 border-emerald-400/30' : 'text-emerald-400 border-amber-400/30'}`}>
-         {hasOutperformance ? 'Î±3F OUTPERFORM' : 'Î±3F UNDERPERFORM'}
+         {hasOutperformance ? 'α3F OUTPERFORM' : 'α3F UNDERPERFORM'}
         </span>
         <span className="font-mono text-[10px] text-white/40">Residual: {Math.abs(alphaDiff).toFixed(2)}pp</span>
        </div>
       </div>
 
-      {/* Row 2: RÂ² Macro Tracking Fit Error */}
+      {/* Row 2: R² Macro Tracking Fit Error */}
       <div className="border border-white/5 p-3 space-y-1.5">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">RÂ² Macro Tracking Fit Error</div>
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">R² Macro Tracking Fit Error</div>
        <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] text-white/40">Factor Model RÂ² (Systematic Capture)</span>
+        <span className="font-mono text-[10px] text-white/40">Factor Model R² (Systematic Capture)</span>
         <span className="font-mono text-sm text-cyan-400">{Math.min(totalVariance / (totalVariance + Math.abs(alphaDiff * 0.1) + 0.01) * 100, 99.9).toFixed(1)}%</span>
        </div>
        <div className="flex items-center justify-between">
@@ -249,7 +249,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <div className="border border-white/5">
        <button onClick={() => setShowCalcTrace(!showCalcTrace)}
         className="w-full px-3 py-2 font-mono text-[10px] text-white/40 uppercase tracking-widest hover:text-white transition-colors text-left border-b border-white/5">
-        {showCalcTrace ? 'â–¼' : 'â–¶'} Calculation Trace â€” Residual Alpha Extraction
+        {showCalcTrace ? 'â–¼' : 'â–¶'} Calculation Trace — Residual Alpha Extraction
        </button>
        {showCalcTrace && (
         <div className="p-3 space-y-1">
@@ -268,11 +268,11 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       {/* Structural Diagnosis */}
       {Math.abs(alphaDiff) > 2.0 ? (
        <div className="border border-amber-400/20 p-3 text-center">
-        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">{'[ WARNING // ALPHA OUT OF BOUNDS â€” RESIDUAL EXCESS > Â±2pp ]'}</span>
+        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">{'[ WARNING // ALPHA OUT OF BOUNDS — RESIDUAL EXCESS > ±2pp ]'}</span>
        </div>
       ) : mktShare > 80 ? (
        <div className="border border-amber-400/20 p-3 text-center">
-        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">{'[ WARNING // FACTOR COLLINEARITY â€” MARKET DOMINANCE > 80% ]'}</span>
+        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">{'[ WARNING // FACTOR COLLINEARITY — MARKET DOMINANCE > 80% ]'}</span>
        </div>
       ) : (
         <div className="border border-emerald-400/20 p-3 text-center">

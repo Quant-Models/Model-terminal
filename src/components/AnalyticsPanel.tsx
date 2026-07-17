@@ -64,7 +64,7 @@ function generateMockKpis(category: string, modelName: string): { label: string;
     { label: 'Forecast Value', value: (r(1) * 0.05).toFixed(3) },
     { label: 'Volatility', value: `${(0.10 + r(2) * 0.20).toFixed(1)}%` },
     { label: 'Drift', value: `${(r(3) * 0.001).toFixed(4)}` },
-    { label: 'Confidence (95%)', value: `Â±${(0.02 + r(4) * 0.05).toFixed(2)}` },
+    { label: 'Confidence (95%)', value: `±${(0.02 + r(4) * 0.05).toFixed(2)}` },
     { label: 'AIC', value: `${(-300 + r(5) * 200).toFixed(0)}` },
     { label: 'BIC', value: `${(-290 + r(6) * 200).toFixed(0)}` },
    ];
@@ -106,14 +106,14 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
   switch (model.chartCategory) {
    case 'volatility-options':
     return [
-     { key: 'volatility', label: 'Implied Volatility (Ïƒ)', defaultVal: 0.25 },
+     { key: 'volatility', label: 'Implied Volatility (σ)', defaultVal: 0.25 },
      { key: 'skew', label: 'Volatility Skew', defaultVal: -0.12 },
      { key: 'riskFree', label: 'Risk Free Rate (r)', defaultVal: 0.045 },
     ];
    case 'portfolio':
     return [
      { key: 'targetRet', label: 'Target Return', defaultVal: 0.08 },
-     { key: 'riskTolerance', label: 'Risk Tolerance (Î»)', defaultVal: 2.5 },
+     { key: 'riskTolerance', label: 'Risk Tolerance (λ)', defaultVal: 2.5 },
      { key: 'rebalanceFreq', label: 'Rebalance (Days)', defaultVal: 30 },
     ];
    case 'factor-model':
@@ -124,8 +124,8 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
     ];
    default:
     return [
-     { key: 'volatility', label: 'Asset Volatility (Ïƒ)', defaultVal: 0.018 },
-     { key: 'drift', label: 'Expected Drift (Î¼)', defaultVal: 0.0003 },
+     { key: 'volatility', label: 'Asset Volatility (σ)', defaultVal: 0.018 },
+     { key: 'drift', label: 'Expected Drift (μ)', defaultVal: 0.0003 },
      { key: 'simulations', label: 'Monte Carlo Paths', defaultVal: 10000 },
     ];
   }
@@ -247,7 +247,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
        </div>
       </div>
 
-      {/* Results Section â€” KPIs + Launch Engine CTA */}
+      {/* Results Section — KPIs + Launch Engine CTA */}
       <div className="flex-1 flex flex-col gap-4">
        <h3 className="text-sm font-bold text-white/60 uppercase tracking-wider mb-1">
         Key Performance Indicators

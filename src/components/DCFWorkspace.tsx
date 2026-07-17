@@ -208,7 +208,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             DCF
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Free Cash Flow to Firm (FCFF) â€” Discounted Cash Flow Engine</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Free Cash Flow to Firm (FCFF) — Discounted Cash Flow Engine</h1>
             <p className="text-sm text-white/40">Multi-period enterprise valuation via discrete forecasting & perpetuity terminal value bridge</p>
           </div>
           <div className="ml-auto hidden sm:block">
@@ -224,7 +224,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               Governing Equation — Framework Core
             </span>
             <div className="pillar1-classic-typeset">
-              <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Multi-Period Discrete Forecasting & Infinite Horizon Valuation</div>
+              <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Multi-Period Discrete Forecasting & Infinite Horizon Valuation</div>
               <div className="space-y-3">
                 <div>
                   <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Enterprise Value (EV)</p>
@@ -273,9 +273,9 @@ TV &= \\frac{FCFF_n(1+g)}{WACC-g} \\\\
               {nearSingularity && (
                 <div className="mt-3 p-2 border border-amber-400/30 bg-amber-400/5">
                   <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">
-                    [ ASYMPTOTIC_DIAGNOSTIC ] WACCâˆ’g Spread = {discountSpread.toFixed(2)}% â€” {
+                    [ ASYMPTOTIC_DIAGNOSTIC ] WACCâˆ’g Spread = {discountSpread.toFixed(2)}% — {
                       singularityHazard
-                        ? 'Denominator â†’ 0: Terminal value diverges to infinity. Reduce g below WACC.'
+                        ? 'Denominator → 0: Terminal value diverges to infinity. Reduce g below WACC.'
                         : 'Spread narrows toward singularity threshold. Model enters high-sensitivity regime.'
                     }
                   </span>
@@ -422,7 +422,7 @@ TV &= \\frac{FCFF_n(1+g)}{WACC-g} \\\\
                 <div className="flex items-center justify-center gap-2 mb-2">
                   <AlertTriangle size={16} className="text-amber-400" />
                   <span className="text-sm font-mono font-bold text-amber-400 uppercase tracking-widest">
-                    [ LOCKED // PROXIMITY_HAZARD â€” g WITHIN 50bp OF WACC ]
+                    [ LOCKED // PROXIMITY_HAZARD — g WITHIN 50bp OF WACC ]
                   </span>
                 </div>
               </div>
@@ -446,7 +446,7 @@ TV &= \\frac{FCFF_n(1+g)}{WACC-g} \\\\
 
                 {/* Step-by-Step Breakdown Sub-grid */}
                 <div className="bg-[#0a0b0d] border border-white/5 p-5">
-                  <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-3">Cash Flow Projection Array â€” Discount Factor & Present Value Decomposition</div>
+                  <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-3">Cash Flow Projection Array — Discount Factor & Present Value Decomposition</div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs font-mono">
                       <thead>
@@ -479,7 +479,7 @@ TV &= \\frac{FCFF_n(1+g)}{WACC-g} \\\\
 
                 {/* Diagnostic: WACC Alpha Degradation */}
                 <div className="bg-[#0a0b0d] border border-white/5 p-5">
-                  <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-3">Diagnostic Metrics â€” Capital Cost & Convergence Integrity</div>
+                  <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-3">Diagnostic Metrics — Capital Cost & Convergence Integrity</div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between py-1.5 border-b border-white/5">
                       <span className="text-sm font-mono text-white/40">Weighted Capital Cost Alpha Degradation</span>
@@ -512,7 +512,7 @@ TV &= \\frac{FCFF_n(1+g)}{WACC-g} \\\\
 
                 {/* Market Mispricing */}
                 <div className="bg-[#0a0b0d] border border-white/5 p-5">
-                  <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-2">Market Mispricing Boundary â€” Margin Delta</div>
+                  <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-2">Market Mispricing Boundary — Margin Delta</div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-mono text-white/40">DCF Fair Value (Pâ‚€)</span>

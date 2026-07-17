@@ -225,14 +225,14 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Probability of Informed Trading</h1>
-      <p className="text-sm text-white/40">EKOP structural model â€” information asymmetry detection via order flow decomposition</p>
+      <p className="text-sm text-white/40">EKOP structural model — information asymmetry detection via order flow decomposition</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
        <Cpu size={12} className="text-[#a855f7]" />
        <span className="text-purple-400">PIN ENGINE</span>
        <span className="text-white/40 mx-1">|</span>
-       <span className="text-white/40">Î± = {alpha.toFixed(2)}</span>
+       <span className="text-white/40">α = {alpha.toFixed(2)}</span>
       </div>
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
        <Eye size={12} className="text-[#a855f7]" />
@@ -327,9 +327,9 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
-       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">EKOP Mixture Model â€” Maximum Likelihood Structural Estimation</div>
+       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">EKOP Mixture Model — Maximum Likelihood Structural Estimation</div>
        <div className="flex justify-center text-[10px] font-mono">
-        <span className="text-white/40">Poisson mixture over three latent regimes â†’ MLE via expectation-maximization â†’ PIN = Î±Î¼/(Î±Î¼ + 2Îµ)</span>
+        <span className="text-white/40">Poisson mixture over three latent regimes → MLE via expectation-maximization → PIN = αμ/(αμ + 2ε)</span>
        </div>
       </div>
 
@@ -339,9 +339,9 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         {(pin * 100).toFixed(1)}%
        </div>
        <p className="text-[11px] text-white/40 font-mono mt-1">
-        {pin > 0.5 ? 'HIGH TOXIC FLOW â€” severe adverse selection risk' :
-         pin > 0.3 ? 'MODERATE ASYMMETRY â€” elevated information risk' :
-         'LOW INFORMATION ASYMMETRY â€” mostly noise-driven flow'}
+        {pin > 0.5 ? 'HIGH TOXIC FLOW — severe adverse selection risk' :
+         pin > 0.3 ? 'MODERATE ASYMMETRY — elevated information risk' :
+         'LOW INFORMATION ASYMMETRY — mostly noise-driven flow'}
        </p>
       </div>
 
@@ -413,9 +413,9 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        pin > 0.3 ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' :
        'bg-emerald-500/5 border-emerald-500/20 text-emerald-400'
       }`}>
-       {pin > 0.5 ? '[ CRITICAL // HIGH PIN â€” SEVERE ADVERSE SELECTION // LIMIT PASSIVE ORDER FLOW ]' :
+       {pin > 0.5 ? '[ CRITICAL // HIGH PIN — SEVERE ADVERSE SELECTION // LIMIT PASSIVE ORDER FLOW ]' :
         pin > 0.3 ? '[ ADVISORY // ELEVATED INFORMATION ASYMMETRY // MONITOR TOXIC FLOW METRICS ]' :
-        'MARKET: CLEAN â€” INFORMATION ASYMMETRY WITHIN ACCEPTABLE BOUNDS'}
+        'MARKET: CLEAN — INFORMATION ASYMMETRY WITHIN ACCEPTABLE BOUNDS'}
       </div>
      </div>
 
@@ -426,12 +426,12 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <Target size={14} className="text-[#a855f7]" />
          Order Flow Regime Clustering
         </h2>
-        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">B vs S scatter â€” three-regime Poisson decomposition with concentric target rings</p>
+        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">B vs S scatter — three-regime Poisson decomposition with concentric target rings</p>
        </div>
       </div>
 
       <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">
-       Buy Counts (B) vs Sell Counts (S) â€” {nDays} Simulated Trading Days
+       Buy Counts (B) vs Sell Counts (S) — {nDays} Simulated Trading Days
       </div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 280 }}>
        <ResponsiveContainer width="100%" height={280}>
@@ -461,7 +461,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-[rgba(255,255,255,0.4)] inline-block" style={{ borderTop: '2px dashed rgba(255,255,255,0.4)' }} /> No Event</span>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume by Regime â€” Contribution Breakdown</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume by Regime — Contribution Breakdown</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 120 }}>
        <ResponsiveContainer width="100%" height={120}>
         <BarChart data={volByRegime} margin={{ top: 4, right: 10, bottom: 2, left: 6 }}>
@@ -497,7 +497,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Interaction Physics:</span> Increasing Î¼ splits the Good News and Bad News target rings outward from the central No Event cluster, making informed regimes visually identifiable. Raising Îµ inflates the background noise â€” the three rings overlap into a dense cloud, camouflaging informed traders. The dashed rings represent Â±1.5Ïƒ Poisson confidence intervals around each regime centroid.
+       <span className="text-white/40 font-bold">Interaction Physics:</span> Increasing μ splits the Good News and Bad News target rings outward from the central No Event cluster, making informed regimes visually identifiable. Raising ε inflates the background noise — the three rings overlap into a dense cloud, camouflaging informed traders. The dashed rings represent ±1.5σ Poisson confidence intervals around each regime centroid.
       </div>
      </div>
     </div>

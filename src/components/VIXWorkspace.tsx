@@ -96,7 +96,7 @@ function sanitizeChain(raw: OptionNode[]): OptionNode[] {
 function preFlightCheck(chain: OptionNode[], F: number): PreFlightStatus {
  const reasons: string[] = [];
  if (chain.length <= 5) reasons.push(`Insufficient nodes: ${chain.length} (need > 5)`);
- if (chain.length === 0) return { pass: false, reasons: ['Empty option chain â€” no data available'] };
+ if (chain.length === 0) return { pass: false, reasons: ['Empty option chain — no data available'] };
  const strikes = chain.map(n => n.strike);
  const minS = Math.min(...strikes);
  const maxS = Math.max(...strikes);
@@ -272,7 +272,7 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="border border-white/5 p-4 flex items-center gap-4">
       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Activity size={20} /></div>
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">VIX Style Expected Variance Model â€” Cboe Replication</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">VIX Style Expected Variance Model — Cboe Replication</h1>
      </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
@@ -311,11 +311,11 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
        <div className="divide-y divide-white/5">
         <div className="flex justify-between items-center py-2">
-         <span className="font-mono text-xs text-white/60">Expected Variance (ÏƒÂ²)</span>
+         <span className="font-mono text-xs text-white/60">Expected Variance (σ²)</span>
          <span className="font-mono text-sm text-cyan-400">{totalVariance.toFixed(6)}</span>
         </div>
         <div className="flex justify-between items-center py-2">
-         <span className="font-mono text-xs text-white/60">VIX (Ïƒ Ã— 100)</span>
+         <span className="font-mono text-xs text-white/60">VIX (σ Ã— 100)</span>
          <span className="font-mono text-sm text-emerald-400">{vixPct.toFixed(2)}</span>
         </div>
         <div className="flex justify-between items-center py-2">
@@ -376,7 +376,7 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
        <div className="space-y-1.5 border border-white/5 p-3">
         <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-         <span className="text-white/60">Contribution Physics:</span> The U-shaped profile reflects the 1/KÂ² weighting â€” downside OTM puts (left wing) carry heavy mathematical mass. Forward price shifts move the smile center.
+         <span className="text-white/60">Contribution Physics:</span> The U-shaped profile reflects the 1/K² weighting — downside OTM puts (left wing) carry heavy mathematical mass. Forward price shifts move the smile center.
         </div>
        </div>
       </div>

@@ -215,7 +215,7 @@ const FanChartCanvas: React.FC<{
   ctx.fillStyle = 'rgba(0,240,255,0.25)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Î¼ = ' + mu.toFixed(1), pad.l + 4, toY(mu) - 3);
+  ctx.fillText('μ = ' + mu.toFixed(1), pad.l + 4, toY(mu) - 3);
 
   const pulse = 0.4 + 0.6 * sFn(animFrame * 0.03);
   for (let p = 0; p < min(paths.length, visiblePaths); p++) {
@@ -255,7 +255,7 @@ const FanChartCanvas: React.FC<{
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Neon Violet paths Â· Blue mean Â· Cyan Î¼ Â· Crimson jump spikes', pad.l + 4, pad.t + 8);
+  ctx.fillText('Neon Violet paths · Blue mean · Cyan μ · Crimson jump spikes', pad.l + 4, pad.t + 8);
  }, [result, animFrame]);
 
  useEffect(() => {
@@ -369,7 +369,7 @@ const DistribHistogramCanvas: React.FC<{
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Amber = terminal price density Â· Blue = mean Â· Red = VaR_99 / ES_99', pad.l + 4, pad.t + 8);
+  ctx.fillText('Amber = terminal price density · Blue = mean · Red = VaR_99 / ES_99', pad.l + 4, pad.t + 8);
  }, [result, animFrame]);
 
  useEffect(() => {
@@ -493,18 +493,18 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
 
       <div className="space-y-3">
        <SliderInput label="Initial Spot Price" symbol="Xâ‚€" value={X0} min={1} max={200} step={0.5} decimals={1} onChange={setX0} subtext="Starting asset price level" />
-       <SliderInput label="Long-Term Equilibrium Mean" symbol="Î¼" value={mu} min={1} max={200} step={0.5} decimals={1} onChange={setMu} subtext="Central economic equilibrium anchor" />
+       <SliderInput label="Long-Term Equilibrium Mean" symbol="μ" value={mu} min={1} max={200} step={0.5} decimals={1} onChange={setMu} subtext="Central economic equilibrium anchor" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Mean Reversion Speed" symbol="Î¸" value={theta} min={0.1} max={25} step={0.1} decimals={1} onChange={setTheta} subtext="Elasticity of pull toward Î¼" />
-       <SliderInput label="Diffusion Volatility" symbol="Ïƒ" value={sigma} min={0.05} max={0.80} step={0.01} decimals={2} onChange={setSigma} subtext="Continuous baseline market noise" />
+       <SliderInput label="Mean Reversion Speed" symbol="θ" value={theta} min={0.1} max={25} step={0.1} decimals={1} onChange={setTheta} subtext="Elasticity of pull toward μ" />
+       <SliderInput label="Diffusion Volatility" symbol="σ" value={sigma} min={0.05} max={0.80} step={0.01} decimals={2} onChange={setSigma} subtext="Continuous baseline market noise" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Jump Arrival Intensity" symbol="Î»" value={jumpIntensity} min={0} max={12} step={0.1} decimals={1} unit="/yr" onChange={setJumpIntensity} subtext="Annual frequency of discontinuous spikes" />
-       <SliderInput label="Mean Jump Magnitude" symbol="Î¼J" value={jumpMean} min={-0.50} max={1.00} step={0.01} decimals={2} onChange={setJumpMean} subtext="Directional bias and scale of jumps" />
-       <SliderInput label="Jump Magnitude Volatility" symbol="ÏƒJ" value={jumpStd} min={0.01} max={0.50} step={0.01} decimals={2} onChange={setJumpStd} subtext="Dispersion of jump magnitude" />
+       <SliderInput label="Jump Arrival Intensity" symbol="λ" value={jumpIntensity} min={0} max={12} step={0.1} decimals={1} unit="/yr" onChange={setJumpIntensity} subtext="Annual frequency of discontinuous spikes" />
+       <SliderInput label="Mean Jump Magnitude" symbol="μJ" value={jumpMean} min={-0.50} max={1.00} step={0.01} decimals={2} onChange={setJumpMean} subtext="Directional bias and scale of jumps" />
+       <SliderInput label="Jump Magnitude Volatility" symbol="σJ" value={jumpStd} min={0.01} max={0.50} step={0.01} decimals={2} onChange={setJumpStd} subtext="Dispersion of jump magnitude" />
       </div>
 
       <div className="space-y-3">
@@ -517,7 +517,7 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
-       <MetricBlock label="Half-Life Decay" value={result.halfLife === Infinity ? 'âˆž' : result.halfLife.toFixed(3) + ' yr'} sub="Ï„â‚/â‚‚ = ln(2)/Î¸" />
+       <MetricBlock label="Half-Life Decay" value={result.halfLife === Infinity ? 'âˆž' : result.halfLife.toFixed(3) + ' yr'} sub="Ï„â‚/â‚‚ = ln(2)/θ" />
        <MetricBlock label="Asymptotic Std Dev" value={fmtNum(result.asymStd)} sub="Stationary volatility" />
        <MetricBlock label="Terminal Mean" value={fmtNum(result.meanTerminal)} sub="E[X_T] across paths" />
        <MetricBlock label="Terminal Std Dev" value={fmtNum(result.stdTerminal)} sub="Dispersion at horizon T" />
@@ -545,10 +545,10 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
         </span>
        </div>
        <div className="grid grid-cols-4 gap-1 text-[9px] font-mono text-white/40">
-        <span className="text-center">Î¸: {theta.toFixed(1)}</span>
-        <span className="text-center">Î»: {jumpIntensity.toFixed(1)}</span>
-        <span className="text-center">Ïƒ: {(sigma * 100).toFixed(0)}%</span>
-        <span className="text-center">Î¼J: {(jumpMean * 100).toFixed(0)}%</span>
+        <span className="text-center">θ: {theta.toFixed(1)}</span>
+        <span className="text-center">λ: {jumpIntensity.toFixed(1)}</span>
+        <span className="text-center">σ: {(sigma * 100).toFixed(0)}%</span>
+        <span className="text-center">μJ: {(jumpMean * 100).toFixed(0)}%</span>
        </div>
       </div>
 
@@ -575,7 +575,7 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
 
       <div className="border border-white/5 p-2 text-center">
-       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Increasing Î¸ snaps paths tighter to the Cyan Î¼ line. Spiking Î» erupts Crimson jump vectors.</span>
+       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Increasing θ snaps paths tighter to the Cyan μ line. Spiking λ erupts Crimson jump vectors.</span>
       </div>
      </div>
 

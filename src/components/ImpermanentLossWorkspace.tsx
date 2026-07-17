@@ -255,7 +255,7 @@ const FanChartCanvas: React.FC<{
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('1Ïƒ 2Ïƒ 3Ïƒ â€” Mean â€” Paths', pad.l + 4, pad.t + 8);
+  ctx.fillText('1σ 2σ 3σ — Mean — Paths', pad.l + 4, pad.t + 8);
  }, [result, animFrame]);
 
  useEffect(() => {
@@ -448,16 +448,16 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
-       <SliderInput label="Token X Volatility" symbol="ÏƒX" value={sigmaX} min={0.02} max={1.50} step={0.01} decimals={2} onChange={setSigmaX} subtext="Instantaneous vol of Token X" />
-       <SliderInput label="Token Y Volatility" symbol="ÏƒY" value={sigmaY} min={0.02} max={1.50} step={0.01} decimals={2} onChange={setSigmaY} subtext="Instantaneous vol of Token Y" />
+       <SliderInput label="Token X Volatility" symbol="σX" value={sigmaX} min={0.02} max={1.50} step={0.01} decimals={2} onChange={setSigmaX} subtext="Instantaneous vol of Token X" />
+       <SliderInput label="Token Y Volatility" symbol="σY" value={sigmaY} min={0.02} max={1.50} step={0.01} decimals={2} onChange={setSigmaY} subtext="Instantaneous vol of Token Y" />
        <div className="flex items-center justify-between text-[10px] font-mono">
-        <span className="text-white/40">Pooled Ïƒ = </span>
+        <span className="text-white/40">Pooled σ = </span>
         <span className="text-rose-400 font-bold">{(result.pooledSigma * 100).toFixed(1)}%</span>
        </div>
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Cross-Asset Correlation" symbol="Ï" value={rho} min={-0.95} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Directional dependency between X and Y" />
+       <SliderInput label="Cross-Asset Correlation" symbol="ρ" value={rho} min={-0.95} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Directional dependency between X and Y" />
        <SliderInput label="Simulation Horizon" symbol="T" value={T} min={1 / 365} max={365 / 365} step={1 / 365} decimals={3} unit="yr" onChange={setT} subtext="Capital lock-up evaluation window" />
        <SliderInput label="MC Trials" symbol="N" value={nTrials} min={2000} max={50000} step={1000} decimals={0} onChange={setNTrials} subtext="Path generation depth" />
        <SliderInput label="Annual Fee Yield" symbol="Fee/Yield" value={feeYield} min={0} max={0.50} step={0.005} decimals={3} onChange={setFeeYield} subtext="Projected fee income vs. liquidity" />
@@ -474,9 +474,9 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
 
       <div className="grid grid-cols-2 gap-2">
        <MetricBlock label="E[IL] Monte Carlo" value={fmtPct(result.meanIL)} sub="Simulated mean divergence" />
-       <MetricBlock label="E[IL] Analytic" value={fmtPct(result.expIL)} sub="âˆ’â…›ÏƒÂ²T drag approximation" />
+       <MetricBlock label="E[IL] Analytic" value={fmtPct(result.expIL)} sub="âˆ’â…›σ²T drag approximation" />
        <MetricBlock label="IL Std Dev" value={fmtPct(result.stdIL)} sub="Dispersion of capital divergence" />
-       <MetricBlock label="Pooled Vol Ïƒ" value={fmtPctS(result.pooledSigma)} sub="Net tracking divergence" />
+       <MetricBlock label="Pooled Vol σ" value={fmtPctS(result.pooledSigma)} sub="Net tracking divergence" />
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -500,7 +500,7 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
       <div className="border border-white/5">
-       <div className="font-mono text-[10px] text-white/40 text-center py-1">Stochastic Price-Ratio Fan Chart â€” {nTrials.toLocaleString()} paths</div>
+       <div className="font-mono text-[10px] text-white/40 text-center py-1">Stochastic Price-Ratio Fan Chart — {nTrials.toLocaleString()} paths</div>
        <div style={{ height: 190 }}>
         <FanChartCanvas result={result} animFrame={animFrame} />
        </div>
@@ -514,7 +514,7 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       </div>
 
       <div className="border border-white/5 p-2 text-center">
-       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Spiking Ïƒ blows out the Crimson fan paths and shifts the Amber histogram left.</span>
+       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Spiking σ blows out the Crimson fan paths and shifts the Amber histogram left.</span>
       </div>
      </div>
 

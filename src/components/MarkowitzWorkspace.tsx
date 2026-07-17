@@ -235,7 +235,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
   grid: { left: 60, right: 25, top: 35, bottom: 45 },
   xAxis: {
    type: 'value' as const,
-   name: 'Portfolio Volatility (Ïƒ) %',
+   name: 'Portfolio Volatility (σ) %',
    nameTextStyle: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' },
    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
    axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10, fontFamily: 'JetBrains Mono', formatter: '{value}%' },
@@ -290,7 +290,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      )}
      <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold"
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', color: '#22d3ee' }}>
-      Î¼Ïƒ
+      μσ
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Markowitz Mean-Variance Optimization</h1>
@@ -321,9 +321,9 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
       <span>w: Optimal Portfolio Weights</span>
-      <span>Î¼: Expected Returns Vector</span>
-      <span>Î£: Covariance Matrix</span>
-      <span>Î»: Risk Aversion</span>
+      <span>μ: Expected Returns Vector</span>
+      <span>Σ: Covariance Matrix</span>
+      <span>λ: Risk Aversion</span>
      </div>
     
        </div>
@@ -347,7 +347,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
         subtext="Size of the investable universe basket."
         onChange={setNAssets} accentColor="#06b6d4" />
 
-       <SliderInput label="Risk Aversion Coefficient (Î»)" symbol="Î»" value={riskAversion} min={0.5} max={10} step={0.1} decimals={1}
+       <SliderInput label="Risk Aversion Coefficient (λ)" symbol="λ" value={riskAversion} min={0.5} max={10} step={0.1} decimals={1}
         subtext="Penalty intensity applied to portfolio variance."
         onChange={setRiskAversion} />
 

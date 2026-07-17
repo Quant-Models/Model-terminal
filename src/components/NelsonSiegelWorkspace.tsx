@@ -200,7 +200,7 @@ function runNelsonSiegel(
 ): NSResult {
  let b0: number, b1: number, b2: number, lambda: number;
 
- if (method === 'OLS (Fixed Î»)' && fixedLambda !== null) {
+ if (method === 'OLS (Fixed λ)' && fixedLambda !== null) {
   lambda = fixedLambda;
   const X = buildDesignMatrix(taus, lambda);
   const betas = solveOLS(X, marketYields, ridge);
@@ -396,9 +396,9 @@ const FactorLoadingCanvas: React.FC<{
   const maxTau = 30;
 
   const series = [
-   { data: result.factorLoadings.map(f => f.l0), color: '#3b82f6', label: 'Î²â‚€ (Level)' },
-   { data: result.factorLoadings.map(f => f.l1), color: '#dc2626', label: 'Î²â‚ (Slope)' },
-   { data: result.factorLoadings.map(f => f.l2), color: '#f59e0b', label: 'Î²â‚‚ (Curvature)' },
+   { data: result.factorLoadings.map(f => f.l0), color: '#3b82f6', label: 'βâ‚€ (Level)' },
+   { data: result.factorLoadings.map(f => f.l1), color: '#dc2626', label: 'βâ‚ (Slope)' },
+   { data: result.factorLoadings.map(f => f.l2), color: '#f59e0b', label: 'βâ‚‚ (Curvature)' },
   ];
 
   const all = series.flatMap(s => s.data);
@@ -511,7 +511,7 @@ const SliderInput: React.FC<{
 // Main NelsonSiegelWorkspace
 // ============================================================
 
-const METHODS = ['OLS (Fixed Î»)', 'Grid Search', 'Nelder-Mead'];
+const METHODS = ['OLS (Fixed λ)', 'Grid Search', 'Nelder-Mead'];
 const MARKET_PRESETS = ['Normal', 'Steep', 'Flat', 'Inverted', 'Humped'];
 
 export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
@@ -544,7 +544,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
    adjustedYields = yields.map((y, i) => y + 1.5 * (taus[i] / 5) * Math.exp(1 - taus[i] / 5));
   }
 
-  const fixedLambda = method === 'OLS (Fixed Î»)' ? lambda : null;
+  const fixedLambda = method === 'OLS (Fixed λ)' ? lambda : null;
   const res = runNelsonSiegel(taus, adjustedYields, fixedLambda, method, ridge);
   setResult(res);
  }, [lambda, method, ridge, marketPreset, seed]);
@@ -574,7 +574,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Nelson-Siegel Yield Curve Fitting</h1>
-      <p className="text-sm text-white/40">Parsimonious term structure model â€” Level, Slope, and Curvature factor decomposition</p>
+      <p className="text-sm text-white/40">Parsimonious term structure model — Level, Slope, and Curvature factor decomposition</p>
      </div>
      <div className="ml-auto hidden sm:block">
       <label className="flex items-center gap-2 text-xs text-white/40 cursor-pointer">
@@ -628,7 +628,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
        Calibration Controls
       </div>
       <div className="space-y-4">
-       <SliderInput label="Decay Î»" value={lambda} min={0.05} max={3.0} step={0.05}
+       <SliderInput label="Decay λ" value={lambda} min={0.05} max={3.0} step={0.05}
         subtext="Exponential decay rate; controls curvature peak location." onChange={setLambda} accentColor="#10b981" />
 
        <div className="space-y-1.5">
@@ -645,7 +645,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
         </div>
        </div>
 
-       <SliderInput label="L2 Ridge Î±" value={ridge} min={0} max={0.1} step={0.001}
+       <SliderInput label="L2 Ridge α" value={ridge} min={0} max={0.1} step={0.001}
         subtext="Regularization for multicollinearity." onChange={setRidge} accentColor="#8b5cf6" />
 
        <div className="space-y-1.5">
@@ -712,23 +712,23 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
         <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
          <h3 className="text-xs text-white font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
           <BarChart3 size={12} className="text-emerald-400" />
-          Beta Matrix â€” Latent Factors
+          Beta Matrix — Latent Factors
          </h3>
          <div className="border border-white/5 rounded-none overflow-hidden bg-[#0a0b0d] divide-y divide-slate-800/60">
           <div className="flex justify-between items-center px-4 py-3">
-           <span className="text-sm font-bold text-blue-400">Î²â‚€ (Level)</span>
+           <span className="text-sm font-bold text-blue-400">βâ‚€ (Level)</span>
            <span className="font-mono text-sm font-bold text-white">{result.beta0.toFixed(4)}</span>
           </div>
           <div className="flex justify-between items-center px-4 py-3">
-           <span className="text-sm font-bold text-red-400">Î²â‚ (Slope)</span>
+           <span className="text-sm font-bold text-red-400">βâ‚ (Slope)</span>
            <span className="font-mono text-sm font-bold text-white">{result.beta1.toFixed(4)}</span>
           </div>
           <div className="flex justify-between items-center px-4 py-3">
-           <span className="text-sm font-bold text-amber-400">Î²â‚‚ (Curvature)</span>
+           <span className="text-sm font-bold text-amber-400">βâ‚‚ (Curvature)</span>
            <span className="font-mono text-sm font-bold text-white">{result.beta2.toFixed(4)}</span>
           </div>
           <div className="flex justify-between items-center px-4 py-3">
-           <span className="text-sm font-bold text-emerald-400">Î» (Decay)</span>
+           <span className="text-sm font-bold text-emerald-400">λ (Decay)</span>
            <span className="font-mono text-sm font-bold text-white">{result.lambda.toFixed(4)}</span>
           </div>
          </div>
@@ -777,9 +777,9 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
         </div>
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed space-y-1">
          <p><span className="text-white/40 font-bold">Term Structure:</span> Emerald fitted curve through Gold â™¦ market yields. Pulsing dot tracks the curve.</p>
-         <p><span className="text-white/40 font-bold">Factor Loadings:</span> Blue Î²â‚€ (constant), Red Î²â‚ (decays from 1â†’0), Amber Î²â‚‚ (hump peaks at medium tenor).</p>
-         <p><span className="text-white/40 font-bold">Î» Increase:</span> Amber hump contracts leftward; the fitted curve's mid-section stiffens.</p>
-         <p><span className="text-white/40 font-bold">Inversion:</span> Î²â‚ flips positive; Emerald curve inverts downward (short rates &gt; long rates).</p>
+         <p><span className="text-white/40 font-bold">Factor Loadings:</span> Blue βâ‚€ (constant), Red βâ‚ (decays from 1→0), Amber βâ‚‚ (hump peaks at medium tenor).</p>
+         <p><span className="text-white/40 font-bold">λ Increase:</span> Amber hump contracts leftward; the fitted curve's mid-section stiffens.</p>
+         <p><span className="text-white/40 font-bold">Inversion:</span> βâ‚ flips positive; Emerald curve inverts downward (short rates &gt; long rates).</p>
         </div>
        </>
       )}

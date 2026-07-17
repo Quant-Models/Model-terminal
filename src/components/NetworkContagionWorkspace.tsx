@@ -243,7 +243,7 @@ const ContagionNetworkCanvas: React.FC<{ result: ContagionResult; animFrame: num
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('Force-directed network â€” Emerald=solvent, Amber=distressed, Crimson=defaulted', pad.l + pw / 2, H - 4);
+  ctx.fillText('Force-directed network — Emerald=solvent, Amber=distressed, Crimson=defaulted', pad.l + pw / 2, H - 4);
   ctx.fillStyle = 'rgba(255,255,255,0.15)';
   ctx.font = '6px monospace';
   ctx.textAlign = 'left';
@@ -323,7 +323,7 @@ const CascadeCanvas: React.FC<{ result: ContagionResult; animFrame: number }> = 
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Red bars = new defaults per round Â· Amber line = cumulative cascade (S-curve)', pad.l + 4, pad.t + 8);
+  ctx.fillText('Red bars = new defaults per round · Amber line = cumulative cascade (S-curve)', pad.l + 4, pad.t + 8);
  }, [result, animFrame]);
  useEffect(() => {
   const canvas = canvasRef.current;
@@ -436,7 +436,7 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       <div className="space-y-3">
        <SliderInput label="Number of Banks" symbol="N" value={nBanks} min={10} max={50} step={5} decimals={0} onChange={setNBanks} />
        <SliderInput label="Interbank Connectivity" symbol="k" value={interbankRatio} min={0.1} max={1.0} step={0.05} decimals={2} onChange={setInterbankRatio} subtext="Network density (0=fragmented, 1=fully connected)" />
-       <SliderInput label="Capital Ratio" symbol="Îº" value={capitalRatio} min={0.04} max={0.15} step={0.005} decimals={3} onChange={setCapitalRatio} subtext="Regulatory capital buffer" />
+       <SliderInput label="Capital Ratio" symbol="κ" value={capitalRatio} min={0.04} max={0.15} step={0.005} decimals={3} onChange={setCapitalRatio} subtext="Regulatory capital buffer" />
       </div>
 
       <div className="space-y-3">

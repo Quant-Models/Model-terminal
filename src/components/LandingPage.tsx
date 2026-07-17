@@ -9,8 +9,8 @@ import { ComplianceFooter } from './ComplianceFooter';
 
 
 const MATH_SYMBOLS = [
- 'âˆ‘', 'âˆ«', 'âˆ‚', 'âˆ‡', 'Î»', 'Î¼', 'Ïƒ', 'Ï€', 'Î¸', 'Ï‰',
- 'Î±', 'Î²', 'Î³', 'Î´', 'Îµ', 'Ï†', 'Ïˆ', 'Ï', 'Ï„', 'Î¾',
+ 'âˆ‘', 'âˆ«', 'âˆ‚', 'âˆ‡', 'λ', 'μ', 'σ', 'Ï€', 'θ', 'Ï‰',
+ 'α', 'β', 'γ', 'δ', 'ε', 'Ï†', 'ψ', 'ρ', 'Ï„', 'ξ',
  'âˆš', 'âˆ', 'âˆž', 'â‰ˆ', 'â‰ ', 'âˆˆ', 'âŠ‚', 'âŠ†', 'âˆª', 'âˆ©',
  'âŠ—', 'âŠ•', 'âˆ§', 'âˆ¨', 'âˆ€', 'âˆƒ', 'â„•', 'â„', 'â„‚', 'â„š',
 ];
@@ -18,16 +18,16 @@ const MATH_SYMBOLS = [
 const fmt = (s: string) => s.replace(/\\\\/g, '\\');
 
 const PDE_STREAMS = [
- 'dS_t = Î¼S_t dt + ÏƒS_t dW_t',
- 'âˆ‚V/âˆ‚t + Â½ÏƒÂ²SÂ²âˆ‚Â²V/âˆ‚SÂ² + rSâˆ‚V/âˆ‚S - rV = 0',
- 'dX_t = Î¸(Î¼ - X_t)dt + ÏƒdW_t',
+ 'dS_t = μS_t dt + σS_t dW_t',
+ 'âˆ‚V/âˆ‚t + ½σ²S²âˆ‚²V/âˆ‚S² + rSâˆ‚V/âˆ‚S - rV = 0',
+ 'dX_t = θ(μ - X_t)dt + σdW_t',
  'C(S,t) = SN(dâ‚) - Ke^{-rt}N(dâ‚‚)',
- 'ÏƒÂ²_t = Ï‰ + Î±ÎµÂ²_{t-1} + Î²ÏƒÂ²_{t-1}',
- 'âˆ‚u/âˆ‚t + (uÂ·âˆ‡)u = -âˆ‡p/Ï + Î½âˆ‡Â²u',
- 'dS_t = Î¼dt + ÏƒdW_t + J_t dN_t',
- 'y(Ï„) = Î²â‚€ + Î²â‚(1-e^{-Î»Ï„})/(Î»Ï„)',
- 'VaR_Î± = -inf{x: P(L â‰¤ x) â‰¥ Î±}',
- 'CoVaR^{j|i}_q = Î²^{j|i}(VaR^i_q - VaR^iâ‚…â‚€)',
+ 'σ²_t = Ï‰ + αε²_{t-1} + βσ²_{t-1}',
+ 'âˆ‚u/âˆ‚t + (u·âˆ‡)u = -âˆ‡p/ρ + νâˆ‡²u',
+ 'dS_t = μdt + σdW_t + J_t dN_t',
+ 'y(Ï„) = βâ‚€ + βâ‚(1-e^{-λÏ„})/(λÏ„)',
+ 'VaR_α = -inf{x: P(L â‰¤ x) â‰¥ α}',
+ 'CoVaR^{j|i}_q = β^{j|i}(VaR^i_q - VaR^iâ‚…â‚€)',
 ];
 
 interface TooltipEntry {
@@ -40,14 +40,14 @@ const TOOLTIPS: Record<string, TooltipEntry> = {
  K: { symbol: 'K', label: 'Strike price' },
  T: { symbol: 'T', label: 'Time to maturity' },
  r: { symbol: 'r', label: 'Risk-free rate' },
- sigma: { symbol: 'Ïƒ', label: 'Volatility' },
- mu: { symbol: 'Î¼', label: 'Drift coefficient' },
- theta: { symbol: 'Î¸', label: 'Long-term mean' },
- kappa: { symbol: 'Îº', label: 'Mean reversion speed' },
- beta: { symbol: 'Î²', label: 'Systematic risk coefficient' },
- rho: { symbol: 'Ï', label: 'Correlation coefficient' },
- lambda: { symbol: 'Î»', label: 'Jump intensity / decay' },
- alpha: { symbol: 'Î±', label: 'Confidence level / intercept' },
+ sigma: { symbol: 'σ', label: 'Volatility' },
+ mu: { symbol: 'μ', label: 'Drift coefficient' },
+ theta: { symbol: 'θ', label: 'Long-term mean' },
+ kappa: { symbol: 'κ', label: 'Mean reversion speed' },
+ beta: { symbol: 'β', label: 'Systematic risk coefficient' },
+ rho: { symbol: 'ρ', label: 'Correlation coefficient' },
+ lambda: { symbol: 'λ', label: 'Jump intensity / decay' },
+ alpha: { symbol: 'α', label: 'Confidence level / intercept' },
  omega: { symbol: 'Ï‰', label: 'GARCH constant term' },
  Rm: { symbol: 'E(R_m)', label: 'Expected market return' },
 };
@@ -639,7 +639,7 @@ function QuantMatrixGrid({ activeArch, onQuickDeploy }: {
   <div className="flex items-center gap-2">
   <Grid3X3 size={12} className="text-white/40" />
   <h3 className="text-xs font-semibold uppercase tracking-widest text-white/40">
-   ACTIVE COMPUTATION GRID â€” <span style={{ color: section.color }}>{section.label}</span>
+   ACTIVE COMPUTATION GRID — <span style={{ color: section.color }}>{section.label}</span>
   </h3>
   </div>
   <AnimatePresence mode="wait">
@@ -689,7 +689,7 @@ function ComputationRow({ model, section, index, onQuickDeploy }: {
   }}
  >
   <div className="flex flex-col lg:flex-row">
-  {/* Left Panel â€” Identity & Mathematical Core */}
+  {/* Left Panel — Identity & Mathematical Core */}
   <div className="w-full lg:w-[40%] p-4 space-y-3">
    <div className="flex items-center gap-2">
    <span
@@ -706,14 +706,14 @@ function ComputationRow({ model, section, index, onQuickDeploy }: {
 
    <h4 className="text-xs font-bold text-white leading-tight tracking-tight">{model.name}</h4>
 
-   {/* Mathematical Formula â€” compact, nowrap, scrollable */}
+   {/* Mathematical Formula — compact, nowrap, scrollable */}
    <div className="rounded-none overflow-hidden py-2 px-2" style={{ minHeight: 36, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.03)' }}>
    <div className="pillar1-classic-typeset overflow-x-auto whitespace-nowrap [&_.katex-display]:my-0 [&_.katex-display]:inline [&_.katex]:text-[11px]">
       <BlockMath math={fmt(model.formula)} />
    </div>
    </div>
 
-   {/* Parameter Matrix â€” 4-column compressed readout */}
+   {/* Parameter Matrix — 4-column compressed readout */}
    <div
    className="rounded-none p-2"
    style={{
@@ -759,7 +759,7 @@ function ComputationRow({ model, section, index, onQuickDeploy }: {
      </div>
      <div className="flex flex-col">
      <span className="text-[8px] font-mono text-white/40 uppercase tracking-wider">Alpha Signal</span>
-     <span className="text-[11px] font-mono font-bold text-emerald-400">+0.8% Î±</span>
+     <span className="text-[11px] font-mono font-bold text-emerald-400">+0.8% α</span>
      </div>
     </div>
     </div>
@@ -767,14 +767,14 @@ function ComputationRow({ model, section, index, onQuickDeploy }: {
    })()}
   </div>
 
-  {/* Right Panel â€” Live Runtime Simulation */}
+  {/* Right Panel — Live Runtime Simulation */}
   <div className="w-full lg:w-[60%] p-4 border-t lg:border-t-0 lg:border-l border-white/5 relative flex flex-col">
    <div className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-2">LIVE OUTPUT SIMULATION</div>
    <div className="h-[200px] lg:flex-1 lg:relative">
    <SimulationPreview modelId={model.id} color={section.color} />
    </div>
 
-   {/* Compute Button â€” slides out on hover */}
+   {/* Compute Button — slides out on hover */}
    <div
    className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 transition-all duration-300 z-10"
    style={{
@@ -921,7 +921,7 @@ function GarchChart({ color }: { color: string }) {
    <Area type="monotone" dataKey="upper95" fill="#10b981" stroke="none" fillOpacity={0.08} />
    <Area type="monotone" dataKey="lower95" fill="#0a0b0d" stroke="none" />
    <Line type="monotone" dataKey="historical" stroke="#06b6d4" strokeWidth={1.5} dot={false} name="Conditional Vol" />
-   <Line type="monotone" dataKey="forecast" stroke="#06b6d4" strokeWidth={2} dot={false} strokeDasharray="4 2" name="Forecast Ïƒ" />
+   <Line type="monotone" dataKey="forecast" stroke="#06b6d4" strokeWidth={2} dot={false} strokeDasharray="4 2" name="Forecast σ" />
    <ReferenceLine x={0} stroke="rgba(255,255,255,0.4)" strokeWidth={1} strokeDasharray="6 3" />
   </ComposedChart>
   </ResponsiveContainer>

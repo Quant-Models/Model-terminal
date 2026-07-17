@@ -8,7 +8,7 @@ export const ComplianceFooter: React.FC<{ onOpenTerms: () => void; onOpenPrivacy
   <footer className="w-full py-6 px-6" style={{ zIndex: 1, position: 'relative' }}>
    <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
     <div className="flex items-center gap-4">
-     <span className="text-[10px] text-text-muted font-mono">&copy; {new Date().getFullYear()} Model Terminal â€” Institutional Quant Framework</span>
+     <span className="text-[10px] text-text-muted font-mono">&copy; {new Date().getFullYear()} Model Terminal — Institutional Quant Framework</span>
     </div>
     <div className="flex items-center gap-5">
      <button onClick={onOpenTerms} className={linkClass}>Terms of Service</button>

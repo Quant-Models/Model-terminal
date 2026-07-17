@@ -699,15 +699,15 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Structural Correlation Parameters</p>
-        <SliderInput symbol="Ï" value={rho} min={0.0} max={0.80} step={0.01} decimals={2} onChange={setRho} desc="Systemic linkage between obligor asset returns" />
+        <SliderInput symbol="ρ" value={rho} min={0.0} max={0.80} step={0.01} decimals={2} onChange={setRho} desc="Systemic linkage between obligor asset returns" />
       </div>
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Risk &amp; Simulation Control</p>
-        <SliderInput symbol="Î±" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3} onChange={setAlpha} desc="VaR confidence ceiling (95% - 99.9%)" />
+        <SliderInput symbol="α" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3} onChange={setAlpha} desc="VaR confidence ceiling (95% - 99.9%)" />
         <SliderInput symbol="T" value={horizon} min={0.25} max={5.0} step={0.25} decimals={2} suffix="yr" onChange={setHorizon} desc="Forward evaluation window" />
         <SliderInput symbol="N" value={nTrials} min={500} max={50000} step={500} decimals={0} onChange={setNTrials} desc="Number of simulated portfolio paths" />
-        <SliderInput symbol="Ïƒ_R" value={recovScale} min={0.2} max={2.0} step={0.1} decimals={1} onChange={setRecovScale} desc="Beta distribution scale for recovery rates" />
+        <SliderInput symbol="σ_R" value={recovScale} min={0.2} max={2.0} step={0.1} decimals={1} onChange={setRecovScale} desc="Beta distribution scale for recovery rates" />
       </div>
 
       <div className="pt-2 border-t border-white/5/60">

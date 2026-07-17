@@ -153,7 +153,7 @@ export const MLEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>ML</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">ML Engine â€” Supervised & Deep Learning Models</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">ML Engine — Supervised & Deep Learning Models</h1>
             <p className="text-sm text-white/40">XGBoost gradient boosting and LSTM recurrent neural networks for financial forecasting.</p>
           </div>
         </div>

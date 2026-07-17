@@ -21,7 +21,7 @@ const SliderInput: React.FC<{
    />
    {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
    {hazard && (
-    <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider">âš  SINGULARITY HAZARD â€” APPROACHING BOUNDARY</div>
+    <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider">âš  SINGULARITY HAZARD — APPROACHING BOUNDARY</div>
    )}
    <style>{`
     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
@@ -52,7 +52,7 @@ const CustomTooltip: React.FC<{ active?: boolean; payload?: any[]; label?: numbe
  const d = payload[0].payload;
  return (
   <div className="border border-white/10 p-2 font-mono text-xs" style={{ backgroundColor: '#0a0b0d' }}>
-   <div className="text-white/40">g: {d.g?.toFixed(2) ?? 'â€”'}%</div>
+   <div className="text-white/40">g: {d.g?.toFixed(2) ?? '—'}%</div>
    <div className="text-cyan-400">Pâ‚€: ${d.p0?.toFixed(2) ?? 'âˆž'}</div>
   </div>
  );
@@ -150,7 +150,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       Governing Equation — Framework Core
      </span>
      <div className="pillar1-classic-typeset">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation â€” Stable Perpetual-Growth Discounting</div>
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Stable Perpetual-Growth Discounting</div>
        <BlockMath math="V_0 = \frac{D_1}{r - g} = \sum_{t=1}^{\infty} \frac{D_t}{(1+r)^t}" />
       <div className="font-mono text-[10px] text-white/40 mt-2">Constraint: r &gt; g for finite convergence</div>
      </div>
@@ -215,7 +215,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
         {/* PILLAR 3: Growth Sensitivity Matrix (visible even during hazard) */}
         <div className="border border-white/5 p-3 overflow-x-auto">
-         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix â€” Pâ‚€ Across r Offsets</div>
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix — Pâ‚€ Across r Offsets</div>
          <table className="w-full font-mono text-[10px] border-collapse">
           <thead>
            <tr>
@@ -298,7 +298,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
         {/* PILLAR 3: Growth Sensitivity Matrix */}
         <div className="border border-white/5 p-3 overflow-x-auto">
-         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix â€” Pâ‚€ Across r Offsets</div>
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix — Pâ‚€ Across r Offsets</div>
          <table className="w-full font-mono text-[10px] border-collapse">
           <thead>
            <tr>
@@ -326,7 +326,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         {/* Structural Diagnosis */}
         {narrowSpread ? (
          <div className="border border-amber-400/20 p-3 text-center">
-          <span className="font-mono text-xs text-amber-400 uppercase tracking-widest">[ WARNING // NARROW HURDLE SPREAD â€” SINGULARITY RISK ELEVATED ]</span>
+          <span className="font-mono text-xs text-amber-400 uppercase tracking-widest">[ WARNING // NARROW HURDLE SPREAD — SINGULARITY RISK ELEVATED ]</span>
          </div>
         ) : (
          <div className="border border-emerald-400/20 p-3 text-center">
@@ -381,7 +381,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        </div>
        <div className="flex items-center justify-between border-b border-white/5 pb-1">
         <span className="font-mono text-[10px] text-white/40">Dâ‚ Projection</span>
-        <span className="font-mono text-xs text-cyan-400">{hazardActive ? 'â€”' : `$${computations.d1.toFixed(2)}`}</span>
+        <span className="font-mono text-xs text-cyan-400">{hazardActive ? '—' : `$${computations.d1.toFixed(2)}`}</span>
        </div>
        <div className="flex items-center justify-between">
         <span className="font-mono text-[10px] text-white/40">Spread (râˆ’g)</span>

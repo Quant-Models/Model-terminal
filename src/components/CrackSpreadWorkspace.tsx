@@ -406,22 +406,12 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
          <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-2">Crack Spread Valuation</p>
          <div className="pillar1-classic-typeset"><BlockMath math="\\text{CrackSpread} = P_{\\text{gas}} \\cdot R_{\\text{gas}} + P_{\\text{heat}} \\cdot R_{\\text{heat}} - P_{\\text{crude}} \\cdot R_{\\text{crude}}" /></div>
         </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Revenue Allocation &amp; Breakeven</p>
-         <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed font-mono">
-          <span className="text-white font-semibold">&omega;</span>
-          <span className="text-sm text-white/40 align-sub">gas</span>
-          <span className="text-white font-semibold"> = M&middot;42&middot;P</span>
-          <span className="text-sm text-white/40 align-sub">gas</span>
-          <span className="text-white font-semibold"> / (M&middot;42&middot;P</span>
-          <span className="text-sm text-white/40 align-sub">gas</span>
-          <span className="text-white font-semibold"> + K&middot;42&middot;P</span>
-          <span className="text-sm text-white/40 align-sub">dist</span>
-          <span className="text-white font-semibold">) &nbsp; P</span>
-          <span className="text-sm text-white/40 align-sub">be</span>
-          <span className="text-white font-semibold"> = Revenue / D</span>
+         <div className="pb-2 border-b border-white/5">
+          <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Revenue Allocation &amp; Breakeven</p>
+          <div className="pillar1-classic-typeset">
+           <BlockMath math={`\\omega_{\\text{gas}} = \\frac{M \\cdot 42 \\cdot P_{\\text{gas}}}{M \\cdot 42 \\cdot P_{\\text{gas}} + K \\cdot 42 \\cdot P_{\\text{dist}}}, \\quad P_{\\text{be}} = \\frac{\\text{Revenue}}{D}`} />
+          </div>
          </div>
-        </div>
       </div>
         </div>
      </div>

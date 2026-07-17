@@ -250,7 +250,7 @@ export const VPINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Volume-Synchronized PIN</h1>
-      <p className="text-sm text-white/40">Easley, Lopez de Prado & O'Hara â€” high-frequency toxicity detection in volume-time</p>
+      <p className="text-sm text-white/40">Easley, Lopez de Prado & O'Hara — high-frequency toxicity detection in volume-time</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
@@ -269,7 +269,7 @@ export const VPINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€” Framework Core
+       Governing Equation — Framework Core
       </span>
       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
         <div className="pillar1-classic-typeset"><BlockMath math={`
@@ -289,12 +289,12 @@ V &= \\text{const}
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
         <span className="text-amber-400 font-bold">Volume Bucketing:</span>
         <br />Partition ticks into fixed V-size buckets
-        <br />No calendar time â€” pure volume-time
+        <br />No calendar time — pure volume-time
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
         <span className="text-cyan-400 font-bold">Trade Classification:</span>
-        <br />Î¦(Î”P/Ïƒ_Î”P) kernel assigns buy/sell prob
-        <br />Continuous sign â€” no tick rule needed
+        <br />Φ(Î”P/σ_Î”P) kernel assigns buy/sell prob
+        <br />Continuous sign — no tick rule needed
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
         <span className="text-rose-400 font-bold">Toxicity Detection:</span>
@@ -317,7 +317,7 @@ V &= \\text{const}
        </h3>
 
        <SliderInput label="Bucket Volume (V)" value={bucketSize} min={500} max={50000} step={500} decimals={0}
-        subtext="Shares per volume bucket â€” smaller = more granular."
+        subtext="Shares per volume bucket — smaller = more granular."
         onChange={setBucketSize} accentColor="#f59e0b"
         formatValue={v => `${(v / 1000).toFixed(1)}K`} />
 
@@ -371,9 +371,9 @@ V &= \\text{const}
 
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
-       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Volume-Time Bucket Accumulator â€” Tick Flow Decomposition</div>
+       <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Volume-Time Bucket Accumulator — Tick Flow Decomposition</div>
        <div className="flex justify-center text-[10px] font-mono">
-        <span className="text-white/40">Stream ticks â†’ group into V-sized buckets â†’ classify via Î¦(Î”P/Ïƒ) kernel â†’ compute rolling |Váµ‡ âˆ’ VË¢| / NV</span>
+        <span className="text-white/40">Stream ticks → group into V-sized buckets → classify via Φ(Î”P/σ) kernel → compute rolling |Váµ‡ âˆ’ VË¢| / NV</span>
        </div>
       </div>
 
@@ -386,9 +386,9 @@ V &= \\text{const}
         {(currentVPIN * 100).toFixed(1)}%
        </div>
        <p className="text-[11px] text-white/40 font-mono mt-1">
-        {flashCrashTriggered ? 'FLASH CRASH VELOCITY â€” 3Ïƒ VPIN SURGE DETECTED' :
-         currentVPIN > 0.5 ? 'HIGH TOXIC FLOW â€” passive liquidity expected to fade' :
-         'LOW TOXICITY â€” order flow within normal bounds'}
+        {flashCrashTriggered ? 'FLASH CRASH VELOCITY — 3σ VPIN SURGE DETECTED' :
+         currentVPIN > 0.5 ? 'HIGH TOXIC FLOW — passive liquidity expected to fade' :
+         'LOW TOXICITY — order flow within normal bounds'}
        </p>
       </div>
 
@@ -449,7 +449,7 @@ V &= \\text{const}
           <p className="text-[10px] text-white/40 font-mono">VPIN rate-of-change in sigma units</p>
          </div>
          <span className={`font-mono text-sm font-bold ${flashCrashTriggered ? 'text-rose-400 animate-pulse' : 'text-emerald-400'}`}>
-          {flashCrashVelocity.toFixed(2)}Ïƒ
+          {flashCrashVelocity.toFixed(2)}σ
          </span>
         </div>
        </div>
@@ -463,10 +463,10 @@ V &= \\text{const}
         : 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400'
       }`}>
        {flashCrashTriggered
-        ? '[ FLASH CRASH ALERT // 3Ïƒ VPIN VELOCITY BREACH // LIQUIDITY EVENT IN PROGRESS ]'
+        ? '[ FLASH CRASH ALERT // 3σ VPIN VELOCITY BREACH // LIQUIDITY EVENT IN PROGRESS ]'
         : currentVPIN > 0.5
         ? '[ HIGH TOXICITY / LIQUIDITY FADE // EXPECT SPREAD WIDENING ACROSS LOB ]'
-        : 'MARKET: NORMAL â€” TOXICITY WITHIN ACCEPTABLE VOLUME-TIME BOUNDS'}
+        : 'MARKET: NORMAL — TOXICITY WITHIN ACCEPTABLE VOLUME-TIME BOUNDS'}
       </div>
      </div>
 
@@ -477,11 +477,11 @@ V &= \\text{const}
          <Clock size={14} className="text-[#f59e0b]" />
          Volume-Synchronized Toxicity Tracking
         </h2>
-        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Price (white) + VPIN (amber area) â€” dual-axis volume-time plot</p>
+        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Price (white) + VPIN (amber area) — dual-axis volume-time plot</p>
        </div>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Toxicity Over Volume-Time â€” Bucket Gridlines Mark Each V Quota</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Toxicity Over Volume-Time — Bucket Gridlines Mark Each V Quota</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 260 }}>
        <ResponsiveContainer width="100%" height={260}>
         <ComposedChart data={chartData} margin={{ top: 8, right: 10, bottom: 6, left: 6 }}>
@@ -517,7 +517,7 @@ V &= \\text{const}
        <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-[#1e293b] inline-block" style={{ borderTop: '1px dashed #1e293b' }} /> Bucket</span>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume Imbalance per Bucket â€” Green (Buy) / Red (Sell) Dominance</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume Imbalance per Bucket — Green (Buy) / Red (Sell) Dominance</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 80 }}>
        <ResponsiveContainer width="100%" height={80}>
         <ComposedChart data={chartData} margin={{ top: 2, right: 10, bottom: 2, left: 6 }}>
@@ -548,7 +548,7 @@ V &= \\text{const}
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Interaction Physics:</span> Decreasing the Bucket Size (V) compresses gridlines and makes the amber VPIN curve jagged and spiky â€” micro-level toxicity pops out. Injecting an aggressive shock mid-stream via the Shock Intensity slider sends the VPIN area chart surging toward 100%. The white price line snaps downward (sell shock) or upward (buy shock), demonstrating that order flow toxicity precedes liquidity-driven price dislocations.
+       <span className="text-white/40 font-bold">Interaction Physics:</span> Decreasing the Bucket Size (V) compresses gridlines and makes the amber VPIN curve jagged and spiky — micro-level toxicity pops out. Injecting an aggressive shock mid-stream via the Shock Intensity slider sends the VPIN area chart surging toward 100%. The white price line snaps downward (sell shock) or upward (buy shock), demonstrating that order flow toxicity precedes liquidity-driven price dislocations.
       </div>
      </div>
     </div>

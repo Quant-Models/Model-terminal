@@ -63,7 +63,7 @@ export const BsParams = ({
     { key: 'K', label: 'Strike (K)', defaultVal: 100 },
     { key: 'T', label: 'Time (T)', defaultVal: 0.25 },
     { key: 'r', label: 'Rate (r)', defaultVal: 0.04 },
-    { key: 'sigma', label: 'Vol (Ïƒ)', defaultVal: 0.22 },
+    { key: 'sigma', label: 'Vol (σ)', defaultVal: 0.22 },
   ];
   return (
     <div className="space-y-3 text-[10px]">
@@ -99,7 +99,7 @@ export const BinomialParams = ({
     { key: 'K', label: 'Strike (K)', defaultVal: 100 },
     { key: 'T', label: 'Time (T)', defaultVal: 0.25 },
     { key: 'r', label: 'Rate (r)', defaultVal: 0.04 },
-    { key: 'sigma', label: 'Vol (Ïƒ)', defaultVal: 0.22 },
+    { key: 'sigma', label: 'Vol (σ)', defaultVal: 0.22 },
     { key: 'steps', label: 'Steps (N)', defaultVal: 50 },
   ];
   return (
@@ -222,12 +222,12 @@ export const OptionsDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             )}
             <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>OD</div>
             <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">Options Desk â€” Derivatives Pricing & Risk Analytics</h1>
+              <h1 className="text-xl font-bold text-white tracking-tight">Options Desk — Derivatives Pricing & Risk Analytics</h1>
               <p className="text-sm text-white/40">Black-Scholes & Binomial option pricing with Greeks and payoff visualization.</p>
             </div>
           </div>
           <div className="flex flex-col items-center justify-center py-16 gap-4">
-            <p className="text-sm font-mono text-amber-400">Invalid parameters â€” time to maturity or volatility must be positive.</p>
+            <p className="text-sm font-mono text-amber-400">Invalid parameters — time to maturity or volatility must be positive.</p>
           </div>
         </div>
       </div>
@@ -246,7 +246,7 @@ export const OptionsDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>OD</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Options Desk â€” Derivatives Pricing & Risk Analytics</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Options Desk — Derivatives Pricing & Risk Analytics</h1>
             <p className="text-sm text-white/40">Black-Scholes & Binomial option pricing with Greeks and payoff visualization.</p>
           </div>
         </div>
@@ -319,7 +319,7 @@ d_2 &= d_1 - \\sigma \\sqrt{T}
               <SliderInput label="Strike Price (K)" value={K} min={10000} max={200000} step={500} subtext="Fixed contract execution price." onChange={setK} accentColor="#06b6d4" decimals={0} />
               <SliderInput label="Time to Maturity (T)" value={T} min={0.01} max={5} step={0.01} subtext="Time remaining in years." onChange={setT} accentColor="#10b981" decimals={2} suffix="y" />
               <SliderInput label="Risk-Free Rate (r)" value={r} min={0} max={15} step={0.1} subtext="Annualized sovereign yield." onChange={setR} accentColor="#a855f7" decimals={1} suffix="%" />
-              <SliderInput label="Volatility (Ïƒ)" value={sigma} min={5} max={150} step={0.5} subtext="Annualized standard deviation of returns." onChange={setSigma} accentColor="#f59e0b" decimals={1} suffix="%" />
+              <SliderInput label="Volatility (σ)" value={sigma} min={5} max={150} step={0.5} subtext="Annualized standard deviation of returns." onChange={setSigma} accentColor="#f59e0b" decimals={1} suffix="%" />
               {modelTab === 'BINOMIAL' && (
                 <SliderInput label="Binomial Steps (N)" value={steps} min={5} max={200} step={1} subtext="Number of steps in the binomial tree." onChange={setSteps} accentColor="#10b981" decimals={0} />
               )}
@@ -361,20 +361,20 @@ d_2 &= d_1 - \\sigma \\sqrt{T}
                 {[
                   { label: 'Î” Delta', val: selectedDelta, color: '#10B981' },
                   { label: 'Î“ Gamma', val: pipeline.gamma, color: '#06b6d4' },
-                  { label: 'Î˜ Theta', val: selectedTheta, color: '#F43F5E' },
-                  { label: 'Î½ Vega', val: pipeline.vega, color: '#8b5cf6' },
-                  { label: 'Ï Rho', val: selectedRho, color: '#f59e0b' },
+                  { label: 'Θ Theta', val: selectedTheta, color: '#F43F5E' },
+                  { label: 'ν Vega', val: pipeline.vega, color: '#8b5cf6' },
+                  { label: 'ρ Rho', val: selectedRho, color: '#f59e0b' },
                 ].map(g => (
                   <div key={g.label} className="flex justify-between items-center bg-[#0a0b0d] p-2 rounded border border-white/5">
                     <span className="text-[10px] font-mono text-white/40">{g.label}</span>
-                    <span className="text-xs font-bold font-mono" style={{ color: g.color }}>{g.val !== undefined ? g.val.toFixed(4) : 'â€”'}</span>
+                    <span className="text-xs font-bold font-mono" style={{ color: g.color }}>{g.val !== undefined ? g.val.toFixed(4) : '—'}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="text-[10px] font-mono text-white/40 leading-relaxed bg-[#0a0b0d] p-3 rounded-none border border-white/5">
-              <span className="text-white/80 font-bold">Pricing Diagnostics:</span> dâ‚ = {pipeline.d1.toFixed(4)}, dâ‚‚ = {pipeline.d2.toFixed(4)}. The {contractTab} option is {selectedDelta !== undefined && selectedDelta > 0.5 ? 'in-the-money' : selectedDelta !== undefined && selectedDelta < -0.5 ? 'in-the-money' : 'out-of-the-money'} with a delta of {selectedDelta !== undefined ? selectedDelta.toFixed(4) : 'â€”'}.
+              <span className="text-white/80 font-bold">Pricing Diagnostics:</span> dâ‚ = {pipeline.d1.toFixed(4)}, dâ‚‚ = {pipeline.d2.toFixed(4)}. The {contractTab} option is {selectedDelta !== undefined && selectedDelta > 0.5 ? 'in-the-money' : selectedDelta !== undefined && selectedDelta < -0.5 ? 'in-the-money' : 'out-of-the-money'} with a delta of {selectedDelta !== undefined ? selectedDelta.toFixed(4) : '—'}.
             </div>
           </div>
 
@@ -417,7 +417,7 @@ d_2 &= d_1 - \\sigma \\sqrt{T}
             </div>
 
             <div className="text-[10px] font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed text-center">
-              <span className="text-white/80 font-bold">Premium Dynamics:</span> The dashed line maps intrinsic payoff at expiry. The neon curve traces the theoretical premium across spot prices. Increasing Ïƒ warps the curve upward; decreasing T collapses it onto the intrinsic skeleton.
+              <span className="text-white/80 font-bold">Premium Dynamics:</span> The dashed line maps intrinsic payoff at expiry. The neon curve traces the theoretical premium across spot prices. Increasing σ warps the curve upward; decreasing T collapses it onto the intrinsic skeleton.
             </div>
           </div>
         </div>

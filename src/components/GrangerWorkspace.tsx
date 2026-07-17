@@ -159,7 +159,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
      <div>
       <h1 className="text-xl font-bold text-slate-100 tracking-tight">Granger Causality Test (Directional Predictive Precedence Engine)</h1>
-      <p className="text-sm text-white/40">Temporal lead-lag detection â€” Tests whether one economic variable systematically precedes and predicts another via nested OLS regression comparison</p>
+      <p className="text-sm text-white/40">Temporal lead-lag detection — Tests whether one economic variable systematically precedes and predicts another via nested OLS regression comparison</p>
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-cyan-400 bg-transparent border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
@@ -174,27 +174,10 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         Governing Equation — Framework Core
       </span>
       <div className="pillar1-classic-typeset">
-      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Dual Ordinary Least Squares Testing Framework & Joint F-Test Validation</div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Restricted Model (Univariate Baseline)</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="Y_t = \\alpha + \\sum_{i=1}^p \\beta_i Y_{t-i} + \\sum_{j=1}^q \\gamma_j X_{t-j} + \\varepsilon_t" />
-         </div>
+      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Dual Ordinary Least Squares Testing Framework & Joint F-Test Validation</div>
+       <div className="pillar1-classic-typeset">
+        <BlockMath math={`\\begin{aligned} Y_t &= \\alpha + \\sum_{i=1}^{p} \\beta_i\\, Y_{t-i} + \\varepsilon_t \\\\[0.5em] Y_t &= \\alpha + \\sum_{i=1}^{p} \\beta_i\\, Y_{t-i} + \\sum_{j=1}^{q} \\gamma_j\\, X_{t-j} + \\varepsilon_t \\\\[0.5em] F &= \\frac{(\\mathrm{RSS}_r - \\mathrm{RSS}_{ur})\\,/\\,p}{\\mathrm{RSS}_{ur}\\,/\\,(n - 2p - 1)} \\end{aligned}`} />
        </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Unrestricted Model (Bivariate Predictive Matrix)</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="Y_t = \\alpha + \\sum_{i=1}^p \\beta_i Y_{t-i} + \\sum_{j=1}^q \\gamma_j X_{t-j} + \\varepsilon_t" />
-         </div>
-       </div>
-       <div>
-        <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">F-Test Statistic (Wald / Joint Significance)</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="F = \\frac{(RSS_r - RSS_{ur})/p}{RSS_{ur}/(n-2p-1)}" />
-         </div>
-       </div>
-      </div>
       <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
         <span className="pillar1-classic-typeset"><InlineMath math="Y_t" />: Target Vector</span>
         <span className="pillar1-classic-typeset"><InlineMath math="X_t" />: Predictor Candidate</span>
@@ -255,7 +238,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
          onChange={setP} />
 
        <div>
-        <label className="text-base font-semibold text-slate-100 block mb-2">Significance Horizon Limit (Î±<span className="align-sub text-xs">crit</span>)</label>
+        <label className="text-base font-semibold text-slate-100 block mb-2">Significance Horizon Limit (α<span className="align-sub text-xs">crit</span>)</label>
         <div className="flex rounded-none overflow-hidden border border-white/5">
          {sigLevels.map((level) => (
           <button
@@ -342,7 +325,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER â€” 4 COLUMNS) â”€â”€â”€ */}
+     {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER — 4 COLUMNS) â”€â”€â”€ */}
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className=" bg-transparent border border-white/5 rounded-none p-5">
        <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
@@ -376,11 +359,11 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           </span>
          </div>
          <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-mono text-white/40">Critical Value (Î± = {sigLevel}, F({p}, {Math.max(1, T - 2 * p - 1)}))</span>
+          <span className="text-[11px] font-mono text-white/40">Critical Value (α = {sigLevel}, F({p}, {Math.max(1, T - 2 * p - 1)}))</span>
           <span className="text-xs font-mono font-bold text-white/40 shrink-0">{fCrit.toFixed(4)}</span>
          </div>
          <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-          <span className="text-[11px] font-mono text-white/40">Significance Threshold (Î±<span className="align-sub">crit</span>)</span>
+          <span className="text-[11px] font-mono text-white/40">Significance Threshold (α<span className="align-sub">crit</span>)</span>
           <span className="text-xs font-mono font-bold shrink-0" style={{ color: sigLevel === '1%' ? '#10b981' : sigLevel === '5%' ? '#06b6d4' : '#f59e0b' }}>
            {sigLevel}
           </span>
@@ -393,11 +376,11 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
          <span className="text-slate-100 font-bold">Test Verdict:</span>{' '}
          {!isStationary ? (
-          <span className="text-rose-400">INCONCLUSIVE â€” vectors are non-stationary. F-statistic cannot be interpreted.</span>
+          <span className="text-rose-400">INCONCLUSIVE — vectors are non-stationary. F-statistic cannot be interpreted.</span>
          ) : isFsignificant ? (
-          <span className="text-emerald-400 font-bold">Hâ‚€ REJECTED â€” F-statistic exceeds the critical value. The restricted model is significantly worse than the unrestricted model. Lagged predictor variables contain significant joint predictive power.</span>
+          <span className="text-emerald-400 font-bold">Hâ‚€ REJECTED — F-statistic exceeds the critical value. The restricted model is significantly worse than the unrestricted model. Lagged predictor variables contain significant joint predictive power.</span>
          ) : (
-          <span className="text-amber-400">FAILED TO REJECT Hâ‚€ â€” F-statistic lies below the critical threshold. The lagged predictor coefficients are jointly indistinguishable from zero.</span>
+          <span className="text-amber-400">FAILED TO REJECT Hâ‚€ — F-statistic lies below the critical threshold. The lagged predictor coefficients are jointly indistinguishable from zero.</span>
          )}
         </div>
        </div>
@@ -412,7 +395,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           <span className="text-right">Status</span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1">
-          <span className="text-slate-100 font-semibold">{labels[0]} â†’ {labels[1]}</span>
+          <span className="text-slate-100 font-semibold">{labels[0]} → {labels[1]}</span>
           <span className="text-center font-bold" style={{ color: isSignificantXY ? '#10b981' : 'rgba(255,255,255,0.4)' }}>
            {currentPvalXY.toFixed(4)}
           </span>
@@ -421,7 +404,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           </span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1 border-t border-white/5">
-          <span className="text-slate-100 font-semibold">{labels[1]} â†’ {labels[0]}</span>
+          <span className="text-slate-100 font-semibold">{labels[1]} → {labels[0]}</span>
           <span className="text-center font-bold" style={{ color: isSignificantYX ? '#10b981' : 'rgba(255,255,255,0.4)' }}>
            {currentPvalYX.toFixed(4)}
           </span>
@@ -438,15 +421,15 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
          <span className="text-slate-100 font-bold">Causality Topology:</span>{' '}
          {!isStationary ? (
-          <span className="text-rose-400">Cannot evaluate â€” non-stationary regime.</span>
+          <span className="text-rose-400">Cannot evaluate — non-stationary regime.</span>
          ) : isSignificantXY && isSignificantYX ? (
-          <span className="text-cyan-400 font-bold">BIDIRECTIONAL FEEDBACK â€” {labels[0]} and {labels[1]} exhibit a mutually predictive feedback loop. Each vector Granger-causes the other at the {sigLevel} significance horizon.</span>
+          <span className="text-cyan-400 font-bold">BIDIRECTIONAL FEEDBACK — {labels[0]} and {labels[1]} exhibit a mutually predictive feedback loop. Each vector Granger-causes the other at the {sigLevel} significance horizon.</span>
          ) : isSignificantXY && !isSignificantYX ? (
-          <span className="text-emerald-400 font-bold">UNIDIRECTIONAL LEAD â€” {labels[0]} Granger-causes {labels[1]} without significant reverse feedback. {labels[0]} serves as a pure leading indicator for {labels[1]}. Predictive precedence is established.</span>
+          <span className="text-emerald-400 font-bold">UNIDIRECTIONAL LEAD — {labels[0]} Granger-causes {labels[1]} without significant reverse feedback. {labels[0]} serves as a pure leading indicator for {labels[1]}. Predictive precedence is established.</span>
          ) : !isSignificantXY && isSignificantYX ? (
-          <span className="text-amber-400 font-bold">REVERSE DOMINANCE â€” {labels[1]} Granger-causes {labels[0]} but not vice versa. The assumed predictor-target assignment may be inverted.</span>
+          <span className="text-amber-400 font-bold">REVERSE DOMINANCE — {labels[1]} Granger-causes {labels[0]} but not vice versa. The assumed predictor-target assignment may be inverted.</span>
          ) : (
-          <span className="text-white/40">NULL TOPOLOGY â€” No significant Granger-causal relationship detected in either direction. The two series may evolve independently or the chosen lag structure may be suboptimal.</span>
+          <span className="text-white/40">NULL TOPOLOGY — No significant Granger-causal relationship detected in either direction. The two series may evolve independently or the chosen lag structure may be suboptimal.</span>
          )}
         </div>
        </div>
@@ -461,12 +444,12 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           <span className="text-right">Î” vs Restricted</span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1">
-          <span className="text-white/40">Restricted (Hâ‚€: Î²=0)</span>
+          <span className="text-white/40">Restricted (Hâ‚€: β=0)</span>
           <span className="text-right font-bold text-slate-100">{ssrRestricted.toFixed(2)}</span>
-          <span className="text-right text-white/40">â€”</span>
+          <span className="text-right text-white/40">—</span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1 border-t border-white/5">
-          <span className="text-cyan-400 font-semibold">Unrestricted (Hâ‚: Î²â‰ 0)</span>
+          <span className="text-cyan-400 font-semibold">Unrestricted (Hâ‚: βâ‰ 0)</span>
           <span className="text-right font-bold text-cyan-400">{ssrUnrestricted.toFixed(2)}</span>
           <span className="text-right font-bold text-emerald-400">âˆ’{ssrDelta.toFixed(2)}</span>
          </div>
@@ -479,13 +462,13 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
          <span className="text-slate-100 font-bold">Variance Reduction Interpretation:</span>{' '}
          {!isStationary ? (
-          <span className="text-rose-400">Not computed â€” non-stationary vectors.</span>
+          <span className="text-rose-400">Not computed — non-stationary vectors.</span>
          ) : ssrDelta > 15 ? (
-          <span className="text-emerald-400 font-bold">STRONG REDUCTION â€” Adding lagged {labels[0]} terms reduces residual variance by {ssrDeltaPct.toFixed(1)}% ({ssrDelta.toFixed(2)} units). The unrestricted model substantially outperforms the restricted baseline, confirming significant predictive information transfer.</span>
+          <span className="text-emerald-400 font-bold">STRONG REDUCTION — Adding lagged {labels[0]} terms reduces residual variance by {ssrDeltaPct.toFixed(1)}% ({ssrDelta.toFixed(2)} units). The unrestricted model substantially outperforms the restricted baseline, confirming significant predictive information transfer.</span>
          ) : ssrDelta > 5 ? (
-          <span className="text-cyan-400">MODERATE REDUCTION â€” The unrestricted model reduces SSR by {ssrDeltaPct.toFixed(1)}%, indicating some predictive content in the lagged variables.</span>
+          <span className="text-cyan-400">MODERATE REDUCTION — The unrestricted model reduces SSR by {ssrDeltaPct.toFixed(1)}%, indicating some predictive content in the lagged variables.</span>
          ) : (
-          <span className="text-amber-400">WEAK OR NEGLIGIBLE â€” SSR contraction of only {ssrDeltaPct.toFixed(1)}%. The lagged predictor terms add marginal explanatory power beyond the autoregressive baseline.</span>
+          <span className="text-amber-400">WEAK OR NEGLIGIBLE — SSR contraction of only {ssrDeltaPct.toFixed(1)}%. The lagged predictor terms add marginal explanatory power beyond the autoregressive baseline.</span>
          )}
         </div>
        </div>
@@ -516,7 +499,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <div className="space-y-2">
        {/* Top Zone: Directional Signal Web */}
        <div className=" bg-transparent border border-white/5 rounded-none p-4">
-        <p className="text-[10px] font-mono text-white/40 mb-2 text-center">Directional Signal Web â€” Predictive Lead-Lag Topology</p>
+        <p className="text-[10px] font-mono text-white/40 mb-2 text-center">Directional Signal Web — Predictive Lead-Lag Topology</p>
         <div className="flex items-center justify-center gap-3 sm:gap-6 py-2">
          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-none flex flex-col items-center justify-center border-2 font-mono font-bold text-xs sm:text-sm transition-all duration-500"
           style={{
@@ -543,7 +526,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
            }} />
           <div className={`text-[9px] font-mono text-center transition-all duration-500 ${isArrowDimmed ? 'text-amber-400' : 'text-emerald-400'}`}
            style={{ textShadow: isSignificantXY ? '0 0 8px rgba(0,240,255,0.3)' : 'none' }}>
-           {isSignificantXY ? 'CAUSAL â†’' : 'Not Sig.'}
+           {isSignificantXY ? 'CAUSAL →' : 'Not Sig.'}
           </div>
           <div className="text-[8px] font-mono text-white/40">p = {currentPvalXY.toFixed(4)}</div>
          </div>
@@ -571,7 +554,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
 
        {/* Bottom Zone: Lag Optimization Space */}
        <div className=" bg-transparent border border-white/5 rounded-none p-2">
-        <p className="text-[10px] font-mono text-white/40 mb-1 text-center">Lag Optimization Space â€” P-Value Decay Across Lag Horizons</p>
+        <p className="text-[10px] font-mono text-white/40 mb-1 text-center">Lag Optimization Space — P-Value Decay Across Lag Horizons</p>
         <div style={{ height: 150 }}>
          <ResponsiveContainer width="100%" height={150}>
           <LineChart data={lagOptData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -584,17 +567,17 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
             labelStyle={{ fontWeight: 'bold', color: '#f1f5f9', fontSize: '11px' }}
             labelFormatter={(label: number) => `Lag ${label}`}
             formatter={(value: number, name: string) => {
-             const labelMap: Record<string, string> = { pValue: `p-value (${labels[0]}â†’${labels[1]})`, pValueYX: `p-value (${labels[1]}â†’${labels[0]})` };
+             const labelMap: Record<string, string> = { pValue: `p-value (${labels[0]}→${labels[1]})`, pValueYX: `p-value (${labels[1]}→${labels[0]})` };
              return [value.toFixed(4), labelMap[name] || name];
             }}
            />
            <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '4px' }}
             formatter={(value: string) => {
-             const l: Record<string, string> = { pValue: `${labels[0]}â†’${labels[1]}`, pValueYX: `${labels[1]}â†’${labels[0]}` };
+             const l: Record<string, string> = { pValue: `${labels[0]}→${labels[1]}`, pValueYX: `${labels[1]}→${labels[0]}` };
              return <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '9px' }}>{l[value] || value}</span>;
             }} />
            <ReferenceLine y={critP} stroke="#f43f5e" strokeWidth={1.5} strokeDasharray="5 3"
-            label={{ value: `Î±=${sigLevel}`, position: 'right', fill: '#f43f5e', fontSize: 9, fontFamily: 'monospace' }} />
+            label={{ value: `α=${sigLevel}`, position: 'right', fill: '#f43f5e', fontSize: 9, fontFamily: 'monospace' }} />
            <ReferenceLine x={p} stroke="#f59e0b" strokeWidth={1.2} strokeDasharray="3 3" />
            <Line type="monotone" dataKey="pValue" stroke="#06b6d4" strokeWidth={2} dot={{ r: 2, fill: '#06b6d4' }} connectNulls={true} />
            <Line type="monotone" dataKey="pValueYX" stroke="#64748b" strokeWidth={1.2} dot={{ r: 1.5, fill: '#64748b' }} connectNulls={true} />
@@ -605,7 +588,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
 
       <div className="mt-2 text-xs font-mono text-white/40 bg-transparent p-3 rounded-none border border-white/5 leading-relaxed text-center">
-       <span className="text-white/40 font-bold">Directional Precedence Dynamics:</span> The signal web (top) visualizes the causal arrow from {labels[0]} (predictor) to {labels[1]} (target) â€” intensity maps to significance. The lag optimization chart (bottom) plots p-values across all lags; the dashed rose line marks Î± = {sigLevel}. When the neon blue curve lies below the threshold, {labels[0]} is validated as a leading indicator of {labels[1]}.
+       <span className="text-white/40 font-bold">Directional Precedence Dynamics:</span> The signal web (top) visualizes the causal arrow from {labels[0]} (predictor) to {labels[1]} (target) — intensity maps to significance. The lag optimization chart (bottom) plots p-values across all lags; the dashed rose line marks α = {sigLevel}. When the neon blue curve lies below the threshold, {labels[0]} is validated as a leading indicator of {labels[1]}.
       </div>
      </div>
     </div>

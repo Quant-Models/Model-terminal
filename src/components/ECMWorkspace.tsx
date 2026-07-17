@@ -225,11 +225,11 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold"
             style={{ background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(99, 102, 241, 0.1))', border: '1px solid rgba(0, 240, 255, 0.2)', color: '#06b6d4' }}>
-            Î²
+            β
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Cointegration & Error Correction (ECM) â€” Dual-Horizon Equilibrium Engine</h1>
-            <p className="text-sm text-white/40">Pairs-trading and basket-arbitrage econometric framework â€” Separates structural long-run parity from transient mean-reversion dynamics</p>
+            <h1 className="text-xl font-bold text-white tracking-tight">Cointegration & Error Correction (ECM) — Dual-Horizon Equilibrium Engine</h1>
+            <p className="text-sm text-white/40">Pairs-trading and basket-arbitrage econometric framework — Separates structural long-run parity from transient mean-reversion dynamics</p>
           </div>
           <div className="ml-auto hidden sm:block">
             <span className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
@@ -245,7 +245,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </span>
           <div className="pillar1-classic-typeset">
           <div className="lg:col-span-12 fluid-card bg-transparent border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” Two-Stage Econometric Optimization Loop</div>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Two-Stage Econometric Optimization Loop</div>
             <div className="space-y-3">
                 <div className="pb-3 border-b border-white/5/40">
                   <p className="text-xs text-emerald-400 font-mono uppercase tracking-wider mb-2">Phase 1 — Long-Run Cointegrating Vector (Equilibrium Parity)</p>
@@ -271,7 +271,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-              PILLAR 2: INPUT PARAMETERS (LEFT â€” 4 COLUMNS)
+              PILLAR 2: INPUT PARAMETERS (LEFT — 4 COLUMNS)
              â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-2">
@@ -307,11 +307,11 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
             {/* B) System Tracking & Frictions */}
             <div className="space-y-4">
-              <SliderInput symbol="Î²" value={hedgeBeta} min={0.1} max={5.0} step={0.01}
+              <SliderInput symbol="β" value={hedgeBeta} min={0.1} max={5.0} step={0.01}
                 subtext="The calculation multiplier required to engineer a stationary, mean-reverting tracking spread."
                 onChange={setHedgeBeta} decimals={2} />
 
-              <SliderInput symbol="Î³" value={gammaAdj} min={-0.99} max={-0.01} step={0.01}
+              <SliderInput symbol="γ" value={gammaAdj} min={-0.99} max={-0.01} step={0.01}
                 subtext="The gravitational velocity coefficient tracking how fast absolute pricing dislocations snap back to parity."
                 onChange={setGammaAdj} decimals={2} />
 
@@ -326,7 +326,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
             {/* C) Confidence & Significance Boundaries */}
             <div>
-              <label className="text-base font-semibold text-slate-100 block mb-2">Significance Horizon Limit (Î±<span className="align-sub text-xs">crit</span>)</label>
+              <label className="text-base font-semibold text-slate-100 block mb-2">Significance Horizon Limit (α<span className="align-sub text-xs">crit</span>)</label>
               <div className="flex rounded-none overflow-hidden border border-white/5">
                 {sigLevels.map((level) => (
                   <button key={level} onClick={() => setSigLevel(level)}
@@ -346,7 +346,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               </div>
             </div>
 
-            <SliderInput symbol="Îµ" value={residualDev} min={-5.0} max={5.0} step={0.1}
+            <SliderInput symbol="ε" value={residualDev} min={-5.0} max={5.0} step={0.1}
               subtext="Manual override of the current tracking residual for scenario testing."
               onChange={setResidualDev} decimals={1} />
 
@@ -359,7 +359,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 color: shockActive ? '#f59e0b' : 'rgba(255,255,255,0.4)',
               }}>
               <AlertTriangle size={14} />
-              {shockActive ? 'Supply Shock Active â€” Clear' : 'Trigger Structural Supply Shock'}
+              {shockActive ? 'Supply Shock Active — Clear' : 'Trigger Structural Supply Shock'}
             </button>
 
             <button onClick={() => { setComputing(true); setComputeKey(k => k + 1); setTimeout(() => setComputing(false), 600); }}
@@ -386,10 +386,10 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </div>
 
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-              PILLAR 3: DETAILED OUTPUT MATRIX (CENTER â€” 4 COLUMNS)
+              PILLAR 3: DETAILED OUTPUT MATRIX (CENTER — 4 COLUMNS)
              â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="lg:col-span-4 space-y-5">
-            {/* DYNAMIC STATIONARITY FLAG â€” WARNING */}
+            {/* DYNAMIC STATIONARITY FLAG — WARNING */}
             {!isCointegrated || !isGammaValid ? (
               <div className=" bg-transparent border border-white/5 rounded-none p-5 text-center">
                 <div className="flex items-center justify-center gap-2 mb-3">
@@ -399,19 +399,19 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                   </span>
                 </div>
                 <p className="text-sm text-white/40 font-mono leading-relaxed">
-                  The residual spread fails the Augmented Dickey-Fuller (ADF) stationarity validation check. Current ADF p-value: {adfPValue.toFixed(4)} exceeds critical threshold Î± = {critP}. The tracking parameters lack a negative feedback bound â€” the spread behaves as a random walk with no mean-reversion attractor. Adjust Î³ below zero or increase lag depth to restore cointegrating equilibrium.
+                  The residual spread fails the Augmented Dickey-Fuller (ADF) stationarity validation check. Current ADF p-value: {adfPValue.toFixed(4)} exceeds critical threshold α = {critP}. The tracking parameters lack a negative feedback bound — the spread behaves as a random walk with no mean-reversion attractor. Adjust γ below zero or increase lag depth to restore cointegrating equilibrium.
                 </p>
               </div>
             ) : null}
 
             {/* METRIC ROW 1: Speed of Adjustment Return Velocity */}
             <div className=" bg-transparent border border-white/5 rounded-none p-5">
-              <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-1">Speed of Adjustment Return Velocity [Î³]</div>
+              <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-1">Speed of Adjustment Return Velocity [γ]</div>
               <div className="text-4xl sm:text-5xl font-bold font-mono" style={{ color: '#06b6d4' }}>
                 {gammaDecayPct.toFixed(1)}<span className="text-2xl">%</span>
               </div>
               <div className="mt-2 flex items-center gap-4 text-xs text-white/40 font-mono flex-wrap">
-                <span>Î³ = {gammaAdj.toFixed(3)}</span>
+                <span>γ = {gammaAdj.toFixed(3)}</span>
                 <span>Half-Life: {(Math.log(2) / Math.abs(gammaAdj + 0.001)).toFixed(1)} periods</span>
                 <span>Method: {method === 'engle-granger' ? 'Engle-Granger' : 'Johansen'}</span>
               </div>
@@ -435,7 +435,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-white/5/40 pt-2">
-                <span className="text-[11px] font-mono text-white/40">Critical Value (Î± = {sigLevel})</span>
+                <span className="text-[11px] font-mono text-white/40">Critical Value (α = {sigLevel})</span>
                 <span className={'text-[11px] font-mono font-bold ' + (isCointegrated ? 'text-emerald-400' : 'text-amber-400')}>
                   {isCointegrated ? 'STATIONARY âœ“' : 'NON-STATIONARY âœ—'}
                 </span>
@@ -457,7 +457,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                   <tbody>
                     <tr className="border-b border-white/5/20">
                       <td className="py-2 pr-3">
-                        <span className="text-sm text-slate-100">Error Correction (Î³)</span>
+                        <span className="text-sm text-slate-100">Error Correction (γ)</span>
                       </td>
                       <td className="py-2 px-3">
                         <span className="text-sm font-mono" style={{ color: '#f43f5e' }}>{gammaAdj.toFixed(3)}</span>
@@ -479,7 +479,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                     </tr>
                     <tr>
                       <td className="py-2 pr-3">
-                        <span className="text-sm text-slate-100">Î”X Cross-Lag (Î¸)</span>
+                        <span className="text-sm text-slate-100">Î”X Cross-Lag (θ)</span>
                       </td>
                       <td className="py-2 px-3">
                         <span className="text-sm font-mono text-[#a855f7]">{momentumContrib.thetaAvg}</span>
@@ -489,7 +489,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 </table>
               </div>
               <div className="mt-2 text-[11px] text-white/40 font-mono leading-relaxed border-t border-white/5/40 pt-2">
-                <span className="text-slate-100 font-bold">Decomposition Insight:</span> When the ECT(Î³) weight dominates (&gt;50%), pricing action is driven by systematic correction to fair value. When momentum/ cross-lags dominate, residual short-term noise and transient dislocations are prevailing.
+                <span className="text-slate-100 font-bold">Decomposition Insight:</span> When the ECT(γ) weight dominates (&gt;50%), pricing action is driven by systematic correction to fair value. When momentum/ cross-lags dominate, residual short-term noise and transient dislocations are prevailing.
               </div>
             </div>
 
@@ -502,7 +502,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </div>
 
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-              PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT â€” 4 COLUMNS)
+              PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT — 4 COLUMNS)
              â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5">
             <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
@@ -518,7 +518,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             <div className="space-y-3">
               {/* Canvas A: Raw Price Trends */}
               <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-2">
-                <p className="text-[10px] font-mono text-white/40 mb-1">Canvas A â€” Raw Price Trends</p>
+                <p className="text-[10px] font-mono text-white/40 mb-1">Canvas A — Raw Price Trends</p>
                 <div style={{ height: 140 }}>
                   <ResponsiveContainer width="100%" height={140}>
                     <ComposedChart data={chartData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -528,12 +528,12 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                       <Tooltip contentStyle={{ backgroundColor: '#0a0b0d', borderColor: 'rgba(255,255,255,0.06)', borderRadius: '0px', fontSize: '10px', padding: '4px 8px' }}
                         labelFormatter={(label: number) => 'Step ' + label}
                         formatter={(value: number, name: string) => {
-                          const labels: Record<string, string> = { yPrice: 'Asset Y', betaXPrice: 'Î² Â· X' };
+                          const labels: Record<string, string> = { yPrice: 'Asset Y', betaXPrice: 'β · X' };
                           return [value.toFixed(2), labels[name] || name];
                         }} />
                       <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '4px' }}
                         formatter={(value: string) => {
-                          const labels: Record<string, string> = { yPrice: 'Asset Y', betaXPrice: 'Î²Â·X' };
+                          const labels: Record<string, string> = { yPrice: 'Asset Y', betaXPrice: 'β·X' };
                           return <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '9px' }}>{labels[value] || value}</span>;
                         }} />
                       <Line type="monotone" dataKey="yPrice" name="yPrice" stroke="#06b6d4" strokeWidth={2} dot={false} connectNulls={true} isAnimationActive={true} animationDuration={800} />
@@ -546,7 +546,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
               {/* Canvas B: Error Correction Tracking Spread */}
               <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-2">
-                <p className="text-[10px] font-mono text-white/40 mb-1">Canvas B â€” Error Correction Tracking Spread (Îµ<span className="align-sub text-[8px]">t</span>)</p>
+                <p className="text-[10px] font-mono text-white/40 mb-1">Canvas B — Error Correction Tracking Spread (ε<span className="align-sub text-[8px]">t</span>)</p>
                 <div style={{ height: 140 }}>
                   <ResponsiveContainer width="100%" height={140}>
                     <ComposedChart data={chartData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -581,7 +581,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
 
             <div className="mt-3 text-xs font-mono text-white/40 bg-transparent p-3 rounded-none border border-white/5 leading-relaxed">
-              <span className="text-white/40 font-bold">Equilibrium Convergence Dynamics:</span> Canvas A tracks the cointegrated price paths â€” neon blue (Asset Y) and slate gray (Î²Â·X) marching together. Canvas B isolates the error correction spread Îµ<span className="align-sub text-[10px]">t</span> oscillating around zero. When a supply shock is triggered, the spread jumps vertically and the dashed neon green decay envelope traces the multi-period mean-reversion path back to equilibrium â€” the slope of this decay is governed by Î³. The amber vertical crosshair marks the shock boundary.
+              <span className="text-white/40 font-bold">Equilibrium Convergence Dynamics:</span> Canvas A tracks the cointegrated price paths — neon blue (Asset Y) and slate gray (β·X) marching together. Canvas B isolates the error correction spread ε<span className="align-sub text-[10px]">t</span> oscillating around zero. When a supply shock is triggered, the spread jumps vertically and the dashed neon green decay envelope traces the multi-period mean-reversion path back to equilibrium — the slope of this decay is governed by γ. The amber vertical crosshair marks the shock boundary.
             </div>
           </div>
         </div>

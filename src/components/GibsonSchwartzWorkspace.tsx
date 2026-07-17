@@ -219,7 +219,7 @@ const TermStructureCanvas: React.FC<{ result: GSResult; animFrame: number }> = (
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Term Structure Curve (Neon Cyan) Â· Liquid Tenors (Emerald)', pad.l + 4, pad.t + 8);
+  ctx.fillText('Term Structure Curve (Neon Cyan) · Liquid Tenors (Emerald)', pad.l + 4, pad.t + 8);
  }, [result, animFrame]);
 
  useEffect(() => {
@@ -329,7 +329,7 @@ const PathEvolutionCanvas: React.FC<{ result: GSResult; S0: number; animFrame: n
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Simulated Paths (Violet) Â· Mean Path (Blue) Â· S0 Reference (Amber)', pad.l + 4, pad.t + 8);
+  ctx.fillText('Simulated Paths (Violet) · Mean Path (Blue) · S0 Reference (Amber)', pad.l + 4, pad.t + 8);
  }, [result, S0, animFrame]);
 
  useEffect(() => {
@@ -450,18 +450,18 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
 
       <div className="space-y-3">
        <SliderInput label="Spot Price" symbol="Sâ‚€" value={S0} min={10} max={200} step={0.5} decimals={1} onChange={setS0} subtext="Current commodity spot price" />
-       <SliderInput label="Initial Convenience Yield" symbol="Î´â‚€" value={delta0} min={-0.1} max={0.5} step={0.005} decimals={3} onChange={setDelta0} subtext="Initial net convenience yield" />
+       <SliderInput label="Initial Convenience Yield" symbol="δâ‚€" value={delta0} min={-0.1} max={0.5} step={0.005} decimals={3} onChange={setDelta0} subtext="Initial net convenience yield" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Mean Reversion Speed" symbol="Îº" value={kappa} min={0.05} max={5} step={0.05} decimals={2} onChange={setKappa} subtext="Speed of yield mean reversion" />
-       <SliderInput label="Long-Term Yield" symbol="Î±" value={alpha} min={-0.05} max={0.3} step={0.005} decimals={3} onChange={setAlpha} subtext="Long-run mean convenience yield" />
+       <SliderInput label="Mean Reversion Speed" symbol="κ" value={kappa} min={0.05} max={5} step={0.05} decimals={2} onChange={setKappa} subtext="Speed of yield mean reversion" />
+       <SliderInput label="Long-Term Yield" symbol="α" value={alpha} min={-0.05} max={0.3} step={0.005} decimals={3} onChange={setAlpha} subtext="Long-run mean convenience yield" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Spot Volatility" symbol="Ïƒâ‚" value={sigmaS} min={0.1} max={1} step={0.01} decimals={2} onChange={setSigmaS} subtext="Annualized spot price volatility" />
-       <SliderInput label="Yield Volatility" symbol="Ïƒâ‚‚" value={sigmaDelta} min={0.05} max={0.5} step={0.01} decimals={2} onChange={setSigmaDelta} subtext="Annualized convenience yield volatility" />
-       <SliderInput label="Spot/Yield Correlation" symbol="Ï" value={rho} min={-1} max={1} step={0.05} decimals={2} onChange={setRho} subtext="Correlation between spot and yield shocks" />
+       <SliderInput label="Spot Volatility" symbol="σâ‚" value={sigmaS} min={0.1} max={1} step={0.01} decimals={2} onChange={setSigmaS} subtext="Annualized spot price volatility" />
+       <SliderInput label="Yield Volatility" symbol="σâ‚‚" value={sigmaDelta} min={0.05} max={0.5} step={0.01} decimals={2} onChange={setSigmaDelta} subtext="Annualized convenience yield volatility" />
+       <SliderInput label="Spot/Yield Correlation" symbol="ρ" value={rho} min={-1} max={1} step={0.05} decimals={2} onChange={setRho} subtext="Correlation between spot and yield shocks" />
       </div>
 
       <div className="space-y-3">
@@ -508,9 +508,9 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         </span>
        </div>
        <div className="grid grid-cols-3 gap-1 text-[9px] font-mono text-white/40">
-        <span className="text-center">Ïƒâ‚: {sigmaS.toFixed(2)}</span>
-        <span className="text-center">Ïƒâ‚‚: {sigmaDelta.toFixed(2)}</span>
-        <span className="text-center">Ï: {rho.toFixed(2)}</span>
+        <span className="text-center">σâ‚: {sigmaS.toFixed(2)}</span>
+        <span className="text-center">σâ‚‚: {sigmaDelta.toFixed(2)}</span>
+        <span className="text-center">ρ: {rho.toFixed(2)}</span>
        </div>
       </div>
 
@@ -537,7 +537,7 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       </div>
 
       <div className="border border-white/5 p-2 text-center">
-       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Higher Ïƒâ‚‚ widens the yield fan, steepening the term structure. Negative Ï amplifies contango.</span>
+       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Higher σâ‚‚ widens the yield fan, steepening the term structure. Negative ρ amplifies contango.</span>
       </div>
      </div>
 

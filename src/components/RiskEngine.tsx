@@ -49,11 +49,11 @@ const SliderInput: React.FC<{
 export const VarParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
     { key: 'portfolio_value', label: 'Portfolio Value', defaultVal: 1000000 },
-    { key: 'volatility', label: 'Daily Vol (Ïƒ)', defaultVal: 0.015 },
+    { key: 'volatility', label: 'Daily Vol (σ)', defaultVal: 0.015 },
     { key: 'horizon', label: 'Horizon (days)', defaultVal: 10 },
     { key: 'nSims', label: 'Simulations (N)', defaultVal: 5000 },
-    { key: 'mu', label: 'Mean Return (Î¼)', defaultVal: 0.0005 },
-    { key: 'alpha', label: 'Confidence (Î±)', defaultVal: 0.95 },
+    { key: 'mu', label: 'Mean Return (μ)', defaultVal: 0.0005 },
+    { key: 'alpha', label: 'Confidence (α)', defaultVal: 0.95 },
   ];
   return (
     <div className="space-y-3 text-[10px]">
@@ -73,7 +73,7 @@ export const VarParams = ({ params = {}, onChange }: { params?: Record<string, a
 export const CapmParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
     { key: 'risk_free_rate', label: 'Risk-Free Rate (Rf)', defaultVal: 0.04 },
-    { key: 'beta', label: 'Asset Beta (Î²)', defaultVal: 1.20 },
+    { key: 'beta', label: 'Asset Beta (β)', defaultVal: 1.20 },
     { key: 'market_return', label: 'Market Return', defaultVal: 0.09 },
   ];
   return (
@@ -88,7 +88,7 @@ export const CapmParams = ({ params = {}, onChange }: { params?: Record<string, 
         );
       })}
       <div className="mt-4 p-2 bg-[#0a0b0d] border border-white/5 rounded text-center">
-        <span className="text-[#10B981] font-bold">CAPM E[R] = Rf + Î²(Rmâˆ’Rf)</span>
+        <span className="text-[#10B981] font-bold">CAPM E[R] = Rf + β(Rmâˆ’Rf)</span>
       </div>
     </div>
   );
@@ -182,17 +182,17 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'VAR': return 'VaR_Î± = âˆ’Fâ»Â¹(1âˆ’Î±) Â· ÏƒâˆšÎ”t Â· V  where F is the CDF of portfolio returns';
-      case 'CAPM': return 'E[Ráµ¢] = R_f + Î²áµ¢Â·(E[Râ‚˜] âˆ’ R_f)  where Î²áµ¢ = Cov(Ráµ¢,Râ‚˜)/Var(Râ‚˜)';
-      case 'FAMA_FRENCH': return 'E[Ráµ¢] âˆ’ R_f = Î²â‚Â·MktRF + Î²â‚‚Â·SMB + Î²â‚ƒÂ·HML + Î²â‚„Â·RMW + Î²â‚…Â·CMA + Îµ';
-      case 'PCA': return 'X = TÂ·Páµ€ + E  where T = XP are principal component scores';
+      case 'VAR': return 'VaR_α = âˆ’Fâ»Â¹(1âˆ’α) · σâˆšÎ”t · V  where F is the CDF of portfolio returns';
+      case 'CAPM': return 'E[Ráµ¢] = R_f + βáµ¢·(E[Râ‚˜] âˆ’ R_f)  where βáµ¢ = Cov(Ráµ¢,Râ‚˜)/Var(Râ‚˜)';
+      case 'FAMA_FRENCH': return 'E[Ráµ¢] âˆ’ R_f = βâ‚·MktRF + βâ‚‚·SMB + βâ‚ƒ·HML + βâ‚„·RMW + βâ‚…·CMA + ε';
+      case 'PCA': return 'X = T·Páµ€ + E  where T = XP are principal component scores';
       default: return '';
     }
   })();
 
   const eqName = (() => {
     switch (modelTab) {
-      case 'VAR': return 'Value-at-Risk â€” Parametric & Historical Simulation Framework';
+      case 'VAR': return 'Value-at-Risk — Parametric & Historical Simulation Framework';
       case 'CAPM': return 'Capital Asset Pricing Model (Single-Factor Systematic Risk)';
       case 'FAMA_FRENCH': return 'Fama-French 5-Factor Model (Size, Value, Profitability, Investment)';
       case 'PCA': return 'Principal Component Analysis (Dimensionality Reduction for Risk Factors)';
@@ -244,7 +244,7 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>RE</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Risk Engine â€” VaR, Factor Models & Portfolio Risk Analytics</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Risk Engine — VaR, Factor Models & Portfolio Risk Analytics</h1>
             <p className="text-sm text-white/40">Value-at-Risk, CAPM, Fama-French 5-Factor & PCA for systematic risk decomposition.</p>
           </div>
         </div>
@@ -252,13 +252,13 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* PILLAR 1 */}
           <div className="lg:col-span-12 bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm sm:text-base leading-relaxed">
               <span className="font-mono text-white font-semibold">{eqLabel}</span>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              {modelTab === 'VAR' && <> <span>V: Portfolio Value</span> <span>Ïƒ: Volatility</span> <span>Î±: Confidence</span> <span>Î”t: Horizon</span> </>}
-              {modelTab === 'CAPM' && <> <span>R_f: Risk-Free</span> <span>Î²: Systematic Risk</span> <span>Râ‚˜: Market Return</span> <span>Equity Risk Premium</span> </>}
+              {modelTab === 'VAR' && <> <span>V: Portfolio Value</span> <span>σ: Volatility</span> <span>α: Confidence</span> <span>Î”t: Horizon</span> </>}
+              {modelTab === 'CAPM' && <> <span>R_f: Risk-Free</span> <span>β: Systematic Risk</span> <span>Râ‚˜: Market Return</span> <span>Equity Risk Premium</span> </>}
               {modelTab === 'FAMA_FRENCH' && <> <span>Mkt-Rf: Market</span> <span>SMB: Size</span> <span>HML: Value</span> <span>RMW: Profitability</span> <span>CMA: Investment</span> </>}
               {modelTab === 'PCA' && <> <span>X: Data Matrix</span> <span>T: Scores</span> <span>P: Loadings</span> <span>E: Residuals</span> <span>Eigenvalues</span> </>}
             </div>
@@ -284,17 +284,17 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               {modelTab === 'VAR' && (
                 <>
                   <SliderInput label="Portfolio Value ($)" value={portfolio} min={100000} max={10000000} step={100000} subtext="Total notional exposure." onChange={setPortfolio} accentColor="#3b82f6" decimals={0} />
-                  <SliderInput label="Daily Volatility (Ïƒ)" value={vol} min={0.001} max={0.05} step={0.001} subtext="Standard deviation of daily returns." onChange={setVol} accentColor="#06b6d4" decimals={3} />
-                  <SliderInput label="Mean Return (Î¼)" value={mu} min={-0.005} max={0.005} step={0.0001} subtext="Expected daily return." onChange={setMu} accentColor="#10b981" decimals={4} />
+                  <SliderInput label="Daily Volatility (σ)" value={vol} min={0.001} max={0.05} step={0.001} subtext="Standard deviation of daily returns." onChange={setVol} accentColor="#06b6d4" decimals={3} />
+                  <SliderInput label="Mean Return (μ)" value={mu} min={-0.005} max={0.005} step={0.0001} subtext="Expected daily return." onChange={setMu} accentColor="#10b981" decimals={4} />
                   <SliderInput label="Horizon (Days)" value={horizon} min={1} max={60} step={1} subtext="Risk measurement window." onChange={setHorizon} accentColor="#a855f7" decimals={0} />
                   <SliderInput label="Simulations (N)" value={nSims} min={1000} max={50000} step={1000} subtext="Monte Carlo trials." onChange={setNSims} accentColor="#f59e0b" decimals={0} />
-                  <SliderInput label="Confidence (Î±)" value={alpha} min={0.9} max={0.99} step={0.01} subtext="VaR confidence level." onChange={setAlpha} accentColor="#f43f5e" decimals={2} />
+                  <SliderInput label="Confidence (α)" value={alpha} min={0.9} max={0.99} step={0.01} subtext="VaR confidence level." onChange={setAlpha} accentColor="#f43f5e" decimals={2} />
                 </>
               )}
               {modelTab === 'CAPM' && (
                 <>
                   <SliderInput label="Risk-Free Rate (Rf)" value={rf} min={0} max={0.1} step={0.005} subtext="Government bond yield." onChange={setRf} accentColor="#3b82f6" decimals={3} />
-                  <SliderInput label="Beta (Î²)" value={beta} min={0} max={3} step={0.05} subtext="Asset systematic risk." onChange={setBeta} accentColor="#06b6d4" decimals={2} />
+                  <SliderInput label="Beta (β)" value={beta} min={0} max={3} step={0.05} subtext="Asset systematic risk." onChange={setBeta} accentColor="#06b6d4" decimals={2} />
                   <SliderInput label="Market Return (Rm)" value={marketRet} min={0} max={0.2} step={0.005} subtext="Broad market expected return." onChange={setMarketRet} accentColor="#10b981" decimals={3} />
                 </>
               )}
@@ -342,9 +342,9 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                   { label: 'Simulations', val: nSims.toLocaleString(), color: '#f59e0b' },
                 ] : modelTab === 'CAPM' ? [
                   { label: 'Equity Risk Premium', val: ((marketRet - rf) * 100).toFixed(2) + '%', color: '#10B981' },
-                  { label: 'Î² Ã— ERP', val: (beta * (marketRet - rf) * 100).toFixed(2) + '%', color: '#06b6d4' },
+                  { label: 'β Ã— ERP', val: (beta * (marketRet - rf) * 100).toFixed(2) + '%', color: '#06b6d4' },
                   { label: 'Total Risk Premium', val: ((capmReturn - rf) * 100).toFixed(2) + '%', color: '#8b5cf6' },
-                  { label: 'Beta (Î²)', val: beta.toFixed(2), color: '#f59e0b' },
+                  { label: 'Beta (β)', val: beta.toFixed(2), color: '#f59e0b' },
                 ] : modelTab === 'FAMA_FRENCH' ? [
                   { label: 'Market Contribution', val: (mktRf * 100).toFixed(2) + '%', color: '#10B981' },
                   { label: 'Size Contribution', val: (smb * 100).toFixed(2) + '%', color: '#06b6d4' },
@@ -365,7 +365,7 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
 
             <div className="text-[10px] font-mono text-white/40 leading-relaxed bg-[#0a0b0d] p-3 rounded-none border border-white/5">
-              <span className="text-white/80 font-bold">Risk Insight:</span> {modelTab === 'VAR' ? `At ${(alpha * 100).toFixed(0)}% confidence, the maximum ${horizon}-day loss is $${Math.abs(varResult.var_).toLocaleString('en-US', { maximumFractionDigits: 0 })}. CVaR (expected tail loss) is $${Math.abs(varResult.cvar).toLocaleString('en-US', { maximumFractionDigits: 0 })}.` : modelTab === 'CAPM' ? `CAPM implies ${(capmReturn * 100).toFixed(1)}% expected return given Î²=${beta.toFixed(2)}. The equity risk premium is ${((marketRet - rf) * 100).toFixed(1)}%.` : modelTab === 'FAMA_FRENCH' ? `FF5 decomposes expected return into 5 systematic factors. Active return = ${((ffReturn - rf) * 100).toFixed(1)}% over risk-free.` : `${nComponents} PCs explain ${(pcaVarExplained * 100).toFixed(0)}% of variance â€” effective dimensionality reduction from 20 to ${nComponents}.`}
+              <span className="text-white/80 font-bold">Risk Insight:</span> {modelTab === 'VAR' ? `At ${(alpha * 100).toFixed(0)}% confidence, the maximum ${horizon}-day loss is $${Math.abs(varResult.var_).toLocaleString('en-US', { maximumFractionDigits: 0 })}. CVaR (expected tail loss) is $${Math.abs(varResult.cvar).toLocaleString('en-US', { maximumFractionDigits: 0 })}.` : modelTab === 'CAPM' ? `CAPM implies ${(capmReturn * 100).toFixed(1)}% expected return given β=${beta.toFixed(2)}. The equity risk premium is ${((marketRet - rf) * 100).toFixed(1)}%.` : modelTab === 'FAMA_FRENCH' ? `FF5 decomposes expected return into 5 systematic factors. Active return = ${((ffReturn - rf) * 100).toFixed(1)}% over risk-free.` : `${nComponents} PCs explain ${(pcaVarExplained * 100).toFixed(0)}% of variance — effective dimensionality reduction from 20 to ${nComponents}.`}
             </div>
           </div>
 
@@ -388,7 +388,7 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
 
             <div className="text-[10px] font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed text-center">
-              <span className="text-white/80 font-bold">Visualization:</span> {modelTab === 'VAR' ? 'The histogram shows the simulated P&L distribution. The red line marks the VaR threshold at the specified confidence level â€” losses beyond this point represent tail risk.' : modelTab === 'PCA' ? 'The bar chart shows the variance explained by each principal component. The first few PCs capture most of the systematic risk in the covariance structure.' : 'The factor bar chart decomposes expected returns into systematic risk premia. Each factor contributes independently to the total expected return.'}
+              <span className="text-white/80 font-bold">Visualization:</span> {modelTab === 'VAR' ? 'The histogram shows the simulated P&L distribution. The red line marks the VaR threshold at the specified confidence level — losses beyond this point represent tail risk.' : modelTab === 'PCA' ? 'The bar chart shows the variance explained by each principal component. The first few PCs capture most of the systematic risk in the covariance structure.' : 'The factor bar chart decomposes expected returns into systematic risk premia. Each factor contributes independently to the total expected return.'}
             </div>
           </div>
         </div>

@@ -156,11 +156,11 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'ARIMA': return 'Ï•(B)(1âˆ’B)áµˆXâ‚œ = Î¸(B)Îµâ‚œ  where B is the backshift operator';
+      case 'ARIMA': return 'Ï•(B)(1âˆ’B)áµˆXâ‚œ = θ(B)εâ‚œ  where B is the backshift operator';
       case 'HMM': return 'P(Xâ‚œ | Xâ‚..â‚œâ‚‹â‚) = P(Xâ‚œ | Sâ‚œ)  where Sâ‚œ follows a Markov Chain';
-      case 'HURST': return 'E[R/S] â†’ CÂ·ná´´  as n â†’ âˆž (Rescaled Range Analysis)';
-      case 'COPULA': return 'C(u,v) = Î¦_Ï(Î¦â»Â¹(u), Î¦â»Â¹(v))  (Gaussian Copula)';
-      case 'PAIRS': return 'Spread = Pâ‚ âˆ’ Î²Â·Pâ‚‚  |z| > threshold â‡’ trade (mean reversion)';
+      case 'HURST': return 'E[R/S] → C·ná´´  as n → âˆž (Rescaled Range Analysis)';
+      case 'COPULA': return 'C(u,v) = Φ_ρ(Φâ»Â¹(u), Φâ»Â¹(v))  (Gaussian Copula)';
+      case 'PAIRS': return 'Spread = Pâ‚ âˆ’ β·Pâ‚‚  |z| > threshold â‡’ trade (mean reversion)';
       default: return '';
     }
   })();
@@ -224,7 +224,7 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>TS</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Time Series Desk â€” Forecasting, Regimes & Statistical Arbitrage</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Time Series Desk — Forecasting, Regimes & Statistical Arbitrage</h1>
             <p className="text-sm text-white/40">ARIMA, Hidden Markov Models, Hurst Exponent, Copulas & Pairs Trading.</p>
           </div>
         </div>
@@ -232,16 +232,16 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
               <span className="font-mono text-white font-semibold">{eqLabel}</span>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              {modelTab === 'ARIMA' && <> <span>p: AR Order</span> <span>d: Diff Order</span> <span>q: MA Order</span> <span>Îµ: White Noise</span> <span>B: Backshift</span> </>}
+              {modelTab === 'ARIMA' && <> <span>p: AR Order</span> <span>d: Diff Order</span> <span>q: MA Order</span> <span>ε: White Noise</span> <span>B: Backshift</span> </>}
               {modelTab === 'HMM' && <> <span>Sâ‚œ: Hidden State</span> <span>Xâ‚œ: Observation</span> <span>Ï€: Initial Dist</span> <span>A: Transition Matrix</span> </>}
               {modelTab === 'HURST' && <> <span>H: Hurst Exponent</span> <span>0.5 = Brownian</span> <span>0.5&lt;H = Trending</span> <span>H&lt;0.5 = Mean-Reverting</span> </>}
-              {modelTab === 'COPULA' && <> <span>u, v: Marginal CDFs</span> <span>Ï: Correlation</span> <span>Î¦: Normal CDF</span> <span>Tail Dependence</span> </>}
-              {modelTab === 'PAIRS' && <> <span>Pâ‚, Pâ‚‚: Asset Prices</span> <span>Î²: Hedge Ratio</span> <span>z: Z-Score</span> <span>Ïƒ: Spread Std</span> </>}
+              {modelTab === 'COPULA' && <> <span>u, v: Marginal CDFs</span> <span>ρ: Correlation</span> <span>Φ: Normal CDF</span> <span>Tail Dependence</span> </>}
+              {modelTab === 'PAIRS' && <> <span>Pâ‚, Pâ‚‚: Asset Prices</span> <span>β: Hedge Ratio</span> <span>z: Z-Score</span> <span>σ: Spread Std</span> </>}
             </div>
           </div>
 
@@ -277,7 +277,7 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
                 <SliderInput label="Time Series Length" value={nDays} min={50} max={1000} step={50} subtext="Data points for R/S analysis." onChange={setNDays} accentColor="#3b82f6" decimals={0} />
               )}
               {modelTab === 'COPULA' && (
-                <SliderInput label="Correlation (Ï)" value={correlation} min={-0.99} max={0.99} step={0.01} subtext="Gaussian copula correlation." onChange={setCorrelation} accentColor="#3b82f6" decimals={2} />
+                <SliderInput label="Correlation (ρ)" value={correlation} min={-0.99} max={0.99} step={0.01} subtext="Gaussian copula correlation." onChange={setCorrelation} accentColor="#3b82f6" decimals={2} />
               )}
               {modelTab === 'PAIRS' && (
                 <>
@@ -326,7 +326,7 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
 
             <div className="text-[10px] font-mono text-white/40 leading-relaxed bg-[#0a0b0d] p-3 rounded-none border border-white/5">
-              <span className="text-white/80 font-bold">Series Interpretation:</span> {modelTab === 'ARIMA' ? `ARIMA(${arP},${diffD},${maQ}) generates ${nDays} synthetic observations with ${totalReturn.toFixed(1)}% cumulative return. Useful for forecasting and anomaly detection.` : modelTab === 'HMM' ? `${nStates}-state HMM detects latent regimes in the observed time series using the Baum-Welch (EM) algorithm.` : modelTab === 'HURST' ? `H = ${hurstExponent.toFixed(4)}: ${hurstExponent > 0.5 ? 'persistent (trend-reinforcing) â€” typical for trending markets.' : 'anti-persistent (mean-reverting) â€” typical for range-bound markets.'}` : modelTab === 'COPULA' ? `Gaussian copula with Ï = ${correlation.toFixed(2)} models the dependence structure between series, capturing non-linear co-movements.` : `Spread z-score of ${(seriesData.spread[seriesData.spread.length - 1] / 0.5).toFixed(2)} ${Math.abs(seriesData.spread[seriesData.spread.length - 1] / 0.5) > zscoreThreshold ? 'exceeds the threshold â€” potential entry signal.' : 'within bands â€” no signal.'}`}
+              <span className="text-white/80 font-bold">Series Interpretation:</span> {modelTab === 'ARIMA' ? `ARIMA(${arP},${diffD},${maQ}) generates ${nDays} synthetic observations with ${totalReturn.toFixed(1)}% cumulative return. Useful for forecasting and anomaly detection.` : modelTab === 'HMM' ? `${nStates}-state HMM detects latent regimes in the observed time series using the Baum-Welch (EM) algorithm.` : modelTab === 'HURST' ? `H = ${hurstExponent.toFixed(4)}: ${hurstExponent > 0.5 ? 'persistent (trend-reinforcing) — typical for trending markets.' : 'anti-persistent (mean-reverting) — typical for range-bound markets.'}` : modelTab === 'COPULA' ? `Gaussian copula with ρ = ${correlation.toFixed(2)} models the dependence structure between series, capturing non-linear co-movements.` : `Spread z-score of ${(seriesData.spread[seriesData.spread.length - 1] / 0.5).toFixed(2)} ${Math.abs(seriesData.spread[seriesData.spread.length - 1] / 0.5) > zscoreThreshold ? 'exceeds the threshold — potential entry signal.' : 'within bands — no signal.'}`}
             </div>
           </div>
 
@@ -349,7 +349,7 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
 
             <div className="text-[10px] font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed text-center">
-              <span className="text-white/80 font-bold">Visualization:</span> {modelTab === 'ARIMA' ? 'The series is generated by the ARIMA recursion with Gaussian innovations. The path exhibits mean-reverting or trending behavior based on the (p,d,q) configuration.' : modelTab === 'PAIRS' ? 'When the spread crosses the upper/lower bands (dashed lines), a mean-reversion trade is triggered. The threshold is calibrated via z-score.' : 'The time series plot reveals the underlying structure â€” trends, cycles, regimes, or dependence patterns â€” depending on the selected model.'}
+              <span className="text-white/80 font-bold">Visualization:</span> {modelTab === 'ARIMA' ? 'The series is generated by the ARIMA recursion with Gaussian innovations. The path exhibits mean-reverting or trending behavior based on the (p,d,q) configuration.' : modelTab === 'PAIRS' ? 'When the spread crosses the upper/lower bands (dashed lines), a mean-reversion trade is triggered. The threshold is calibrated via z-score.' : 'The time series plot reveals the underlying structure — trends, cycles, regimes, or dependence patterns — depending on the selected model.'}
             </div>
           </div>
         </div>

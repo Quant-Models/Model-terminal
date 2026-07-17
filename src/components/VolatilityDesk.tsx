@@ -50,10 +50,10 @@ export const SabrParams = ({ params = {}, onChange }: { params?: Record<string, 
   const fields = [
     { key: 'F', label: 'Forward (F)', defaultVal: 100 },
     { key: 'T', label: 'Time (T)', defaultVal: 1.0 },
-    { key: 'alpha', label: 'Init Vol (Î±)', defaultVal: 0.25 },
-    { key: 'beta', label: 'Beta (Î²)', defaultVal: 0.5 },
-    { key: 'nu', label: 'Vol of Vol (Î½)', defaultVal: 0.3 },
-    { key: 'rho', label: 'Correlation (Ï)', defaultVal: -0.3 },
+    { key: 'alpha', label: 'Init Vol (α)', defaultVal: 0.25 },
+    { key: 'beta', label: 'Beta (β)', defaultVal: 0.5 },
+    { key: 'nu', label: 'Vol of Vol (ν)', defaultVal: 0.3 },
+    { key: 'rho', label: 'Correlation (ρ)', defaultVal: -0.3 },
   ];
   return (
     <div className="space-y-3 text-[10px]">
@@ -91,7 +91,7 @@ export const DupireParams = () => (
 export const LocalVolParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
     { key: 'S0', label: 'Spot (S0)', defaultVal: 100 },
-    { key: 'sigma_base', label: 'Base Vol (Ïƒb)', defaultVal: 0.2 },
+    { key: 'sigma_base', label: 'Base Vol (σb)', defaultVal: 0.2 },
     { key: 'skew', label: 'Skew', defaultVal: -0.5 },
   ];
   return (
@@ -111,8 +111,8 @@ export const LocalVolParams = ({ params = {}, onChange }: { params?: Record<stri
 
 export const JumpDiffusionParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
-    { key: 'sigma_base', label: 'Base Vol (Ïƒb)', defaultVal: 0.2 },
-    { key: 'lambda_j', label: 'Jump Int. (Î»j)', defaultVal: 0.1 },
+    { key: 'sigma_base', label: 'Base Vol (σb)', defaultVal: 0.2 },
+    { key: 'lambda_j', label: 'Jump Int. (λj)', defaultVal: 0.1 },
   ];
   return (
     <div className="space-y-3 text-[10px]">
@@ -131,8 +131,8 @@ export const JumpDiffusionParams = ({ params = {}, onChange }: { params?: Record
 
 export const BatesParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
-    { key: 'sigma_base', label: 'Base Vol (Ïƒb)', defaultVal: 0.2 },
-    { key: 'lambda_j', label: 'Jump Int. (Î»j)', defaultVal: 0.1 },
+    { key: 'sigma_base', label: 'Base Vol (σb)', defaultVal: 0.2 },
+    { key: 'lambda_j', label: 'Jump Int. (λj)', defaultVal: 0.1 },
   ];
   return (
     <div className="space-y-3 text-[10px]">
@@ -151,7 +151,7 @@ export const BatesParams = ({ params = {}, onChange }: { params?: Record<string,
 
 export const HestonNandiParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
-    { key: 'sigma_base', label: 'Base Vol (Ïƒb)', defaultVal: 0.2 },
+    { key: 'sigma_base', label: 'Base Vol (σb)', defaultVal: 0.2 },
   ];
   return (
     <div className="space-y-3 text-[10px]">
@@ -190,10 +190,10 @@ export const VannaVolgaParams = ({ params = {}, onChange }: { params?: Record<st
 export const MertonParams = () => (
   <div className="space-y-3 text-[10px]">
     {[
-      { label: 'Vol (Ïƒ)', val: '0.20' },
-      { label: 'Jump Rate (Î»)', val: '2.0' },
-      { label: 'Jump Mean (Î¼j)', val: '-0.10' },
-      { label: 'Jump Vol (Ïƒj)', val: '0.30' }
+      { label: 'Vol (σ)', val: '0.20' },
+      { label: 'Jump Rate (λ)', val: '2.0' },
+      { label: 'Jump Mean (μj)', val: '-0.10' },
+      { label: 'Jump Vol (σj)', val: '0.30' }
     ].map(p => (
       <div key={p.label} className="flex justify-between items-center bg-[#0a0b0d] p-1.5 rounded border border-white/5">
         <span className="text-[#6B7280]">{p.label}</span>
@@ -252,14 +252,14 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'SABR': return 'dF = Î±FáµdWâ‚, dÎ± = Î½Î±dWâ‚‚, dWâ‚dWâ‚‚ = Ïdt';
-      case 'DUPIRE': return 'Ïƒâ‚—â‚’ð’¸â‚â‚—(K,T) = âˆ‚C/âˆ‚T / (Â½KÂ²âˆ‚Â²C/âˆ‚KÂ²)';
-      case 'LOCAL_VOL': return 'dS = Î¼Sdt + Ïƒâ‚—â‚’ð’¸â‚â‚—(S,t)SdW';
-      case 'JUMP_DIFF': return 'dS = Î¼Sdt + ÏƒSdW + JÂ·SÂ·dN(Î»)';
-      case 'BATES': return 'dV = Îº(Î¸âˆ’V)dt + Ïƒáµ¥âˆšVdWáµ¥ + JÂ·dN(Î»)';
-      case 'HESTON_NANDI': return 'ÏƒÂ²â‚œ = Ï‰ + Î±(Îµâ‚œâ‚‹â‚âˆ’Î³âˆšÏƒâ‚œâ‚‹â‚)Â² + Î²ÏƒÂ²â‚œâ‚‹â‚';
-      case 'VANNA_VOLGA': return 'Ïƒ(K) = Ïƒâ‚â‚œâ‚˜ + skewÂ·(Kâˆ’F) + smileÂ·(Kâˆ’F)Â²';
-      case 'MERTON': return 'dS/S = (Î¼âˆ’Î»Îº)dt + ÏƒdW + (eá´¶âˆ’1)dN(Î»)';
+      case 'SABR': return 'dF = αFáµdWâ‚, dα = ναdWâ‚‚, dWâ‚dWâ‚‚ = ρdt';
+      case 'DUPIRE': return 'σâ‚—â‚’ð’¸â‚â‚—(K,T) = âˆ‚C/âˆ‚T / (½K²âˆ‚²C/âˆ‚K²)';
+      case 'LOCAL_VOL': return 'dS = μSdt + σâ‚—â‚’ð’¸â‚â‚—(S,t)SdW';
+      case 'JUMP_DIFF': return 'dS = μSdt + σSdW + J·S·dN(λ)';
+      case 'BATES': return 'dV = κ(θâˆ’V)dt + σáµ¥âˆšVdWáµ¥ + J·dN(λ)';
+      case 'HESTON_NANDI': return 'σ²â‚œ = Ï‰ + α(εâ‚œâ‚‹â‚âˆ’γâˆšσâ‚œâ‚‹â‚)² + βσ²â‚œâ‚‹â‚';
+      case 'VANNA_VOLGA': return 'σ(K) = σâ‚â‚œâ‚˜ + skew·(Kâˆ’F) + smile·(Kâˆ’F)²';
+      case 'MERTON': return 'dS/S = (μâˆ’λκ)dt + σdW + (eá´¶âˆ’1)dN(λ)';
       default: return '';
     }
   })();
@@ -267,7 +267,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const eqName = (() => {
     switch (modelTab) {
       case 'SABR': return 'SABR Stochastic Volatility for Smile Dynamics';
-      case 'DUPIRE': return 'Dupire Local Volatility (Implied â†’ Local)';
+      case 'DUPIRE': return 'Dupire Local Volatility (Implied → Local)';
       case 'LOCAL_VOL': return 'Local Volatility Model (Dupire PDE)';
       case 'JUMP_DIFF': return 'Merton Jump-Diffusion with Poisson Jumps';
       case 'BATES': return 'Bates Stochastic Vol + Jumps (Heston + MJD)';
@@ -308,7 +308,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>VD</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Volatility Desk â€” Implied Vol Surfaces & Smile Analytics</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Volatility Desk — Implied Vol Surfaces & Smile Analytics</h1>
             <p className="text-sm text-white/40">Stochastic volatility, local volatility, jump-diffusion, and smile construction models.</p>
           </div>
         </div>
@@ -316,14 +316,14 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
               <span className="font-mono text-white font-semibold">{eqLabel}</span>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span>F: Forward</span> <span>Î±: Initial Vol</span> <span>Î²: CEV Exponent</span>
-              <span>Î½: Vol-of-Vol</span> <span>Ï: Correlation</span> <span>Ïƒ: Base Vol</span>
-              <span>Î»: Jump Intensity</span>
+              <span>F: Forward</span> <span>α: Initial Vol</span> <span>β: CEV Exponent</span>
+              <span>ν: Vol-of-Vol</span> <span>ρ: Correlation</span> <span>σ: Base Vol</span>
+              <span>λ: Jump Intensity</span>
             </div>
           </div>
 
@@ -348,18 +348,18 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
               <SliderInput label="Time to Maturity (T)" value={T} min={0.1} max={5} step={0.1} subtext="Time to expiry in years." onChange={setT} accentColor="#06b6d4" decimals={1} suffix="y" />
               {modelTab === 'SABR' && (
                 <>
-                  <SliderInput label="Initial Vol (Î±)" value={alpha} min={0.01} max={1.0} step={0.01} subtext="ATM volatility level." onChange={setAlpha} accentColor="#10b981" decimals={2} />
-                  <SliderInput label="Beta (Î²)" value={beta} min={0} max={1} step={0.05} subtext="CEV exponent (0 = stochastic, 1 = lognormal)." onChange={setBeta} accentColor="#a855f7" decimals={2} />
-                  <SliderInput label="Vol of Vol (Î½)" value={nu} min={0.01} max={2.0} step={0.01} subtext="Volatility of the volatility process." onChange={setNu} accentColor="#f59e0b" decimals={2} />
-                  <SliderInput label="Correlation (Ï)" value={rho} min={-1} max={1} step={0.05} subtext="Spot-vol correlation (leverage effect)." onChange={setRho} accentColor="#f43f5e" decimals={2} />
+                  <SliderInput label="Initial Vol (α)" value={alpha} min={0.01} max={1.0} step={0.01} subtext="ATM volatility level." onChange={setAlpha} accentColor="#10b981" decimals={2} />
+                  <SliderInput label="Beta (β)" value={beta} min={0} max={1} step={0.05} subtext="CEV exponent (0 = stochastic, 1 = lognormal)." onChange={setBeta} accentColor="#a855f7" decimals={2} />
+                  <SliderInput label="Vol of Vol (ν)" value={nu} min={0.01} max={2.0} step={0.01} subtext="Volatility of the volatility process." onChange={setNu} accentColor="#f59e0b" decimals={2} />
+                  <SliderInput label="Correlation (ρ)" value={rho} min={-1} max={1} step={0.05} subtext="Spot-vol correlation (leverage effect)." onChange={setRho} accentColor="#f43f5e" decimals={2} />
                 </>
               )}
               {(modelTab === 'LOCAL_VOL' || modelTab === 'VANNA_VOLGA') && (
                 <SliderInput label="Skew" value={skew} min={-1} max={1} step={0.05} subtext="Volatility skew parameter." onChange={setSkew} accentColor="#f59e0b" decimals={2} />
               )}
-              <SliderInput label="Base Vol (Ïƒb)" value={sigmaBase} min={0.05} max={0.5} step={0.01} subtext="Baseline volatility level." onChange={setSigmaBase} accentColor="#10b981" decimals={2} />
+              <SliderInput label="Base Vol (σb)" value={sigmaBase} min={0.05} max={0.5} step={0.01} subtext="Baseline volatility level." onChange={setSigmaBase} accentColor="#10b981" decimals={2} />
               {(modelTab === 'JUMP_DIFF' || modelTab === 'BATES') && (
-                <SliderInput label="Jump Intensity (Î»)" value={lambdaJ} min={0} max={2} step={0.05} subtext="Expected jumps per year." onChange={setLambdaJ} accentColor="#f43f5e" decimals={2} />
+                <SliderInput label="Jump Intensity (λ)" value={lambdaJ} min={0} max={2} step={0.05} subtext="Expected jumps per year." onChange={setLambdaJ} accentColor="#f43f5e" decimals={2} />
               )}
             </div>
           </div>
@@ -387,7 +387,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
                 {[
                   { label: 'Max Smile Vol', val: (maxSmile * 100).toFixed(2) + '%', color: '#10B981' },
                   { label: 'Min Smile Vol', val: (minSmile * 100).toFixed(2) + '%', color: '#06b6d4' },
-                  { label: 'Skew (Î”Ïƒ/Î”K)', val: skewMeasure.toFixed(4), color: '#8b5cf6' },
+                  { label: 'Skew (Î”σ/Î”K)', val: skewMeasure.toFixed(4), color: '#8b5cf6' },
                   { label: 'Smile Range', val: ((maxSmile - minSmile) * 100).toFixed(2) + '%', color: '#f59e0b' },
                   { label: 'Forward (F)', val: F.toFixed(1), color: '#F43F5E' },
                 ].map(g => (
@@ -400,7 +400,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
 
             <div className="text-[10px] font-mono text-white/40 leading-relaxed bg-[#0a0b0d] p-3 rounded-none border border-white/5">
-              <span className="text-white/80 font-bold">Smile Interpretation:</span> {skewMeasure < 0 ? 'Negative skew (vol downside > upside) â€” typical for equities (leverage effect).' : 'Positive skew (vol upside > downside) â€” typical for commodities.'} {modelTab === 'SABR' ? `At-the-money volatility is ${(atmVol * 100).toFixed(1)}%. Î²=${beta.toFixed(1)} ${beta < 0.5 ? 'near stochastic' : beta > 0.5 ? 'near lognormal' : 'stochastic-lognormal boundary'}.` : ''}
+              <span className="text-white/80 font-bold">Smile Interpretation:</span> {skewMeasure < 0 ? 'Negative skew (vol downside > upside) — typical for equities (leverage effect).' : 'Positive skew (vol upside > downside) — typical for commodities.'} {modelTab === 'SABR' ? `At-the-money volatility is ${(atmVol * 100).toFixed(1)}%. β=${beta.toFixed(1)} ${beta < 0.5 ? 'near stochastic' : beta > 0.5 ? 'near lognormal' : 'stochastic-lognormal boundary'}.` : ''}
             </div>
           </div>
 
@@ -421,7 +421,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
 
             <div className="text-[10px] font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed text-center">
-              <span className="text-white/80 font-bold">Smile Dynamics:</span> The volatility smile maps implied volatility across strike prices. SABR uses stochastic Î± with Î²-CEV structure. Dupire extracts local volatility from option prices. Jump-diffusion adds Poisson jumps for fat tails. The dashed vertical line marks the forward price F.
+              <span className="text-white/80 font-bold">Smile Dynamics:</span> The volatility smile maps implied volatility across strike prices. SABR uses stochastic α with β-CEV structure. Dupire extracts local volatility from option prices. Jump-diffusion adds Poisson jumps for fat tails. The dashed vertical line marks the forward price F.
             </div>
           </div>
         </div>

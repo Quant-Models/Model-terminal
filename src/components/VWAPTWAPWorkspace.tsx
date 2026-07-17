@@ -329,7 +329,7 @@ x_j &= \\frac{X}{N}
         onChange={setHorizon} accentColor="#06b6d4" />
 
        <SliderInput label="Bin Size (dt / Minutes)" value={binSize} min={1} max={30} step={1} decimals={0}
-        subtext="Slice frequency â€” child order interval."
+        subtext="Slice frequency — child order interval."
         formatValue={v => `${v} min`}
         onChange={setBinSize} accentColor="#f59e0b" />
 
@@ -338,7 +338,7 @@ x_j &= \\frac{X}{N}
         formatValue={v => `$${v.toFixed(2)}`}
         onChange={setBenchmark} accentColor="#f59e0b" /> 
 
-       <SliderInput label="Asset Volatility (Ïƒ)" value={volatility} min={0.01} max={0.10} step={0.005} decimals={3}
+       <SliderInput label="Asset Volatility (σ)" value={volatility} min={0.01} max={0.10} step={0.005} decimals={3}
         subtext="Intra-day price variance."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setVolatility} accentColor="#3b82f6" />
@@ -348,7 +348,7 @@ x_j &= \\frac{X}{N}
         onChange={setTempImpact} accentColor="#ef4444" /> 
 
        <SliderInput label="Participation Rate Cap (%)" value={participationCap} min={5} max={50} step={1} decimals={0}
-        subtext="Max % of market volume per slice â€” prevents predatory exposure."
+        subtext="Max % of market volume per slice — prevents predatory exposure."
         formatValue={v => `${v}%`}
         onChange={setParticipationCap} accentColor="#ef4444" />
 
@@ -382,7 +382,7 @@ x_j &= \\frac{X}{N}
       </div>
 
       <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">
-       {algoMode === 'vwap' ? 'Cumulative Volume â€” Target S-Curve vs Actual Fills' : 'Cumulative Fill â€” Straight-Line Reference'}
+       {algoMode === 'vwap' ? 'Cumulative Volume — Target S-Curve vs Actual Fills' : 'Cumulative Fill — Straight-Line Reference'}
       </div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 200 }}>
        <ResponsiveContainer width="100%" height={200}>
@@ -406,7 +406,7 @@ x_j &= \\frac{X}{N}
        </ResponsiveContainer>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Participation Rate â€” % of Market Volume (Cap: {participationCap}%)</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Participation Rate — % of Market Volume (Cap: {participationCap}%)</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 120 }}>
        <ResponsiveContainer width="100%" height={120}>
         <AreaChart data={chartData} margin={{ top: 4, right: 10, bottom: 2, left: 6 }}>
@@ -425,7 +425,7 @@ x_j &= \\frac{X}{N}
        </ResponsiveContainer>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Market Volume Profile Distribution â€” "Volume Smile"</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Market Volume Profile Distribution — "Volume Smile"</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none" style={{ height: 80 }}>
        <ResponsiveContainer width="100%" height={80}>
         <AreaChart data={chartData} margin={{ top: 2, right: 10, bottom: 2, left: 6 }}>
@@ -452,7 +452,7 @@ x_j &= \\frac{X}{N}
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Interaction Physics:</span> The S-curve tracks the volume smile â€” steep at open/close, flat at midday. The participation cap acts as a hard ceiling; if breached, the sentinel fires. Toggling Dynamic Mode warps the benchmark in real-time as volume spikes.
+       <span className="text-white/40 font-bold">Interaction Physics:</span> The S-curve tracks the volume smile — steep at open/close, flat at midday. The participation cap acts as a hard ceiling; if breached, the sentinel fires. Toggling Dynamic Mode warps the benchmark in real-time as volume spikes.
       </div>
      </div>
     </div>

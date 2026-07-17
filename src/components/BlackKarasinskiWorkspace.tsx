@@ -254,7 +254,7 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Structural Coefficients</p>
        <div className="space-y-2">
         <SliderInput symbol="a" value={a} min={0.01} max={0.80} step={0.01} decimals={3} onChange={setA} desc="Velocity of pull-back toward the forward curve" />
-        <SliderInput symbol="Ïƒ" value={sigma} min={0.05} max={0.50} step={0.01} decimals={3} onChange={setSigma} desc="Amplitude of exponential rate shocks" />
+        <SliderInput symbol="σ" value={sigma} min={0.05} max={0.50} step={0.01} decimals={3} onChange={setSigma} desc="Amplitude of exponential rate shocks" />
         <SliderInput symbol="T" value={T_years} min={1.0} max={10.0} step={0.5} decimals={1} suffix="yr" onChange={setT_years} desc="Total Monte Carlo timeline in years" />
         <SliderInput symbol="M_paths" value={M_paths} min={5} max={50} step={1} decimals={0} onChange={setM_paths} desc="Number of simulated short-rate path tracks" />
        </div>

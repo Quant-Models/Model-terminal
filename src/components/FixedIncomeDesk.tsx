@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
+import { BlockMath } from 'react-katex';
 import { ParamInput } from './ParamInput';
 
 const randn = () => {
@@ -49,7 +50,7 @@ export const VasicekParams = ({ params = {}, onChange }: { params?: Record<strin
     { key: 'r0', label: 'Initial Rate (r0)', defaultVal: 0.05 },
     { key: 'b', label: 'Long-term Mean (b)', defaultVal: 0.05 },
     { key: 'a', label: 'Reversion Speed (a)', defaultVal: 0.15 },
-    { key: 'sigma', label: 'Volatility (Ïƒ)', defaultVal: 0.01 },
+    { key: 'sigma', label: 'Volatility (σ)', defaultVal: 0.01 },
     { key: 'T', label: 'Horizon (T)', defaultVal: 10.0 },
   ];
   return (
@@ -76,7 +77,7 @@ export const CirParams = ({ params = {}, onChange }: { params?: Record<string, a
     { key: 'r0', label: 'Initial Rate (r0)', defaultVal: 0.05 },
     { key: 'b', label: 'Long-term Mean (b)', defaultVal: 0.05 },
     { key: 'a', label: 'Reversion Speed (a)', defaultVal: 0.15 },
-    { key: 'sigma', label: 'Volatility (Ïƒ)', defaultVal: 0.12 },
+    { key: 'sigma', label: 'Volatility (σ)', defaultVal: 0.12 },
     { key: 'T', label: 'Horizon (T)', defaultVal: 10.0 },
   ];
   return (
@@ -92,7 +93,7 @@ export const CirParams = ({ params = {}, onChange }: { params?: Record<string, a
       })}
       <div className={`mt-4 p-2 border rounded text-center ${fellerSatisfied ? 'bg-[#10B981]/10 border-[#10B981]/40' : 'bg-[#F43F5E]/10 border-[#F43F5E]/40'}`}>
         <span className={fellerSatisfied ? 'text-[#10B981] font-bold' : 'text-[#F43F5E] font-bold'}>
-          Feller Condition (2ab &gt; ÏƒÂ²): {fellerSatisfied ? 'SATISFIED' : 'VIOLATED'}
+          Feller Condition (2ab &gt; σ²): {fellerSatisfied ? 'SATISFIED' : 'VIOLATED'}
         </span>
       </div>
     </div>
@@ -103,7 +104,7 @@ export const HwParams = ({ params = {}, onChange }: { params?: Record<string, an
   const fields = [
     { key: 'r0', label: 'Initial Rate (r0)', defaultVal: 0.05 },
     { key: 'a', label: 'Reversion (a)', defaultVal: 0.1 },
-    { key: 'sigma', label: 'Volatility (Ïƒ)', defaultVal: 0.015 },
+    { key: 'sigma', label: 'Volatility (σ)', defaultVal: 0.015 },
     { key: 'T', label: 'Max Tenor (Yrs)', defaultVal: 30 },
   ];
   return (
@@ -124,7 +125,7 @@ export const HwParams = ({ params = {}, onChange }: { params?: Record<string, an
 export const HjmParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
     { key: 'T', label: 'Tenor (T)', defaultVal: 10.0 },
-    { key: 'sigma_f', label: 'Vol (Ïƒf)', defaultVal: 0.01 },
+    { key: 'sigma_f', label: 'Vol (σf)', defaultVal: 0.01 },
     { key: 'r0', label: 'Initial Rate (r0)', defaultVal: 0.05 },
   ];
   return (
@@ -145,7 +146,7 @@ export const HjmParams = ({ params = {}, onChange }: { params?: Record<string, a
 export const BdtParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
     { key: 'T', label: 'Tenor (T)', defaultVal: 10.0 },
-    { key: 'sigma_f', label: 'Vol (Ïƒf)', defaultVal: 0.1 },
+    { key: 'sigma_f', label: 'Vol (σf)', defaultVal: 0.1 },
     { key: 'r0', label: 'Initial Rate (r0)', defaultVal: 0.05 },
   ];
   return (
@@ -221,11 +222,11 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'VASICEK': return 'dr = a(b âˆ’ r)dt + Ïƒ dW';
-      case 'CIR': return 'dr = a(b âˆ’ r)dt + Ïƒâˆšr dW';
-      case 'HW': return 'dr = (Î¸(t) âˆ’ ar)dt + Ïƒ dW';
-      case 'HJM': return 'df(t,T) = Î±(t,T)dt + Ïƒ(t,T)dW(t)';
-      case 'BDT': return 'd ln r = (Î¸(t) + (Ïƒ\'/Ïƒ) ln r)dt + Ïƒ dW';
+      case 'VASICEK': return 'dr = a(b - r)\\,dt + \\sigma\\,dW';
+      case 'CIR': return 'dr = a(b - r)\\,dt + \\sigma\\sqrt{r}\\,dW';
+      case 'HW': return 'dr = (\\theta(t) - ar)\\,dt + \\sigma\\,dW';
+      case 'HJM': return 'df(t,T) = \\alpha(t,T)\\,dt + \\sigma(t,T)\\,dW(t)';
+      case 'BDT': return 'd\\ln r = \\left(\\theta(t) + \\frac{\\sigma\'}{\\sigma}\\ln r\\right)dt + \\sigma\\,dW';
       default: return '';
     }
   })();
@@ -267,7 +268,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
           )}
           <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold" style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>FI</div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Fixed Income Desk â€” Yield Curve Modeling & Term Structure Analytics</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Fixed Income Desk — Yield Curve Modeling & Term Structure Analytics</h1>
             <p className="text-sm text-white/40">Short-rate and forward-rate models for yield curve construction and bond pricing.</p>
           </div>
         </div>
@@ -275,16 +276,16 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
           {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
-            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation â€” {eqName}</div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
-              <span className="font-mono text-white font-semibold">{eqLabel}</span>
+            <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation &mdash; {eqName}</div>
+            <div className="pillar1-classic-typeset">
+              <BlockMath math={eqLabel} />
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
               <span>r: Short Rate</span>
               <span>b: Long-term Mean</span>
               <span>a: Reversion Speed</span>
-              <span>Ïƒ: Volatility</span>
-              {modelTab === 'CIR' && <span>Feller: 2ab &gt; ÏƒÂ²</span>}
+              <span>{'\u03C3'}: Volatility</span>
+              {modelTab === 'CIR' && <span>Feller: {'2ab > \u03C3\u00B2'}</span>}
             </div>
           </div>
 
@@ -310,7 +311,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
                 <SliderInput label="Long-term Mean (b)" value={b} min={0.001} max={0.15} step={0.001} subtext="Mean reversion target level." onChange={setB} accentColor="#06b6d4" decimals={3} />
               )}
               <SliderInput label="Reversion Speed (a)" value={a} min={0.01} max={2.0} step={0.01} subtext="Speed of mean reversion." onChange={setA} accentColor="#10b981" decimals={2} />
-              <SliderInput label="Volatility (Ïƒ)" value={sigma} min={0.001} max={0.05} step={0.001} subtext="Annualized rate volatility." onChange={setSigma} accentColor="#f59e0b" decimals={3} />
+              <SliderInput label="Volatility (σ)" value={sigma} min={0.001} max={0.05} step={0.001} subtext="Annualized rate volatility." onChange={setSigma} accentColor="#f59e0b" decimals={3} />
               <SliderInput label="Max Tenor (T)" value={Tmax} min={1} max={30} step={1} subtext="Maximum maturity in years." onChange={setTmax} accentColor="#a855f7" decimals={0} suffix="y" />
             </div>
           </div>
@@ -367,7 +368,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
 
             <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-2">
-              <p className="text-[10px] font-mono text-white/40 mb-1 text-center">{modelTab} Term Structure â€” Yield Curve</p>
+              <p className="text-[10px] font-mono text-white/40 mb-1 text-center">{modelTab} Term Structure — Yield Curve</p>
               <div style={{ height: 280 }}>
                 <ReactECharts option={chartOption} style={{ height: '280px', width: '100%' }} />
               </div>

@@ -221,7 +221,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <span style="color:rgba(255,255,255,0.6);">Implied Vol:</span><span style="color:#10b981;font-weight:bold;">${fmtNum(iv, 2)}%</span>
     </div>
     <div style="display:flex;justify-content:space-between;gap:12px;">
-    <span style="color:rgba(255,255,255,0.6);">Ïƒ_ATM:</span><span style="color:rgba(255,255,255,0.4);font-weight:bold;">${fmtNum(atmRef, 2)}%</span>
+    <span style="color:rgba(255,255,255,0.6);">σ_ATM:</span><span style="color:rgba(255,255,255,0.4);font-weight:bold;">${fmtNum(atmRef, 2)}%</span>
     </div>
    `;
   },
@@ -260,7 +260,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    },
    },
    {
-   name: 'Ïƒ_ATM',
+   name: 'σ_ATM',
    type: 'line',
    data: smileData.map(d => [d.strike, d.atm]),
    smooth: true,
@@ -296,7 +296,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     ADVANCED VOL
     </span>
    </h1>
-   <p className="text-xs text-white/40 mt-0.5">Hagan Asymptotic Approximation â€” Implied Volatility Smile Engine</p>
+   <p className="text-xs text-white/40 mt-0.5">Hagan Asymptotic Approximation — Implied Volatility Smile Engine</p>
    </div>
   </div>
   <div className="flex items-center gap-2">
@@ -317,12 +317,12 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <span className="text-xs font-mono text-white/40 uppercase">Input Capture</span>
    </div>
 
-   <SliderInput label="Forward Price" symbol="F" value={F} min={10} max={500} step={0.5} decimals={2} onChange={setF} desc="Forward rate of the underlying â€” center of the smile" />
-   <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.1} max={5.0} step={0.05} decimals={2} onChange={setT} desc="Time to option expiration in years â€” decay horizon of vol" />
-   <SliderInput label="Initial Volatility" symbol="Î±" value={alpha} min={0.01} max={1.5} step={0.001} decimals={3} onChange={setAlpha} desc="Base instantaneous vol level â€” scales the entire smile vertically" />
-   <SliderInput label="Elasticity Exponent" symbol="Î²" value={beta} min={0} max={1.0} step={0.001} decimals={3} onChange={setBeta} desc="Backbone shape: 0=Normal, 0.5=CEV, 1=Lognormal (Black)" />
-   <SliderInput label="Vol of Volatility" symbol="Î½" value={nu} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setNu} desc="Vol of vol â€” drives wing convexity; higher Î½ = deeper smile" />
-   <SliderInput label="Correlation" symbol="Ï" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} desc="Spot-vol correlation â€” negative Ï = downside skew (equity), positive Ï = upside skew (FX)" />
+   <SliderInput label="Forward Price" symbol="F" value={F} min={10} max={500} step={0.5} decimals={2} onChange={setF} desc="Forward rate of the underlying — center of the smile" />
+   <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.1} max={5.0} step={0.05} decimals={2} onChange={setT} desc="Time to option expiration in years — decay horizon of vol" />
+   <SliderInput label="Initial Volatility" symbol="α" value={alpha} min={0.01} max={1.5} step={0.001} decimals={3} onChange={setAlpha} desc="Base instantaneous vol level — scales the entire smile vertically" />
+   <SliderInput label="Elasticity Exponent" symbol="β" value={beta} min={0} max={1.0} step={0.001} decimals={3} onChange={setBeta} desc="Backbone shape: 0=Normal, 0.5=CEV, 1=Lognormal (Black)" />
+   <SliderInput label="Vol of Volatility" symbol="ν" value={nu} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setNu} desc="Vol of vol — drives wing convexity; higher ν = deeper smile" />
+   <SliderInput label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} desc="Spot-vol correlation — negative ρ = downside skew (equity), positive ρ = upside skew (FX)" />
 
    <div className="flex items-center gap-2 pt-3 border-t border-white/5">
    <button
@@ -356,7 +356,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    </div>
    <div className="grid grid-cols-1 gap-3 mb-3">
     <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
-    <div className="text-xs text-white/40 font-mono uppercase tracking-wider mb-1">AT-THE-MONEY IMPLIED VOLATILITY (Ïƒ_ATM)</div>
+    <div className="text-xs text-white/40 font-mono uppercase tracking-wider mb-1">AT-THE-MONEY IMPLIED VOLATILITY (σ_ATM)</div>
     <PulseValue value={atmVol > 0 ? `${(atmVol * 100).toFixed(2)}%` : 'N/A'} className="text-2xl font-bold font-mono" style={{ color: '#10b981' }} />
     <div className="flex items-center justify-center gap-1.5 mt-2">
      <div className="w-1 h-1 rounded-none bg-emerald-400" />
@@ -373,9 +373,9 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <h2 className="text-xs text-white font-semibold uppercase tracking-wider">Parametric Sensitivities</h2>
    </div>
    <div className="grid grid-cols-2 gap-2">
-    <MetricCard label="Î² Elasticity" value={beta.toFixed(3)} sub={beta < 0.01 ? 'Normal' : beta > 0.99 ? 'Lognormal' : `CEV Î²=${beta.toFixed(2)}`} />
-    <MetricCard label="Backbone Slope" value={backboneSlope.toFixed(4)} sub="dÏƒ/dF at Î²" color="#06b6d4" />
-    <MetricCard label="Vol Convexity" value={convexityIntensity.toFixed(4)} sub="Wing curvature (driven by Î½)" color="#8b5cf6" />
+    <MetricCard label="β Elasticity" value={beta.toFixed(3)} sub={beta < 0.01 ? 'Normal' : beta > 0.99 ? 'Lognormal' : `CEV β=${beta.toFixed(2)}`} />
+    <MetricCard label="Backbone Slope" value={backboneSlope.toFixed(4)} sub="dσ/dF at β" color="#06b6d4" />
+    <MetricCard label="Vol Convexity" value={convexityIntensity.toFixed(4)} sub="Wing curvature (driven by ν)" color="#8b5cf6" />
     <MetricCard label="Smile Skew Î”IV" value={`${smileSkew >= 0 ? '+' : ''}${smileSkew.toFixed(2)}%`} sub="Right wing âˆ’ Left wing" color="#f59e0b" />
    </div>
    </div>
@@ -384,11 +384,11 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <div className="mt-auto pt-3 border-t border-white/5">
    <p className="text-[10px] text-white/40 font-mono uppercase tracking-wider mb-2">Governing SDE</p>
    <p className="text-xs font-mono text-white/40 leading-relaxed text-center">
-    dF<sub>t</sub> = Ïƒ<sub>t</sub>F<sub>t</sub><sup>Î²</sup> dW<sub>t</sub><sup>1</sup>
+    dF<sub>t</sub> = σ<sub>t</sub>F<sub>t</sub><sup>β</sup> dW<sub>t</sub><sup>1</sup>
     <span className="text-white/40 mx-2">|</span>
-    dÏƒ<sub>t</sub> = Î± Ïƒ<sub>t</sub> dW<sub>t</sub><sup>2</sup>
+    dσ<sub>t</sub> = α σ<sub>t</sub> dW<sub>t</sub><sup>2</sup>
     <span className="text-white/40 mx-2">|</span>
-    dW<sup>1</sup>Â·dW<sup>2</sup> = Ï dt
+    dW<sup>1</sup>·dW<sup>2</sup> = ρ dt
    </p>
    </div>
 
@@ -419,7 +419,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <div className="flex items-center gap-2">
     <span className="text-xs text-white/40 font-mono">Strike range:</span>
     <span className="text-xs font-mono text-emerald-400">$ {fmtNum(committed.F * 0.5, 0)}</span>
-    <span className="text-xs text-white/40">â†’</span>
+    <span className="text-xs text-white/40">→</span>
     <span className="text-xs font-mono text-emerald-400">$ {fmtNum(committed.F * 1.5, 0)}</span>
    </div>
    <div className="flex items-center gap-2">
@@ -429,7 +429,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     </div>
     <div className="flex items-center gap-1">
     <div className="w-2 h-[1px] border-t border-dashed" style={{ borderColor: 'rgba(255,255,255,0.2)' }} />
-    <span className="text-xs font-mono text-white/40">Ïƒ_ATM</span>
+    <span className="text-xs font-mono text-white/40">σ_ATM</span>
     </div>
    </div>
    </div>

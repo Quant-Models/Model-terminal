@@ -636,8 +636,8 @@ const ClippedRatioEnvelope: React.FC<{
   ctx.fillStyle = '#dc2626';
   ctx.font = '7px JetBrains Mono, monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(`1+Îµ = ${upper.toFixed(3)}`, padL + 4, upperY - 3);
-  ctx.fillText(`1-Îµ = ${lower.toFixed(3)}`, padL + 4, lowerY + 10);
+  ctx.fillText(`1+ε = ${upper.toFixed(3)}`, padL + 4, upperY - 3);
+  ctx.fillText(`1-ε = ${lower.toFixed(3)}`, padL + 4, lowerY + 10);
 
   ctx.strokeStyle = '#06b6d4';
   ctx.lineWidth = 2;
@@ -673,7 +673,7 @@ const ClippedRatioEnvelope: React.FC<{
   ctx.fillStyle = '#64748b';
   ctx.font = '7px JetBrains Mono, monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(`r_t(Î¸) ratio | 1.0 baseline | Crimson: Â±Îµ trust region`, padL + 4, 10);
+  ctx.fillText(`r_t(θ) ratio | 1.0 baseline | Crimson: ±ε trust region`, padL + 4, 10);
  }, [ratioHistory, clipEpsilon, animFrame]);
 
  useEffect(() => { draw(); }, [draw]);
@@ -1095,8 +1095,8 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         </div>
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed space-y-1">
          <p><span className="text-white/40 font-bold">Policy Action Heatmap:</span> Cyan price path with Neon Violet action density bands. Wider = higher allocation probability.</p>
-         <p><span className="text-white/40 font-bold">Clipped Ratio Envelope:</span> Cyan r{'\u209c'}(&theta;) trajectory bounded by Crimson Â±&epsilon; trust region. Dots mark clipped violations.</p>
-         <p><span className="text-white/40 font-bold">câ‚‚ Increase:</span> Widens Violet heatmap â€” agent diversifies exploratory bets.</p>
+         <p><span className="text-white/40 font-bold">Clipped Ratio Envelope:</span> Cyan r{'\u209c'}(&theta;) trajectory bounded by Crimson ±&epsilon; trust region. Dots mark clipped violations.</p>
+         <p><span className="text-white/40 font-bold">câ‚‚ Increase:</span> Widens Violet heatmap — agent diversifies exploratory bets.</p>
          <p><span className="text-white/40 font-bold">&epsilon; Decrease:</span> Crimson boundaries contract; ratio spline flatlines against the clip limit.</p>
         </div>
        </>

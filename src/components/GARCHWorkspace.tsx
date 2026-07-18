@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useTransition, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -49,19 +49,30 @@ function normalCdf(x: number): number {
 }
 
 export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
- const [modelType, setModelType] = useState<ModelType>('GARCH');
- const [sigma, setSigma] = useState(0.018);
- const [mu, setMu] = useState(0.0003);
- const [alpha, setAlpha] = useState(0.05);
- const [beta, setBeta] = useState(0.90);
- const [gamma, setGamma] = useState(0.10);
- const [mcPaths, setMcPaths] = useState(10000);
- const [h, setH] = useState(20);
+  const [modelType, setModelType] = useState<ModelType>('GARCH');
+  const [sigma, setSigma] = useState(0.018);
+  const [mu, setMu] = useState(0.0003);
+  const [alpha, setAlpha] = useState(0.05);
+  const [beta, setBeta] = useState(0.90);
+  const [gamma, setGamma] = useState(0.10);
+  const [mcPaths, setMcPaths] = useState(10000);
+  const [h, setH] = useState(20);
   const [computing, setComputing] = useState(false);
   const [computeKey, setComputeKey] = useState(0);
   const [locked, setLocked] = useState(false);
   const [animIndex, setAnimIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+
+  const [isPending, startTransition] = useTransition();
+
+  const setModelTypeDeferred = useCallback((v: ModelType) => startTransition(() => setModelType(v)), []);
+  const setSigmaDeferred = useCallback((v: number) => startTransition(() => setSigma(v)), []);
+  const setMuDeferred = useCallback((v: number) => startTransition(() => setMu(v)), []);
+  const setAlphaDeferred = useCallback((v: number) => startTransition(() => setAlpha(v)), []);
+  const setBetaDeferred = useCallback((v: number) => startTransition(() => setBeta(v)), []);
+  const setGammaDeferred = useCallback((v: number) => startTransition(() => setGamma(v)), []);
+  const setMcPathsDeferred = useCallback((v: number) => startTransition(() => setMcPaths(v)), []);
+  const setHDeferred = useCallback((v: number) => startTransition(() => setH(v)), []);
 
   const omega = useMemo(() => {
   const base = sigma * sigma;
@@ -391,7 +402,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         {(['GARCH', 'EGARCH', 'TGARCH'] as ModelType[]).map((type) => (
          <button
           key={type}
-          onClick={() => setModelType(type)}
+          onClick={() => setModelTypeDeferred(type)}
           className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
            modelType === type
             ? 'text-cyan-400'
@@ -414,35 +425,35 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       <div className="space-y-3">
        <SliderInput label="Asset Baseline Volatility (σ)" symbol="σ" value={sigma} min={0.001} max={0.100} step={0.001}
         subtext="The current localized tracking standard deviation of raw asset prints."
-        onChange={setSigma} decimals={3} />
+        onChange={setSigmaDeferred} decimals={3} />
 
        <SliderInput label="Expected Drift (μ)" symbol="μ" value={mu} min={-0.05} max={0.05} step={0.0001}
         subtext="The baseline expected constant return drift of the underlying asset structure."
-        onChange={setMu} decimals={4} />
+        onChange={setMuDeferred} decimals={4} />
 
         <SliderInput label="ARCH Coefficient (α)" symbol="α" value={alpha} min={0.01} max={0.40} step={0.01}
          subtext="Short-term variance sensitivity to immediate market innovation shocks."
-         onChange={setAlpha} decimals={2}
+         onChange={setAlphaDeferred} decimals={2}
          disabled={locked} disabledReason="ARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" />
 
         <SliderInput label="GARCH Coefficient (β)" symbol="β" value={beta} min={0.50} max={0.98} step={0.01}
          subtext="Long-term variance persistence and memory decay threshold."
-         onChange={setBeta} decimals={2}
+         onChange={setBetaDeferred} decimals={2}
          disabled={locked} disabledReason="GARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" />
 
        <SliderInput label="Leverage Factor (γ)" symbol="γ" value={gamma} min={-0.50} max={0.50} step={0.01}
         subtext="The asymmetric parameter measuring severe impact scaling of negative returns."
-        onChange={setGamma} decimals={2}
+        onChange={setGammaDeferred} decimals={2}
         disabled={isGammaDisabled}
         disabledReason="γ is unused in standard GARCH — toggle to EGARCH or TGARCH to enable" />
 
        <SliderInput label="Monte Carlo Paths" symbol="MC" value={mcPaths} min={100} max={25000} step={100}
         subtext="The volume of synthetic forward stochastic volatility branches generated upon engine execution."
-        onChange={setMcPaths} decimals={0} />
+        onChange={setMcPathsDeferred} decimals={0} />
 
        <SliderInput label="Forecast Horizon (h)" symbol="h" value={h} min={5} max={100} step={1}
         subtext="Number of forward periods to project out-of-sample volatility."
-        onChange={setH} decimals={0} />
+        onChange={setHDeferred} decimals={0} />
 
        <button
         onClick={() => {
@@ -581,8 +592,11 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
      </div>
 
-     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
+      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2 flex items-center gap-2">
+        // REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM
+        {isPending && <span className="text-[9px] text-amber-400 animate-pulse">[COMPUTING]</span>}
+       </div>
       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
        <ResponsiveContainer width="100%" height="100%">
          <ComposedChart data={slicedData} margin={{ top: 8, right: 12, left: 8, bottom: 8 }}>

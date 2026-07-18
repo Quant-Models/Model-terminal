@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef } from 'react';
+﻿import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, GripVertical } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
@@ -264,13 +264,16 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
   const greeks = computeHestonGreeks(S0, K, T, r, v0, kappa, theta, sigma_v, rho);
   const chartData = computePayoffChartData(S0, K, T, r, v0, kappa, theta, sigma_v, rho);
   const elapsed = performance.now() - startTimeRef.current;
-  setLatencyMs(Math.round(elapsed * 100) / 100);
 
   const fellerVal = 2 * kappa * theta - sigma_v * sigma_v;
   const fellerStable = fellerVal > 0;
 
   return { prices, greeks, chartData, fellerVal, fellerStable, elapsed };
  }, [S0, K, T, r, v0, kappa, theta, sigma_v, rho]);
+
+ useEffect(() => {
+  setLatencyMs(Math.round(pipeline.elapsed * 100) / 100);
+ }, [pipeline.elapsed]);
 
  const { prices, greeks, chartData, fellerVal, fellerStable } = pipeline;
 

@@ -21,6 +21,16 @@ function normalCdf(x: number): number {
  return 0.5 * (1 + sign * y);
 }
 
+const TOGGLE_ACTIVE = { background: 'rgba(6,182,212,0.08)', border: '1px solid rgba(6,182,212,0.2)' } as const;
+const TOGGLE_INACTIVE = { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' } as const;
+const COMPUTE_READY = { background: 'rgba(6,182,212,0.1)', borderColor: 'rgba(6,182,212,0.25)', color: '#22d3ee' } as const;
+const COMPUTE_BUSY = { background: 'rgba(6,182,212,0.05)', borderColor: 'rgba(6,182,212,0.15)', color: 'rgba(6,182,212,0.5)' } as const;
+const CYAN_BG_5 = { background: 'rgba(6,182,212,0.05)' } as const;
+const LOCKED_BG = { background: 'rgba(245,158,11,0.1)' } as const;
+const NEUTRAL_BG = { background: 'rgba(255,255,255,0.05)' } as const;
+const CHART_BOX = { aspectRatio: '16/9', maxHeight: '260px' } as const;
+const BG_DARK = { backgroundColor: '#0a0b0d' } as const;
+
 export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [modelType, setModelType] = useState<ModelType>('GARCH');
   const [sigma, setSigma] = useState(0.018);
@@ -312,7 +322,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
    const upperVal = upper ? upper.value : null;
    const lowerVal = lower ? lower.value : null;
    return (
-    <div className="border border-white/10 px-2.5 py-1 text-xs font-mono whitespace-nowrap" style={{ backgroundColor: '#0a0b0d' }}>
+    <div className="border border-white/10 px-2.5 py-1 text-xs font-mono whitespace-nowrap" style={BG_DARK}>
      <span className="text-cyan-400">[ STEP: </span>
      <span className="text-white">{step}</span>
      <span className="text-cyan-400"> // COND_VOL: </span>
@@ -329,7 +339,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   };
 
   return (
-   <div className="min-h-screen" style={{ backgroundColor: '#0a0b0d' }}>
+   <div className="min-h-screen" style={BG_DARK}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
     <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
@@ -391,13 +401,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             ? 'text-cyan-400'
             : 'text-white/40 hover:text-white'
           }`}
-          style={modelType === type ? {
-           background: 'rgba(6,182,212,0.08)',
-           border: '1px solid rgba(6,182,212,0.2)',
-          } : {
-           background: 'rgba(255,255,255,0.03)',
-           border: '1px solid rgba(255,255,255,0.06)',
-          }}
+          style={modelType === type ? TOGGLE_ACTIVE : TOGGLE_INACTIVE}
          >
           {type}
          </button>
@@ -444,11 +448,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
          setTimeout(() => setComputing(false), 600);
         }}
         className="w-full flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-widest border transition-colors"
-        style={{
-         background: computing ? 'rgba(6,182,212,0.05)' : 'rgba(6,182,212,0.1)',
-         borderColor: computing ? 'rgba(6,182,212,0.15)' : 'rgba(6,182,212,0.25)',
-         color: computing ? 'rgba(6,182,212,0.5)' : '#22d3ee',
-        }}
+        style={computing ? COMPUTE_BUSY : COMPUTE_READY}
        >
         {computing ? (
          <span className="flex items-center gap-2">
@@ -469,7 +469,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
        <div className="pt-4 border-t border-white/5 space-y-3">
         <button onClick={handleMleCalibration}
          className="w-full py-2.5 text-xs font-bold uppercase tracking-wider border border-cyan-500/30 text-cyan-400 transition-colors"
-         style={{ background: 'rgba(6,182,212,0.05)' }}>
+         style={CYAN_BG_5}>
          [RUN_MLE_AUTO_CALIBRATION]
         </button>
         <div className="flex gap-2">
@@ -477,12 +477,12 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
           className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider border transition-colors ${
            locked ? 'border-amber-500/40 text-amber-400' : 'border-white/10 text-white/40 hover:text-white'
           }`}
-          style={{ background: locked ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)' }}>
+          style={locked ? LOCKED_BG : NEUTRAL_BG}>
           {locked ? '[LOCK_ACTIVE]' : '[LOCK_ARCH_LAG]'}
          </button>
          <button onClick={handleResetParams}
           className="flex-1 py-2 text-xs font-bold uppercase tracking-wider border border-white/10 text-white/40 hover:text-white transition-colors"
-          style={{ background: 'rgba(255,255,255,0.05)' }}>
+          style={NEUTRAL_BG}>
           [RESET_TO_SINE_CONSTANT]
          </button>
         </div>
@@ -563,7 +563,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
       <button onClick={handleExportVolVectors}
        className="w-full py-3 text-[10px] font-mono font-bold uppercase tracking-widest border border-white/10 text-white/40 hover:text-white transition-colors"
-       style={{ background: 'rgba(255,255,255,0.05)' }}>
+       style={NEUTRAL_BG}>
        [ // EXPORT_VOL_VECTORS // ]
       </button>
 
@@ -579,7 +579,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         // REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM
         {isPending && <span className="text-[9px] text-amber-400 animate-pulse">[COMPUTING]</span>}
        </div>
-      <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
+      <div className="border border-white/5" style={CHART_BOX}>
        <ResponsiveContainer width="100%" height="100%">
          <ComposedChart data={slicedData} margin={{ top: 8, right: 12, left: 8, bottom: 8 }}>
          <CartesianGrid strokeDasharray="2 2" stroke="rgba(255,255,255,0.04)" />
@@ -609,17 +609,17 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
          className={`px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider border transition-colors ${
           isPaused ? 'border-amber-500/40 text-amber-400' : 'border-white/10 text-white/40 hover:text-white'
          }`}
-         style={{ background: isPaused ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)' }}>
+         style={isPaused ? LOCKED_BG : NEUTRAL_BG}>
          [PAUSE]
         </button>
         <button onClick={handlePlayStep}
          className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-white/10 text-white/40 hover:text-white transition-colors"
-         style={{ background: 'rgba(255,255,255,0.05)' }}>
+         style={NEUTRAL_BG}>
          [STEP]
         </button>
         <button onClick={handleResetAnim}
          className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-white/10 text-white/40 hover:text-white transition-colors"
-         style={{ background: 'rgba(255,255,255,0.05)' }}>
+         style={NEUTRAL_BG}>
          [RESET]
         </button>
         <span className="ml-auto text-[10px] font-mono text-white/40">

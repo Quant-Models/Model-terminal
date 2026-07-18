@@ -221,6 +221,10 @@ function computePayoffChartData(
  }, params, { fallback: [] }).result ?? [];
 }
 
+const HESTON_BG = { backgroundColor: '#0a0b0d' } as const;
+const HESTON_BACK_BTN = { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' } as const;
+const HESTON_CHART_BOX = { aspectRatio: '16/9', maxHeight: '260px' } as const;
+
 export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [S0, setS0] = useState(100);
  const [K, setK] = useState(100);
@@ -255,10 +259,10 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const { prices, greeks, chartData, fellerVal, fellerStable } = pipeline;
 
   return (
-   <div className="min-h-screen" style={{ backgroundColor: '#0a0b0d' }}>
+   <div className="min-h-screen" style={HESTON_BG}>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
      <div className="border border-white/5 p-4 flex items-center gap-4">
-      {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
+      {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={HESTON_BACK_BTN}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><TrendingUp size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine — Semi-Analytical Fourier Inversion</h1>
      </div>
@@ -376,7 +380,7 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
       <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
-       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
+       <div className="border border-white/5" style={HESTON_CHART_BOX}>
         <ResponsiveContainer width="100%" height="100%">
          <LineChart data={chartData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />

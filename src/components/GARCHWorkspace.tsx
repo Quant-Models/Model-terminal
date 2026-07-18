@@ -2,36 +2,9 @@ import React, { useState, useMemo, useTransition, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
+import { ParamSlider } from './ParamSlider';
 
 type ModelType = 'GARCH' | 'EGARCH' | 'TGARCH';
-
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
- disabled?: boolean; disabledReason?: string;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange, disabled, disabledReason }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className={`space-y-1.5 ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))} disabled={disabled}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   {disabled && disabledReason && <div className="font-mono text-[10px] text-amber-400">{disabledReason}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -423,35 +396,34 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Asset Baseline Volatility (σ)" symbol="σ" value={sigma} min={0.001} max={0.100} step={0.001}
+       <ParamSlider label="Asset Baseline Volatility (σ)" symbol="σ" value={sigma} min={0.001} max={0.100} step={0.001}
         subtext="The current localized tracking standard deviation of raw asset prints."
         onChange={setSigmaDeferred} decimals={3} />
 
-       <SliderInput label="Expected Drift (μ)" symbol="μ" value={mu} min={-0.05} max={0.05} step={0.0001}
+       <ParamSlider label="Expected Drift (μ)" symbol="μ" value={mu} min={-0.05} max={0.05} step={0.0001}
         subtext="The baseline expected constant return drift of the underlying asset structure."
         onChange={setMuDeferred} decimals={4} />
 
-        <SliderInput label="ARCH Coefficient (α)" symbol="α" value={alpha} min={0.01} max={0.40} step={0.01}
-         subtext="Short-term variance sensitivity to immediate market innovation shocks."
+        <ParamSlider label="ARCH Coefficient (α)" symbol="α" value={alpha} min={0.01} max={0.40} step={0.01}
+         subtext={locked ? "ARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" : "Short-term variance sensitivity to immediate market innovation shocks."}
          onChange={setAlphaDeferred} decimals={2}
-         disabled={locked} disabledReason="ARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" />
+         locked={locked} />
 
-        <SliderInput label="GARCH Coefficient (β)" symbol="β" value={beta} min={0.50} max={0.98} step={0.01}
-         subtext="Long-term variance persistence and memory decay threshold."
+        <ParamSlider label="GARCH Coefficient (β)" symbol="β" value={beta} min={0.50} max={0.98} step={0.01}
+         subtext={locked ? "GARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" : "Long-term variance persistence and memory decay threshold."}
          onChange={setBetaDeferred} decimals={2}
-         disabled={locked} disabledReason="GARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" />
+         locked={locked} />
 
-       <SliderInput label="Leverage Factor (γ)" symbol="γ" value={gamma} min={-0.50} max={0.50} step={0.01}
-        subtext="The asymmetric parameter measuring severe impact scaling of negative returns."
+       <ParamSlider label="Leverage Factor (γ)" symbol="γ" value={gamma} min={-0.50} max={0.50} step={0.01}
+        subtext={isGammaDisabled ? "γ is unused in standard GARCH — toggle to EGARCH or TGARCH to enable" : "The asymmetric parameter measuring severe impact scaling of negative returns."}
         onChange={setGammaDeferred} decimals={2}
-        disabled={isGammaDisabled}
-        disabledReason="γ is unused in standard GARCH — toggle to EGARCH or TGARCH to enable" />
+        locked={isGammaDisabled} />
 
-       <SliderInput label="Monte Carlo Paths" symbol="MC" value={mcPaths} min={100} max={25000} step={100}
+       <ParamSlider label="Monte Carlo Paths" symbol="MC" value={mcPaths} min={100} max={25000} step={100}
         subtext="The volume of synthetic forward stochastic volatility branches generated upon engine execution."
         onChange={setMcPathsDeferred} decimals={0} />
 
-       <SliderInput label="Forecast Horizon (h)" symbol="h" value={h} min={5} max={100} step={1}
+       <ParamSlider label="Forecast Horizon (h)" symbol="h" value={h} min={5} max={100} step={1}
         subtext="Number of forward periods to project out-of-sample volatility."
         onChange={setHDeferred} decimals={0} />
 

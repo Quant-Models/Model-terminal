@@ -3,6 +3,7 @@ import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, GripVertical 
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from 'react-katex';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
 
@@ -208,42 +209,6 @@ function computePayoffChartData(
  }, params, { fallback: [] }).result ?? [];
 }
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
-
-const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
- <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
-  <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-1">{label}</p>
-  <p className="text-2xl font-extrabold font-mono tracking-tight" style={{ color, textShadow: `0 0 20px ${color}33` }}>
-   {value}
-  </p>
-  {sub && <p className="text-[10px] text-white/40 font-mono mt-1">{sub}</p>}
- </div>
-);
-
 export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [S0, setS0] = useState(100);
  const [K, setK] = useState(100);
@@ -332,27 +297,27 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Core Market Variables</p>
         <div className="space-y-2">
-         <SliderInput label="Spot Price" symbol="Sâ‚€" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price — drives intrinsic moneyness" />
-         <SliderInput label="Strike Price" symbol="K" value={K} min={10} max={500} step={0.5} decimals={2} onChange={setK} subtext="Option exercise price — determines payoff at expiration" />
+         <ParamSlider label="Spot Price" symbol="Sâ‚€" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price — drives intrinsic moneyness" />
+         <ParamSlider label="Strike Price" symbol="K" value={K} min={10} max={500} step={0.5} decimals={2} onChange={setK} subtext="Option exercise price — determines payoff at expiration" />
         </div>
        </div>
 
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Contract Dimensions</p>
         <div className="space-y-2">
-         <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.05} max={5.0} step={0.05} decimals={2} onChange={setT} subtext="Time until option expiration in years — theta decay horizon" />
-         <SliderInput label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.2} step={0.001} decimals={3} onChange={setR} subtext="Continuous risk-free interest rate — discounting factor" />
+         <ParamSlider label="Time to Maturity" symbol="T" value={T} min={0.05} max={5.0} step={0.05} decimals={2} onChange={setT} subtext="Time until option expiration in years — theta decay horizon" />
+         <ParamSlider label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.2} step={0.001} decimals={3} onChange={setR} subtext="Continuous risk-free interest rate — discounting factor" />
         </div>
        </div>
 
        <div>
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Stochastic Volatility Parameters</p>
         <div className="space-y-2">
-         <SliderInput label="Initial Variance" symbol="vâ‚€" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (σ²) — starting volatility level" />
-         <SliderInput label="Mean Rev Speed" symbol="κ" value={kappa} min={0.1} max={10.0} step={0.1} decimals={1} onChange={setKappa} subtext="Speed of variance mean reversion — higher = faster pull to θ" />
-         <SliderInput label="Long-Term Variance" symbol="θ" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance — the level vâ‚€ reverts toward" />
-         <SliderInput label="Vol of Volatility" symbol="σáµ¥" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process — controls smile convexity" />
-         <SliderInput label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-var correlation — negative ρ produces leverage effect (down moves spike vol)" />
+         <ParamSlider label="Initial Variance" symbol="vâ‚€" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (σ²) — starting volatility level" />
+         <ParamSlider label="Mean Rev Speed" symbol="κ" value={kappa} min={0.1} max={10.0} step={0.1} decimals={1} onChange={setKappa} subtext="Speed of variance mean reversion — higher = faster pull to θ" />
+         <ParamSlider label="Long-Term Variance" symbol="θ" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance — the level vâ‚€ reverts toward" />
+         <ParamSlider label="Vol of Volatility" symbol="σáµ¥" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process — controls smile convexity" />
+         <ParamSlider label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-var correlation — negative ρ produces leverage effect (down moves spike vol)" />
         </div>
        </div>
       </div>

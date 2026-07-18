@@ -31,6 +31,34 @@ const NEUTRAL_BG = { background: 'rgba(255,255,255,0.05)' } as const;
 const CHART_BOX = { aspectRatio: '16/9', maxHeight: '260px' } as const;
 const BG_DARK = { backgroundColor: '#0a0b0d' } as const;
 
+const GarchTooltip: React.FC<{ active?: boolean; payload?: any[]; label?: number }> = React.memo(
+ ({ active, payload, label }) => {
+  if (!active || !payload || !payload.length) return null;
+  const step = `t${label! > 0 ? '+' : ''}${label}`;
+  const condVol = payload.find((p: any) => p.name === 'historical' || p.name === 'forecast');
+  const condVolVal = condVol ? condVol.value : null;
+  const upper = payload.find((p: any) => p.name === 'upper95');
+  const lower = payload.find((p: any) => p.name === 'lower95');
+  const upperVal = upper ? upper.value : null;
+  const lowerVal = lower ? lower.value : null;
+  return (
+   <div className="border border-white/10 px-2.5 py-1 text-xs font-mono whitespace-nowrap" style={BG_DARK}>
+    <span className="text-cyan-400">[ STEP: </span>
+    <span className="text-white">{step}</span>
+    <span className="text-cyan-400"> // COND_VOL: </span>
+    <span className="text-cyan-400">{condVolVal ? (condVolVal * 100).toFixed(2) + '%' : 'N/A'}</span>
+    <span className="text-cyan-400"> // 95%_CI_BOUNDS: </span>
+    <span className="text-white/60">[</span>
+    <span className="text-white/80">{lowerVal ? (lowerVal * 100).toFixed(2) + '%' : 'N/A'}</span>
+    <span className="text-white/60">, </span>
+    <span className="text-white/80">{upperVal ? (upperVal * 100).toFixed(2) + '%' : 'N/A'}</span>
+    <span className="text-white/60"> ]</span>
+    <span className="text-cyan-400"> ]</span>
+   </div>
+  );
+ }
+);
+
 export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [modelType, setModelType] = useState<ModelType>('GARCH');
   const [sigma, setSigma] = useState(0.018);
@@ -312,33 +340,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
    setAnimIndex(0);
   };
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
-   if (!active || !payload || !payload.length) return null;
-   const step = `t${label > 0 ? '+' : ''}${label}`;
-   const condVol = payload.find((p: any) => p.name === 'historical' || p.name === 'forecast');
-   const condVolVal = condVol ? condVol.value : null;
-   const upper = payload.find((p: any) => p.name === 'upper95');
-   const lower = payload.find((p: any) => p.name === 'lower95');
-   const upperVal = upper ? upper.value : null;
-   const lowerVal = lower ? lower.value : null;
    return (
-    <div className="border border-white/10 px-2.5 py-1 text-xs font-mono whitespace-nowrap" style={BG_DARK}>
-     <span className="text-cyan-400">[ STEP: </span>
-     <span className="text-white">{step}</span>
-     <span className="text-cyan-400"> // COND_VOL: </span>
-     <span className="text-cyan-400">{condVolVal ? (condVolVal * 100).toFixed(2) + '%' : 'N/A'}</span>
-     <span className="text-cyan-400"> // 95%_CI_BOUNDS: </span>
-     <span className="text-white/60">[</span>
-     <span className="text-white/80">{lowerVal ? (lowerVal * 100).toFixed(2) + '%' : 'N/A'}</span>
-     <span className="text-white/60">, </span>
-     <span className="text-white/80">{upperVal ? (upperVal * 100).toFixed(2) + '%' : 'N/A'}</span>
-     <span className="text-white/60"> ]</span>
-     <span className="text-cyan-400"> ]</span>
-    </div>
-   );
-  };
-
-  return (
    <div className="min-h-screen" style={BG_DARK}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
     <div className="border border-white/5 p-4 flex items-center gap-4">
@@ -591,7 +593,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
          <YAxis stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' }}
           domain={['auto', 'auto']}
           tickFormatter={(v: number) => (v * 100).toFixed(1) + '%'} />
-          <Tooltip content={<CustomTooltip />}
+           <Tooltip content={<GarchTooltip />}
            contentStyle={{ backgroundColor: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '10px', fontFamily: 'ui-monospace, monospace' }}
            cursor={{ stroke: 'rgba(255,255,255,0.15)', strokeDasharray: '3 3' }} />
          <Area type="monotone" dataKey="upper95" fill="#06b6d4" stroke="none" fillOpacity={0.08} />

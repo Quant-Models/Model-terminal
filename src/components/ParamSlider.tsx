@@ -15,7 +15,7 @@ export interface ParamSliderProps {
   extreme?: boolean;
 }
 
-export const ParamSlider: React.FC<ParamSliderProps> = ({
+export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   symbol,
   value,
   min,
@@ -84,4 +84,15 @@ export const ParamSlider: React.FC<ParamSliderProps> = ({
       `}</style>
     </div>
   );
-};
+}, (prev, next) =>
+  prev.value === next.value &&
+  prev.symbol === next.symbol &&
+  prev.min === next.min &&
+  prev.max === next.max &&
+  prev.step === next.step &&
+  prev.decimals === next.decimals &&
+  prev.unit === next.unit &&
+  prev.locked === next.locked &&
+  prev.extreme === next.extreme &&
+  prev.subtext === next.subtext
+);

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, subscribeWithSelector } from 'zustand/middleware';
 
 /* ─── Types ─────────────────────────────────────────────────── */
 
@@ -104,7 +104,7 @@ const nextConnId = () => `conn-${++connIdCounter}`;
 
 export const useAgIdeStore = create<AgIdeState>()(
   persist(
-    (set) => ({
+    subscribeWithSelector((set) => ({
       // Workspace
       activeWorkspace: 'stochastic',
       setActiveWorkspace: (ws) => set({ activeWorkspace: ws }),
@@ -223,7 +223,7 @@ export const useAgIdeStore = create<AgIdeState>()(
       startScrub: (nodeId, paramKey, vizNodeId) =>
         set({ scrubbing: { nodeId, paramKey, vizNodeId } }),
       endScrub: () => set({ scrubbing: null }),
-    }),
+    })),
     {
       name: 'ag-ide-state',
       partialize: (state) => ({

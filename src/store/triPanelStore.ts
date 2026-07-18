@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { subscribeWithSelector } from 'zustand/middleware';
 import type { ModelResult } from '../types/archetypes';
 
 interface TriPanelState {
@@ -13,18 +14,20 @@ interface TriPanelState {
   setIsExecuting: (v: boolean) => void;
 }
 
-export const useTriPanelStore = create<TriPanelState>((set) => ({
-  activeModelId: null,
-  params: {},
-  results: null,
-  isExecuting: false,
-  setActiveModel: (id) => set({ activeModelId: id }),
-  setParams: (params) => set({ params }),
-  updateParam: (key, value) =>
-    set((s) => ({ params: { ...s.params, [key]: value } })),
-  setResults: (results) => set({ results }),
-  setIsExecuting: (v) => set({ isExecuting: v }),
-}));
+export const useTriPanelStore = create<TriPanelState>()(
+  subscribeWithSelector((set) => ({
+    activeModelId: null,
+    params: {},
+    results: null,
+    isExecuting: false,
+    setActiveModel: (id) => set({ activeModelId: id }),
+    setParams: (params) => set({ params }),
+    updateParam: (key, value) =>
+      set((s) => ({ params: { ...s.params, [key]: value } })),
+    setResults: (results) => set({ results }),
+    setIsExecuting: (v) => set({ isExecuting: v }),
+  }))
+);
 
 /* ─── Memoized Selectors ──────────────────────────────────── */
 

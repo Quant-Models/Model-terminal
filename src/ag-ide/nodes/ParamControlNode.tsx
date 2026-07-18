@@ -1,4 +1,4 @@
-﻿import React from 'react';
+﻿import React, { useCallback } from 'react';
 import { SpatialNode } from './SpatialNode';
 import { useAgIdeStore } from '../store/useAgIdeStore';
 
@@ -7,8 +7,11 @@ interface ParamControlNodeProps {
 }
 
 export const ParamControlNode: React.FC<ParamControlNodeProps> = ({ id }) => {
- const { nodes, updateNodePayload, startScrub, endScrub, connections } = useAgIdeStore();
- const node = nodes[id];
+ const node = useAgIdeStore(useCallback(s => s.nodes[id], [id]));
+ const connections = useAgIdeStore(s => s.connections);
+ const updateNodePayload = useAgIdeStore(s => s.updateNodePayload);
+ const startScrub = useAgIdeStore(s => s.startScrub);
+ const endScrub = useAgIdeStore(s => s.endScrub);
 
  if (!node || node.kind !== 'param') return null;
 
@@ -16,22 +19,24 @@ export const ParamControlNode: React.FC<ParamControlNodeProps> = ({ id }) => {
 
  const handleChange = (key: string, val: number) => {
   updateNodePayload(id, { params: { ...params, [key]: val } });
-  
-  // Simulate updating connected viz nodes immediately for "scrubbing" effect
+
   const outgoing = connections.filter(c => c.from === id);
+  const allNodes = useAgIdeStore.getState().nodes;
   outgoing.forEach(conn => {
-    const targetNode = nodes[conn.to];
-    if (targetNode && targetNode.kind === 'viz') {
-      updateNodePayload(targetNode.id, { lastUpdate: Date.now() });
-    }
+   const targetNode = allNodes[conn.to];
+   if (targetNode && targetNode.kind === 'viz') {
+    updateNodePayload(targetNode.id, { lastUpdate: Date.now() });
+   }
   });
  };
 
  const handlePointerDownLabel = (e: React.PointerEvent, key: string) => {
-  // Initiate scrubbing if we have a connection to a viz node
   const outgoing = connections.find(c => c.from === id);
-  if (outgoing && nodes[outgoing.to]?.kind === 'viz') {
-   startScrub(id, key, outgoing.to);
+  if (outgoing) {
+   const allNodes = useAgIdeStore.getState().nodes;
+   if (allNodes[outgoing.to]?.kind === 'viz') {
+    startScrub(id, key, outgoing.to);
+   }
   }
  };
 
@@ -45,7 +50,7 @@ export const ParamControlNode: React.FC<ParamControlNodeProps> = ({ id }) => {
     {Object.entries(params).map(([key, value]) => (
      <div key={key} className="flex flex-col gap-1">
       <div className="flex items-center justify-between">
-       <span 
+       <span
         className="text-xs font-bold text-emerald-400 cursor-ew-resize select-none"
         onPointerDown={(e) => handlePointerDownLabel(e, key)}
         onPointerUp={handlePointerUpLabel}

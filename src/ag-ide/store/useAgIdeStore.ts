@@ -236,3 +236,35 @@ export const useAgIdeStore = create<AgIdeState>()(
     }
   )
 );
+
+/* ─── Memoized Selectors ──────────────────────────────────── */
+/* Use these instead of destructuring the whole store.
+ * Each selector returns a stable reference when the selected
+ * slice hasn't changed, preventing unnecessary re-renders.     */
+
+export const useNodes = () => useAgIdeStore(s => s.nodes);
+export const useConnections = () => useAgIdeStore(s => s.connections);
+export const useActiveWorkspace = () => useAgIdeStore(s => s.activeWorkspace);
+export const useZoom = () => useAgIdeStore(s => s.zoom);
+export const useViewportOffset = () => useAgIdeStore(s => s.viewportOffset);
+export const useCompileStates = () => useAgIdeStore(s => s.compileStates);
+export const useScrubbing = () => useAgIdeStore(s => s.scrubbing);
+export const useShowMemoryTopography = () => useAgIdeStore(s => s.showMemoryTopography);
+
+/* ─── Action Selectors (stable references — actions never change) ── */
+export const useNodeActions = () => useAgIdeStore(s => ({
+  addNode: s.addNode,
+  removeNode: s.removeNode,
+  moveNode: s.moveNode,
+  resizeNode: s.resizeNode,
+  selectNode: s.selectNode,
+  updateNodePayload: s.updateNodePayload,
+  clearAllNodes: s.clearAllNodes,
+}));
+
+export const useConnectionActions = () => useAgIdeStore(s => ({
+  addConnection: s.addConnection,
+  removeConnection: s.removeConnection,
+  activateConnection: s.activateConnection,
+  deactivateConnection: s.deactivateConnection,
+}));

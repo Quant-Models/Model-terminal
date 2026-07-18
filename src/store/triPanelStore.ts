@@ -25,3 +25,21 @@ export const useTriPanelStore = create<TriPanelState>((set) => ({
   setResults: (results) => set({ results }),
   setIsExecuting: (v) => set({ isExecuting: v }),
 }));
+
+/* ─── Memoized Selectors ──────────────────────────────────── */
+
+export const useTriPanelActiveModelId = () => useTriPanelStore(s => s.activeModelId);
+export const useTriPanelParams = () => useTriPanelStore(s => s.params);
+export const useTriPanelResults = () => useTriPanelStore(s => s.results);
+export const useTriPanelIsExecuting = () => useTriPanelStore(s => s.isExecuting);
+
+export const useTriPanelParam = (key: string) =>
+  useTriPanelStore(s => s.params[key]);
+
+export const useTriPanelActions = () => useTriPanelStore(s => ({
+  setActiveModel: s.setActiveModel,
+  setParams: s.setParams,
+  updateParam: s.updateParam,
+  setResults: s.setResults,
+  setIsExecuting: s.setIsExecuting,
+}));

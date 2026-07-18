@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useCallback } from 'react';
 import ReactECharts from 'echarts-for-react';
 import 'echarts-gl';
 import { BlockMath } from 'react-katex';
@@ -15,7 +15,7 @@ interface MathEngineDashboardProps {
 
 export const MathEngineDashboard: React.FC<MathEngineDashboardProps> = ({ model, params }) => {
  const { status, result, error, execute } = useAsyncModel();
- const setActiveResult = useStore(state => state.setActiveResult);
+ const setActiveResult = useStore(useCallback(s => s.setActiveResult, []));
 
  const paramsString = JSON.stringify(params);
 

@@ -85,6 +85,15 @@ function computeBSM(params: Record<string, number>) {
   };
 }
 
+const TAB_ACTIVE = { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)' } as const;
+const TAB_INACTIVE = { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' } as const;
+const GAMMA_WARNING_BG = { background: 'rgba(251,191,36,0.06)' } as const;
+const CHART_HEIGHT_220 = { height: 220 } as const;
+const TOOLTIP_STYLE = { backgroundColor: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '11px', padding: '6px 10px' } as const;
+const TOOLTIP_LABEL_STYLE = { fontWeight: 'bold', color: '#fff', fontSize: '11px' } as const;
+const LEGEND_STYLE = { fontSize: '8px', paddingTop: '4px' } as const;
+const LEGEND_LABEL_STYLE = { color: 'rgba(255,255,255,0.4)', fontSize: '9px' } as const;
+
 export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [contractTab, setContractTab] = useState<'CALL' | 'PUT'>('CALL');
 
@@ -196,7 +205,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         </div>
       </div>
       {isGammaWarning && (
-        <div className="border border-amber-500/40 p-3 mb-4 text-center" style={{ background: 'rgba(251,191,36,0.06)' }}>
+        <div className="border border-amber-500/40 p-3 mb-4 text-center" style={GAMMA_WARNING_BG}>
           <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
             [ ASYMPTOTIC VOLATILITY CRUNCH // GAMMA INVERSION DETECTED ]
           </span>
@@ -213,10 +222,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
             className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
               contractTab === tab ? 'text-cyan-400' : 'text-white/40 hover:text-white'
             }`}
-            style={contractTab === tab
-              ? { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)' }
-              : { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }
-            }
+            style={contractTab === tab ? TAB_ACTIVE : TAB_INACTIVE}
           >
             Contract: {tab}
           </button>
@@ -226,7 +232,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         <p className="text-[10px] font-mono text-white/40 mb-1 text-center">
           {contractTab === 'CALL' ? 'Call' : 'Put'} Option Value — Intrinsic & Theoretical Premium
         </p>
-        <div style={{ height: 220 }}>
+        <div style={CHART_HEIGHT_220}>
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={result.chartData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
               <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
@@ -234,18 +240,18 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
                 tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
               <YAxis hide={true} domain={['auto', 'auto']} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '11px', padding: '6px 10px' }}
-                labelStyle={{ fontWeight: 'bold', color: '#fff', fontSize: '11px' }}
+                contentStyle={TOOLTIP_STYLE}
+                labelStyle={TOOLTIP_LABEL_STYLE}
                 labelFormatter={(label: number) => `S = $${label.toFixed(0)}`}
                 formatter={(value: number, name: string) => {
                   const labels: Record<string, string> = { premium: 'Theoretical Premium', intrinsic: 'Intrinsic Value' };
                   return [`$${value.toFixed(2)}`, labels[name] || name];
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '4px' }}
+              <Legend wrapperStyle={LEGEND_STYLE}
                 formatter={(value: string) => {
                   const labels: Record<string, string> = { premium: 'Theoretical Premium', intrinsic: 'Intrinsic Value' };
-                  return <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '9px' }}>{labels[value] || value}</span>;
+                  return <span style={LEGEND_LABEL_STYLE}>{labels[value] || value}</span>;
                 }} />
               <Line type="linear" dataKey="intrinsic" name="intrinsic" stroke="rgba(255,255,255,0.3)" strokeWidth={1.5}
                 strokeDasharray="5 3" dot={false} connectNulls={true} />

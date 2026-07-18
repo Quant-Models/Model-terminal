@@ -3,6 +3,7 @@ import ReactECharts from 'echarts-for-react';
 import { ArrowLeft, Zap, Sigma, TrendingUp, BarChart3, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { guardComputation, makeOptionParams, clamp, numFallback } from '../shared/crashGuard';
+import { useChartInstance } from '../hooks/useChartInstance';
 
 const { abs, exp, log, sqrt, PI } = Math;
 
@@ -228,16 +229,17 @@ const GreekCard: React.FC<{ label: string; symbol: string; desc: string; value: 
  </div>
 );
 
-export const BsmEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
- const [S, setS] = useState(95000);
- const [K, setK] = useState(95000);
- const [T_days, setT_days] = useState(30);
- const [r_pct, setR_pct] = useState(4.5);
- const [sigma_pct, setSigma_pct] = useState(65);
- const [committed, setCommitted] = useState({ S: 95000, K: 95000, T_days: 30, r_pct: 4.5, sigma_pct: 65 });
- const [chartTab, setChartTab] = useState<'payoff' | 'greeks'>('payoff');
- const [greekSelect, setGreekSelect] = useState('deltaCall');
- const [chartMode, setChartMode] = useState<'call' | 'put'>('call');
+ export const BsmEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+  const [S, setS] = useState(95000);
+  const [K, setK] = useState(95000);
+  const [T_days, setT_days] = useState(30);
+  const [r_pct, setR_pct] = useState(4.5);
+  const [sigma_pct, setSigma_pct] = useState(65);
+  const [committed, setCommitted] = useState({ S: 95000, K: 95000, T_days: 30, r_pct: 4.5, sigma_pct: 65 });
+  const [chartTab, setChartTab] = useState<'payoff' | 'greeks'>('payoff');
+  const [greekSelect, setGreekSelect] = useState('deltaCall');
+  const [chartMode, setChartMode] = useState<'call' | 'put'>('call');
+  const { chartRef } = useChartInstance();
 
  const T = committed.T_days / 365;
  const r = committed.r_pct / 100;
@@ -585,9 +587,9 @@ export const BsmEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    {/* Chart */}
    <div className="flex-1 min-h-0 p-1">
    <ReactECharts
+    ref={chartRef}
     option={chartOption}
     style={{ height: '100%', width: '100%' }}
-    notMerge
     lazyUpdate
    />
    </div>

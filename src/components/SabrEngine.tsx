@@ -3,6 +3,7 @@ import ReactECharts from 'echarts-for-react';
 import { ArrowLeft, Zap, Sigma, TrendingUp, BarChart3, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
+import { useChartInstance } from '../hooks/useChartInstance';
 
 const { abs, exp, log, sqrt, pow, max, min } = Math;
 
@@ -180,6 +181,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [nu, setNu] = useState(0.300);
  const [rho, setRho] = useState(-0.30);
  const [committed, setCommitted] = useState({ F: 100, T: 1.0, alpha: 0.25, beta: 0.5, nu: 0.3, rho: -0.3 });
+ const { chartRef } = useChartInstance();
 
  const hasChanges = F !== committed.F || T !== committed.T || alpha !== committed.alpha || beta !== committed.beta || nu !== committed.nu || rho !== committed.rho;
 
@@ -437,9 +439,9 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    {/* Chart */}
    <div className="flex-1 min-h-0 p-1">
    <ReactECharts
+    ref={chartRef}
     option={chartOption}
     style={{ height: '100%', width: '100%' }}
-    notMerge
     lazyUpdate
    />
    </div>

@@ -2,15 +2,7 @@
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
-
-function normCdf(x: number): number {
-  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
-  const sign = x < 0 ? -1 : 1;
-  x = Math.abs(x);
-  const t = 1 / (1 + p * x);
-  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
-  return 0.5 * (1 + sign * y);
-}
+import { normCdf, sabrSmileVol } from '../math';
 
 const SliderInput: React.FC<{
   label: string; value: number; min: number; max: number; step: number;
@@ -203,18 +195,6 @@ export const MertonParams = () => (
   </div>
 );
 
-function sabrSmile(F: number, T: number, alpha: number, beta: number, nu: number, rho: number, strikes: number[]): number[] {
-  return strikes.map(K => {
-    if (Math.abs(F - K) < 0.0001) {
-      return alpha / Math.pow(F, 1 - beta);
-    }
-    const logFK = Math.log(F / K);
-    const z = (nu / alpha) * Math.pow(F * K, (1 - beta) / 2) * logFK;
-    const xz = Math.log((Math.sqrt(1 - 2 * rho * z + z * z) + z - rho) / (1 - rho));
-    const num = 1 + ((1 - beta) * (1 - beta) * alpha * alpha / (24 * Math.pow(F * K, 1 - beta)) + rho * beta * nu * alpha / (4 * Math.pow(F * K, (1 - beta) / 2)) + (2 - 3 * rho * rho) * nu * nu / 24) * T;
-    return alpha * num / (Math.pow(F * K, (1 - beta) / 2) * (1 + (1 - beta) * (1 - beta) * logFK * logFK / 24 + (1 - beta) * (1 - beta) * (1 - beta) * (1 - beta) * logFK * logFK * logFK * logFK / 1920)) * (z / xz);
-  });
-}
 
 export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [modelTab, setModelTab] = useState<'SABR' | 'DUPIRE' | 'LOCAL_VOL' | 'JUMP_DIFF' | 'BATES' | 'HESTON_NANDI' | 'VANNA_VOLGA' | 'MERTON'>('SABR');
@@ -233,7 +213,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
   const smile = useMemo(() => {
     switch (modelTab) {
-      case 'SABR': return sabrSmile(F, T, alpha, beta, nu, rho, strikes);
+      case 'SABR': return strikes.map(K => sabrSmileVol(K, F, T, alpha, beta, nu, rho));
       case 'LOCAL_VOL': return strikes.map(s => sigmaBase + skew * (s - F) / F * 0.1);
       case 'JUMP_DIFF': return strikes.map(s => sigmaBase + lambdaJ * 0.05 * Math.exp(-Math.pow((s - F) / 20, 2)));
       case 'BATES': return strikes.map(s => sigmaBase + lambdaJ * 0.05 * Math.exp(-Math.pow((s - F) / 20, 2)));

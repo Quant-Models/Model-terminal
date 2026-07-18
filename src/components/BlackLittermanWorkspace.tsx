@@ -2,6 +2,7 @@
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
 import { BlockMath } from 'react-katex';
+import { matMul, matVecMul, vecMul, matScale, matAdd, matInv, generateBLUniverse } from '../math';
 
 const SliderInput: React.FC<{
  symbol: string; value: number; min: number; max: number; step: number;
@@ -29,76 +30,8 @@ const SliderInput: React.FC<{
  );
 };
 
-function matMul(A: number[][], B: number[][]): number[][] {
- const m = A.length, n = A[0].length, p = B[0].length;
- const C: number[][] = Array.from({ length: m }, () => Array(p).fill(0));
- for (let i = 0; i < m; i++)
-  for (let j = 0; j < p; j++)
-   for (let k = 0; k < n; k++)
-    C[i][j] += A[i][k] * B[k][j];
- return C;
-}
-
-function matVecMul(A: number[][], v: number[]): number[] {
- return A.map(row => row.reduce((s, a, j) => s + a * v[j], 0));
-}
-
-function vecMul(a: number[], b: number[]): number {
- return a.reduce((s, v, i) => s + v * b[i], 0);
-}
-
-function matScale(A: number[][], s: number): number[][] {
- return A.map(row => row.map(v => v * s));
-}
-
-function matAdd(A: number[][], B: number[][]): number[][] {
- return A.map((row, i) => row.map((v, j) => v + B[i][j]));
-}
-
-function matInv(n: number, A: number[][]): number[][] {
- const aug: number[][] = A.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]);
- for (let col = 0; col < n; col++) {
-  let pivot = col;
-  while (pivot < n && Math.abs(aug[pivot][col]) < 1e-12) pivot++;
-  if (pivot === n) continue;
-  [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
-  const div = aug[col][col];
-  for (let j = 0; j < 2 * n; j++) aug[col][j] /= div;
-  for (let row = 0; row < n; row++) {
-   if (row !== col) {
-    const factor = aug[row][col];
-    for (let j = 0; j < 2 * n; j++) aug[row][j] -= factor * aug[col][j];
-   }
-  }
- }
- return aug.map(row => row.slice(n));
-}
-
 const ASSET_NAMES = ['US Equity', 'Intl Equity', 'Emerging Markets', 'Treasury Bonds', 'Corp Bonds', 'Gold', 'REITs', 'Commodities'];
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316'];
-
-function generateBLUniverse(n: number): { wMkt: number[]; sigma: number[][] } {
- const baseW = [0.40, 0.20, 0.10, 0.12, 0.06, 0.05, 0.04, 0.03];
- const baseVols = [0.18, 0.20, 0.28, 0.06, 0.08, 0.14, 0.16, 0.22];
- const wMkt: number[] = [];
- const sigma: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
- for (let i = 0; i < n; i++) {
-  wMkt.push(baseW[i % baseW.length]);
- }
- const wSum = wMkt.reduce((a, b) => a + b, 0);
- for (let i = 0; i < n; i++) wMkt[i] /= wSum;
- for (let i = 0; i < n; i++) {
-  for (let j = 0; j < n; j++) {
-   if (i === j) {
-    sigma[i][j] = baseVols[i % baseVols.length];
-   } else {
-    const corr = 0.35 - Math.abs(i - j) * 0.06 + (i % 2 === 0 ? 0.08 : -0.04);
-    sigma[i][j] = Math.max(-0.15, Math.min(0.55, corr)) * baseVols[i % baseVols.length] * baseVols[j % baseVols.length];
-   }
-  }
- }
- return { wMkt, sigma };
-}
 
 export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [lambda, setLambda] = useState(2.5);

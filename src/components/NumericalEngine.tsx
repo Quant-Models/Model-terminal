@@ -4,18 +4,7 @@ import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-r
 import { BlockMath, InlineMath } from 'react-katex';
 import { ParamInput } from './ParamInput';
 
-function normCdf(x: number): number {
-  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
-  const sign = x < 0 ? -1 : 1;
-  x = Math.abs(x);
-  const t = 1 / (1 + p * x);
-  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
-  return 0.5 * (1 + sign * y);
-}
-
-function normPdf(x: number): number {
-  return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
-}
+import { normCdf, normPdf, mcSimulate, fdmPrice } from '../math';
 
 const SliderInput: React.FC<{
   label: string; value: number; min: number; max: number; step: number;
@@ -100,54 +89,6 @@ export const FdmParams = ({ params, onChange }: { params: Record<string, any>; o
     </div>
   );
 };
-
-function mcSimulate(S0: number, K: number, T: number, r: number, sigma: number, N: number): { price: number; paths: number[][]; distribution: number[] } {
-  const dt = T / 252;
-  const paths: number[][] = [];
-  const finals: number[] = [];
-  let sum = 0;
-  for (let i = 0; i < N; i++) {
-    let s = S0;
-    const p: number[] = [s];
-    for (let t = 0; t < 252; t++) {
-      s *= Math.exp((r - 0.5 * sigma * sigma) * dt + sigma * Math.sqrt(dt) * (Math.random() - 0.5) * 3.464);
-      p.push(s);
-    }
-    paths.push(p);
-    finals.push(s);
-    sum += Math.max(s - K, 0);
-  }
-  const price = Math.exp(-r * T) * sum / N;
-  const binCount = 30;
-  const minF = Math.min(...finals);
-  const maxF = Math.max(...finals);
-  const binW = (maxF - minF) / binCount || 1;
-  const distribution = Array.from({ length: binCount }, (_, i) => finals.filter(f => f >= minF + i * binW && f < minF + (i + 1) * binW).length);
-  return { price, paths: paths.slice(0, 10), distribution };
-}
-
-function fdmPrice(S0: number, K: number, T: number, r: number, sigma: number, M: number, Nsteps: number): { price: number; surface: number[][] } {
-  const dt = T / Nsteps;
-  const ds = S0 * 3 / M;
-  const grid: number[][] = Array.from({ length: M + 1 }, () => new Array(Nsteps + 1).fill(0));
-  for (let i = 0; i <= M; i++) {
-    const s = i * ds;
-    grid[i][Nsteps] = Math.max(s - K, 0);
-  }
-  for (let j = Nsteps - 1; j >= 0; j--) {
-    for (let i = 1; i < M; i++) {
-      const s = i * ds;
-      const a = 0.5 * dt * (sigma * sigma * i * i - r * i);
-      const b = 1 - dt * (sigma * sigma * i * i + r);
-      const c = 0.5 * dt * (sigma * sigma * i * i + r * i);
-      grid[i][j] = a * grid[i - 1][j + 1] + b * grid[i][j + 1] + c * grid[i + 1][j + 1];
-    }
-    grid[0][j] = grid[0][j + 1] * Math.exp(-r * dt);
-    grid[M][j] = (M * ds - K * Math.exp(-r * (Nsteps - j) * dt));
-  }
-  const sIdx = Math.round(S0 / ds);
-  return { price: grid[sIdx]?.[0] || 0, surface: grid };
-}
 
 export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [modelTab, setModelTab] = useState<'MONTE_CARLO' | 'FDM'>('MONTE_CARLO');

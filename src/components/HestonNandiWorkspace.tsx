@@ -2,117 +2,7 @@
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
-
-const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
-
-function cAdd(a: [number, number], b: [number, number]): [number, number] {
- return [a[0] + b[0], a[1] + b[1]];
-}
-function cSub(a: [number, number], b: [number, number]): [number, number] {
- return [a[0] - b[0], a[1] - b[1]];
-}
-function cMul(a: [number, number], b: [number, number]): [number, number] {
- return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-}
-function cDiv(a: [number, number], b: [number, number]): [number, number] {
- const d = b[0] * b[0] + b[1] * b[1];
- if (d < 1e-30) return [0, 0];
- return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
-}
-function cExp(a: [number, number]): [number, number] {
- return [exp(a[0]) * cos(a[1]), exp(a[0]) * sin(a[1])];
-}
-function cLog(a: [number, number]): [number, number] {
- return [log(a[0] * a[0] + a[1] * a[1]) / 2, atan2(a[1], a[0])];
-}
-function cSqrt(a: [number, number]): [number, number] {
- const r = sqrt(a[0] * a[0] + a[1] * a[1]);
- return [sqrt((r + a[0]) / 2), a[1] >= 0 ? sqrt((r - a[0]) / 2) : -sqrt((r - a[0]) / 2)];
-}
-function cFromReal(r: number): [number, number] { return [r, 0]; }
-
-function sin(x: number): number { return Math.sin(x); }
-function cos(x: number): number { return Math.cos(x); }
-function atan2(y: number, x: number): number { return Math.atan2(y, x); }
-
-function hnCharFunc(
- u: [number, number], T: number, r: number, lambda: number,
- omega: number, alpha: number, beta: number, gamma: number, h1: number
-): [number, number] {
- let A: [number, number] = [0, 0];
- let B: [number, number] = [0, 0];
-
- const u_plus_lambda_gamma = cAdd(u, cFromReal(lambda + gamma));
-
- for (let t = 0; t < T; t++) {
-  const two_alpha_B = cMul(cFromReal(2 * alpha), B);
-  const denom = cSub(cFromReal(1), two_alpha_B);
-  const inv_denom = cDiv(cFromReal(1), denom);
-  const log_denom = cLog(denom);
-
-  const B_next_omega = cMul(B, cFromReal(omega));
-  const A_new = cAdd(A, cAdd(cMul(u, cFromReal(r)), cSub(B_next_omega, cMul(cFromReal(0.5), log_denom))));
-
-  const u_lg_sq = cMul(u_plus_lambda_gamma, u_plus_lambda_gamma);
-  const gamma_sq = gamma * gamma;
-
-  const B_new_1 = cSub(u_plus_lambda_gamma, cFromReal(0.5 * gamma_sq));
-  const B_new_2 = cMul(B, cFromReal(beta));
-  const u_minus_gamma = cSub(u, cFromReal(gamma));
-  const u_minus_gamma_sq = cMul(u_minus_gamma, u_minus_gamma);
-  const B_new_3 = cMul(cMul(cFromReal(0.5), u_minus_gamma_sq), inv_denom);
-
-  const B_new = cAdd(cAdd(B_new_1, B_new_2), B_new_3);
-
-  A = A_new;
-  B = B_new;
- }
-
- const B_h1 = cMul(B, cFromReal(h1));
- return cAdd(A, B_h1);
-}
-
-function hnOptionPrice(
- S: number, K: number, T: number, r: number, lambda: number,
- omega: number, alpha: number, beta: number, gamma: number, h1: number
-): { call: number; put: number } {
- const N = 512;
- const eta = 0.01;
- const logKS = log(K / S);
-
- const phi_minus1 = hnCharFunc(cFromReal(-1), T, r, lambda, omega, alpha, beta, gamma, h1);
- const S_phi_minus1 = cMul(cFromReal(S), cExp(phi_minus1));
- const denom_factor = cDiv(cFromReal(1), S_phi_minus1);
-
- let P1_sum = 0;
- let P2_sum = 0;
-
- for (let j = 0; j < N; j++) {
-  const uj = (j + 0.5) * eta;
-
-  const phi_uj = hnCharFunc([0, uj], T, r, lambda, omega, alpha, beta, gamma, h1);
-  const phi_uj_minus_i = hnCharFunc([1, uj], T, r, lambda, omega, alpha, beta, gamma, h1);
-
-  const exp_iulogK: [number, number] = [cos(uj * logKS), -sin(uj * logKS)];
-
-  const term2_num = cMul(exp_iulogK, phi_uj);
-  const term2 = cDiv(term2_num, [0, uj]);
-  P2_sum += term2[1];
-
-  const phi_uj_minus_i_denom = cMul(phi_uj_minus_i, denom_factor);
-  const term1_interm = cMul(exp_iulogK, phi_uj_minus_i_denom);
-  const term1 = cDiv(term1_interm, [0, uj]);
-  P1_sum += term1[1];
- }
-
- const P2 = 0.5 + P2_sum * eta / PI;
- const P1 = 0.5 + P1_sum * eta / PI;
-
- const call = S * P1 - K * exp(-r * T) * P2;
- const put = call - S + K * exp(-r * T);
-
- return { call: max(0, call), put: max(0, put) };
-}
+import { cAdd, cSub, cMul, cDiv, cExp, cLog, cSqrt, cFromReal, hnCharFunc, hnOptionPrice } from '../math';
 
 const LINE_COLORS = ['#06b6d4', '#10b981', '#f43f5e', '#8b5cf6', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#14b8a6', '#f97316'];
 
@@ -174,7 +64,7 @@ export const HestonNandiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
   const persistence = beta + alpha * gamma * gamma;
   const longRunVar = (omega + alpha) / (1 - Math.min(persistence, 0.9999));
-  const longRunVol = sqrt(longRunVar);
+   const longRunVol = Math.sqrt(longRunVar);
   const isStationary = persistence < 1;
 
   const expectedVar: number[] = [];
@@ -204,7 +94,7 @@ export const HestonNandiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const chartData = useMemo(() => {
   return expectedVar.map((v, i) => ({
    t: i,
-   vol: sqrt(v) * 100,
+    vol: Math.sqrt(v) * 100,
    baseline: longRunVol * 100,
   }));
  }, [expectedVar, longRunVol]);

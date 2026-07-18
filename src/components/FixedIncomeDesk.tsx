@@ -4,12 +4,7 @@ import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-r
 import { BlockMath } from 'react-katex';
 import { ParamInput } from './ParamInput';
 
-const randn = () => {
-  let u = 0, v = 0;
-  while (u === 0) u = 0.5;
-  while (v === 0) v = 0.5;
-  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-};
+import { randn, vasicekYield, cirYield, hwYield } from '../math';
 
 const SliderInput: React.FC<{
   label: string; value: number; min: number; max: number; step: number;
@@ -164,33 +159,7 @@ export const BdtParams = ({ params = {}, onChange }: { params?: Record<string, a
   );
 };
 
-function vasicekYield(r0: number, b: number, a: number, sigma: number, T: number, tenors: number[]): number[] {
-  return tenors.map(t => {
-    const B = (1 - Math.exp(-a * t)) / a;
-    const A = Math.exp(B * b - (sigma * sigma * B * B) / (4 * a));
-    const yield_rate = -Math.log(A) / t + (r0 * B) / t;
-    return yield_rate;
-  });
-}
 
-function cirYield(r0: number, b: number, a: number, sigma: number, T: number, tenors: number[]): number[] {
-  return tenors.map(t => {
-    const h = Math.sqrt(a * a + 2 * sigma * sigma);
-    const twoAB = 2 * a * b;
-    const B = (2 * (Math.exp(h * t) - 1)) / ((h + a) * (Math.exp(h * t) - 1) + 2 * h);
-    const A = Math.pow((2 * h * Math.exp((a + h) * t / 2)) / ((h + a) * (Math.exp(h * t) - 1) + 2 * h), twoAB / (sigma * sigma));
-    const yield_rate = -Math.log(A) / t + (r0 * B) / t;
-    return yield_rate;
-  });
-}
-
-function hwYield(r0: number, a: number, sigma: number, T: number, tenors: number[]): number[] {
-  return tenors.map(t => {
-    const B = (1 - Math.exp(-a * t)) / a;
-    const A = sigma * sigma * (t - B - a * B * B / 2) / (2 * a * a);
-    return r0 + A / t;
-  });
-}
 
 export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [modelTab, setModelTab] = useState<'VASICEK' | 'CIR' | 'HW' | 'HJM' | 'BDT'>('VASICEK');

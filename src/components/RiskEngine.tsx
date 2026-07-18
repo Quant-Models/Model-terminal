@@ -3,14 +3,7 @@ import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
 
-function normCdf(x: number): number {
-  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
-  const sign = x < 0 ? -1 : 1;
-  x = Math.abs(x);
-  const t = 1 / (1 + p * x);
-  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
-  return 0.5 * (1 + sign * y);
-}
+import { normCdf, simulateVaR } from '../math';
 
 const SliderInput: React.FC<{
   label: string; value: number; min: number; max: number; step: number;
@@ -134,27 +127,6 @@ export const PcaParams = ({ params = {}, onChange }: { params?: Record<string, a
     </div>
   );
 };
-
-function simulateVaR(portfolio: number, vol: number, mu: number, horizon: number, nSims: number, alpha: number): { var_: number; cvar: number; distribution: number[]; labels: string[] } {
-  const returns: number[] = [];
-  for (let i = 0; i < nSims; i++) {
-    let r = mu * horizon;
-    for (let d = 0; d < horizon; d++) r += vol * (Math.random() - 0.5) * 3.464;
-    returns.push(r);
-  }
-  returns.sort((a, b) => a - b);
-  const idx = Math.floor(alpha * nSims);
-  const var_ = returns[idx] * portfolio;
-  const tail = returns.slice(0, idx + 1);
-  const cvar = (tail.reduce((s, v) => s + v, 0) / tail.length) * portfolio;
-  const bins = 20;
-  const minR = returns[0];
-  const maxR = returns[returns.length - 1];
-  const binW = (maxR - minR) / bins || 1;
-  const distribution = Array.from({ length: bins }, (_, i) => returns.filter(r => r >= minR + i * binW && r < minR + (i + 1) * binW).length);
-  const labels = Array.from({ length: bins }, (_, i) => ((minR + i * binW) * 100).toFixed(1) + '%');
-  return { var_, cvar, distribution, labels };
-}
 
 export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [modelTab, setModelTab] = useState<'VAR' | 'CAPM' | 'FAMA_FRENCH' | 'PCA'>('VAR');

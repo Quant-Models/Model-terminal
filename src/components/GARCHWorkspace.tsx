@@ -6,20 +6,7 @@ import { ParamSlider } from './ParamSlider';
 
 type ModelType = 'GARCH' | 'EGARCH' | 'TGARCH';
 
-function seededRandom(seed: number): number {
- const x = Math.sin(seed * 9301 + 49297) * 233280;
- return x - Math.floor(x);
-}
-
-function normalCdf(x: number): number {
- const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
- const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
- const sign = x < 0 ? -1 : 1;
- const absX = Math.abs(x) / Math.sqrt(2);
- const t = 1 / (1 + p * absX);
- const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
- return 0.5 * (1 + sign * y);
-}
+import { seededRandomSingle, normCdf } from '../math';
 
 const TOGGLE_ACTIVE = { background: 'rgba(6,182,212,0.08)', border: '1px solid rgba(6,182,212,0.2)' } as const;
 const TOGGLE_INACTIVE = { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' } as const;
@@ -124,7 +111,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const unconditionalVol = isStationary ? Math.sqrt(omega / (1 - persistence)) : Infinity;
 
   for (let t = 0; t < histLen; t++) {
-   const shock = (seededRandom(t * 7919 + 17) - 0.5) * 2 * Math.sqrt(currentVar);
+   const shock = (seededRandomSingle(t * 7919 + 17) - 0.5) * 2 * Math.sqrt(currentVar);
    epsilons.push(shock);
    let newVar: number;
    if (modelType === 'GARCH') {
@@ -215,28 +202,28 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const pValueAlpha = useMemo(() => {
    const se = 0.025 + alpha * 0.12;
    const z = alpha / se;
-   const p = 2 * (1 - normalCdf(Math.abs(z)));
+   const p = 2 * (1 - normCdf(Math.abs(z)));
    return Math.min(Math.max(p, 0.0001), 0.9999);
   }, [alpha]);
 
   const pValueBeta = useMemo(() => {
    const se = 0.02 + (1 - beta) * 0.25;
    const z = (beta - 0.3) / se;
-   const p = 2 * (1 - normalCdf(Math.abs(z)));
+   const p = 2 * (1 - normCdf(Math.abs(z)));
    return Math.min(Math.max(p, 0.0001), 0.9999);
   }, [beta]);
 
   const archLmStat = useMemo(() => {
    const base = 5 + (modelType === 'GARCH' ? 0 : 2);
    const archIntensity = alpha * 8 + (1 - beta) * 3;
-   return base + archIntensity * (1 + seededRandom(42) * 0.3);
+   return base + archIntensity * (1 + seededRandomSingle(42) * 0.3);
   }, [alpha, beta, modelType]);
 
   const archLmPValue = useMemo(() => {
    if (archLmStat <= 0) return 1;
    const df = 5;
    const z = (Math.pow(archLmStat / df, 1/3) - (1 - 2/(9*df))) / Math.sqrt(2/(9*df));
-   return Math.min(Math.max(1 - normalCdf(z), 0.0001), 0.9999);
+   return Math.min(Math.max(1 - normCdf(z), 0.0001), 0.9999);
   }, [archLmStat]);
 
   const logLikelihood = useMemo(() => {

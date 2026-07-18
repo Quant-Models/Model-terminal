@@ -93,20 +93,7 @@ export const PairsTradingParams = ({ params = {}, onChange }: { params?: Record<
   </div>
 );
 
-function generateARIMA(arParams: number[], maParams: number[], T: number, noise: number): number[] {
-  const series: number[] = [];
-  for (let t = 0; t < T; t++) {
-    let val = noise * (Math.random() - 0.5) * 2;
-    for (let i = 0; i < arParams.length; i++) {
-      if (t - i - 1 >= 0) val += arParams[i] * series[t - i - 1];
-    }
-    for (let i = 0; i < maParams.length; i++) {
-      val += maParams[i] * (Math.random() - 0.5) * 2 * 0.1;
-    }
-    series.push(val);
-  }
-  return series;
-}
+import { generateARIMA } from '../math';
 
 export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [modelTab, setModelTab] = useState<'ARIMA' | 'HMM' | 'HURST' | 'COPULA' | 'PAIRS'>('ARIMA');

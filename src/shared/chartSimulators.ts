@@ -5,25 +5,7 @@
 
 import type { ChartCategory } from './types/models';
 
-// Seeded pseudo-random for consistent demo data
-function seededRandom(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-// Cumulative normal approximation
-function cumulativeNormal(x: number): number {
-  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
-  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
-  const sign = x < 0 ? -1 : 1;
-  const absX = Math.abs(x);
-  const t = 1.0 / (1.0 + p * absX);
-  const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX / 2);
-  return 0.5 * (1.0 + sign * y);
-}
+import { seededRandom as seededRandomFn, normCdf } from '../math';
 
 const CHART_COLORS = {
   teal: '#00f0ff',
@@ -49,7 +31,7 @@ const BASE_CHART_CONFIG = {
 // Time-Series / ML Charts
 // ============================================================================
 export function generateTimeSeriesChart(modelName: string, params: Record<string, number>): any {
-  const rand = seededRandom(modelName.length * 137 + 42);
+  const rand = seededRandomFn(modelName.length * 137 + 42);
   const days = 120;
   const forecastStart = 90;
   const sigma = params.volatility || 0.018;
@@ -159,7 +141,7 @@ export function generateTimeSeriesChart(modelName: string, params: Record<string
 // Volatility / Options Charts
 // ============================================================================
 export function generateVolatilityChart(modelName: string, params: Record<string, number>): any {
-  const rand = seededRandom(modelName.length * 97 + 7);
+  const rand = seededRandomFn(modelName.length * 97 + 7);
   const strikes = Array.from({ length: 21 }, (_, i) => 80 + i * 2);
   const atmVol = params.volatility || 0.25;
   const skew = params.skew || -0.12;
@@ -174,7 +156,7 @@ export function generateVolatilityChart(modelName: string, params: Record<string
   // Generate delta curve
   const deltas = strikes.map((K, i) => {
     const d1 = (Math.log(100 / K) + (0.05 + ivs[i] * ivs[i] / 2) * 1) / (ivs[i] * Math.sqrt(1));
-    return cumulativeNormal(d1);
+    return normCdf(d1);
   });
 
   return {
@@ -252,7 +234,7 @@ export function generateVolatilityChart(modelName: string, params: Record<string
 // Portfolio Charts
 // ============================================================================
 export function generatePortfolioChart(modelName: string, params: Record<string, number>): any {
-  const rand = seededRandom(modelName.length * 53 + 19);
+  const rand = seededRandomFn(modelName.length * 53 + 19);
 
   // Efficient frontier
   const frontierPoints = 30;
@@ -392,7 +374,7 @@ export function generatePortfolioWeightsChart(modelName: string): any {
 // Microstructure Charts
 // ============================================================================
 export function generateMicrostructureChart(modelName: string, params: Record<string, number>): any {
-  const rand = seededRandom(modelName.length * 71 + 31);
+  const rand = seededRandomFn(modelName.length * 71 + 31);
 
   // LOB depth step chart
   const bidLevels = 15;
@@ -492,7 +474,7 @@ export function generateMicrostructureChart(modelName: string, params: Record<st
 // Factor Model Charts
 // ============================================================================
 export function generateFactorChart(modelName: string, params: Record<string, number>): any {
-  const rand = seededRandom(modelName.length * 113 + 23);
+  const rand = seededRandomFn(modelName.length * 113 + 23);
 
   // Security Market Line
   const betas = Array.from({ length: 30 }, (_, i) => +(i * 0.08).toFixed(2));
@@ -567,7 +549,7 @@ export function generateFactorChart(modelName: string, params: Record<string, nu
 // Exotic / Antigravity Chart
 // ============================================================================
 function generateExoticChart(modelName: string): any {
-  const rand = seededRandom(424242);
+  const rand = seededRandomFn(424242);
   const points = 200;
   const data: number[][] = [];
 

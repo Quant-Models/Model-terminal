@@ -1,14 +1,13 @@
 import { useRef, useEffect, useCallback } from 'react';
-import type ReactECharts from 'echarts-for-react';
+import type { EChartsLiteRef } from '../components/EChartsLite';
 
 export function useChartInstance() {
- const chartRef = useRef<ReactECharts>(null);
+ const chartRef = useRef<EChartsLiteRef>(null);
 
  useEffect(() => {
   return () => {
    try {
-    const el = chartRef.current as any;
-    const instance = el?.getEchartsInstance?.();
+    const instance = chartRef.current?.getEchartsInstance?.();
     if (instance && !instance.isDisposed()) {
      instance.dispose();
     }
@@ -20,8 +19,7 @@ export function useChartInstance() {
 
  const resize = useCallback(() => {
   try {
-   const el = chartRef.current as any;
-   el?.getEchartsInstance?.()?.resize?.();
+   chartRef.current?.getEchartsInstance?.()?.resize?.();
   } catch {
     // ignore
   }

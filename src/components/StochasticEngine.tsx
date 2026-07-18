@@ -1,8 +1,7 @@
 ﻿import React, { useState, useRef, useEffect, useMemo } from 'react';
-import ReactECharts from 'echarts-for-react';
+import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ChevronDown, Check, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import 'echarts-gl';
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
 

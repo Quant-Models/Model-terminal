@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useCallback } from 'react';
-import ReactECharts from 'echarts-for-react';
+import { EChartsLite as ReactECharts } from './EChartsLite';
 import 'echarts-gl';
 import { BlockMath } from 'react-katex';
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';

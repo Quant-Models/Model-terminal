@@ -2,7 +2,7 @@
 import { ArrowLeft, Zap, Activity, Cpu, Sigma, BookOpen, ChevronDown, Check, Search, Info, TrendingUp, TrendingDown, Minus, AlertTriangle, BarChart3, LineChart, PieChart, CandlestickChart } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BlockMath, InlineMath } from 'react-katex';
-import ReactECharts from 'echarts-for-react';
+import { EChartsLite as ReactECharts } from './EChartsLite';
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';
 import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_PARAM_FIELDS, MODEL_FORMULA_MAP, MODEL_ALIAS_MAP } from '../shared/engineModelConfig';
 import { useAsyncModel } from '../hooks/useAsyncModel';

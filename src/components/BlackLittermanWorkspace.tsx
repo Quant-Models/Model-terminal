@@ -1,5 +1,5 @@
 ﻿import React, { useState, useMemo } from 'react';
-import ReactECharts from 'echarts-for-react';
+import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
 import { BlockMath } from 'react-katex';
 

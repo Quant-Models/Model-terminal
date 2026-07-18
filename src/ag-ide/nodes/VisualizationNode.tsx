@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { SpatialNode } from './SpatialNode';
 import { useAgIdeStore } from '../store/useAgIdeStore';
-import ReactECharts from 'echarts-for-react';
+import { EChartsLite as ReactECharts } from '../../components/EChartsLite';
+import type { EChartsLiteRef } from '../../components/EChartsLite';
 
 interface VisualizationNodeProps {
  id: string;
@@ -45,7 +46,7 @@ export const VisualizationNode: React.FC<VisualizationNodeProps> = ({ id }) => {
   (s) => s.connections.find(c => c.to === id),
   [id]
  ));
- const chartRef = useRef<ReactECharts>(null);
+ const chartRef = useRef<EChartsLiteRef>(null);
  const [chartData, setChartData] = useState<any[]>([]);
 
  if (!node || node.kind !== 'viz') return null;

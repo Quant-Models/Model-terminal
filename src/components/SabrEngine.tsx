@@ -1,5 +1,5 @@
 ﻿import React, { useState, useMemo, useCallback, useRef } from 'react';
-import ReactECharts from 'echarts-for-react';
+import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, Zap, Sigma, TrendingUp, BarChart3, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';

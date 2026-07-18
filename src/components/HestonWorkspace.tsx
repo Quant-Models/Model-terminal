@@ -84,13 +84,19 @@ function phi_P1(
  return hestonCF_w([1, u], T, r, v0, kappa, theta, sigma_v, rho, logS0_rT);
 }
 
+const hestonPriceCache = new Map<string, { call: number; put: number; P1: number; P2: number }>();
+
 function hestonPrices(
  S0: number, K: number, T: number, r: number,
  v0: number, kappa: number, theta: number, sigma_v: number, rho: number
 ): { call: number; put: number; P1: number; P2: number } {
+ const key = `${S0},${K},${T},${r},${v0},${kappa},${theta},${sigma_v},${rho}`;
+ const cached = hestonPriceCache.get(key);
+ if (cached) return cached;
+
  const params = makeOptionParams({ S: S0, K, T, r, kappa, theta, xi: sigma_v, rho, v0 });
  const fallback = { call: 0, put: 0, P1: 0, P2: 0 };
- return guardComputation(() => {
+ const result = guardComputation(() => {
   if (T <= 0 || sigma_v <= 0 || v0 <= 0) {
    return { call: Math.max(S0 - K, 0), put: Math.max(K - S0, 0), P1: 0, P2: 0 };
   }
@@ -133,6 +139,12 @@ function hestonPrices(
    P2: numFallback(P2, 0),
   };
  }, params, { fallback }).result ?? fallback;
+
+ if (result !== fallback) {
+  if (hestonPriceCache.size > 500) hestonPriceCache.clear();
+  hestonPriceCache.set(key, result);
+ }
+ return result;
 }
 
 function computeHestonGreeks(

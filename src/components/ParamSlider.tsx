@@ -1,0 +1,87 @@
+import React from 'react';
+
+export interface ParamSliderProps {
+  symbol: string;
+  label?: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit?: string;
+  decimals?: number;
+  subtext?: string;
+  onChange: (value: number) => void;
+  locked?: boolean;
+  extreme?: boolean;
+}
+
+export const ParamSlider: React.FC<ParamSliderProps> = ({
+  symbol,
+  value,
+  min,
+  max,
+  step,
+  unit = '',
+  decimals = 2,
+  subtext,
+  onChange,
+  locked = false,
+  extreme = false,
+}) => {
+  const displayVal = decimals === 0 ? Math.round(value).toString() : value.toFixed(decimals);
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
+        <span className={`font-mono text-sm ${extreme ? 'text-amber-400' : 'text-white'}`}>
+          {displayVal}{unit}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={e => !locked && onChange(parseFloat(e.target.value))}
+        disabled={locked}
+        className="w-full h-1 appearance-none cursor-pointer"
+        style={{
+          background: locked ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.08)',
+          outline: 'none',
+          opacity: locked ? 0.5 : 1,
+        }}
+      />
+      {subtext && (
+        <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>
+      )}
+      {extreme && (
+        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider">
+          ⚠ EXTREME_BOUNDARY
+        </div>
+      )}
+      <style>{`
+        input[type=range]::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          width: 10px;
+          height: 10px;
+          background: ${locked ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.5)'};
+          cursor: ${locked ? 'not-allowed' : 'pointer'};
+          border: none;
+        }
+        input[type=range]::-moz-range-thumb {
+          width: 10px;
+          height: 10px;
+          background: ${locked ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.5)'};
+          cursor: ${locked ? 'not-allowed' : 'pointer'};
+          border: none;
+        }
+        input[type=range] {
+          -webkit-appearance: none;
+          appearance: none;
+        }
+      `}</style>
+    </div>
+  );
+};

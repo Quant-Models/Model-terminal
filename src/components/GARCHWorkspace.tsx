@@ -68,12 +68,22 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
  const isGammaDisabled = modelType === 'GARCH';
 
- const chartData = useMemo(() => {
+  const chartData = useMemo(() => {
   const histLen = 60;
   const data: any[] = [];
   const epsilons: number[] = [];
   const variances: number[] = [];
   let currentVar = sigma * sigma;
+
+  const base = sigma * sigma;
+  const omega = modelType === 'TGARCH'
+   ? base * (1 - alpha - beta - gamma / 2)
+   : base * (1 - alpha - beta);
+  const persistence = modelType === 'TGARCH'
+   ? alpha + beta + gamma / 2
+   : alpha + beta;
+  const isStationary = persistence < 1.0;
+  const unconditionalVol = isStationary ? Math.sqrt(omega / (1 - persistence)) : Infinity;
 
   for (let t = 0; t < histLen; t++) {
    const shock = (seededRandom(t * 7919 + 17) - 0.5) * 2 * Math.sqrt(currentVar);
@@ -157,7 +167,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
    });
   }
   return data;
-  }, [modelType, sigma, alpha, beta, gamma, omega, h, mcPaths, isStationary, unconditionalVol]);
+  }, [modelType, sigma, alpha, beta, gamma, h, mcPaths]);
 
   const slicedData = useMemo(() => {
    const histEnd = 61;

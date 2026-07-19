@@ -77,6 +77,7 @@ const modelWorkspaceMap: Record<string, React.LazyExoticComponent<ComponentType<
   'COVAR':               lazyWorkspace(() => import('./components/CoVaRWorkspace').then(m => ({ default: m.CoVaRWorkspace }))),
   'CVAR_CLIMATE':        lazyWorkspace(() => import('./components/CVaRClimateWorkspace').then(m => ({ default: m.CVaRClimateWorkspace }))),
   'NETWORK_CONTAGION':   lazyWorkspace(() => import('./components/NetworkContagionWorkspace').then(m => ({ default: m.NetworkContagionWorkspace }))),
+  'SYSTEMIC_DASHBOARD':  lazyWorkspace(() => import('./components/SystemicRiskDashboard').then(m => ({ default: m.SystemicRiskDashboard }))),
 };
 
 const WorkspaceFallback = () => (

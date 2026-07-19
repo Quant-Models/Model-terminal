@@ -97,6 +97,134 @@ function computeSRISK(
  };
 }
 
+interface MESPoint {
+ t: number;
+ mes: number;
+ lrmes: number;
+}
+
+function generateMESTimeSeries(
+ k: number, baseEquity: number, nPeriods: number
+): MESPoint[] {
+ const pts: MESPoint[] = [];
+ const seed = floor(k * 10000 + baseEquity * 7);
+ for (let i = 0; i < nPeriods; i++) {
+  const base = 0.02 + 0.08 * prng(seed + i * 31);
+  const shock = prng(seed + i * 17 + 100) > 0.85
+   ? 0.15 + 0.2 * prng(seed + i * 13 + 200)
+   : 0;
+  const mes = max(0, base + shock - 0.03 * sFn(i * 0.3));
+  const prevMes = pts.length > 0 ? pts[pts.length - 1].mes : mes;
+  const lrmes = prevMes * 0.85 + mes * 0.15;
+  pts.push({ t: i + 1, mes, lrmes });
+ }
+ return pts;
+}
+
+const MESTimeSeriesCanvas: React.FC<{
+ result: ReturnType<typeof computeSRISK>;
+ animFrame: number;
+}> = ({ result, animFrame }) => {
+ const canvasRef = useRef<HTMLCanvasElement>(null);
+ const data = useMemo(() => generateMESTimeSeries(result.k, result.firms.reduce((s, f) => s + f.equityMarket, 0) / result.nFirms, 60), [result.k, result.nFirms]);
+
+ const draw = useCallback(() => {
+  const canvas = canvasRef.current;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const W = canvas.width, H = canvas.height;
+  const pad = { t: 16, b: 22, l: 48, r: 14 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0a0b0d';
+  ctx.fillRect(0, 0, W, H);
+
+  const maxY = 0.25;
+  const minY = 0;
+  const toX = (i: number) => pad.l + (i / (data.length - 1)) * pw;
+  const toY = (v: number) => pad.t + ph - ((v - minY) / (maxY - minY)) * ph;
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 0.5;
+  for (let g = 0; g <= 5; g++) {
+   const gv = g * 0.05;
+   const y = toY(gv);
+   ctx.beginPath();
+   ctx.moveTo(pad.l, y);
+   ctx.lineTo(pad.l + pw, y);
+   ctx.stroke();
+   ctx.fillStyle = 'rgba(255,255,255,0.08)';
+   ctx.font = '7px monospace';
+   ctx.textAlign = 'right';
+   ctx.fillText(gv.toFixed(2), pad.l - 4, y + 3);
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.font = '7px monospace';
+  ctx.textAlign = 'center';
+  for (let i = 0; i < data.length; i += 10) {
+   ctx.fillText(`T${data[i].t}`, toX(i), H - 3);
+  }
+
+  ctx.strokeStyle = 'rgba(34,211,238,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < data.length; i++) {
+   const x = toX(i), y = toY(data[i].lrmes);
+   i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(245,158,11,0.5)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let i = 0; i < data.length; i++) {
+   const x = toX(i), y = toY(data[i].mes);
+   i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  const pulse = 0.4 + 0.6 * (0.5 + 0.5 * sFn(animFrame * 0.03));
+  if (data.length > 0) {
+   const lastI = data.length - 1;
+   ctx.fillStyle = `rgba(245,158,11,${0.6 * pulse})`;
+   ctx.beginPath();
+   ctx.arc(toX(lastI), toY(data[lastI].mes), 3, 0, 2 * PI);
+   ctx.fill();
+   ctx.fillStyle = `rgba(34,211,238,${0.6 * pulse})`;
+   ctx.beginPath();
+   ctx.arc(toX(lastI), toY(data[lastI].lrmes), 3, 0, 2 * PI);
+   ctx.fill();
+  }
+
+  ctx.fillStyle = 'rgba(245,158,11,0.6)';
+  ctx.fillRect(pad.l + 4, pad.t + 4, 10, 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.font = '6px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('MES', pad.l + 18, pad.t + 8);
+
+  ctx.fillStyle = 'rgba(34,211,238,0.6)';
+  ctx.fillRect(pad.l + 44, pad.t + 4, 10, 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillText('LRMES', pad.l + 58, pad.t + 8);
+ }, [data, animFrame]);
+
+ useEffect(() => {
+  const canvas = canvasRef.current;
+  if (canvas) {
+   canvas.width = canvas.clientWidth * window.devicePixelRatio;
+   canvas.height = canvas.clientHeight * window.devicePixelRatio;
+   const ctx = canvas.getContext('2d');
+   if (ctx) ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  }
+ }, []);
+ useEffect(() => { draw(); }, [draw, animFrame]);
+ return <canvas ref={canvasRef} className="w-full h-full" style={{ background: '#0a0b0d' }} />;
+};
+
 const NetworkCanvas: React.FC<{
  result: ReturnType<typeof computeSRISK>;
  animFrame: number;
@@ -128,9 +256,13 @@ const NetworkCanvas: React.FC<{
     const dist = sqrt(dx * dx + dy * dy);
     if (dist < rMax * 0.45) {
      const corr = max(0, 0.1 + 0.4 * (1 - dist / (rMax * 0.45)));
-     const pulse = 0.3 + 0.7 * (0.5 + 0.5 * sFn(animFrame * 0.02 + fi.id));
-     ctx.strokeStyle = `rgba(244,63,94,${corr * 0.15 * pulse})`;
-     ctx.lineWidth = corr * 1.5 * pulse;
+     const totalFirmSRISK = fi.srisk + fj.srisk;
+     const sriskIntensity = maxSRISK > 0 ? totalFirmSRISK / (maxSRISK * 2) : 0;
+     const basePulse = 0.3 + 0.7 * (0.5 + 0.5 * sFn(animFrame * 0.02 + fi.id));
+     const edgeWidth = (0.5 + 2.5 * sriskIntensity) * basePulse;
+     const edgeAlpha = (0.05 + 0.25 * sriskIntensity) * basePulse;
+     ctx.strokeStyle = `rgba(244,63,94,${edgeAlpha})`;
+     ctx.lineWidth = edgeWidth;
      ctx.beginPath();
      ctx.moveTo(cx + fi.x * rMax, cy + fi.y * rMax);
      ctx.lineTo(cx + fj.x * rMax, cy + fj.y * rMax);
@@ -176,7 +308,7 @@ const NetworkCanvas: React.FC<{
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('Force-directed network — orb size = liabilities, color intensity = SRISK shortfall', pad.l + pw / 2, H - 4);
+  ctx.fillText('Force-directed network — orb size = √liabilities, edge width = SRISK proportion', pad.l + pw / 2, H - 4);
   ctx.fillStyle = 'rgba(255,255,255,0.15)';
   ctx.font = '6px monospace';
   ctx.textAlign = 'left';
@@ -214,7 +346,7 @@ const CDFCanvas: React.FC<{
   ctx.fillStyle = '#0a0b0d';
   ctx.fillRect(0, 0, W, H);
 
-  const { cdf } = result;
+  const { cdf, firms } = result;
   const maxSrisk = cdf.length > 0 ? cdf[cdf.length - 1].srisk : 1;
 
   const toX = (v: number) => pad.l + (v / maxSrisk) * pw;
@@ -239,6 +371,25 @@ const CDFCanvas: React.FC<{
    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   }
   ctx.stroke();
+
+  const meanSRISK = firms.reduce((s, f) => s + f.srisk, 0) / max(firms.length, 1);
+  const stdSRISK = sqrt(firms.reduce((s, f) => s + (f.srisk - meanSRISK) ** 2, 0) / max(firms.length, 1));
+  const theoretical: { x: number; y: number }[] = [];
+  for (let i = 0; i < cdf.length; i++) {
+   const v = cdf[i].srisk;
+   const z = stdSRISK > 0 ? (v - meanSRISK) / stdSRISK : 0;
+   const empiricalZ = 0.5 * (1 + erf(z / sqrt(2)));
+   theoretical.push({ x: toX(v), y: toY(empiricalZ) });
+  }
+  ctx.strokeStyle = 'rgba(245,158,11,0.2)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  for (let i = 0; i < theoretical.length; i++) {
+   i === 0 ? ctx.moveTo(theoretical[i].x, theoretical[i].y) : ctx.lineTo(theoretical[i].x, theoretical[i].y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
 
   const pulse = 0.5 + 0.5 * sFn(animFrame * 0.04);
   for (let i = 0; i < cdf.length; i++) {
@@ -283,7 +434,7 @@ const CDFCanvas: React.FC<{
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.font = '7px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Amber = CDF of SRISK \u00b7 Red = contagion threshold \u03c4', pad.l + 4, pad.t + 8);
+  ctx.fillText('Solid = empirical CDF \u00b7 Dashed = theoretical (normal) \u00b7 Red = \u03c4', pad.l + 4, pad.t + 8);
  }, [result, animFrame]);
 
  useEffect(() => {
@@ -298,6 +449,16 @@ const CDFCanvas: React.FC<{
  useEffect(() => { draw(); }, [draw, animFrame]);
  return <canvas ref={canvasRef} className="w-full h-full" style={{ background: '#0a0b0d' }} />;
 };
+
+function erf(x: number): number {
+ const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+ const p = 0.3275911;
+ const sign = x < 0 ? -1 : 1;
+ x = abs(x);
+ const t = 1 / (1 + p * x);
+ const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * exp(-x * x);
+ return sign * y;
+}
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -335,6 +496,39 @@ const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?
  </div>
 );
 
+interface Scenario {
+ name: string;
+ k: number;
+ stressHorizon: number;
+ threshold: number;
+ baseEquity: number;
+}
+
+const SCENARIOS: Scenario[] = [
+ { name: 'Lehman 2008', k: 0.10, stressHorizon: 12, threshold: 300, baseEquity: 120 },
+ { name: 'COVID 2020', k: 0.12, stressHorizon: 3, threshold: 250, baseEquity: 150 },
+ { name: 'LTCM 1998', k: 0.08, stressHorizon: 6, threshold: 150, baseEquity: 200 },
+ { name: 'SVB 2023', k: 0.09, stressHorizon: 4, threshold: 180, baseEquity: 160 },
+ { name: 'EU Crisis 2011', k: 0.11, stressHorizon: 18, threshold: 200, baseEquity: 140 },
+];
+
+const ScenarioButton: React.FC<{
+ scenario: Scenario;
+ active: boolean;
+ onClick: () => void;
+}> = ({ scenario, active, onClick }) => (
+ <button
+  onClick={onClick}
+  className={`font-mono text-[10px] uppercase tracking-wider px-3 py-2 border transition-all duration-200 ${
+   active
+    ? 'bg-white/5 border-cyan-400/40 text-cyan-400'
+    : 'border-white/10 text-white/40 hover:text-white/60 hover:border-white/20'
+  }`}
+ >
+  {scenario.name}
+ </button>
+);
+
 export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [k, setK] = useState(0.08);
  const [stressHorizon, setStressHorizon] = useState(6);
@@ -344,6 +538,7 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [baseDebt, setBaseDebt] = useState(1000);
  const [baseEquity, setBaseEquity] = useState(200);
  const [animFrame, setAnimFrame] = useState(0);
+ const [activeScenario, setActiveScenario] = useState<string | null>(null);
 
  const result = useMemo(() => {
   return computeSRISK(k, stressHorizon, threshold, lambda, nFirms, baseDebt, baseEquity);
@@ -358,6 +553,33 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
  const fmtDollar = (v: number) => '$' + (v >= 1000 ? (v / 1000).toFixed(2) + 'B' : v.toFixed(1) + 'M');
  const fmtPct = (v: number) => (v * 100).toFixed(1) + '%';
+
+ const applyScenario = useCallback((s: Scenario) => {
+  setActiveScenario(s.name);
+  setK(s.k);
+  setStressHorizon(s.stressHorizon);
+  setThreshold(s.threshold);
+  setBaseEquity(s.baseEquity);
+ }, []);
+
+ const totalEquity = result.firms.reduce((s, f) => s + f.equityMarket, 0);
+ const cocoCapacity = totalEquity * 0.05;
+ const sriskAfterCoco = result.totalSRISK - cocoCapacity;
+ const remainingShortfall = max(0, sriskAfterCoco);
+ const cocoStatus = sriskAfterCoco <= 0 ? 'full' : sriskAfterCoco < result.totalSRISK * 0.5 ? 'partial' : 'insufficient';
+ const cocoColor = cocoStatus === 'full' ? '#34d399' : cocoStatus === 'partial' ? '#f59e0b' : '#f43f5e';
+
+ const regimeThresholds = { normal: 5000, elevated: 15000, high: 30000 };
+ const totalSRISKBillions = result.totalSRISK / 1000;
+ const regime = totalSRISKBillions < regimeThresholds.normal
+  ? 'NORMAL'
+  : totalSRISKBillions < regimeThresholds.elevated
+  ? 'ELEVATED'
+  : totalSRISKBillions < regimeThresholds.high
+  ? 'HIGH'
+  : 'CRITICAL';
+ const regimeColor = regime === 'NORMAL' ? '#34d399' : regime === 'ELEVATED' ? '#f59e0b' : regime === 'HIGH' ? '#f97316' : '#f43f5e';
+ const regimeFill = min(1, totalSRISKBillions / 40000);
 
  return (
   <div className="min-h-screen" style={{ backgroundColor: '#0a0b0d' }}>
@@ -383,21 +605,36 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
     <p className="font-mono text-[10px] text-white/40 text-center -mt-4">Expected capital shortfall of financial institutions conditional on a severe market decline — NYU V-Lab methodology</p>
 
+    {/* Historical Scenario Selector */}
+    <div className="border border-white/5 p-3">
+     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">Historical Scenario Presets</div>
+     <div className="flex flex-wrap gap-2">
+      {SCENARIOS.map(s => (
+       <ScenarioButton
+        key={s.name}
+        scenario={s}
+        active={activeScenario === s.name}
+        onClick={() => applyScenario(s)}
+       />
+      ))}
+     </div>
+    </div>
+
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
-      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-        Governing Equation — Framework Core
-      </span>
-      <div className="pillar1-classic-typeset">
-       <div className="space-y-3">
-        <div className="pillar1-classic-typeset"><BlockMath math={`
+     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
+      Governing Equation — Framework Core
+     </span>
+     <div className="pillar1-classic-typeset">
+      <div className="space-y-3">
+       <div className="pillar1-classic-typeset"><BlockMath math={`
 \\begin{aligned}
 \\text{SRISK}_i &= \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}] \\\\
 k &= \\text{capital requirement}
 \\end{aligned}
 `} /></div>
-       </div>
       </div>
+     </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
@@ -454,39 +691,55 @@ k &= \\text{capital requirement}
        <MetricBlock label="\u03bb Decay" value={lambda.toFixed(2)} sub="Correlation decay factor" />
       </div>
 
+      {/* Regime Indicator */}
       <div className="border border-white/5 p-3">
        <div className="flex items-center justify-between mb-1">
         <span className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Systemic Temperature</span>
-        <span className={`font-mono text-[10px] font-bold ${result.sifiCount > 10 ? 'text-rose-400' : result.sifiCount > 4 ? 'text-amber-400' : 'text-emerald-400'}`}>
-         {result.sifiCount > 10 ? 'CRITICAL' : result.sifiCount > 4 ? 'ELEVATED' : 'NORMAL'}
+        <span className="font-mono text-[10px] font-bold" style={{ color: regimeColor }}>
+         {regime}
         </span>
        </div>
-       <div className="grid grid-cols-3 gap-1 font-mono text-[9px] text-white/40">
-        <span className="text-center">Firms: {result.nFirms}</span>
-        <span className="text-center">SIFIs: {result.sifiCount}</span>
-        <span className="text-center">k: {fmtPct(result.k)}</span>
+       <div className="w-full h-1.5 bg-white/5 mb-2">
+        <div className="h-full transition-all duration-500" style={{ width: `${regimeFill * 100}%`, backgroundColor: regimeColor }} />
+       </div>
+       <div className="grid grid-cols-4 gap-1 font-mono text-[9px] text-white/40">
+        <span className={`text-center ${regime === 'NORMAL' ? 'text-emerald-400' : ''}`}>NORMAL<br/><span className="text-[8px]">&lt;$5B</span></span>
+        <span className={`text-center ${regime === 'ELEVATED' ? 'text-amber-400' : ''}`}>ELEVATED<br/><span className="text-[8px]">$5-15B</span></span>
+        <span className={`text-center ${regime === 'HIGH' ? 'text-orange-400' : ''}`}>HIGH<br/><span className="text-[8px]">$15-30B</span></span>
+        <span className={`text-center ${regime === 'CRITICAL' ? 'text-rose-400' : ''}`}>CRITICAL<br/><span className="text-[8px]">&gt;$30B</span></span>
        </div>
       </div>
 
-      <div className="border border-emerald-400/20 p-3 text-center">
-       <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">[ PASS // SYSTEM_VALIDATED ]</span>
-      </div>
-     </div>
-
-     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
-
-      <div className="border border-white/5 p-1">
-       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">Systemic Stress Network Graph — Orb size = liabilities &bull; Color = SRISK shortfall &bull; Edges = contagion</p>
-       <div style={{ aspectRatio: '16/9', maxHeight: '200px' }}>
-        <NetworkCanvas result={result} animFrame={animFrame} />
-       </div>
-      </div>
-
-      <div className="border border-white/5 p-1">
-       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">Cumulative Distribution Function — CDF of aggregate shortfall &bull; Red = \u03c4 threshold</p>
-       <div style={{ aspectRatio: '16/9', maxHeight: '140px' }}>
-        <CDFCanvas result={result} animFrame={animFrame} />
+      {/* CoCo Bond Absorption Layer */}
+      <div className="border border-white/5 p-3">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">CoCo Bond Absorption Layer</div>
+       <div className="space-y-1.5">
+        <div className="flex items-center justify-between font-mono text-[10px]">
+         <span className="text-white/40">CoCo Capacity (5% buffer)</span>
+         <span className="text-emerald-400 font-bold">{fmtDollar(cocoCapacity)}</span>
+        </div>
+        <div className="flex items-center justify-between font-mono text-[10px]">
+         <span className="text-white/40">SRISK After CoCo</span>
+         <span style={{ color: cocoColor }} className="font-bold">{fmtDollar(max(0, sriskAfterCoco))}</span>
+        </div>
+        <div className="flex items-center justify-between font-mono text-[10px]">
+         <span className="text-white/40">Remaining Shortfall</span>
+         <span style={{ color: cocoColor }} className="font-bold">{fmtDollar(remainingShortfall)}</span>
+        </div>
+        <div className="w-full h-1 bg-white/5 mt-1">
+         <div
+          className="h-full transition-all duration-300"
+          style={{
+           width: `${min(100, (cocoCapacity / max(result.totalSRISK, 1)) * 100)}%`,
+           backgroundColor: cocoColor,
+          }}
+         />
+        </div>
+        <div className="font-mono text-[9px] text-center mt-1" style={{ color: cocoColor }}>
+         {cocoStatus === 'full' ? '[ ABSORBED — CoCo covers full shortfall ]'
+          : cocoStatus === 'partial' ? '[ PARTIAL — CoCo absorbs segment of shortfall ]'
+          : '[ INSUFFICIENT — CoCo buffer exhausted ]'}
+        </div>
        </div>
       </div>
 
@@ -494,6 +747,36 @@ k &= \\text{capital requirement}
        <p className="font-mono text-[10px] text-white/40 leading-relaxed">
         <span className="text-white/60 font-bold">Interactive Physics:</span> Raising <span className="text-cyan-400 font-bold">k</span> pushes orbs toward Deep Crimson as capital requirements bite. Longer <span className="text-cyan-400 font-bold">H</span> darkens contagion edges. Scarlet markers on the CDF track SIFI concentration.
        </p>
+      </div>
+     </div>
+
+     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
+
+      <div className="border border-white/5 p-1">
+       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">Systemic Stress Network Graph — Orb size = √liabilities &bull; Color = SRISK shortfall &bull; Edge width = SRISK proportion</p>
+       <div style={{ aspectRatio: '16/9', maxHeight: '200px' }}>
+        <NetworkCanvas result={result} animFrame={animFrame} />
+       </div>
+      </div>
+
+      <div className="border border-white/5 p-1">
+       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">CDF — Solid = empirical &bull; Dashed = theoretical normal &bull; Red = \u03c4 threshold</p>
+       <div style={{ aspectRatio: '16/9', maxHeight: '140px' }}>
+        <CDFCanvas result={result} animFrame={animFrame} />
+       </div>
+      </div>
+
+      {/* MES/LRMES Time-Series Panel */}
+      <div className="border border-white/5 p-1">
+       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">MES / LRMES Rolling Decomposition — Amber = MES &bull; Cyan = LRMES</p>
+       <div style={{ aspectRatio: '16/9', maxHeight: '140px' }}>
+        <MESTimeSeriesCanvas result={result} animFrame={animFrame} />
+       </div>
+      </div>
+
+      <div className="border border-emerald-400/20 p-3 text-center">
+       <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">[ PASS // SYSTEM_VALIDATED ]</span>
       </div>
      </div>
 

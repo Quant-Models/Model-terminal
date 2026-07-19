@@ -12,6 +12,9 @@ function prng(seed: number): number {
 interface ScenarioPoint { year: number; baseline: number; netZero: number; delayedTransition: number; hotHouse: number; }
 interface RiskDecomp { physicalPct: number; transitionPct: number; totalCVaR: number; }
 interface GeoNode { lat: number; lon: number; riskLevel: number; label: string; }
+interface SectorRisk { name: string; physical: number; transition: number; }
+
+type TransitionPathway = 'orderly' | 'disorderly' | 'hothouse';
 
 interface ClimateVaRResult {
  scenarioPaths: ScenarioPoint[];
@@ -22,24 +25,49 @@ interface ClimateVaRResult {
  highestRiskScenario: string;
  geoNodes: GeoNode[];
  initialValue: number;
+ sectorRisks: SectorRisk[];
+ carbonBudgetRemaining: number;
+ yearsToExhaustion: number;
+ maxAllowableTransitionShock: number;
+ parisAlignmentScore: number;
 }
+
+const SECTOR_NAMES = ['Energy', 'Transport', 'Real Estate', 'Agriculture', 'Insurance', 'Manufacturing'];
 
 function computeClimateVaR(
  portfolioValue: number, scenarioImpact: number,
  transitionRisk: number, physicalRisk: number,
  horizon: number, carbonShock: number,
  lambdaPhys: number, lambdaTrans: number,
- phi: number, discountRate: number
+ phi: number, discountRate: number,
+ pathway: TransitionPathway
 ): ClimateVaRResult {
  const scenarioPaths: ScenarioPoint[] = [];
  const damageByScenario: number[] = [0, 0, 0, 0];
 
+ const modifyByPathway = (t: number, physRisk: number, transRisk: number): { p: number; tr: number } => {
+  if (pathway === 'orderly') {
+   return { p: physRisk * 0.7, tr: transRisk * 1.3 * (1 - exp(-0.06 * t)) };
+  } else if (pathway === 'disorderly') {
+   if (t <= 5) {
+    return { p: physRisk * 0.5, tr: transRisk * 0.3 * (1 - exp(-0.1 * t)) };
+   } else {
+    return { p: physRisk * 0.6, tr: transRisk * 2.0 * (1 - exp(-0.3 * max(0, t - 5))) };
+   }
+  }
+  return { p: physRisk * 1.4, tr: transRisk * 0.15 * (1 - exp(-0.04 * t)) };
+ };
+
  for (let t = 1; t <= horizon; t++) {
   const yr = t;
   const dBl = 0.01 * t;
-  const dNZ = transitionRisk * 0.5 * (1 - exp(-0.1 * t)) + physicalRisk * 0.2 * (1 - exp(-0.05 * t));
-  const dDT = transitionRisk * 1.5 * (1 - exp(-0.2 * max(0, t - 5))) + physicalRisk * 0.3;
-  const dHH = (transitionRisk + physicalRisk) * 0.5 * (1 - exp(-0.08 * t));
+  const baseNZ = transitionRisk * 0.5 * (1 - exp(-0.1 * t)) + physicalRisk * 0.2 * (1 - exp(-0.05 * t));
+  const baseDT = transitionRisk * 1.5 * (1 - exp(-0.2 * max(0, t - 5))) + physicalRisk * 0.3;
+  const baseHH = (transitionRisk + physicalRisk) * 0.5 * (1 - exp(-0.08 * t));
+  const nw = modifyByPathway(t, physicalRisk, transitionRisk);
+  const dNZ = baseNZ * 0.4 + nw.p * 0.3 + nw.tr * 0.3;
+  const dDT = baseDT * 0.3 + nw.p * 0.2 + nw.tr * 0.5;
+  const dHH = baseHH * 0.2 + nw.p * 0.6 + nw.tr * 0.2;
   damageByScenario[0] += dBl;
   damageByScenario[1] += dNZ;
   damageByScenario[2] += dDT;
@@ -47,7 +75,7 @@ function computeClimateVaR(
   scenarioPaths.push({ year: yr, baseline: dBl, netZero: dNZ, delayedTransition: dDT, hotHouse: dHH });
  }
 
- const ctx = { lambda_phys: lambdaPhys, lambda_trans: lambdaTrans, beta_carbon: transitionRisk, Delta_P_CO2: carbonShock };
+ const ctx2 = { lambda_phys: lambdaPhys, lambda_trans: lambdaTrans, beta_carbon: transitionRisk, Delta_P_CO2: carbonShock };
 
  const computeVC = (D_t_fn: (t: number) => number) => {
   let Vc = 0;
@@ -60,10 +88,23 @@ function computeClimateVaR(
   return Vc;
  };
 
- const D_bl = (t: number) => ctx.lambda_phys * 0.01 * t + ctx.lambda_trans * ctx.beta_carbon * ctx.Delta_P_CO2 / 250;
- const D_nz = (t: number) => ctx.lambda_phys * 0.2 * (1 - exp(-0.05 * t)) + ctx.lambda_trans * ctx.beta_carbon * ctx.Delta_P_CO2 / 250 * 0.5 * (1 - exp(-0.1 * t));
- const D_dt = (t: number) => ctx.lambda_phys * 0.3 + ctx.lambda_trans * ctx.beta_carbon * ctx.Delta_P_CO2 / 250 * 1.5 * (1 - exp(-0.2 * max(0, t - 5)));
- const D_hh = (t: number) => ctx.lambda_phys * 0.5 * (1 - exp(-0.08 * t)) + ctx.lambda_trans * ctx.beta_carbon * ctx.Delta_P_CO2 / 250 * 0.5 * (1 - exp(-0.08 * t));
+ const D_bl = (t: number) => ctx2.lambda_phys * 0.01 * t + ctx2.lambda_trans * ctx2.beta_carbon * ctx2.Delta_P_CO2 / 250;
+
+ const D_nz = (t: number) => {
+  const base = ctx2.lambda_phys * 0.2 * (1 - exp(-0.05 * t)) + ctx2.lambda_trans * ctx2.beta_carbon * ctx2.Delta_P_CO2 / 250 * 0.5 * (1 - exp(-0.1 * t));
+  const wp = modifyByPathway(t, ctx2.lambda_phys, ctx2.lambda_trans);
+  return base * 0.4 + wp.p * 0.3 * (1 - exp(-0.05 * t)) + wp.tr * 0.3 * (1 - exp(-0.1 * t));
+ };
+ const D_dt = (t: number) => {
+  const base = ctx2.lambda_phys * 0.3 + ctx2.lambda_trans * ctx2.beta_carbon * ctx2.Delta_P_CO2 / 250 * 1.5 * (1 - exp(-0.2 * max(0, t - 5)));
+  const wp = modifyByPathway(t, ctx2.lambda_phys, ctx2.lambda_trans);
+  return base * 0.3 + wp.p * 0.2 + wp.tr * 0.5 * (1 - exp(-0.2 * max(0, t - 5)));
+ };
+ const D_hh = (t: number) => {
+  const base = ctx2.lambda_phys * 0.5 * (1 - exp(-0.08 * t)) + ctx2.lambda_trans * ctx2.beta_carbon * ctx2.Delta_P_CO2 / 250 * 0.5 * (1 - exp(-0.08 * t));
+  const wp = modifyByPathway(t, ctx2.lambda_phys, ctx2.lambda_trans);
+  return base * 0.2 + wp.p * 0.6 * (1 - exp(-0.08 * t)) + wp.tr * 0.2;
+ };
 
  const Vc_bl = computeVC(D_bl);
  const Vc_nz = computeVC(D_nz);
@@ -76,13 +117,13 @@ function computeClimateVaR(
  const hotHouseCVaR = max(0, (portfolioValue - Vc_hh) / portfolioValue);
 
  const totalCVaR = hotHouseCVaR;
- const physDmg = ctx.lambda_phys * 0.5;
- const transDmg = ctx.lambda_trans * ctx.beta_carbon * ctx.Delta_P_CO2 / 250;
+ const physDmg = ctx2.lambda_phys * 0.5;
+ const transDmg = ctx2.lambda_trans * ctx2.beta_carbon * ctx2.Delta_P_CO2 / 250;
  const totalDmg = physDmg + transDmg;
  const physicalPct = totalDmg > 0 ? physDmg / totalDmg : 0.5;
  const transitionPct = totalDmg > 0 ? transDmg / totalDmg : 0.5;
 
- const carbonBreakeven = portfolioValue * 0.02 / max(ctx.Delta_P_CO2, 1);
+ const carbonBreakeven = portfolioValue * 0.02 / max(ctx2.Delta_P_CO2, 1);
  const climateSharpe = (0.07 - phi) / max(totalCVaR, 0.001);
 
  const scenarioCVaRs = [
@@ -102,10 +143,23 @@ function computeClimateVaR(
   geoNodes.push({ lat, lon, riskLevel, label: labels[i % labels.length] + `${floor(prng(i * 37 + 9) * 100)}` });
  }
 
+ const sectorRisks: SectorRisk[] = SECTOR_NAMES.map((name, i) => ({
+  name,
+  physical: 0.1 + 0.6 * prng(i * 11 + carbonShock * 0.01),
+  transition: 0.1 + 0.6 * prng(i * 17 + carbonShock * 0.02),
+ }));
+
+ const annualEmissions = max(5, carbonShock * 0.3);
+ const carbonBudgetRemaining = max(0, 500 - carbonShock * horizon / 100);
+ const yearsToExhaustion = annualEmissions > 0 ? carbonBudgetRemaining / annualEmissions : 999;
+ const maxAllowableTransitionShock = carbonBudgetRemaining * 0.5;
+ const parisAlignmentScore = min(1, climateSharpe * 1000 / 100);
+
  return {
   scenarioPaths, baselineCVaR, netZeroCVaR, delayedTransitionCVaR, hotHouseCVaR,
   decomposition: { physicalPct, transitionPct, totalCVaR },
   carbonBreakeven, climateSharpe, highestRiskScenario, geoNodes, initialValue: portfolioValue,
+  sectorRisks, carbonBudgetRemaining, yearsToExhaustion, maxAllowableTransitionShock, parisAlignmentScore,
  };
 }
 
@@ -129,7 +183,6 @@ const FanChartCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }> 
   const maxDmg = max(0.5, ...scenarioPaths.map(s => s.hotHouse));
 
   const toX = (yr: number) => pad.l + (yr / maxYear) * pw;
-  const toY = (dmg: number) => pad.t + ph - (dmg / maxDmg) * ph;
   const toValY = (val: number) => pad.t + ph - ((initialValue - val) / (initialValue * maxDmg)) * ph;
 
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
@@ -156,6 +209,28 @@ const FanChartCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }> 
    ctx.fillText(val.toFixed(0) + 'M', pad.l - 4, pad.t + ph - (i / 4) * ph + 3);
   }
 
+  const drawConfidenceBand = (pts: ScenarioPoint[], key: keyof ScenarioPoint, fillColor: string) => {
+   ctx.fillStyle = fillColor;
+   ctx.beginPath();
+   for (let i = 0; i < pts.length; i++) {
+    const sigma = 0.3 * (1 + i / pts.length);
+    const val = initialValue * (1 - (pts[i][key] as number) * (1 + sigma));
+    const x = toX(pts[i].year);
+    i === 0 ? ctx.moveTo(x, val < 0 ? pad.t : toValY(val)) : ctx.lineTo(x, val < 0 ? pad.t : toValY(val));
+   }
+   for (let i = pts.length - 1; i >= 0; i--) {
+    const sigma = 0.3 * (1 + i / pts.length);
+    const val = initialValue * (1 - (pts[i][key] as number) * max(0, 1 - sigma));
+    const x = toX(pts[i].year);
+    ctx.lineTo(x, val < 0 ? pad.t : toValY(val));
+   }
+   ctx.closePath();
+   ctx.fill();
+  };
+
+  drawConfidenceBand(scenarioPaths, 'netZero', 'rgba(57,255,20,0.08)');
+  drawConfidenceBand(scenarioPaths, 'hotHouse', 'rgba(220,20,60,0.08)');
+
   const drawPath = (pts: ScenarioPoint[], key: keyof ScenarioPoint, color: string, dash?: number[]) => {
    ctx.strokeStyle = color;
    ctx.lineWidth = 1.5;
@@ -181,7 +256,6 @@ const FanChartCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }> 
   ctx.beginPath();
   for (let i = 0; i < scenarioPaths.length; i++) {
    const blVal = initialValue * (1 - scenarioPaths[i].baseline);
-   const hhVal = initialValue * (1 - scenarioPaths[i].hotHouse);
    const x = toX(scenarioPaths[i].year);
    i === 0 ? ctx.moveTo(x, blVal < 0 ? pad.t : toValY(blVal)) : ctx.lineTo(x, blVal < 0 ? pad.t : toValY(blVal));
   }
@@ -196,7 +270,6 @@ const FanChartCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }> 
   ctx.fillStyle = 'rgba(255,255,255,0.1)';
   ctx.font = '6px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Year', pad.l + pw / 2 - 6, H - 4);
   ctx.fillText('Gold=BAU Green=NetZero Orange=DlyTrans Crimson=HHW', pad.l + 4, pad.t + 8);
  }, [result, animFrame]);
 
@@ -233,7 +306,6 @@ const RiskDecompCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }
   const { physicalPct, transitionPct } = decomposition;
   const residual = max(0, 1 - physicalPct - transitionPct);
 
-  const cx = pad.l + pw / 2;
   const barY = pad.t + 22;
   const barW = pw;
 
@@ -263,6 +335,9 @@ const RiskDecompCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }
 
   const nodeY0 = pad.t + 52;
   const nodeSpacing = floor((pw - 20) / 10);
+
+  const highRiskNodes: { x: number; y: number; riskLevel: number }[] = [];
+
   for (let i = 0; i < geoNodes.length; i++) {
    const n = geoNodes[i];
    const nx = pad.l + 10 + i * nodeSpacing;
@@ -271,20 +346,127 @@ const RiskDecompCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }
    const r = floor(50 + 205 * n.riskLevel);
    const g = floor(80 + 120 * (1 - n.riskLevel));
    const b = floor(120 + 100 * (1 - n.riskLevel));
-   const pulse = 0.6 + 0.4 * sFn(animFrame * 0.03 + i * 1.7);
+   const pulseIntensity = 0.3 + 0.7 * n.riskLevel;
+   const pulse = 0.4 + 0.6 * sFn(animFrame * (0.02 + 0.03 * n.riskLevel) + i * 1.7);
 
    ctx.beginPath();
    ctx.arc(nx, ny, radius * pulse, 0, 2 * PI);
-   ctx.fillStyle = `rgba(${r},${g},${b},${0.3 * pulse})`;
+   ctx.fillStyle = `rgba(${r},${g},${b},${(0.2 + 0.5 * pulseIntensity) * pulse})`;
    ctx.fill();
-   ctx.strokeStyle = `rgba(${r},${g},${b},${0.5 * pulse})`;
-   ctx.lineWidth = 1;
+   ctx.strokeStyle = `rgba(${r},${g},${b},${(0.4 + 0.5 * pulseIntensity) * pulse})`;
+   ctx.lineWidth = 0.5 + pulseIntensity;
    ctx.stroke();
+
+   if (n.riskLevel > 0.7) {
+    ctx.beginPath();
+    ctx.arc(nx, ny, radius * pulse * 1.8, 0, 2 * PI);
+    ctx.strokeStyle = `rgba(${r},${g},${b},${0.15 * pulse})`;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(nx, ny, radius * pulse * 2.4, 0, 2 * PI);
+    ctx.strokeStyle = `rgba(${r},${g},${b},${0.06 * pulse})`;
+    ctx.stroke();
+   }
 
    ctx.fillStyle = `rgba(255,255,255,${0.2 + 0.3 * n.riskLevel})`;
    ctx.font = '5px monospace';
    ctx.textAlign = 'center';
    ctx.fillText(n.label, nx, ny + radius * pulse + 6);
+
+   if (n.riskLevel > 0.6) {
+    highRiskNodes.push({ x: nx, y: ny, riskLevel: n.riskLevel });
+   }
+  }
+
+  for (let i = 0; i < highRiskNodes.length; i++) {
+   for (let j = i + 1; j < highRiskNodes.length; j++) {
+    const a = highRiskNodes[i];
+    const b = highRiskNodes[j];
+    const dist = sqrt(pow(a.x - b.x, 2) + pow(a.y - b.y, 2));
+    if (dist < nodeSpacing * 2.5) {
+     const alpha = 0.08 + 0.12 * min(a.riskLevel, b.riskLevel);
+     ctx.beginPath();
+     ctx.moveTo(a.x, a.y);
+     const midX = (a.x + b.x) / 2;
+     const midY = (a.y + b.y) / 2 - 4;
+     ctx.quadraticCurveTo(midX, midY, b.x, b.y);
+     ctx.strokeStyle = `rgba(220,20,60,${alpha})`;
+     ctx.lineWidth = 0.8;
+     ctx.setLineDash([2, 3]);
+     ctx.stroke();
+     ctx.setLineDash([]);
+    }
+   }
+  }
+ }, [result, animFrame]);
+
+ useEffect(() => {
+  const canvas = canvasRef.current;
+  if (canvas) {
+   canvas.width = canvas.clientWidth * window.devicePixelRatio;
+   canvas.height = canvas.clientHeight * window.devicePixelRatio;
+   const ctx = canvas.getContext('2d');
+   if (ctx) ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  }
+ }, []);
+ useEffect(() => { draw(); }, [draw, animFrame]);
+ return <canvas ref={canvasRef} className="w-full h-full rounded-none" style={{ background: '#0a0b0d' }} />;
+};
+
+const SectorDecompCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }> = ({ result, animFrame }) => {
+ const canvasRef = useRef<HTMLCanvasElement>(null);
+ const draw = useCallback(() => {
+  const canvas = canvasRef.current;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const W = canvas.width, H = canvas.height;
+  const pad = { t: 14, b: 14, l: 64, r: 32 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0a0b0d';
+  ctx.fillRect(0, 0, W, H);
+
+  const { sectorRisks } = result;
+  const barH = max(6, min(16, (ph - 10) / sectorRisks.length - 4));
+  const totalPhysical = sectorRisks.reduce((s, r) => s + r.physical, 0);
+  const totalTransition = sectorRisks.reduce((s, r) => s + r.transition, 0);
+  const totalAll = totalPhysical + totalTransition;
+
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.font = '6px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('Sector Decomposition', pad.l, pad.t + 6);
+
+  for (let i = 0; i < sectorRisks.length; i++) {
+   const sec = sectorRisks[i];
+   const y = pad.t + 16 + i * (barH + 6);
+   const physPct = totalAll > 0 ? sec.physical / totalAll : 0;
+   const transPct = totalAll > 0 ? sec.transition / totalAll : 0;
+
+   const pulse = 0.85 + 0.15 * sFn(animFrame * 0.02 + i * 2.1);
+
+   ctx.fillStyle = 'rgba(245,158,11,0.7)';
+   ctx.fillRect(pad.l, y, pw * physPct * pulse, barH);
+   ctx.fillStyle = 'rgba(244,63,94,0.7)';
+   ctx.fillRect(pad.l + pw * physPct * pulse, y, pw * transPct * pulse, barH);
+
+   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+   ctx.lineWidth = 0.3;
+   ctx.strokeRect(pad.l, y, pw * physPct * pulse + pw * transPct * pulse, barH);
+
+   ctx.fillStyle = 'rgba(255,255,255,0.5)';
+   ctx.font = '5px monospace';
+   ctx.textAlign = 'right';
+   ctx.fillText(sec.name, pad.l - 4, y + barH / 2 + 2);
+
+   ctx.fillStyle = 'rgba(255,255,255,0.3)';
+   ctx.font = '5px monospace';
+   ctx.textAlign = 'left';
+   const pctVal = ((physPct + transPct) * 100).toFixed(1);
+   ctx.fillText(pctVal + '%', pad.l + pw * physPct * pulse + pw * transPct * pulse + 4, y + barH / 2 + 2);
   }
  }, [result, animFrame]);
 
@@ -327,6 +509,13 @@ const SliderInput: React.FC<{
  );
 };
 
+const MetricBlock: React.FC<{ label: string; value: string; colorClass: string }> = ({ label, value, colorClass }) => (
+ <div className="border border-white/5 p-3 space-y-1">
+  <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">{label}</div>
+  <div className={`font-mono text-sm ${colorClass}`}>{value}</div>
+ </div>
+);
+
 export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [portfolioValue, setPortfolioValue] = useState(1000);
  const [carbonShock, setCarbonShock] = useState(100);
@@ -337,13 +526,14 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [horizon, setHorizon] = useState(20);
  const [discountRate, setDiscountRate] = useState(0.04);
  const [animFrame, setAnimFrame] = useState(0);
+ const [pathway, setPathway] = useState<TransitionPathway>('orderly');
 
  const result = useMemo(() => {
   return computeClimateVaR(
    portfolioValue, scenarioImpact, lambdaTrans, lambdaPhys,
-   horizon, carbonShock, lambdaPhys, lambdaTrans, phi, discountRate
+   horizon, carbonShock, lambdaPhys, lambdaTrans, phi, discountRate, pathway
   );
- }, [portfolioValue, scenarioImpact, lambdaTrans, lambdaPhys, horizon, carbonShock, phi, discountRate]);
+ }, [portfolioValue, scenarioImpact, lambdaTrans, lambdaPhys, horizon, carbonShock, phi, discountRate, pathway]);
 
  useEffect(() => {
   let id: number;
@@ -373,7 +563,6 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Climate Value at Risk (C-VaR) Framework</h1>
     </div>
 
-    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
       Governing Equation — Framework Core
@@ -383,12 +572,12 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        <div className="pb-2 border-b border-white/5">
         <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Climate-Adjusted Asset Valuation</div>
         <BlockMath math="V_C = \sum \text{CF}_t \cdot (1 - D_t(S)) / (1 + r + \phi)^t" />
+       </div>
+       <div className="pb-2 border-b border-white/5">
+        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Damage Function Decomposition</div>
+        <BlockMath math="D_t(S) = \lambda_{\text{phys}} \cdot H(S, \text{loc}) + \lambda_{\text{trans}} \cdot \beta_{\text{carbon}} \cdot \Delta P_{\text{CO}_2}" />
+       </div>
       </div>
-      <div className="pb-2 border-b border-white/5">
-       <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Damage Function Decomposition</div>
-       <BlockMath math="D_t(S) = \lambda_{\text{phys}} \cdot H(S, \text{loc}) + \lambda_{\text{trans}} \cdot \beta_{\text{carbon}} \cdot \Delta P_{\text{CO}_2}" />
-      </div>
-     </div>
      </div>
     </div>
 
@@ -396,14 +585,36 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
       <div className="space-y-3">
-       <SliderInput label="Portfolio Value" symbol="V&lt;sub&gt;0&lt;/sub&gt;" value={portfolioValue} min={100} max={10000} step={50} decimals={0} unit="M" onChange={setPortfolioValue} subtext="Current portfolio notional" />
-       <SliderInput label="Carbon Price Shock" symbol="&Delta;P&lt;sub&gt;CO2&lt;/sub&gt;" value={carbonShock} min={25} max={250} step={5} decimals={0} unit="$/t" onChange={setCarbonShock} subtext="Regulatory carbon tax impact" />
-       <SliderInput label="Physical Risk Weight" symbol="&lambda;&lt;sub&gt;phys&lt;/sub&gt;" value={lambdaPhys} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaPhys} subtext="Location hazard sensitivity" />
-       <SliderInput label="Transition Risk Weight" symbol="&lambda;&lt;sub&gt;trans&lt;/sub&gt;" value={lambdaTrans} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaTrans} subtext="Carbon beta exposure" />
-       <SliderInput label="Climate Risk Premium" symbol="&phi;" value={phi} min={0} max={0.05} step={0.005} decimals={3} onChange={setPhi} subtext="Climate-alpha hurdle rate (bps)" />
+       <SliderInput label="Portfolio Value" symbol="V0" value={portfolioValue} min={100} max={10000} step={50} decimals={0} unit="M" onChange={setPortfolioValue} subtext="Current portfolio notional" />
+       <SliderInput label="Carbon Price Shock" symbol="dPCO2" value={carbonShock} min={25} max={250} step={5} decimals={0} unit="$/t" onChange={setCarbonShock} subtext="Regulatory carbon tax impact" />
+       <SliderInput label="Physical Risk Weight" symbol="lphys" value={lambdaPhys} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaPhys} subtext="Location hazard sensitivity" />
+       <SliderInput label="Transition Risk Weight" symbol="ltrans" value={lambdaTrans} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaTrans} subtext="Carbon beta exposure" />
+       <SliderInput label="Climate Risk Premium" symbol="phi" value={phi} min={0} max={0.05} step={0.005} decimals={3} onChange={setPhi} subtext="Climate-alpha hurdle rate (bps)" />
        <SliderInput label="Scenario Impact Factor" symbol="S" value={scenarioImpact} min={0} max={0.5} step={0.01} decimals={2} onChange={setScenarioImpact} subtext="NGFS scenario damage severity" />
        <SliderInput label="Time Horizon" symbol="T" value={horizon} min={5} max={30} step={1} decimals={0} unit="yr" onChange={setHorizon} />
        <SliderInput label="Discount Rate" symbol="r" value={discountRate} min={0.01} max={0.10} step={0.005} decimals={3} onChange={setDiscountRate} />
+      </div>
+
+      <div className="border border-white/5 p-3 space-y-2">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-1">// TRANSITION PATHWAY STRESS</div>
+       <div className="grid grid-cols-3 gap-2">
+        {([
+         { key: 'orderly' as const, label: 'Orderly', desc: 'Smooth curve' },
+         { key: 'disorderly' as const, label: 'Disorderly', desc: 'Spike at yr 5' },
+         { key: 'hothouse' as const, label: 'Hot House', desc: 'Max physical' },
+        ]).map(p => (
+         <button key={p.key}
+          onClick={() => setPathway(p.key)}
+          className={`border p-2 font-mono text-[10px] uppercase tracking-wider transition-all ${
+           pathway === p.key
+            ? 'border-cyan-400/50 bg-cyan-400/10 text-cyan-400'
+            : 'border-white/5 text-white/30 hover:text-white/60 hover:border-white/10'
+          }`}>
+          <div className="font-bold">{p.label}</div>
+          <div className="text-[8px] mt-0.5 opacity-60 normal-case">{p.desc}</div>
+         </button>
+        ))}
+       </div>
       </div>
      </div>
 
@@ -458,6 +669,33 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
         <span className="font-mono text-sm text-white">{highestRiskScenario}</span>
        </div>
       </div>
+
+      <div className="border border-white/5 p-3 space-y-2">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-1">// CARBON BUDGET CONSTRAINTS</div>
+       <div className="grid grid-cols-2 gap-2">
+        <MetricBlock
+         label="Remaining Carbon Budget"
+         value={`${result.carbonBudgetRemaining.toFixed(1)} Gt`}
+         colorClass={result.carbonBudgetRemaining > 200 ? 'text-emerald-400' : result.carbonBudgetRemaining > 100 ? 'text-amber-400' : 'text-rose-400'}
+        />
+        <MetricBlock
+         label="Yrs to Exhaustion"
+         value={`${min(999, result.yearsToExhaustion).toFixed(1)}yr`}
+         colorClass={result.yearsToExhaustion > 20 ? 'text-emerald-400' : result.yearsToExhaustion > 10 ? 'text-amber-400' : 'text-rose-400'}
+        />
+        <MetricBlock
+         label="Max Allowable Trans. Shock"
+         value={`$${result.maxAllowableTransitionShock.toFixed(0)}M`}
+         colorClass="text-cyan-400"
+        />
+        <MetricBlock
+         label="Paris Alignment Score"
+         value={`${(result.parisAlignmentScore * 100).toFixed(0)}/100`}
+         colorClass={result.parisAlignmentScore > 0.7 ? 'text-emerald-400' : result.parisAlignmentScore > 0.4 ? 'text-amber-400' : 'text-rose-400'}
+        />
+       </div>
+      </div>
+
       <div className="border border-emerald-400/20 p-3 text-center">
        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">[ PASS // SYSTEM_VALIDATED ]</span>
       </div>
@@ -472,6 +710,12 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Risk Decomposition Map</div>
        <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '180px' }}>
         <RiskDecompCanvas result={result} animFrame={animFrame} />
+       </div>
+      </div>
+      <div className="space-y-1.5 border border-white/5 p-3">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Sector Risk Decomposition</div>
+       <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '200px' }}>
+        <SectorDecompCanvas result={result} animFrame={animFrame} />
        </div>
       </div>
       <div className="space-y-1.5 border border-white/5 p-3">

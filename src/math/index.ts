@@ -44,3 +44,27 @@ export { generateARIMA, hurstExponent } from './timeSeries';
 
 // Stochastic differential equations
 export { simulateGBM, simulateGBMPaths, simulateOU, simulateOUPaths } from './sde';
+
+// Systemic risk mathematics
+export {
+  computeMES, computeLRMES, computeSRISKAnalytical,
+  rollingQuantileRegression, eisenbergNoeClearing,
+  computeNetworkCentrality, computeFireSaleAmplification,
+  reverseStressTest, computeTailDependence, computeSystemicRiskComposite,
+} from './systemicRisk';
+export type {
+  MESResult, LRMESResult, SRISKFirmResult, SRISKSystemResult,
+  RollingQuantileResult, ClearingResult, CentralityResult,
+  FireSaleResult, ReverseStressResult, TailDependenceResult,
+  SystemicRiskComposite,
+} from './systemicRisk';
+
+// Stress testing engine
+export {
+  HISTORICAL_SCENARIOS, applyScenario,
+  crossModelContagion, sensitivityTornado, generateStressReport,
+} from './stressTesting';
+export type {
+  CrisisScenario, StressedParams, CrossModelResult,
+  TornadoResult, StressTestReport,
+} from './stressTesting';

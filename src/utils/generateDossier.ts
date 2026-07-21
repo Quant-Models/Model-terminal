@@ -81,25 +81,15 @@ function generateAssumptions(domain: string): string[] {
 }
 
 function generateEquations(desc: string, id: string): string[] {
-  const generic = [
-    'Y = f(X; \\theta) + \\epsilon \\quad \\text{where } \\theta \\text{ is the parameter vector}',
-    '\\hat{\\theta} = \\arg\\min_{\\theta} \\mathcal{L}(Y, f(X; \\theta)) \\quad \\text{(estimated via MLE / OLS / numerical optimization)}',
-    '\\text{Var}(\\hat{Y}) = J \\cdot \\Sigma_\\theta \\cdot J^\\top \\quad \\text{(delta method for prediction uncertainty)}',
-  ];
-  if (id === 'CAPM') return ['E(R_i) = R_f + \\beta_i (E(R_m) - R_f)', '\\beta_i = \\text{Cov}(R_i, R_m) / \\text{Var}(R_m)'];
   if (id === 'FF3' || id === 'FAMA_FRENCH_5') return ['R_i - R_f = \\alpha + \\beta_1 (R_m - R_f) + \\beta_2 \\text{SMB} + \\beta_3 \\text{HML} + \\epsilon'];
   if (id === 'DDM') return ['P_0 = \\sum_{t=1}^{\\infty} D_t / (1 + r)^t'];
   if (id === 'DCF') return ['V_0 = \\sum_{t=1}^{n} FCF_t / (1 + WACC)^t'];
   if (id === 'FCFE') return ['V_E = \\sum_{t=1}^{\\infty} FCFE_t / (1 + r_e)^t'];
   if (id === 'FCFF') return ['V_F = \\sum_{t=1}^{\\infty} FCFF_t / (1 + WACC)^t'];
-  if (id === 'BLACK_SCHOLES') return ['C = S_0 N(d_1) - K e^{-rT} N(d_2)', 'd_1 = \\frac{\\ln(S_0/K) + (r + \\sigma^2/2)T}{\\sigma\\sqrt{T}}'];
   if (id === 'HESTON') return ['dS_t = \\mu S_t dt + \\sqrt{v_t} S_t dW_t^S', 'dv_t = \\kappa(\\theta - v_t) dt + \\sigma\\sqrt{v_t} dW_t^v'];
-  if (id === 'MVO') return ['\\min_w w^\\top \\Sigma w \\quad \\text{s.t. } w^\\top \\mu = \\mu_p, \\ w^\\top 1 = 1'];
   if (id === 'GARCH') return ['\\sigma_t^2 = \\omega + \\alpha \\epsilon_{t-1}^2 + \\beta \\sigma_{t-1}^2'];
   if (id === 'ARIMA') return ['(1 - \\sum_{i=1}^p \\phi_i L^i)(1 - L)^d Y_t = (1 + \\sum_{j=1}^q \\theta_j L^j)\\epsilon_t'];
-  if (id === 'OU_PROCESS') return ['dX_t = \\theta(\\mu - X_t)dt + \\sigma dW_t'];
-  if (id === 'ALMGREN_CHRISS') return ['\\min_{x_t} \\sum_{t=1}^T [x_t S_t + \\eta \\sigma |x_t|^{3/2}]'];
-  return generic;
+  return [];
 }
 
 function generateCode(id: string, desc: string): string {

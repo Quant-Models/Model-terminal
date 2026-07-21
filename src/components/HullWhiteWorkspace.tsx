@@ -589,30 +589,30 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core
        </span>
-       <div className="pillar1-classic-typeset">
-        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-         Governing Equations &mdash; Hull-White Short Rate SDE and Analytical Pricing
-        </div>
-        <div className="pillar1-classic-typeset space-y-2">
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Short Rate SDE (Risk-Neutral Measure)</p>
-          <BlockMath math="dr_t = [\theta(t) - a r_t]dt + \sigma dW_t" />
+        <div className="pillar1-classic-typeset">
+         <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
+          Governing Equations &mdash; Hull-White Short Rate SDE and Analytical Pricing
          </div>
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Time-Dependent Drift Calibration</p>
-          <BlockMath math="\theta(t) = \frac{\partial f(0,t)}{\partial t} + a f(0,t) + \frac{\sigma^2}{2a}(1 - e^{-2at})" />
-         </div>
-         <div>
-          <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Zero-Coupon Bond Pricing Formula</p>
-           <BlockMath math={`
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Short Rate SDE (Risk-Neutral Measure)</p>
+           <BlockMath math="dr_t = [\theta(t) - a r_t]dt + \sigma dW_t" />
+          </div>
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Time-Dependent Drift Calibration</p>
+           <BlockMath math="\theta(t) = \frac{\partial f(0,t)}{\partial t} + a f(0,t) + \frac{\sigma^2}{2a}(1 - e^{-2at})" />
+          </div>
+          <div className="w-full">
+           <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Zero-Coupon Bond Pricing Formula</p>
+            <BlockMath math={`
 \\begin{aligned}
 P(t,T) &= A(t,T) \\, e^{-B(t,T) \\, r_t} \\\\
 B(t,T) &= \\frac{1 - e^{-a(T-t)}}{a}
 \\end{aligned}
 `} />
+          </div>
          </div>
         </div>
-       </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">

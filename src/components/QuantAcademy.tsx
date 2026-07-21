@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { BookOpen, Cpu, ShieldAlert, Sigma, Code2, Search } from 'lucide-react';
+import 'katex/dist/katex.min.css';
+import { BlockMath } from 'react-katex';
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS, getModelById } from '../shared/types/models';
 import type { FinancialModel } from '../shared/types/models';
 import ACADEMY_DATA from '../shared/academyData';
@@ -66,7 +68,7 @@ export const QuantAcademy: React.FC<{
  }, [search]);
 
  return (
- <div className="flex min-h-screen md:h-screen w-full font-mono overflow-hidden" style={{ backgroundColor: '#0a0b0d' }}>
+ <div className="flex flex-col md:flex-row min-h-screen md:h-screen w-full font-mono overflow-x-hidden" style={{ backgroundColor: '#0a0b0d' }}>
   {/* MASTER INDEX SIDEBAR */}
   <aside className="hidden md:flex md:flex-col w-64 flex-shrink-0 border-r border-white/5">
   <div className="flex-shrink-0 px-4 py-3 border-b border-white/5">
@@ -150,12 +152,12 @@ export const QuantAcademy: React.FC<{
   </div>
 
   {/* TABS */}
-  <div className="flex-shrink-0 flex gap-0 px-4 sm:px-6 border-b border-white/5">
+  <div className="flex-shrink-0 flex overflow-x-auto border-b border-white/5" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
    {TABS.map(tab => (
    <button
     key={tab.id}
     onClick={() => setActiveTab(tab.id)}
-    className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider transition-colors border-b whitespace-nowrap"
+    className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider transition-colors border-b whitespace-nowrap flex-shrink-0"
     style={{
     color: activeTab === tab.id ? '#06b6d4' : 'rgba(255,255,255,0.35)',
     borderColor: activeTab === tab.id ? '#06b6d4' : 'transparent',
@@ -167,8 +169,8 @@ export const QuantAcademy: React.FC<{
   </div>
 
   {/* CONTENT */}
-  <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
-   <div className="max-w-4xl mx-auto">
+  <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5" style={{ minWidth: 0 }}>
+   <div className="max-w-4xl mx-auto" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
    <DossierContent dossier={activeDossier} tab={activeTab} />
    </div>
   </div>
@@ -187,7 +189,7 @@ const DossierContent: React.FC<{ dossier: AcademyDossier; tab: TabId }> = ({ dos
 };
 
 const PanelBox: React.FC<{ children: React.ReactNode }> = ({ children }) => (
- <div className="p-4 sm:p-5" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
+ <div className="p-4 sm:p-5 min-w-0" style={{ border: '1px solid rgba(255,255,255,0.06)', boxSizing: 'border-box', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
  {children}
  </div>
 );
@@ -201,7 +203,7 @@ function TheoryPanel({ dossier }: { dossier: AcademyDossier }) {
    THEORETICAL_CONTEXT
   </h3>
   <PanelBox>
-   <p className="text-[11px] text-white/60 leading-relaxed whitespace-pre-line">{dossier.theoreticalContext}</p>
+   <p className="text-[11px] text-white/60 leading-relaxed" style={{ whiteSpace: 'pre-line', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{dossier.theoreticalContext}</p>
   </PanelBox>
   </div>
   <div>
@@ -210,13 +212,13 @@ function TheoryPanel({ dossier }: { dossier: AcademyDossier }) {
    BASELINE_ASSUMPTIONS
   </h3>
   <PanelBox>
-   <div className="space-y-0">
-   {dossier.baselineAssumptions.map((a, i) => (
-    <div key={i} className={`flex items-start gap-3 py-2 ${i < dossier.baselineAssumptions.length - 1 ? 'border-b border-white/5' : ''}`}>
-    <span className="text-[8px] font-mono text-white/30 mt-0.5 flex-shrink-0 w-4 text-right">{i + 1}.</span>
-    <p className="text-[11px] text-white/60 leading-relaxed">{a}</p>
-    </div>
-   ))}
+    <div className="space-y-0">
+    {dossier.baselineAssumptions.map((a, i) => (
+     <div key={i} className={`flex items-start gap-3 py-2 ${i < dossier.baselineAssumptions.length - 1 ? 'border-b border-white/5' : ''}`}>
+     <span className="text-[8px] font-mono text-white/30 mt-0.5 flex-shrink-0 w-4 text-right">{i + 1}.</span>
+     <p className="text-[11px] text-white/60 leading-relaxed min-w-0 flex-1" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{a}</p>
+     </div>
+    ))}
    </div>
   </PanelBox>
   </div>
@@ -225,23 +227,31 @@ function TheoryPanel({ dossier }: { dossier: AcademyDossier }) {
 }
 
 function MathPanel({ dossier }: { dossier: AcademyDossier }) {
+ if (dossier.mathematicalFoundation.length === 0) {
+  return (
+  <div className="space-y-3">
+   <h3 className="text-[10px] font-bold text-white/60 uppercase tracking-wider mb-3 flex items-center gap-2">
+   <Sigma size={12} className="text-amber-400" />
+   MATH_FOUNDATION
+   </h3>
+   <div className="pillar1-classic-typeset text-center py-6">
+   <p className="text-[11px] text-white/30">Formulas pending for this model. Select a registered model to view its mathematical foundation.</p>
+   </div>
+  </div>
+  );
+ }
  return (
  <div className="space-y-3">
   <h3 className="text-[10px] font-bold text-white/60 uppercase tracking-wider mb-3 flex items-center gap-2">
   <Sigma size={12} className="text-amber-400" />
   MATH_FOUNDATION
   </h3>
-  <div className="space-y-3">
-  {dossier.mathematicalFoundation.map((eq, i) => (
-   <PanelBox key={i}>
-   <div className="flex items-start gap-3">
-    <span className="text-[8px] font-mono text-white/30 mt-1 flex-shrink-0">({i + 1})</span>
-    <div className="min-w-0 flex-1 flex justify-center overflow-x-auto py-2 text-white/80 text-sm">
-    <span className="font-mono whitespace-pre-wrap">{eq}</span>
-    </div>
-   </div>
-   </PanelBox>
-  ))}
+  <div className="pillar1-classic-typeset">
+  <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+   {dossier.mathematicalFoundation.map((eq, i) => (
+    <BlockMath key={i} math={eq} />
+   ))}
+  </div>
   </div>
  </div>
  );
@@ -279,24 +289,26 @@ function BoundsPanel({ dossier }: { dossier: AcademyDossier }) {
    <Search size={12} className="text-cyan-400" />
    INPUT_OUTPUT_SPECIFICATION
   </h3>
-  <PanelBox>
-   <table className="w-full text-xs">
-   <thead>
-    <tr className="border-b border-white/5">
-    <th className="text-left pb-2.5 text-[8px] font-bold text-white/30 uppercase tracking-wider w-1/2">INPUT_PARAMETER</th>
-    <th className="text-left pb-2.5 text-[8px] font-bold text-white/30 uppercase tracking-wider w-1/2">RETURN_VALUE</th>
-    </tr>
-   </thead>
-   <tbody>
-    {dossier.inputOutputSpec.map((spec, i) => (
-    <tr key={i} className={i < dossier.inputOutputSpec.length - 1 ? 'border-b border-white/5' : ''}>
-     <td className="py-2 font-mono text-[10px] text-white/60">{spec.input}</td>
-     <td className="py-2 text-[10px] text-white/60">{spec.output}</td>
-    </tr>
-    ))}
-   </tbody>
-   </table>
-  </PanelBox>
+   <PanelBox>
+    <div className="overflow-x-auto">
+    <table className="w-full text-xs" style={{ minWidth: '100%' }}>
+    <thead>
+     <tr className="border-b border-white/5">
+     <th className="text-left pb-2.5 text-[8px] font-bold text-white/30 uppercase tracking-wider w-1/2">INPUT_PARAMETER</th>
+     <th className="text-left pb-2.5 text-[8px] font-bold text-white/30 uppercase tracking-wider w-1/2">RETURN_VALUE</th>
+     </tr>
+    </thead>
+    <tbody>
+     {dossier.inputOutputSpec.map((spec, i) => (
+     <tr key={i} className={i < dossier.inputOutputSpec.length - 1 ? 'border-b border-white/5' : ''}>
+      <td className="py-2 font-mono text-[10px] text-white/60" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{spec.input}</td>
+      <td className="py-2 text-[10px] text-white/60" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{spec.output}</td>
+     </tr>
+     ))}
+    </tbody>
+    </table>
+    </div>
+   </PanelBox>
   </div>
 
   <div>
@@ -311,20 +323,20 @@ function BoundsPanel({ dossier }: { dossier: AcademyDossier }) {
     <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(239,68,68,0.1)' }}>
      <span className="text-[8px] font-bold text-rose-400">{i + 1}</span>
     </div>
-    <div className="min-w-0 space-y-1.5">
-     <div className="flex flex-wrap gap-2">
-     <span className="text-[8px] font-bold text-rose-400 uppercase tracking-wider">Condition</span>
-     <span className="text-[10px] text-white/60">{fm.condition}</span>
+     <div className="min-w-0 space-y-1.5" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+      <div className="flex flex-wrap gap-2">
+      <span className="text-[8px] font-bold text-rose-400 uppercase tracking-wider flex-shrink-0">Condition</span>
+      <span className="text-[10px] text-white/60 min-w-0">{fm.condition}</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+      <span className="text-[8px] font-bold text-amber-400 uppercase tracking-wider flex-shrink-0">Consequence</span>
+      <span className="text-[10px] text-white/60 min-w-0">{fm.consequence}</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+      <span className="text-[8px] font-bold text-emerald-400 uppercase tracking-wider flex-shrink-0">Mitigation</span>
+      <span className="text-[10px] text-white/60 min-w-0">{fm.mitigation}</span>
+      </div>
      </div>
-     <div className="flex flex-wrap gap-2">
-     <span className="text-[8px] font-bold text-amber-400 uppercase tracking-wider">Consequence</span>
-     <span className="text-[10px] text-white/60">{fm.consequence}</span>
-     </div>
-     <div className="flex flex-wrap gap-2">
-     <span className="text-[8px] font-bold text-emerald-400 uppercase tracking-wider">Mitigation</span>
-     <span className="text-[10px] text-white/60">{fm.mitigation}</span>
-     </div>
-    </div>
     </div>
    </PanelBox>
    ))}

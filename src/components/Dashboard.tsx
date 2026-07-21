@@ -50,6 +50,11 @@ import { VWAPTWAPWorkspace } from './VWAPTWAPWorkspace';
 import { LOBWorkspace } from './LOBWorkspace';
 import { TCAWorkspace } from './TCAWorkspace';
 import { RF_SVMWorkspace } from './RF_SVMWorkspace';
+import { SRISKWorkspace } from './SRISKWorkspace';
+import { CoVaRWorkspace } from './CoVaRWorkspace';
+import { CVaRClimateWorkspace } from './CVaRClimateWorkspace';
+import { NetworkContagionWorkspace } from './NetworkContagionWorkspace';
+import { SystemicRiskDashboard } from './SystemicRiskDashboard';
 
 const MODEL_GUIDES = [
  { title: 'Black-Scholes (Option Pricing)', desc: 'Use for pricing European options, calculating Greeks (Delta, Gamma, Vega, Theta, Rho), and implied volatility analysis. Best for liquid equity and index options with known dividends.' },
@@ -103,8 +108,13 @@ const MODEL_WORKSPACE_MAP: Record<string, string> = {
   'IMPLEMENTATION_SHORTFALL': 'implementation-shortfall',
  'LOB_SIMULATION': 'lob-sim',
  'TCA': 'tca',
- 'RF_SVM': 'rf-svm',
- 'RANDOM_FOREST': 'rf-svm',
+  'RF_SVM': 'rf-svm',
+  'RANDOM_FOREST': 'rf-svm',
+  'SRISK': 'srisk',
+  'COVAR': 'covar',
+  'CVAR_CLIMATE': 'cvar-climate',
+  'NETWORK_CONTAGION': 'network-contagion',
+  'SYSTEMIC_DASHBOARD': 'systemic-dashboard',
 };
 
 const WORKSPACE_COMPONENTS: Record<string, React.FC<{ onBack: () => void }>> = {
@@ -150,7 +160,12 @@ const WORKSPACE_COMPONENTS: Record<string, React.FC<{ onBack: () => void }>> = {
  'vwap-twap': VWAPTWAPWorkspace,
  'lob-sim': LOBWorkspace,
  'tca': TCAWorkspace,
- 'rf-svm': RF_SVMWorkspace,
+  'rf-svm': RF_SVMWorkspace,
+  'srisk': SRISKWorkspace,
+  'covar': CoVaRWorkspace,
+  'cvar-climate': CVaRClimateWorkspace,
+  'network-contagion': NetworkContagionWorkspace,
+  'systemic-dashboard': SystemicRiskDashboard,
 };
 
 function getComplexityScore(computeTime: string): number {
@@ -1495,131 +1510,40 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
 
   const handleLaunchEngine = (modelId: string) => {
    setSelectedModelForPanel(null);
+   setWorkspaceMode(null);
+   setShowBollinger(false);
+   setShowBSM(false);
+   setShowLattice(false);
+   setShowLocalVol(false);
+   setShowVix(false);
+   setShowHestonNandi(false);
+   setShowRoughBergomi(false);
+   setShowMarkowitz(false);
+   setShowBlackLitterman(false);
+   setShowHeston(false);
+   setShowSabr(false);
        if (modelId === 'BOLLINGER_BANDS') {
         setShowBollinger(true);
-        setShowBSM(false);
-        setShowLattice(false);
-        setShowLocalVol(false);
-        setShowVix(false);
-        setShowHestonNandi(false);
-        setShowRoughBergomi(false);
-        setShowMarkowitz(false);
-        setShowBlackLitterman(false);
        } else if (modelId === 'BLACK_SCHOLES') {
         setShowBSM(true);
-        setShowBollinger(false);
-        setShowLattice(false);
-        setShowLocalVol(false);
-        setShowVix(false);
-        setShowHestonNandi(false);
-        setShowRoughBergomi(false);
-        setShowMarkowitz(false);
-        setShowBlackLitterman(false);
          } else if (modelId === 'BINOMIAL') {
           setShowLattice(true);
-         setShowBollinger(false);
-         setShowBSM(false);
-         setShowLocalVol(false);
-         setShowVix(false);
-         setShowHestonNandi(false);
-         setShowRoughBergomi(false);
-         setShowMarkowitz(false);
-         setShowBlackLitterman(false);
          } else if (modelId === 'HESTON') {
           setShowHeston(true);
-          setShowBollinger(false);
-          setShowBSM(false);
-          setShowLattice(false);
-          setShowLocalVol(false);
-          setShowVix(false);
-          setShowHestonNandi(false);
-          setShowRoughBergomi(false);
-          setShowMarkowitz(false);
-          setShowBlackLitterman(false);
           } else if (modelId === 'SABR') {
            setShowSabr(true);
-           setShowBollinger(false);
-           setShowBSM(false);
-           setShowLattice(false);
-           setShowHeston(false);
-           setShowLocalVol(false);
-           setShowVix(false);
-           setShowHestonNandi(false);
-           setShowRoughBergomi(false);
-           setShowMarkowitz(false);
-           setShowBlackLitterman(false);
           } else if (modelId === 'LOCAL_VOL') {
            setShowLocalVol(true);
-           setShowBollinger(false);
-           setShowBSM(false);
-           setShowLattice(false);
-           setShowHeston(false);
-           setShowSabr(false);
-           setShowVix(false);
-           setShowHestonNandi(false);
-           setShowRoughBergomi(false);
-           setShowMarkowitz(false);
-           setShowBlackLitterman(false);
           } else if (modelId === 'VIX_VARIANCE') {
            setShowVix(true);
-           setShowBollinger(false);
-           setShowBSM(false);
-           setShowLattice(false);
-           setShowHeston(false);
-           setShowSabr(false);
-           setShowLocalVol(false);
-           setShowHestonNandi(false);
-           setShowRoughBergomi(false);
-           setShowMarkowitz(false);
-           setShowBlackLitterman(false);
           } else if (modelId === 'HESTON_NANDI') {
            setShowHestonNandi(true);
-           setShowBollinger(false);
-           setShowBSM(false);
-           setShowLattice(false);
-           setShowHeston(false);
-           setShowSabr(false);
-           setShowLocalVol(false);
-           setShowVix(false);
-           setShowRoughBergomi(false);
-           setShowMarkowitz(false);
-           setShowBlackLitterman(false);
           } else if (modelId === 'ROUGH_BERGOMI') {
            setShowRoughBergomi(true);
-           setShowBollinger(false);
-           setShowBSM(false);
-           setShowLattice(false);
-           setShowHeston(false);
-           setShowSabr(false);
-           setShowLocalVol(false);
-           setShowVix(false);
-           setShowHestonNandi(false);
-           setShowMarkowitz(false);
-           setShowBlackLitterman(false);
           } else if (modelId === 'MVO') {
            setShowMarkowitz(true);
-           setShowBollinger(false);
-           setShowBSM(false);
-           setShowLattice(false);
-           setShowHeston(false);
-           setShowSabr(false);
-           setShowLocalVol(false);
-           setShowVix(false);
-           setShowHestonNandi(false);
-           setShowRoughBergomi(false);
-           setShowBlackLitterman(false);
           } else if (modelId === 'BLACK_LITTERMAN') {
            setShowBlackLitterman(true);
-           setShowBollinger(false);
-           setShowBSM(false);
-           setShowLattice(false);
-           setShowHeston(false);
-           setShowSabr(false);
-           setShowLocalVol(false);
-           setShowVix(false);
-           setShowHestonNandi(false);
-           setShowRoughBergomi(false);
-           setShowMarkowitz(false);
         } else {
    const workspace = MODEL_WORKSPACE_MAP[modelId];
    if (workspace) {

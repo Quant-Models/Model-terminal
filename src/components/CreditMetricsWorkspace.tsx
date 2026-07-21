@@ -647,18 +647,18 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; CreditMetrics Portfolio Risk Framework
       </div>
-       <div className="space-y-3">
-         <div className="pb-2 border-b border-white/5">
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+         <div>
           <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Portfolio Loss Distribution</p>
-          <div className="pillar1-classic-typeset"><BlockMath math="L = \\sum_i EAD_i \\cdot (1 - RR_i) \\cdot \\mathbf{1}_{\\text{default}_i}" /></div>
+          <BlockMath math="L = \\sum_i EAD_i \\cdot (1 - RR_i) \\cdot \\mathbf{1}_{\\text{default}_i}" />
          </div>
-         <div className="pb-2 border-b border-white/5">
+         <div>
           <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Credit Value-at-Risk</p>
-          <div className="pillar1-classic-typeset"><BlockMath math="\\text{CVaR}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]" /></div>
+          <BlockMath math="\\text{CVaR}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]" />
          </div>
          <div>
           <p className="text-xs text-[#f43f5e] font-mono uppercase tracking-wider mb-2">Expected Shortfall</p>
-          <div className="pillar1-classic-typeset"><BlockMath math="\\text{ES}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]" /></div>
+          <BlockMath math="\\text{ES}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]" />
          </div>
         </div>
       </div>

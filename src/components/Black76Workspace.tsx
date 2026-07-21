@@ -467,21 +467,21 @@ export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </span>
       <div className="pillar1-classic-typeset">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations &mdash; Black-76 Interest Rate Option Framework</div>
-       <div className="pillar1-classic-typeset space-y-2">
-        <BlockMath math="dF_t = \sigma F_t dW_t" />
-         <BlockMath math={`
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+         <BlockMath math="dF_t = \sigma F_t dW_t" />
+          <BlockMath math={`
 \\begin{aligned}
 \\text{Caplet} &= P(0,t_{k+1}) \\tau [F_0 N(d_1) - K N(d_2)] \\\\
 \\text{Floorlet} &= P(0,t_{k+1}) \\tau [K N(-d_2) - F_0 N(-d_1)]
 \\end{aligned}
 `} />
-         <BlockMath math={`
+          <BlockMath math={`
 \\begin{aligned}
 \\text{Payer} &= A_{0,n} [S_0 N(d_1) - K N(d_2)] \\\\
 d_1 &= \\frac{\\ln(F_0/K) + \\frac{1}{2}\\sigma^2 t}{\\sigma\\sqrt{t}}
 \\end{aligned}
 `} />
-       </div>
+        </div>
       </div>
      </div>
 

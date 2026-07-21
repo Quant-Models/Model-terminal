@@ -167,7 +167,7 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core
       </span>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div className="pillar1-classic-typeset"><BlockMath math={`
 \\begin{aligned}
 DV_i^+ &= \\frac{1+\\xi}{2} DV_i \\\\

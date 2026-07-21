@@ -198,16 +198,16 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
          Governing Equation — Framework Core
        </span>
-       <div className="pillar1-classic-typeset">
+        <div className="pillar1-classic-typeset">
 
      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Optimization Objective</div>
-     <div className="flex justify-center">
-        <div className="pillar1-classic-typeset"><BlockMath math={`
+     <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math={`
 \\begin{aligned}
 \\min_{w} \\quad &\\frac{1}{2} w^T \\Sigma w - \\lambda w^T \\mu \\\\
 \\text{s.t.} \\quad &\\sum w_i = 1, \\; w_i \\ge 0
 \\end{aligned}
-`} /></div>
+`} />
      </div>
      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
       <span>w: Optimal Portfolio Weights</span>
@@ -216,7 +216,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
       <span>λ: Risk Aversion</span>
      </div>
     
-       </div>
+        </div>
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">

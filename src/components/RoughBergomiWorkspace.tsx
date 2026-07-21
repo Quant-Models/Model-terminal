@@ -130,25 +130,13 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
         </span>
         <div className="pillar1-classic-typeset">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Rough Bergomi Fractional Stochastic Volatility System</div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="dS_t = \\mu S_t dt + \\sqrt{v_t} S_t dW_t^s" />
-         </div>
-       </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Rough Variance Process</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="v_t = \\xi e^{\\lambda t} \\exp\\left(\\nu \\int_0^t e^{-\\lambda(t-s)} dW_s^v\\right)" />
-         </div>
-       </div>
-       <div>
-        <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Riemann-Liouville Memory Kernel + Correlation</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="dW_t^s dW_t^v = \\rho dt" />
-         </div>
-       </div>
+      <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-1">Asset Price Process</p>
+      <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-1">Rough Variance Process</p>
+      <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-1">Riemann-Liouville Memory Kernel + Correlation</p>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+       <BlockMath math="dS_t = \\mu S_t dt + \\sqrt{v_t} S_t dW_t^s" />
+       <BlockMath math="v_t = \\xi e^{\\lambda t} \\exp\\left(\\nu \\int_0^t e^{-\\lambda(t-s)} dW_s^v\\right)" />
+       <BlockMath math="dW_t^s dW_t^v = \\rho dt" />
       </div>
         </div>
        </div>

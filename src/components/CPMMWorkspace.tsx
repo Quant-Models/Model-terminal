@@ -443,35 +443,28 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Constant Product AMM Invariant
       </div>
-      <div className="space-y-3">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Constant Product Invariant &amp; Swap Execution</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="x \\cdot y = k" />
-          <div className="mt-1" />
-          <BlockMath math="\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}" />
-          <div className="mt-1" />
-          <BlockMath math="\\text{price} = \\frac{y}{x}" />
-         </div>
+       <div className="space-y-3">
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Constant Product Invariant &amp; Swap Execution</p>
+          <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+           <BlockMath math="x \\cdot y = k" />
+           <BlockMath math="\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}" />
+           <BlockMath math="\\text{price} = \\frac{y}{x}" />
+          </div>
+        </div>
+        <div className="pb-2 border-b border-white/5">
+         <p className="text-xs text-[#f43f5e] font-mono uppercase tracking-wider mb-2">Price Impact &amp; Effective Execution</p>
+          <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+           <BlockMath math="\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}" />
+          </div>
+        </div>
+        <div>
+         <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Impermanent Loss</p>
+          <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+           <BlockMath math={`\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}`} />
+          </div>
+        </div>
        </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-[#f43f5e] font-mono uppercase tracking-wider mb-2">Price Impact &amp; Effective Execution</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}" />
-         </div>
-       </div>
-       <div>
-        <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Impermanent Loss</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math={`
-\\begin{aligned}
-\\text{IL} &= \\frac{2\\sqrt{r}}{1+r} - 1 \\\\
-r &= \\frac{P_1}{P_0}
-\\end{aligned}
-`} />
-         </div>
-       </div>
-      </div>
       </div>
     </div>
 

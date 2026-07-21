@@ -699,35 +699,35 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation — Framework Core
       </span>
-      <div className="pillar1-classic-typeset">
-       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Deep Hedging RL — Sequential Decision Framework Under Market Friction</div>
-       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-         <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Wealth Dynamics</h3>
-         <div className="pillar1-classic-typeset space-y-2">
-          <BlockMath math="W_T = W_0 + \sum \alpha_t \Delta S_{t+1}" />
-          <BlockMath math="- \sum c(\Delta \alpha_t, S_t)" />
-          <BlockMath math="c(\Delta \alpha) = \kappa S |\Delta \alpha| + \gamma S (\Delta \alpha)^2" />
+       <div className="pillar1-classic-typeset">
+        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Deep Hedging RL — Sequential Decision Framework Under Market Friction</div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+         <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+          <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Wealth Dynamics</h3>
+          <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+           <BlockMath math="W_T = W_0 + \sum \alpha_t \Delta S_{t+1}" />
+           <BlockMath math="- \sum c(\Delta \alpha_t, S_t)" />
+           <BlockMath math="c(\Delta \alpha) = \kappa S |\Delta \alpha| + \gamma S (\Delta \alpha)^2" />
+          </div>
          </div>
-        </div>
-        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-         <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">Risk Objective</h3>
-         <div className="pillar1-classic-typeset space-y-2">
-          <BlockMath math="\min \text{CVaR}_\beta(Z - W_T)" />
+         <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+          <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">Risk Objective</h3>
+          <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+           <BlockMath math="\min \text{CVaR}_\beta(Z - W_T)" />
+          </div>
           <div className="text-[10px] text-white/40 mt-1">Expected shortfall of hedging error tail</div>
           <div className="text-[10px] text-white/40"><InlineMath math="+ \lambda \cdot \text{friction penalty}" /></div>
          </div>
-        </div>
-        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-         <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Policy Network</h3>
-         <div className="pillar1-classic-typeset space-y-2">
-          <BlockMath math="\pi_\theta(S_t, \alpha_{t-1}, \tau_t) = \alpha_t" />
+         <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+          <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Policy Network</h3>
+          <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+           <BlockMath math="\pi_\theta(S_t, \alpha_{t-1}, \tau_t) = \alpha_t" />
+          </div>
           <div className="text-[10px] text-white/40 mt-1">State-conditional target allocation</div>
           <div className="text-[10px] text-white/40">Evolutionary policy optimization</div>
          </div>
         </div>
        </div>
-      </div>
      </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

@@ -130,6 +130,10 @@
   display: none;
 }
 
+.academy-tabs::-webkit-scrollbar {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .metric-row-mobile {
     flex-direction: column !important;
@@ -180,4 +184,26 @@
 
 .pillar1-classic-typeset .katex .katex-html {
   color: #e2e8f0;
+}
+
+.katex {
+  color: #e2e8f0;
+}
+
+.latex-scroll-container .katex-display {
+  display: inline;
+  margin: 0;
+  padding: 2px 8px;
+}
+
+.latex-scroll-container .katex-display > .katex {
+  white-space: nowrap;
+}
+
+.latex-scroll-container .katex-display > .katex > .katex-html {
+  display: inline-block;
+}
+
+.katex-display > .katex {
+  white-space: nowrap;
 }

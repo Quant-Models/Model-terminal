@@ -473,16 +473,16 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </span>
       <div className="pillar1-classic-typeset">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — Ornstein-Uhlenbeck Mean Reversion with Jumps</div>
-      <div className="space-y-3">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Stochastic Differential Equation</div>
-       <div className="pillar1-classic-typeset"><BlockMath math="dS_t = \\theta(\\mu - S_t)dt + \\sigma dW_t + J_t dN_t" /></div>
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Jump Size Distribution &amp; Half-Life</div>
-       <div className="flex items-center justify-center gap-x-3 flex-wrap">
-        <div className="pillar1-classic-typeset"><BlockMath math="J_t \\sim N(\\mu_J, \\sigma_J^2)" /></div>
-        <span className="text-white/40">|</span>
-        <span className="text-white"><InlineMath math="\\tau_{1/2} = \\ln(2)/\\theta" /></span>
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-1">Stochastic Differential Equation</div>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 mb-3">
+        <BlockMath math="dS_t = \\theta(\\mu - S_t)dt + \\sigma dW_t + J_t dN_t" />
        </div>
-      </div>
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-1">Jump Size Distribution &amp; Half-Life</div>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="J_t \\sim N(\\mu_J, \\sigma_J^2)" />
+        <span className="text-white/40">|</span>
+        <span className="pillar1-classic-typeset"><InlineMath math="\\tau_{1/2} = \\ln(2)/\\theta" /></span>
+       </div>
       </div>
     </div>
 

@@ -271,17 +271,15 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
         Governing Equations - Vanna-Volga Second-Order Greek Correction System
        </div>
-       <div className="pillar1-classic-typeset space-y-2">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Linear Weight Allocation System (3x3 Matrix Inversion)</p>
-         <BlockMath math="\begin{bmatrix} Vega_{ATM} & Vega_{25P} & Vega_{25C} \\ Vanna_{ATM} & Vanna_{25P} & Vanna_{25C} \\ Volga_{ATM} & Volga_{25P} & Volga_{25C} \end{bmatrix} \begin{bmatrix} w_{ATM} \\ w_{25P} \\ w_{25C} \end{bmatrix} = \begin{bmatrix} Vega_X \\ Vanna_X \\ Volga_X \end{bmatrix}" />
-        </div>
-        <div>
-         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Final Premium Overlay Correction</p>
-         <BlockMath math="C_{VV}(X) = C_{BS}(X) + w_{ATM}(O_{ATM}^{mkt} - O_{ATM}^{BS}) + w_{25P}(O_{25P}^{mkt} - O_{25P}^{BS}) + w_{25C}(O_{25C}^{mkt} - O_{25C}^{BS})" />
-        </div>
+       <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-1">Linear Weight Allocation System (3x3 Matrix Inversion)</p>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="\begin{bmatrix} Vega_{ATM} & Vega_{25P} & Vega_{25C} \\ Vanna_{ATM} & Vanna_{25P} & Vanna_{25C} \\ Volga_{ATM} & Volga_{25P} & Volga_{25C} \end{bmatrix} \begin{bmatrix} w_{ATM} \\ w_{25P} \\ w_{25C} \end{bmatrix} = \begin{bmatrix} Vega_X \\ Vanna_X \\ Volga_X \end{bmatrix}" />
        </div>
-       <div className="pillar1-classic-typeset">
+       <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-1">Final Premium Overlay Correction</p>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="C_{VV}(X) = C_{BS}(X) + w_{ATM}(O_{ATM}^{mkt} - O_{ATM}^{BS}) + w_{25P}(O_{25P}^{mkt} - O_{25P}^{BS}) + w_{25C}(O_{25C}^{mkt} - O_{25C}^{BS})" />
+       </div>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <InlineMath math="\text{Vega} = dC/d\sigma, \quad \text{Vanna} = d^2C/(dS d\sigma), \quad \text{Volga} = d^2C/d\sigma^2, \quad RR = \sigma_{25C} - \sigma_{25P}, \quad BF = (\sigma_{25C}+\sigma_{25P})/2 - \sigma_{ATM}" />
        </div>
       </div>

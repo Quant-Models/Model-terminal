@@ -149,9 +149,9 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
       Governing Equation � Framework Core
      </span>
       <div className="pillar1-classic-typeset">
-     <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-       <div className="pillar1-classic-typeset"><BlockMath math="ES_{\alpha} = \frac{1}{1-\alpha} \int_{\alpha}^{1} VaR_u \, du" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math="ES_{\alpha} = V_0 \left[ -\mu \Delta t + \sigma \sqrt{\Delta t} \frac{\phi(Z_{\alpha})}{1-\alpha} \right]" /></div>
+     <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+       <BlockMath math="ES_{\alpha} = \frac{1}{1-\alpha} \int_{\alpha}^{1} VaR_u \, du" />
+       <BlockMath math="ES_{\alpha} = V_0 \left[ -\mu \Delta t + \sigma \sqrt{\Delta t} \frac{\phi(Z_{\alpha})}{1-\alpha} \right]" />
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
        <span>V<sub>0</sub>: Assets Under Management</span>

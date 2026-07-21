@@ -235,12 +235,12 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
         <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
          Governing Equation â€" Framework Core
         </span>
-        <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS} = \underbrace{\sum (P_{\text{fill},i} - P_{\text{arrival}}) \cdot q_i}_{\text{Execution Cost}} + \underbrace{(P_{\text{arrival}} - P_{\text{close}}) \cdot (Q - \sum q_i)}_{\text{Opportunity Cost}}" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS}_{\text{bps}} = \frac{\text{IS}}{P_{\text{arrival}} \cdot Q} \times 10000" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="\epsilon_\tau = x_\tau^{\text{real}} - x_\tau^{\text{target}}" /></div>
          </div>
-         <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4">
           <div className="pillar1-classic-typeset"><BlockMath math="v_\tau = v_{\text{base}} \cdot \left(1 + \kappa \cdot \frac{\epsilon_\tau}{\sigma \sqrt{\tau}}\right)" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="\text{clamped to } [v_{\min}, v_{\max}]" /></div>
           <div className="pillar1-classic-typeset"><BlockMath math="P_{\text{fill},i} = P_i \cdot (1 + \eta \cdot \frac{q_i}{Q})" /></div>

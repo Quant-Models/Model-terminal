@@ -177,20 +177,17 @@ export const SABRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core
        </span>
-       <div className="pillar1-classic-typeset">
-        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — SABR Stochastic Volatility Coupled SDE System</div>
-        <div className="pillar1-classic-typeset space-y-2">
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Forward Rate Process</p>
+        <div className="pillar1-classic-typeset">
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — SABR Stochastic Volatility Coupled SDE System</div>
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-1">Forward Rate Process</p>
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-1">Volatility Process</p>
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
           <BlockMath math="dF_t = \sigma_t F_t^\beta dW_t^1" />
-         </div>
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Volatility Process</p>
           <BlockMath math="d\sigma_t = \nu \sigma_t dW_t^2" />
          </div>
-         <div>
-          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation & Hagan Expansion</p>
-           <BlockMath math={`
+         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-1">Correlation &amp; Hagan Expansion</p>
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+          <BlockMath math={`
 \\begin{aligned}
 dW_t^1 \\, dW_t^2 &= \\rho \\, dt \\\\
 \\sigma_B(K) &= \\frac{\\alpha}{(FK)^{(1-\\beta)/2} [1 + \\frac{(1-\\beta)^2}{24}\\ln^2(F/K) + \\ldots]} \\cdot \\frac{\\zeta}{x(\\zeta)} \\cdot [1 + \\text{time\\_corr} \\cdot T]
@@ -198,7 +195,6 @@ dW_t^1 \\, dW_t^2 &= \\rho \\, dt \\\\
 `} />
          </div>
         </div>
-       </div>
       </div>
 
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

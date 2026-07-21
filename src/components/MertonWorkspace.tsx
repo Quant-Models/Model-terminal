@@ -654,20 +654,18 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Merton Structural Credit Model
       </div>
-       <div className="space-y-3">
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-2">Firm Value Dynamics (Risk-Neutral GBM)</p>
-         <div className="pillar1-classic-typeset"><BlockMath math="dV_t = r V_t dt + \\sigma_V V_t dW_t" /></div>
-        </div>
-        <div className="pb-2 border-b border-white/5">
-         <p className="text-xs text-[#fbbf24] font-mono uppercase tracking-wider mb-2">Equity as a Call Option on Assets</p>
-         <div className="pillar1-classic-typeset"><BlockMath math="E = V_0 N(d_1) - D e^{-rT} N(d_2)" /></div>
-        </div>
-        <div>
-         <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-2">Distance to Default &amp; Credit Spread</p>
-         <div className="pillar1-classic-typeset"><BlockMath math="d_1 = \\frac{\\ln(V_0/D) + (r + \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}" /></div>
-         <div className="pillar1-classic-typeset"><BlockMath math="d_2 = d_1 - \\sigma_V\\sqrt{T}" /></div>
-        </div>
+       <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-1">Firm Value Dynamics (Risk-Neutral GBM)</p>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="dV_t = r V_t dt + \\sigma_V V_t dW_t" />
+       </div>
+       <p className="text-xs text-[#fbbf24] font-mono uppercase tracking-wider mb-1">Equity as a Call Option on Assets</p>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="E = V_0 N(d_1) - D e^{-rT} N(d_2)" />
+       </div>
+       <p className="text-xs text-[#8b5cf6] font-mono uppercase tracking-wider mb-1">Distance to Default &amp; Credit Spread</p>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="d_1 = \\frac{\\ln(V_0/D) + (r + \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}" />
+        <BlockMath math="d_2 = d_1 - \\sigma_V\\sqrt{T}" />
        </div>
       </div>
     </div>

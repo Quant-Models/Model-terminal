@@ -699,7 +699,7 @@ register({
   domainColor: DOMAIN_COLORS['Fixed Income & Structured Credit'],
   theoreticalContext: 'The Nelson-Siegel model (1987) provides a parsimonious three-factor parametric representation of the yield curve using exponential decay functions. It decomposes the term structure into level (β₀), slope (β₁), and curvature (β₂) factors, with the decay parameter λ controlling the maturity at which the curvature loading peaks. The model is widely used by central banks for bond pricing and monetary policy analysis.',
   baselineAssumptions: ['The yield curve is a smooth function of maturity with no arbitrage opportunities.', 'The three latent factors (level, slope, curvature) capture the majority of yield curve variation.'],
-  mathematicalFoundation: ['y(τ) = β₀ + β₁ × [(1 - e^(-λτ))/(λτ)] + β₂ × [(1 - e^(-λτ))/(λτ) - e^(-λτ)]'],
+  mathematicalFoundation: ['y(\\tau) = \\beta_0 + \\beta_1 \\cdot \\frac{1 - e^{-\\lambda\\tau}}{\\lambda\\tau} + \\beta_2 \\cdot \\left(\\frac{1 - e^{-\\lambda\\tau}}{\\lambda\\tau} - e^{-\\lambda\\tau}\\right)'],
   implementationCode: 'function nelsonSiegel(beta0, beta1, beta2, lambda, tau) {\n  const factor1 = (1 - Math.exp(-lambda * tau)) / (lambda * tau);\n  const factor2 = factor1 - Math.exp(-lambda * tau);\n  return beta0 + beta1 * factor1 + beta2 * factor2;\n}',
   inputOutputSpec: [
     { input: 'β₀, β₁, β₂ — level, slope, curvature parameters', output: 'y(τ) — fitted yield at maturity τ' },
@@ -715,7 +715,7 @@ register({
   domainColor: DOMAIN_COLORS['Fixed Income & Structured Credit'],
   theoreticalContext: 'The Hull-White model (1990) extends the Vasicek model with time-dependent mean reversion, allowing exact calibration to the initial yield curve. It is an arbitrage-free short rate model where the short rate evolves as dr = (θ(t) - ar)dt + σdW. The model produces closed-form bond prices and is widely used for interest rate derivative pricing including caps, floors, and swaptions.',
   baselineAssumptions: ['The short rate is normally distributed allowing negative rates.', 'Mean reversion parameter a is constant over time.'],
-  mathematicalFoundation: ['dr_t = (θ(t) - ar_t)dt + σdW_t', 'P(t,T) = A(t,T)e^{-B(t,T)r_t}'],
+  mathematicalFoundation: ['dr_t = (\\theta(t) - a r_t)dt + \\sigma dW_t', 'P(t,T) = A(t,T) e^{-B(t,T) r_t}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'a — speed of mean reversion', output: 'P(t,T) — zero-coupon bond price' },
@@ -731,7 +731,7 @@ register({
   domainColor: DOMAIN_COLORS['Fixed Income & Structured Credit'],
   theoreticalContext: "Merton (1974) treats a firm's equity as a European call option on its assets with strike equal to debt face value. Default occurs if asset value falls below debt at maturity. The model links credit spreads to firm leverage, asset volatility, and risk-free rates, forming the foundation of structural credit risk modeling.",
   baselineAssumptions: ['Firm value follows geometric Brownian motion.', 'Capital structure consists of equity and a single zero-coupon bond.'],
-  mathematicalFoundation: ['E = V₀N(d₁) - De^{-rT}N(d₂)', 'd₁ = [ln(V₀/D) + (r + σ²/2)T] / (σ√T)'],
+  mathematicalFoundation: ['E = V_0 N(d_1) - D e^{-rT} N(d_2)', 'd_1 = \\frac{\\ln(V_0/D) + (r + \\sigma^2/2)T}{\\sigma\\sqrt{T}}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'V₀ — current firm asset value', output: 'E — equity value (call option price)' },
@@ -747,7 +747,7 @@ register({
   domainColor: DOMAIN_COLORS['Fixed Income & Structured Credit'],
   theoreticalContext: 'CreditMetrics (J.P. Morgan, 1997) is a portfolio credit risk model measuring the distribution of portfolio value changes due to credit migrations, defaults, and recovery rate uncertainty. It uses a Merton-style asset value model with correlations to generate joint credit migration scenarios.',
   baselineAssumptions: ['Credit ratings follow a Markov chain with historical transition probabilities.', 'Asset returns follow a multivariate normal distribution.'],
-  mathematicalFoundation: ['CVaR = E[L | L ≥ VaR]', 'L = Σ EAD_i · (1 - RR_i) · 1_{default_i}'],
+  mathematicalFoundation: ['\\text{CVaR}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]', 'L = \\sum_i \\text{EAD}_i \\cdot (1 - \\text{RR}_i) \\cdot \\mathbf{1}_{\\text{default}_i}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Default probabilities, recovery rates, exposures', output: 'Credit VaR at given confidence level' },
@@ -763,7 +763,7 @@ register({
   domainColor: DOMAIN_COLORS['Fixed Income & Structured Credit'],
   theoreticalContext: "Black's model (1976) extends the Black-Scholes framework to price interest rate caps, floors, and swaptions by modeling the forward rate as log-normal. Each caplet is priced as a European option on a forward rate, with the entire cap being the sum of individual caplets.",
   baselineAssumptions: ['Forward rates follow a log-normal distribution.', 'Constant volatility over the option tenor.'],
-  mathematicalFoundation: ['Caplet = L·δ·N(d₁) - K·δ·e^{-rT}N(d₂)', 'd₁ = [ln(L/K) + σ²T/2] / (σ√T)'],
+  mathematicalFoundation: ['\\text{Caplet} = L\\delta N(d_1) - K\\delta e^{-rT} N(d_2)', 'd_1 = \\frac{\\ln(L/K) + \\sigma^2 T/2}{\\sigma\\sqrt{T}}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Forward rate (L), strike (K), volatility (σ), maturity (T)', output: 'Caplet/Floorlet premium' },
@@ -779,7 +779,7 @@ register({
   domainColor: DOMAIN_COLORS['DeFi & Crypto Microstructure'],
   theoreticalContext: 'The Constant Product Market Maker model, popularized by Uniswap, maintains the invariant x·y = k where x and y are token reserves. Any trade changes reserves while preserving k, determining price as the ratio of reserves. This automated market maker enables permissionless liquidity provision and decentralized exchange.',
   baselineAssumptions: ['No price manipulation within a single block.', 'Arbitrageurs instantly correct off-chain price deviations.'],
-  mathematicalFoundation: ['x·y = k', 'Δy = y·Δx / (x + Δx)', 'Price = y/x'],
+  mathematicalFoundation: ['x \\cdot y = k', '\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}', '\\text{Price} = \\frac{y}{x}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'x, y — token reserves, Δx — input amount', output: 'Δy — output amount after fee' },
@@ -795,7 +795,7 @@ register({
   domainColor: DOMAIN_COLORS['DeFi & Crypto Microstructure'],
   theoreticalContext: 'Uniswap v3 introduces concentrated liquidity where LPs can allocate capital within custom price ranges, increasing capital efficiency. Liquidity is represented as virtual reserves L = Δy/(√pᵤ - √pₗ) within a tick range, with fees earned only when price is within range.',
   baselineAssumptions: ['Liquidity is uniformly distributed within the chosen price range.', 'Price ticks are discretized per the Uniswap v3 tick spacing.'],
-  mathematicalFoundation: ['L = Δy/(√pᵤ - √pₗ)', 'V₀ = L/√p₀, V₁ = L/√p₁'],
+  mathematicalFoundation: ['L = \\frac{\\Delta y}{\\sqrt{p_u} - \\sqrt{p_l}}', 'V_0 = \\frac{L}{\\sqrt{p_0}}, \\quad V_1 = \\frac{L}{\\sqrt{p_1}}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Price range [pₗ, pᵤ], current price p₀, liquidity L', output: 'Token amounts (x, y) required' },
@@ -811,7 +811,7 @@ register({
   domainColor: DOMAIN_COLORS['DeFi & Crypto Microstructure'],
   theoreticalContext: 'Impermanent loss (divergence loss) quantifies the opportunity cost of providing liquidity in an AMM versus simply holding the tokens. IL = 2√r/(1+r) - 1 where r = P₁/P₀ is the price ratio. Stochastic models extend this by simulating IL under GBM price paths to compute expected loss distributions.',
   baselineAssumptions: ['Token prices follow geometric Brownian motion.', 'No fee income offset is considered in raw IL calculation.'],
-  mathematicalFoundation: ['IL = 2√r/(1+r) - 1', 'E[IL] = ∫ IL(r)·f(r|σ,T)dr'],
+  mathematicalFoundation: ['\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}', '\\mathbb{E}[\\text{IL}] = \\int \\text{IL}(r) \\cdot f(r \\mid \\sigma, T) \\, dr'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'P₀ — initial price, P₁ — final price', output: 'Impermanent loss as % of HODL value' },
@@ -827,7 +827,7 @@ register({
   domainColor: DOMAIN_COLORS['DeFi & Crypto Microstructure'],
   theoreticalContext: 'Perpetual futures use funding rates to anchor contract prices to spot. When mark > index, longs pay shorts to incentivize convergence. The funding rate = premium index + clamp(interest rate - premium index). Arbitrageurs capture funding payments by taking offsetting spot and futures positions.',
   baselineAssumptions: ['Spot markets are liquid enough to execute hedge trades.', 'Funding payments occur at regular intervals (typically 8h).'],
-  mathematicalFoundation: ['Funding = Position × MarkPrice × FundingRate', 'LiqPrice = EntryPrice / (1 ± 1/Leverage)'],
+  mathematicalFoundation: ['\\text{Funding} = \\text{Position} \\times \\text{MarkPrice} \\times \\text{FundingRate}', '\\text{LiqPrice} = \\frac{\\text{EntryPrice}}{1 \\pm 1/\\text{Leverage}}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Spot price, mark price, funding rate, leverage', output: 'Expected funding APY and liquidation price' },
@@ -843,7 +843,7 @@ register({
   domainColor: DOMAIN_COLORS['Commodities & Energy'],
   theoreticalContext: 'The Ornstein-Uhlenbeck process with jumps models commodity prices exhibiting both mean-reverting base dynamics and discontinuous spike behavior typical in power and energy markets. The jump component captures supply-demand shocks while the OU component models the base-load reversion dynamics.',
   baselineAssumptions: ['Base-load prices revert to a long-term equilibrium level.', 'Jumps arrive as a Poisson process with normally distributed magnitudes.'],
-  mathematicalFoundation: ['dS = θ(μ - S)dt + σdW + JdN', 'J ∼ N(μⱼ, σⱼ²), N ∼ Poisson(λt)'],
+  mathematicalFoundation: ['dS = \\theta(\\mu - S)dt + \\sigma dW + J dN', 'J \\sim \\mathcal{N}(\\mu_J, \\sigma_J^2), \\quad N \\sim \\text{Poisson}(\\lambda t)'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'θ (mean reversion speed), μ (long-term mean), σ (volatility)', output: 'Simulated price path with mean-reversion and jumps' },
@@ -859,7 +859,7 @@ register({
   domainColor: DOMAIN_COLORS['Commodities & Energy'],
   theoreticalContext: 'Crack spreads measure the refining margin between crude oil inputs and refined petroleum product outputs. The 3:2:1 crack spread (3 crude → 2 gasoline + 1 heating oil) is the industry benchmark. This model values the spread as a real option on refining operations.',
   baselineAssumptions: ['Refinery yield ratios are fixed based on configuration.', 'Operating costs and seasonality affect net margins.'],
-  mathematicalFoundation: ['CrackSpread = P_gas · R_gas + P_heat · R_heat - P_crude · R_crude'],
+  mathematicalFoundation: ['\\text{CrackSpread} = P_{\\text{gas}} \\cdot R_{\\text{gas}} + P_{\\text{heat}} \\cdot R_{\\text{heat}} - P_{\\text{crude}} \\cdot R_{\\text{crude}}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Crude oil, gasoline, heating oil prices and crack ratios', output: 'Crack spread margin per barrel' },
@@ -875,7 +875,7 @@ register({
   domainColor: DOMAIN_COLORS['Commodities & Energy'],
   theoreticalContext: 'Spark spreads measure the margin from converting natural gas into electricity, defined as power price minus gas cost adjusted for heat rate (efficiency). This model values the option to operate a gas-fired power plant, accounting for emission costs and start-up expenses.',
   baselineAssumptions: ['Heat rate (MMBtu/MWh) is constant for the plant design.', 'Emission costs are fully passed through.'],
-  mathematicalFoundation: ['SparkSpread = P_power - HR · P_gas - EC'],
+  mathematicalFoundation: ['\\text{SparkSpread} = P_{\\text{power}} - HR \\cdot P_{\\text{gas}} - EC'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Power price, gas price, heat rate, emission cost', output: 'Spark spread margin per MWh' },
@@ -891,7 +891,7 @@ register({
   domainColor: DOMAIN_COLORS['Commodities & Energy'],
   theoreticalContext: 'The Gibson-Schwartz (1990) two-factor model extends the convenience yield to a stochastic process. Spot price mean-reverts around the convenience yield-adjusted long-term level, while convenience yield itself follows an OU process. The model produces closed-form futures prices and is standard for commodity derivatives.',
   baselineAssumptions: ['Spot price and convenience yield follow correlated OU processes.', 'Futures are priced under risk-neutral measure with market prices of risk.'],
-  mathematicalFoundation: ['dS = κ(α - δ - S)dt + σₛdW₁', 'dδ = κ_δ(α_δ - δ)dt + σ_δdW₂'],
+  mathematicalFoundation: ['dS = \\kappa(\\alpha - \\delta - S)dt + \\sigma_S dW_1', 'd\\delta = \\kappa_\\delta(\\alpha_\\delta - \\delta)dt + \\sigma_\\delta dW_2'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'S₀ (spot), δ₀ (convenience yield), κ, α, σₛ, σ_δ, ρ', output: 'Futures price term structure F(t,T)' },
@@ -907,7 +907,7 @@ register({
   domainColor: DOMAIN_COLORS['Climate Risk & Systemic Contagion'],
   theoreticalContext: 'SRISK (Acharya et al., 2012; Brownlees & Engle, 2017) measures the expected capital shortfall of a financial institution conditional on a severe market decline. It combines leverage, firm size, and marginal expected shortfall (MES) to estimate systemic risk contribution. SRISK = max(0, k(D+E) - (1-k)E·(1-LRMES)) where LRMES is long-run marginal expected shortfall.',
   baselineAssumptions: ['Capital requirement k is typically set at 8% for regulatory purposes.', 'A systemic crisis corresponds to a 40% market decline over 6 months.'],
-  mathematicalFoundation: ['SRISK_i = E[k(D_i + E_i) - E_i | Crisis]'],
+  mathematicalFoundation: ['\\text{SRISK}_i = \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}]'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Debt book, market equity, capital threshold, LRMES', output: 'SRISK capital shortfall per institution' },
@@ -923,7 +923,7 @@ register({
   domainColor: DOMAIN_COLORS['Climate Risk & Systemic Contagion'],
   theoreticalContext: 'CoVaR (Adrian & Brunnermeier, 2016) measures systemic risk as the VaR of the financial system conditional on an institution being in distress. ΔCoVaR captures the marginal contribution of each institution to system-wide tail risk. It is estimated using quantile regression of system returns on institution returns.',
   baselineAssumptions: ['Tail dependencies are captured by time-varying quantile regressions.', 'Distress is defined as returns at or below the q-th percentile.'],
-  mathematicalFoundation: ['ΔCoVaR_q^{j|i} = β^{j|i}(VaR_q^i - VaR_{50}^i)'],
+  mathematicalFoundation: ['\\Delta\\text{CoVaR}_q^{j|i} = \\beta^{j|i}(\\text{VaR}_q^i - \\text{VaR}_{50}^i)'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Institution returns, system returns, quantile q', output: 'CoVaR and ΔCoVaR estimates' },
@@ -939,7 +939,7 @@ register({
   domainColor: DOMAIN_COLORS['Climate Risk & Systemic Contagion'],
   theoreticalContext: 'Climate VaR quantifies portfolio value at risk from climate-related factors including physical risks (extreme weather, sea-level rise) and transition risks (carbon pricing, regulation, technology shifts). The framework applies scenario-dependent return distributions and asset-level sensitivity analysis to estimate climate-adjusted risk metrics.',
   baselineAssumptions: ['Climate scenarios are exogenous inputs from integrated assessment models.', 'Asset valuations adjust linearly to climate factor exposures.'],
-  mathematicalFoundation: ['C-VaR = E_s[∂V/∂s · Δs]'],
+  mathematicalFoundation: ['\\text{C-VaR} = \\mathbb{E}_s\\left[\\frac{\\partial V}{\\partial s} \\cdot \\Delta s\\right]'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'Portfolio value, scenario impact, transition/physical risk parameters', output: 'Climate-adjusted VaR and tail risk' },
@@ -955,7 +955,7 @@ register({
   domainColor: DOMAIN_COLORS['Climate Risk & Systemic Contagion'],
   theoreticalContext: 'Network contagion models simulate shock propagation through interbank lending networks. Default cascades occur when a bank failure triggers losses at counterparties, potentially causing a systemic collapse. The model incorporates balance sheet linkages, fire-sale dynamics, and liquidity hoarding to quantify systemic vulnerability.',
   baselineAssumptions: ['Interbank exposures are known (complete network information).', 'Defaults are deterministic based on capital adequacy.'],
-  mathematicalFoundation: ['ΔE_i = Σ_j w_ij · min(ΔE_j, 0)', 'w_ij = exposure_ij / capital_i'],
+  mathematicalFoundation: ['\\Delta E_i = \\sum_j w_{ij} \\cdot \\min(\\Delta E_j, 0)', 'w_{ij} = \\frac{\\text{exposure}_{ij}}{\\text{capital}_i}'],
   implementationCode: '',
   inputOutputSpec: [
     { input: 'N banks, interbank ratios, capital ratios, initial shock size', output: 'Number of defaults and cascade depth' },

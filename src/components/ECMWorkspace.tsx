@@ -246,25 +246,21 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           <div className="pillar1-classic-typeset">
           <div className="lg:col-span-12 fluid-card bg-transparent border border-white/5 rounded-none p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Two-Stage Econometric Optimization Loop</div>
-            <div className="space-y-3">
-                <div className="pb-3 border-b border-white/5/40">
+            <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+                <div>
                   <p className="text-xs text-emerald-400 font-mono uppercase tracking-wider mb-2">Phase 1 — Long-Run Cointegrating Vector (Equilibrium Parity)</p>
-                  <div className="pillar1-classic-typeset">
-                    <BlockMath math="Y_t = \\alpha + \\beta \\cdot X_t + \\varepsilon_t, \\quad \\varepsilon_t \\sim I(0)" />
-                  </div>
+                  <BlockMath math="Y_t = \\alpha + \\beta \\cdot X_t + \\varepsilon_t, \\quad \\varepsilon_t \\sim I(0)" />
                 </div>
               <div>
                 <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Phase 2 — Error Correction Specification (Short-Run Dynamics)</p>
-                <div className="pillar1-classic-typeset">
-                  <BlockMath math="\\Delta Y_t = \\alpha \\cdot EC_{t-1} + \\sum_{i=1}^p \\gamma_i \\cdot \\Delta Y_{t-i} + \\sum_{j=1}^q \\delta_j \\cdot \\Delta X_{t-j} + \\varepsilon_t" />
-                </div>
+                <BlockMath math="\\Delta Y_t = \\alpha \\cdot EC_{t-1} + \\sum_{i=1}^p \\gamma_i \\cdot \\Delta Y_{t-i} + \\sum_{j=1}^q \\delta_j \\cdot \\Delta X_{t-j} + \\varepsilon_t" />
               </div>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              <span className="pillar1-classic-typeset"><InlineMath math="EC_{t-1} = Y_{t-1} - \\beta \\cdot X_{t-1}" />: Error Correction Term (ECT)</span>
-               <span className="text-emerald-400 pillar1-classic-typeset"><InlineMath math="\\gamma" />: Speed of Adjustment (&minus;1 &lt; &gamma; &lt; 0)</span>
-              <span className="pillar1-classic-typeset"><InlineMath math="\\beta" />: Structural Hedge Ratio (Long-Run Multiplier)</span>
-              <span className="pillar1-classic-typeset"><InlineMath math="\\gamma_i, \\delta_j" />: Short-Run Momentum Elasticities</span>
+              <span><InlineMath math="EC_{t-1} = Y_{t-1} - \\beta \\cdot X_{t-1}" />: Error Correction Term (ECT)</span>
+               <span className="text-emerald-400"><InlineMath math="\\gamma" />: Speed of Adjustment (&minus;1 &lt; &gamma; &lt; 0)</span>
+              <span><InlineMath math="\\beta" />: Structural Hedge Ratio (Long-Run Multiplier)</span>
+              <span><InlineMath math="\\gamma_i, \\delta_j" />: Short-Run Momentum Elasticities</span>
             </div>
           </div>
           </div>

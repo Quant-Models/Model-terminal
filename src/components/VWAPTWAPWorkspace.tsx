@@ -254,7 +254,7 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation â€" Framework Core
       </span>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
        {algoMode === 'vwap' ? (
          <div className="pillar1-classic-typeset"><BlockMath math={`
 \\begin{aligned}

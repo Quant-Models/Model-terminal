@@ -625,16 +625,16 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
       Governing Equation — Framework Core
      </span>
-     <div className="pillar1-classic-typeset">
-      <div className="space-y-3">
-       <div className="pillar1-classic-typeset"><BlockMath math={`
+      <div className="pillar1-classic-typeset">
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math={`
 \\begin{aligned}
 \\text{SRISK}_i &= \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}] \\\\
 k &= \\text{capital requirement}
 \\end{aligned}
-`} /></div>
+`} />
+       </div>
       </div>
-     </div>
     </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">

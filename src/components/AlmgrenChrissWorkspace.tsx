@@ -253,12 +253,12 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation â€" Framework Core
       </span>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
        <div className="pillar1-classic-typeset"><BlockMath math="\min_{x(t)} J(x) = \mathbb{E}[\text{Cost}(x)] + \lambda \cdot \mathbb{V}[\text{Cost}(x)]" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{E}[\text{Cost}] = \sum \tau_i \gamma(v_i) + \sum \tau_i \eta(v_i)" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{V}[\text{Cost}] = \sigma^2 \sum \tau_i x_i^2" /></div>
       </div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4">
        <div className="pillar1-classic-typeset"><BlockMath math="k = \sqrt{\frac{\lambda \sigma^2}{\eta}}" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="x(t) = X \cdot \frac{\sinh(k(T-t))}{\sinh(kT)}" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math={`

@@ -320,9 +320,9 @@ export const EVTBlockMaximaWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       Governing Equation — Framework Core
      </span>
      <div className="pillar1-classic-typeset">
-      <div className="mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-        <div className="pillar1-classic-typeset"><BlockMath math="F(x;\mu,\sigma,\xi) = \exp\left\{-\left[1+\xi\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\ell(\mu,\sigma,\xi) = -k\ln\sigma - (1+1/\xi)\sum\ln(1+\xi\frac{x_i-\mu}{\sigma}) - \sum(1+\xi\frac{x_i-\mu}{\sigma})^{-1/\xi}" /></div>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="F(x;\mu,\sigma,\xi) = \exp\left\{-\left[1+\xi\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}" />
+        <BlockMath math="\ell(\mu,\sigma,\xi) = -k\ln\sigma - (1+1/\xi)\sum\ln(1+\xi\frac{x_i-\mu}{\sigma}) - \sum(1+\xi\frac{x_i-\mu}{\sigma})^{-1/\xi}" />
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-[10px] text-white/40 font-mono leading-relaxed flex-wrap">
        <span>{'GEV CDF: exp{ -[1+\u03BE(x-\u03BC)/\u03C3]^{-1/\u03BE} }'}</span>

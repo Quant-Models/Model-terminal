@@ -894,26 +894,26 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <div className="pillar1-classic-typeset">
        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">PPO Mathematical Core — Clipped Surrogate Objective &amp; GAE</div>
        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+        <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
          <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Clipped Surrogate</h3>
-         <div className="pillar1-classic-typeset space-y-2">
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
           <BlockMath math="L^{\text{CLIP}}(\theta) = \mathbb{E}[\min(r_t(\theta)A_t, \text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)A_t)]" />
           <BlockMath math="r_t(\theta) = \frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{\text{old}}}(a_t|s_t)}" />
          </div>
         </div>
-        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+        <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
          <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">GAE Advantage</h3>
-         <div className="pillar1-classic-typeset space-y-2">
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
           <BlockMath math="A_t = \sum (\gamma\lambda)^\ell \delta_{t+\ell}" />
           <BlockMath math="\delta_t^\ell = r_t + \gamma V(s_{t+1}) - V(s_t)" />
          </div>
         </div>
-        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+        <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
          <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Joint Loss</h3>
-         <div className="pillar1-classic-typeset space-y-2">
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
           <BlockMath math="L_t^{\text{CLIP}+VF+S} = L^{\text{CLIP}} - c_1(V_\phi - V_t^{\text{target}})^2 + c_2 S[\pi_\theta]" />
-          <div className="text-[10px] text-white/40 mt-1">Entropy bonus prevents premature convergence</div>
          </div>
+         <div className="text-[10px] text-white/40 mt-1">Entropy bonus prevents premature convergence</div>
         </div>
        </div>
       </div>

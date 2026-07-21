@@ -152,7 +152,7 @@ export const RiskParityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        Governing Equation — Framework Core
       </span>
       <div className="pillar1-classic-typeset">
-       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
          <div className="pillar1-classic-typeset"><BlockMath math="\min_x \frac{1}{2} x^T \Sigma x - \sum_{i=1}^n \ln(x_i)" /></div>
          <div className="pillar1-classic-typeset"><BlockMath math="TRC_i = w_i \frac{(\Sigma w)_i}{\sigma(w)}" /></div>
          <div className="pillar1-classic-typeset"><BlockMath math="w_i = \frac{x_i}{\sum x_j}" /></div>

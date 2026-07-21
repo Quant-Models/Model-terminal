@@ -331,7 +331,7 @@ export const HRPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <div className="pillar1-classic-typeset">
 
      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Hierarchical Risk Parity — Governing Mathematics</div>
-     <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+     <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
        <div className="pillar1-classic-typeset"><BlockMath math="d_{i,j} = \sqrt{\frac{1}{2}(1 - \rho_{i,j})}" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math="\alpha = 1 - \frac{V_1}{V_1 + V_2}" /></div>
        <div className="pillar1-classic-typeset"><BlockMath math={`

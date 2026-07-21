@@ -179,7 +179,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation — Framework Core
       </span>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div className="pillar1-classic-typeset"><BlockMath math="\\Delta P_t = (\\theta + \\phi)x_t - (\\theta\\rho + \\phi)x_{t-1} + \\gamma(x_t - x_{t-1}) + \\mu_t" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math={`
 \\begin{aligned}

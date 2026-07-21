@@ -411,7 +411,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </span>
       <div className="pillar1-classic-typeset">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Consolidated Dual-Framework Classification Engine — Mathematical Core</div>
-       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
          <div className="pillar1-classic-typeset"><BlockMath math={`
 \\begin{aligned}
 \\hat{y}_{\\text{RF}} &= \\frac{1}{B}\\sum_{b=1}^{B} T_b(x) \\\\

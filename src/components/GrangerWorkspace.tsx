@@ -175,16 +175,16 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </span>
       <div className="pillar1-classic-typeset">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Dual Ordinary Least Squares Testing Framework & Joint F-Test Validation</div>
-       <div className="pillar1-classic-typeset">
-        <BlockMath math={`\\begin{aligned} Y_t &= \\alpha + \\sum_{i=1}^{p} \\beta_i\\, Y_{t-i} + \\varepsilon_t \\\\[0.5em] Y_t &= \\alpha + \\sum_{i=1}^{p} \\beta_i\\, Y_{t-i} + \\sum_{j=1}^{q} \\gamma_j\\, X_{t-j} + \\varepsilon_t \\\\[0.5em] F &= \\frac{(\\mathrm{RSS}_r - \\mathrm{RSS}_{ur})\\,/\\,p}{\\mathrm{RSS}_{ur}\\,/\\,(n - 2p - 1)} \\end{aligned}`} />
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <div className="w-full"><BlockMath math={`\\begin{aligned} Y_t &= \\alpha + \\sum_{i=1}^{p} \\beta_i\\, Y_{t-i} + \\varepsilon_t \\\\[0.5em] Y_t &= \\alpha + \\sum_{i=1}^{p} \\beta_i\\, Y_{t-i} + \\sum_{j=1}^{q} \\gamma_j\\, X_{t-j} + \\varepsilon_t \\\\[0.5em] F &= \\frac{(\\mathrm{RSS}_r - \\mathrm{RSS}_{ur})\\,/\\,p}{\\mathrm{RSS}_{ur}\\,/\\,(n - 2p - 1)} \\end{aligned}`} /></div>
        </div>
       <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-        <span className="pillar1-classic-typeset"><InlineMath math="Y_t" />: Target Vector</span>
-        <span className="pillar1-classic-typeset"><InlineMath math="X_t" />: Predictor Candidate</span>
+        <span><InlineMath math="Y_t" />: Target Vector</span>
+        <span><InlineMath math="X_t" />: Predictor Candidate</span>
         <span>SSR: Sum of Squared Residuals</span>
         <span>p: Lag Window Depth</span>
         <span>T: Observations Count</span>
-        <span className="pillar1-classic-typeset"><InlineMath math="H_0: \\beta_j = 0" /> (No Causality)</span>
+        <span><InlineMath math="H_0: \\beta_j = 0" /> (No Causality)</span>
        </div>
       </div>
     </div>

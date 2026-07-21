@@ -165,7 +165,7 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         <div className="pillar1-classic-typeset">
 
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Kelly Capital Sizing — Governing Matrix Equations</div>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div className="pillar1-classic-typeset"><BlockMath math="F^* = \Sigma^{-1}(\mu - r \mathbf{1})" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="G(F) = r + F^T(\mu - r) - \frac{1}{2} F^T \Sigma F" /></div>
       </div>

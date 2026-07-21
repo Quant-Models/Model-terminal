@@ -401,16 +401,14 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
        Governing Equations &mdash; Crack Spread Valuation
       </div>
-      <div className="space-y-3">
-        <div className="pb-2 border-b border-white/5">
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <div>
          <p className="text-xs text-[#10b981] font-mono uppercase tracking-wider mb-2">Crack Spread Valuation</p>
-         <div className="pillar1-classic-typeset"><BlockMath math="\\text{CrackSpread} = P_{\\text{gas}} \\cdot R_{\\text{gas}} + P_{\\text{heat}} \\cdot R_{\\text{heat}} - P_{\\text{crude}} \\cdot R_{\\text{crude}}" /></div>
+         <BlockMath math="\\text{CrackSpread} = P_{\\text{gas}} \\cdot R_{\\text{gas}} + P_{\\text{heat}} \\cdot R_{\\text{heat}} - P_{\\text{crude}} \\cdot R_{\\text{crude}}" />
         </div>
-         <div className="pb-2 border-b border-white/5">
+         <div>
           <p className="text-xs text-[#f59e0b] font-mono uppercase tracking-wider mb-2">Revenue Allocation &amp; Breakeven</p>
-          <div className="pillar1-classic-typeset">
-           <BlockMath math={`\\omega_{\\text{gas}} = \\frac{M \\cdot 42 \\cdot P_{\\text{gas}}}{M \\cdot 42 \\cdot P_{\\text{gas}} + K \\cdot 42 \\cdot P_{\\text{dist}}}, \\quad P_{\\text{be}} = \\frac{\\text{Revenue}}{D}`} />
-          </div>
+          <BlockMath math={`\\omega_{\\text{gas}} = \\frac{M \\cdot 42 \\cdot P_{\\text{gas}}}{M \\cdot 42 \\cdot P_{\\text{gas}} + K \\cdot 42 \\cdot P_{\\text{dist}}}, \\quad P_{\\text{be}} = \\frac{\\text{Revenue}}{D}`} />
          </div>
       </div>
         </div>

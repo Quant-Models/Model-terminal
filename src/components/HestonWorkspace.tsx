@@ -274,32 +274,26 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </span>
       <div className="pillar1-classic-typeset">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equations — Heston Stochastic Volatility Coupled SDE System</div>
-       <div className="space-y-2">
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div className="pb-2 border-b border-white/5">
          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Asset Price Process</p>
-          <div className="pillar1-classic-typeset">
-           <BlockMath math="dS_t = \mu S_t dt + \sqrt{v_t} S_t dW_t^s" />
-          </div>
+          <BlockMath math="dS_t = \mu S_t dt + \sqrt{v_t} S_t dW_t^s" />
         </div>
         <div className="pb-2 border-b border-white/5">
          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Variance Process</p>
-          <div className="pillar1-classic-typeset">
-           <BlockMath math="dv_t = \kappa(\theta - v_t) dt + \xi\sqrt{v_t} dW_t^v" />
-          </div>
+          <BlockMath math="dv_t = \kappa(\theta - v_t) dt + \xi\sqrt{v_t} dW_t^v" />
         </div>
-        <div>
+        <div className="w-full">
          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correlation Structure</p>
-          <div className="pillar1-classic-typeset">
-           <BlockMath math={`
+          <BlockMath math={`
 \\begin{aligned}
 dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
 \\text{Feller: } \\quad 2\\kappa\\theta &> \\sigma_v^2
 \\end{aligned}
 `} />
-          </div>
         </div>
        </div>
-       <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
         <span><InlineMath math="S_0" />: Spot Price</span><span><InlineMath math="K" />: Strike Price</span><span><InlineMath math="T" />: Time to Maturity</span><span><InlineMath math="r" />: Risk-Free Rate</span>
         <span><InlineMath math="v_0" />: Initial Variance</span><span><InlineMath math="\kappa" />: Mean Rev Speed</span><span><InlineMath math="\theta" />: Long-Term Variance</span><span><InlineMath math="\sigma_v" />: Vol of Vol</span><span><InlineMath math="\rho" />: Correlation</span>
        </div>

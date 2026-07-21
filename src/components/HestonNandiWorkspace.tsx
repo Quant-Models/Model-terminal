@@ -140,29 +140,29 @@ export const HestonNandiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core
        </span>
-       <div className="pillar1-classic-typeset">
-        <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-         Governing Equations - Heston-Nandi GARCH(1,1) Return & Variance Dynamics
-        </div>
-        <div className="pillar1-classic-typeset space-y-2">
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Log-Return Process</p>
-          <BlockMath math="\ln(S_{t}/S_{t-1}) = r + \lambda h_t + \sqrt{h_t} z_t" />
+        <div className="pillar1-classic-typeset">
+         <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
+          Governing Equations - Heston-Nandi GARCH(1,1) Return & Variance Dynamics
          </div>
-         <div className="pb-2 border-b border-white/5">
-          <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Conditional Variance Update</p>
-          <BlockMath math="h_{t+1} = \omega + \alpha(z_t - \gamma\sqrt{h_t})^2 + \beta h_t" />
-         </div>
-         <div>
-          <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Stationarity & Long-Run Variance</p>
-           <BlockMath math={`
+         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Log-Return Process</p>
+           <BlockMath math="\ln(S_{t}/S_{t-1}) = r + \lambda h_t + \sqrt{h_t} z_t" />
+          </div>
+          <div className="pb-2 border-b border-white/5">
+           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Conditional Variance Update</p>
+           <BlockMath math="h_{t+1} = \omega + \alpha(z_t - \gamma\sqrt{h_t})^2 + \beta h_t" />
+          </div>
+          <div className="w-full">
+           <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Stationarity & Long-Run Variance</p>
+            <BlockMath math={`
 \\begin{aligned}
 P &= \\beta + \\alpha\\gamma^2 < 1 \\\\
 h_{long} &= (\\omega + \\alpha) / (1 - P)
 \\end{aligned}
 `} />
+          </div>
          </div>
-        </div>
        <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
         <span>r_t: Log Return</span>
         <span>h_t: Conditional Variance</span>

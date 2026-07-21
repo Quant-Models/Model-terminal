@@ -385,12 +385,12 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
         Governing Equation  Framework Core
       </span>
       <div className="pillar1-classic-typeset">
-     <div className="pillar1-classic-typeset space-y-2">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Funding Rate Payment Mechanics</div>
-      <BlockMath math="\\text{Funding} = \\text{Position} \\times \\text{MarkPrice} \\times \\text{FundingRate}" />
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mt-3">Liquidation Price (Isolated Margin)</div>
-      <BlockMath math="\\text{LiqPrice} = \\frac{\\text{EntryPrice}}{1 \\pm 1/\\text{Leverage}}" />
-     </div>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Funding Rate Payment Mechanics</div>
+       <BlockMath math="\\text{Funding} = \\text{Position} \\times \\text{MarkPrice} \\times \\text{FundingRate}" />
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Liquidation Price (Isolated Margin)</div>
+       <BlockMath math="\\text{LiqPrice} = \\frac{\\text{EntryPrice}}{1 \\pm 1/\\text{Leverage}}" />
+      </div>
       </div>
     </div>
 

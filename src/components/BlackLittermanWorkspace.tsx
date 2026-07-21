@@ -212,9 +212,9 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation — Framework Core
       </span>
-      <div className="flex justify-center">
-        <div className="pillar1-classic-typeset"><BlockMath math="\mathbb{E}[R] = \left[ (\tau\Sigma)^{-1} + P^T \Omega^{-1} P \right]^{-1} \left[ (\tau\Sigma)^{-1} \Pi + P^T \Omega^{-1} Q \right]" /></div>
-      </div>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="\mathbb{E}[R] = \left[ (\tau\Sigma)^{-1} + P^T \Omega^{-1} P \right]^{-1} \left[ (\tau\Sigma)^{-1} \Pi + P^T \Omega^{-1} Q \right]" />
+       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span>Î : Market Implied Returns</span>
        <span>Σ: Covariance Matrix</span>

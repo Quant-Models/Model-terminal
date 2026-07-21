@@ -348,7 +348,7 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
        Governing Equation — Framework Core
       </span>
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div className="pillar1-classic-typeset"><BlockMath math="\bar{P} = \frac{\sum_{i=1}^{N} q_i p_i}{\sum_{i=1}^{N} q_i}" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math="C_{\text{BM}} = \text{Side} \times \left( \frac{\bar{P} - P_{\text{BM}}}{P_{\text{BM}}} \right) \times 10{,}000" /></div>
         <div className="pillar1-classic-typeset"><BlockMath math={`
@@ -358,7 +358,7 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
 \\end{aligned}
 `} /></div>
        </div>
-       <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4" style={{ flexWrap: 'nowrap' }}>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-3 pt-3 border-t border-white/5 px-4">
         <div className="pillar1-classic-typeset"><BlockMath math="I_{\text{Expected}} = \alpha \cdot \sigma_{\text{Daily}} \cdot \left( \frac{X}{\text{ADV}} \right)^\beta + \frac{\text{Spread}_0}{2}" /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">

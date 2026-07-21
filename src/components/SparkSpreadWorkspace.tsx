@@ -388,14 +388,14 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
           Governing Equation � Framework Core
         </span>
         <div className="pillar1-classic-typeset">
-      <div className="space-y-3">
-       <div className="pillar1-classic-typeset"><BlockMath math="\\text{SparkSpread} = P_{\\text{power}} - HR \\cdot P_{\\text{gas}} - EC" /></div>
-       <div className="pillar1-classic-typeset"><BlockMath math={`
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+       <BlockMath math="\\text{SparkSpread} = P_{\\text{power}} - HR \\cdot P_{\\text{gas}} - EC" />
+       <BlockMath math={`
 \\begin{aligned}
 P_{\\text{gas,BE}} &= (P_{\\text{power}} - EF \\cdot C_{\\text{em}} - C_{\\text{om}}) / HR \\\\
 P_{\\text{power,BE}} &= HR \\cdot P_{\\text{gas}} + EF \\cdot C_{\\text{em}} + C_{\\text{om}}
 \\end{aligned}
-`} /></div>
+`} />
       </div>
         </div>
       </div>

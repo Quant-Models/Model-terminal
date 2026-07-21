@@ -235,7 +235,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </span>
       <div className="pillar1-classic-typeset">
       
-      <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div className="pillar1-classic-typeset"><BlockMath math={`
 \\begin{aligned}
 \\max_w \\quad &\\frac{w^T \\mu - R_f}{\\sqrt{w^T \\Sigma w}} \\\\

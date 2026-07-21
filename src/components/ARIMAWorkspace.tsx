@@ -354,21 +354,17 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
          </span>
          <div className="pillar1-classic-typeset">
           <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — ARIMA(p,d,q) Non-Seasonal Difference Equation</div>
-          <div className="space-y-3">
+          <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
            <div>
             <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Differenced Representation</p>
-            <div className="pillar1-classic-typeset">
-             <BlockMath math="\Delta^d Y_t = c + \sum_{i=1}^p \phi_i \Delta^d Y_{t-i} + \sum_{j=1}^q \theta_j \varepsilon_{t-j} + \varepsilon_t" />
-            </div>
+            <BlockMath math="\Delta^d Y_t = c + \sum_{i=1}^p \phi_i \Delta^d Y_{t-i} + \sum_{j=1}^q \theta_j \varepsilon_{t-j} + \varepsilon_t" />
            </div>
            <div>
             <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Backshift Operator Form</p>
-            <div className="pillar1-classic-typeset">
-             <BlockMath math="\phi_p(B)(1-B)^d Y_t = c + \theta_q(B) \varepsilon_t" />
-            </div>
+            <BlockMath math="\phi_p(B)(1-B)^d Y_t = c + \theta_q(B) \varepsilon_t" />
            </div>
           </div>
-          <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+          <div className="mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
            <span><InlineMath math="\Delta^d Y_t" />: d-th order differenced series</span>
            <span><InlineMath math="p" />: Autoregressive lag order</span>
            <span><InlineMath math="d" />: Integration / differencing degree</span>

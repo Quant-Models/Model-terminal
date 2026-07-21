@@ -168,39 +168,36 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </span>
       <div className="pillar1-classic-typeset">
         <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Recursive Bayesian State-Space Estimation Loop</div>
-      <div className="space-y-3">
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">State-Space Foundation</p>
-        <div className="pillar1-classic-typeset">
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
          <BlockMath math="\\mathbf{x}_t = \\mathbf{F} \\mathbf{x}_{t-1} + \\mathbf{B} \\mathbf{u}_t + \\mathbf{w}_t, \\quad \\mathbf{w}_t \\sim N(0, \\mathbf{Q})" />
-         <div className="mt-1" />
          <BlockMath math="\\mathbf{y}_t = \\mathbf{H} \\mathbf{x}_t + \\mathbf{v}_t, \\quad \\mathbf{v}_t \\sim N(0, \\mathbf{R})" />
         </div>
        </div>
        <div className="pb-2 border-b border-white/5">
         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Predict Step (Time Update)</p>
-        <div className="pillar1-classic-typeset">
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
          <BlockMath math="\\hat{\\mathbf{x}}_{t|t-1} = \\mathbf{F} \\hat{\\mathbf{x}}_{t-1|t-1}" />
-         <div className="mt-1" />
          <BlockMath math="\\mathbf{P}_{t|t-1} = \\mathbf{F} \\mathbf{P}_{t-1|t-1} \\mathbf{F}^T + \\mathbf{Q}" />
         </div>
        </div>
        <div>
         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Correct Step (Measurement Update)</p>
-        <div className="pillar1-classic-typeset">
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
          <BlockMath math="\\mathbf{K}_t = \\mathbf{P}_{t|t-1} \\mathbf{H}^T (\\mathbf{H} \\mathbf{P}_{t|t-1} \\mathbf{H}^T + \\mathbf{R})^{-1}" />
-         <div className="mt-1" />
          <BlockMath math="\\hat{\\mathbf{x}}_{t|t} = \\hat{\\mathbf{x}}_{t|t-1} + \\mathbf{K}_t(\\mathbf{y}_t - \\mathbf{H}\\hat{\\mathbf{x}}_{t|t-1})" />
         </div>
        </div>
       </div>
-      <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{x}_t" />: Latent Hidden State</span>
-        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{y}_t" />: Measurement Vector</span>
-        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{Q}" />: Process Noise</span>
-        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{R}" />: Measurement Noise</span>
-        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{K}_t" />: Kalman Gain</span>
-        <span className="pillar1-classic-typeset"><InlineMath math="\\mathbf{P}_t" />: Error Covariance</span>
+       <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+         <span><InlineMath math="\\mathbf{x}_t" />: Latent Hidden State</span>
+         <span><InlineMath math="\\mathbf{y}_t" />: Measurement Vector</span>
+         <span><InlineMath math="\\mathbf{Q}" />: Process Noise</span>
+         <span><InlineMath math="\\mathbf{R}" />: Measurement Noise</span>
+         <span><InlineMath math="\\mathbf{K}_t" />: Kalman Gain</span>
+         <span><InlineMath math="\\mathbf{P}_t" />: Error Covariance</span>
        </div>
       </div>
      </div>

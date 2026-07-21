@@ -216,18 +216,18 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         Governing Equation � Framework Core
       </span>
       <div className="pillar1-classic-typeset">
-     <div className="pillar1-classic-typeset space-y-2">
-       <BlockMath math={`
+     <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+       <div className="w-full"><BlockMath math={`
 \\begin{aligned}
 P_a &= \\mathbb{E}[V \\mid \\text{Buy}] \\\\
 P_b &= \\mathbb{E}[V \\mid \\text{Sell}]
 \\end{aligned}
-`} />
-       <BlockMath math={`
+`} /></div>
+       <div className="w-full"><BlockMath math={`
 \\begin{aligned}
 \\text{Spread} &= P_a - P_b = \\sigma \\cdot \\text{PIN} + \\text{tick}
 \\end{aligned}
-`} />
+`} /></div>
      </div>
      <div className="grid grid-cols-2 gap-2 mt-3 text-[10px] font-mono text-white/40 leading-relaxed max-w-2xl mx-auto">
       <div className="border border-white/5 p-2 text-left">

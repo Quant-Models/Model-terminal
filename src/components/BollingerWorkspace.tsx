@@ -182,37 +182,31 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </span>
      <div className="pillar1-classic-typeset">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Rolling Gaussian Distribution Envelope & Dimensionless Z-Score Normalization</div>
-      <div className="space-y-2">
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Rolling Central Tendency & Volatility Baselines</p>
-         <div className="pillar1-classic-typeset">
-           <BlockMath math={`
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <div>
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Rolling Central Tendency & Volatility Baselines</p>
+          <BlockMath math={`
 \\begin{aligned}
 \\mu_t &= \\frac{1}{n} \\sum_{i=1}^n P_{t-i} \\\\
 \\sigma_t &= \\sqrt{\\frac{1}{n} \\sum_{i=1}^n (P_{t-i} - \\mu_t)^2}
 \\end{aligned}
 `} />
-         </div>
-       </div>
-       <div className="pb-2 border-b border-white/5">
-        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Parametric Volatility Envelope Channels</p>
-         <div className="pillar1-classic-typeset">
-           <BlockMath math={`
+        </div>
+        <div>
+         <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Parametric Volatility Envelope Channels</p>
+          <BlockMath math={`
 \\begin{aligned}
 \\text{Upper}_t &= \\mu_t + k \\cdot \\sigma_t \\\\
 \\text{Lower}_t &= \\mu_t - k \\cdot \\sigma_t
 \\end{aligned}
 `} />
-         </div>
+        </div>
+        <div>
+         <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Rolling Z-Score Normalization Engine</p>
+           <BlockMath math="Z_t = \frac{P_t - \mu_t}{\sigma_t}" />
+        </div>
        </div>
-       <div>
-        <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Rolling Z-Score Normalization Engine</p>
-         <div className="pillar1-classic-typeset">
-          <BlockMath math="Z_t = \frac{P_t - \mu_t}{\sigma_t}" />
-         </div>
-       </div>
-      </div>
-      <div className="pillar1-classic-typeset mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+       <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span><InlineMath math="P_t" />: Spot Price / Spread Asset Return</span>
        <span><InlineMath math="\mu_t" />: Rolling Localized Mean</span>
        <span><InlineMath math="\sigma_t" />: Local Sample Deviation</span>

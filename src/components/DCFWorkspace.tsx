@@ -128,21 +128,17 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
         Governing Equation — Multi-Period Discrete Forecasting & Infinite Horizon Valuation
       </div>
-      <div className="space-y-3">
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div>
           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Enterprise Value (EV)</p>
-          <div className="pillar1-classic-typeset">
-            <BlockMath math="V_0 = \sum_{t=1}^n \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^n}" />
-          </div>
+          <BlockMath math="V_0 = \sum_{t=1}^n \frac{FCFF_t}{(1+WACC)^t} + \frac{TV}{(1+WACC)^n}" />
         </div>
         <div>
           <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider mb-2">Terminal Value (TV)</p>
-          <div className="pillar1-classic-typeset">
-            <BlockMath math="TV = \frac{FCFF_n(1+g)}{WACC-g}" />
-          </div>
+          <BlockMath math="TV = \frac{FCFF_n(1+g)}{WACC-g}" />
         </div>
       </div>
-      <div className="pillar1-classic-typeset mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
+      <div className="mt-4 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
         <span><InlineMath math="FCFF_t" />: Cash Flow at t</span>
         <span><InlineMath math="WACC" />: Discount Rate</span>
         <span><InlineMath math="g" />: Terminal Growth</span>

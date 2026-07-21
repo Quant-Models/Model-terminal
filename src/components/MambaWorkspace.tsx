@@ -688,34 +688,34 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      Governing Equation — Framework Core
     </span>
     <div className="pillar1-classic-typeset">
-     <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Equations — Selective State Space Model with HiPPO Initialization &amp; Parallel Associative Scan</div>
-     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-       <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Continuous SSM</h3>
-       <div className="pillar1-classic-typeset space-y-2">
-        <BlockMath math="h'(t) = A h(t) + B x(t)" />
-        <BlockMath math="y(t) = C h(t)" />
+      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Governing Equations — Selective State Space Model with HiPPO Initialization &amp; Parallel Associative Scan</div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+       <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+        <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider text-center">Continuous SSM</h3>
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+         <BlockMath math="h'(t) = A h(t) + B x(t)" />
+         <BlockMath math="y(t) = C h(t)" />
+        </div>
         <div className="text-[10px] text-white/40 mt-1">A: HiPPO-structured state transition matrix</div>
        </div>
-      </div>
-      <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-       <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">ZOH Discretization</h3>
-       <div className="pillar1-classic-typeset space-y-2">
-        <BlockMath math="\bar{A} = \exp(\Delta A)" />
-        <BlockMath math="\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)B" />
-        <BlockMath math="h_t = \bar{A} h_{t-1} + \bar{B} x_t" />
+       <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+        <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">ZOH Discretization</h3>
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+         <BlockMath math="\bar{A} = \exp(\Delta A)" />
+         <BlockMath math="\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)B" />
+         <BlockMath math="h_t = \bar{A} h_{t-1} + \bar{B} x_t" />
+        </div>
        </div>
-      </div>
-      <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
-       <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Selection Mechanism</h3>
-       <div className="pillar1-classic-typeset space-y-2">
-        <BlockMath math="B_t = \text{Linear}_B(x_t)" />
-        <BlockMath math="C_t = \text{Linear}_C(x_t)" />
-        <BlockMath math="\Delta_t = \text{Softplus}(\text{Linear}_\Delta(x_t))" />
+       <div className="p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
+        <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Selection Mechanism</h3>
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+         <BlockMath math="B_t = \text{Linear}_B(x_t)" />
+         <BlockMath math="C_t = \text{Linear}_C(x_t)" />
+         <BlockMath math="\Delta_t = \text{Softplus}(\text{Linear}_\Delta(x_t))" />
+        </div>
         <div className="text-[10px] text-white/40 mt-1">Dynamic per-token parameters enable content-aware filtering</div>
        </div>
       </div>
-     </div>
     </div>
    </div>
    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

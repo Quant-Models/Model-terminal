@@ -643,23 +643,23 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
       Governing Equation — Framework Core
      </span>
-     <div className="pillar1-classic-typeset">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-3">Governing Equation — CoVaR Quantile Regression</div>
-     <div className="space-y-3">
-      <div className="pb-2 border-b border-white/5">
-       <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">System Return Quantile Regression</div>
-       <div className="pillar1-classic-typeset"><BlockMath math="R_{sys,t} = \\alpha_q^i + \\beta_q^i \\cdot R_{i,t} + \\gamma_q^i \\cdot X_{t-1} + \\varepsilon_{q,t}^i" /></div>
+      <div className="pillar1-classic-typeset">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">Governing Equation — CoVaR Quantile Regression</div>
+      <div className="space-y-3">
+       <div className="pb-2 border-b border-white/5">
+        <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">System Return Quantile Regression</div>
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4"><BlockMath math="R_{sys,t} = \\alpha_q^i + \\beta_q^i \\cdot R_{i,t} + \\gamma_q^i \\cdot X_{t-1} + \\varepsilon_{q,t}^i" /></div>
+       </div>
+       <div className="pb-2 border-b border-white/5">
+        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">CoVaR Quantile Regression</div>
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4"><BlockMath math="\\text{CoVaR}_q^{sys|i} = \\dot{\\alpha}_q^i + \\dot{\\beta}_q^i \\cdot \\text{VaR}_q^i + \\dot{\\gamma}_q^i \\cdot X_{t-1}" /></div>
+       </div>
+       <div>
+        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Delta CoVaR</div>
+        <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4"><BlockMath math="\\Delta\\text{CoVaR}_q^i = \\text{CoVaR}_q^{sys|R_i=\\text{VaR}_q^i} - \\text{CoVaR}_q^{sys|R_i=\\text{median}}" /></div>
+       </div>
       </div>
-      <div className="pb-2 border-b border-white/5">
-       <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">CoVaR Quantile Regression</div>
-       <div className="pillar1-classic-typeset"><BlockMath math="\\text{CoVaR}_q^{sys|i} = \\dot{\\alpha}_q^i + \\dot{\\beta}_q^i \\cdot \\text{VaR}_q^i + \\dot{\\gamma}_q^i \\cdot X_{t-1}" /></div>
       </div>
-      <div>
-       <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Delta CoVaR</div>
-       <div className="pillar1-classic-typeset"><BlockMath math="\\Delta\\text{CoVaR}_q^i = \\text{CoVaR}_q^{sys|R_i=\\text{VaR}_q^i} - \\text{CoVaR}_q^{sys|R_i=\\text{median}}" /></div>
-      </div>
-     </div>
-     </div>
     </div>
 
     {/* HISTORICAL EPISODE REPLAY */}

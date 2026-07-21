@@ -347,10 +347,10 @@ const RiskDecompCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number }
    const g = floor(80 + 120 * (1 - n.riskLevel));
    const b = floor(120 + 100 * (1 - n.riskLevel));
    const pulseIntensity = 0.3 + 0.7 * n.riskLevel;
-   const pulse = 0.4 + 0.6 * sFn(animFrame * (0.02 + 0.03 * n.riskLevel) + i * 1.7);
+    const pulse = max(0.01, 0.4 + 0.6 * sFn(animFrame * (0.02 + 0.03 * n.riskLevel) + i * 1.7));
 
    ctx.beginPath();
-   ctx.arc(nx, ny, radius * pulse, 0, 2 * PI);
+   ctx.arc(nx, ny, max(0, radius * pulse), 0, 2 * PI);
    ctx.fillStyle = `rgba(${r},${g},${b},${(0.2 + 0.5 * pulseIntensity) * pulse})`;
    ctx.fill();
    ctx.strokeStyle = `rgba(${r},${g},${b},${(0.4 + 0.5 * pulseIntensity) * pulse})`;
@@ -568,16 +568,16 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       Governing Equation — Framework Core
      </span>
      <div className="pillar1-classic-typeset">
-      <div className="pillar1-classic-typeset space-y-3">
-       <div className="pb-2 border-b border-white/5">
-        <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Climate-Adjusted Asset Valuation</div>
-        <BlockMath math="V_C = \sum \text{CF}_t \cdot (1 - D_t(S)) / (1 + r + \phi)^t" />
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <div>
+         <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider mb-2">Climate-Adjusted Asset Valuation</div>
+         <BlockMath math="V_C = \sum \text{CF}_t \cdot (1 - D_t(S)) / (1 + r + \phi)^t" />
+        </div>
+        <div>
+         <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Damage Function Decomposition</div>
+         <BlockMath math="D_t(S) = \lambda_{\text{phys}} \cdot H(S, \text{loc}) + \lambda_{\text{trans}} \cdot \beta_{\text{carbon}} \cdot \Delta P_{\text{CO}_2}" />
+        </div>
        </div>
-       <div className="pb-2 border-b border-white/5">
-        <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider mb-2">Damage Function Decomposition</div>
-        <BlockMath math="D_t(S) = \lambda_{\text{phys}} \cdot H(S, \text{loc}) + \lambda_{\text{trans}} \cdot \beta_{\text{carbon}} \cdot \Delta P_{\text{CO}_2}" />
-       </div>
-      </div>
      </div>
     </div>
 

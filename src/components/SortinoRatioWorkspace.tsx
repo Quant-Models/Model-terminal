@@ -352,7 +352,7 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
        <div className="pillar1-classic-typeset">
 
      <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4 text-center">Sortino Governing Equations — Downside Deviation Framework</div>
-     <div className="latex-scroll-container flex items-center justify-center gap-x-8 gap-y-2 px-4" style={{ flexWrap: 'nowrap' }}>
+     <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <div className="pillar1-classic-typeset"><BlockMath math={`
 \\begin{aligned}
 \\max_w \\quad &\\frac{w^\\top \\mu - R_t}{\\sigma_d} \\\\

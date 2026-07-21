@@ -420,10 +420,10 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
         Governing Equation — Framework Core
       </span>
       <div className="pillar1-classic-typeset">
-       <div className="space-y-3">
-        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest">Clearing Vector Fixed-Point</div>
-        <div className="pillar1-classic-typeset"><BlockMath math="\\Delta E_i = \\sum_j w_{ij} \\cdot \\min(\\Delta E_j, 0)" /></div>
-        <div className="pillar1-classic-typeset"><BlockMath math="w_{ij} = \\frac{\\text{exposure}_{ij}}{\\text{capital}_i}" /></div>
+       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">Clearing Vector Fixed-Point</div>
+       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+        <BlockMath math="\\Delta E_i = \\sum_j w_{ij} \\cdot \\min(\\Delta E_j, 0)" />
+        <BlockMath math="w_{ij} = \\frac{\\text{exposure}_{ij}}{\\text{capital}_i}" />
        </div>
       </div>
     </div>

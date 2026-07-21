@@ -229,13 +229,9 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </span>
       <div className="pillar1-classic-typeset">
       <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — Continuous-Time Stochastic Differential & Discrete Expectations Pipeline</div>
-      <div className="space-y-3">
-       <div className="pillar1-classic-typeset">
-        <BlockMath math="dX_t = \\theta(\\mu - X_t)dt + \\sigma dW_t" />
-       </div>
-       <div className="pillar1-classic-typeset">
-        <BlockMath math="X_t = X_0 e^{-\theta t} + \mu (1 - e^{-\theta t}) + \sigma \int_0^t e^{-\theta(t-s)} dW_s" />
-       </div>
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+       <BlockMath math="dX_t = \\theta(\\mu - X_t)dt + \\sigma dW_t" />
+       <BlockMath math="X_t = X_0 e^{-\theta t} + \mu (1 - e^{-\theta t}) + \sigma \int_0^t e^{-\theta(t-s)} dW_s" />
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
        <span><InlineMath math="\theta" />: Speed of Mean Reversion</span>

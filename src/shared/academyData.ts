@@ -705,7 +705,11 @@ register({
     { input: 'β₀, β₁, β₂ — level, slope, curvature parameters', output: 'y(τ) — fitted yield at maturity τ' },
     { input: 'λ — exponential decay rate controlling feature loading peaks', output: 'Zero-coupon bond price P = e^(-y·τ)' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Decay parameter λ → 0 or λ → ∞', consequence: 'Factor loadings degenerate: curvature term collapses to zero or all factors converge to same loading', mitigation: 'Constrain λ ∈ (0.01, 5.0) and monitor factor sensitivity eigenvalues during calibration' },
+    { condition: 'Insufficient bond data at short or long maturities', consequence: 'Extrapolated yields at boundary maturities are unreliable and may produce arbitrageable term structures', mitigation: 'Require minimum 3 observed bonds per maturity bucket; use Svensson extension for sparse segments' },
+    { condition: 'Negative fitted yields at long maturities', consequence: 'Implies negative zero-coupon bond prices in discount factor calculations, violating no-arbitrage bounds', mitigation: 'Impose non-negativity constraints during optimization; switch to Svensson-Söderlind model with positivity constraints' },
+  ],
 });
 
 register({
@@ -716,12 +720,45 @@ register({
   theoreticalContext: 'The Hull-White model (1990) extends the Vasicek model with time-dependent mean reversion, allowing exact calibration to the initial yield curve. It is an arbitrage-free short rate model where the short rate evolves as dr = (θ(t) - ar)dt + σdW. The model produces closed-form bond prices and is widely used for interest rate derivative pricing including caps, floors, and swaptions.',
   baselineAssumptions: ['The short rate is normally distributed allowing negative rates.', 'Mean reversion parameter a is constant over time.'],
   mathematicalFoundation: ['dr_t = (\\theta(t) - a r_t)dt + \\sigma dW_t', 'P(t,T) = A(t,T) e^{-B(t,T) r_t}'],
-  implementationCode: '',
+  implementationCode: `function hullWhiteBondPrice(r0, a, sigma, t, T, discountCurve) {
+  const tau = T - t;
+  const B = (1 - Math.exp(-a * tau)) / a;
+  // theta(t) calibrated to initial discount curve
+  const thetaT = (1 / a) * (Math.log(discountCurve(T - 0.001) / discountCurve(T + 0.001)) / 0.002)
+    + a * discountCurve(t) / 100;
+  const A_tT = discountCurve(T) / discountCurve(t)
+    * Math.exp(B * r0 - (sigma * sigma / (4 * a)) * B * B * (1 - Math.exp(-2 * a * t)));
+  return A_tT * Math.exp(-B * r0);
+}
+
+function hullWhiteCaplet(r0, a, sigma, t, T_reset, T_pay, L, K, discountCurve) {
+  const sigmaP = (sigma / a) * (1 - Math.exp(-a * (T_pay - T_reset)));
+  const tau = T_pay - T_reset;
+  const f = -Math.log(discountCurve(T_pay) / discountCurve(T_reset)) / tau;
+  const d1 = (Math.log(f / K) + 0.5 * sigmaP * sigmaP * (T_pay - t)) / (sigmaP * Math.sqrt(T_pay - t));
+  const d2 = d1 - sigmaP * Math.sqrt(T_pay - t);
+  const N = x => 0.5 * (1 + erf(x / Math.sqrt(2)));
+  return L * tau * (f * N(d1) - K * N(d2));
+}
+
+function erf(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x >= 0 ? 1 : -1;
+  x = Math.abs(x);
+  const t = 1 / (1 + p * x);
+  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}`,
   inputOutputSpec: [
     { input: 'a — speed of mean reversion', output: 'P(t,T) — zero-coupon bond price' },
     { input: 'σ — instantaneous short rate volatility', output: 'Caplet/swaption implied volatility surface' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Mean reversion speed a → 0', consequence: 'Model reduces to Brownian motion with no mean reversion; long-term yields diverge from calibration', mitigation: 'Constrain a ∈ (0.001, 2.0); validate against historical short-rate stationarity tests' },
+    { condition: 'Negative short rates in simulation paths', consequence: 'Implies negative bond yields which may be unrealistic in certain economic regimes', mitigation: 'Apply shifted log-normal or Hull-White extension with bounded negative rates; use floor constraints in Monte Carlo paths' },
+    { condition: 'Poor calibration to long-dated swaptions', consequence: 'Term structure of volatility is misspecified; Bermudan swaption prices will be biased', mitigation: 'Use time-dependent a(t) or multi-factor extensions; calibrate to both caps and swaptions simultaneously' },
+  ],
 });
 
 register({
@@ -732,12 +769,41 @@ register({
   theoreticalContext: "Merton (1974) treats a firm's equity as a European call option on its assets with strike equal to debt face value. Default occurs if asset value falls below debt at maturity. The model links credit spreads to firm leverage, asset volatility, and risk-free rates, forming the foundation of structural credit risk modeling.",
   baselineAssumptions: ['Firm value follows geometric Brownian motion.', 'Capital structure consists of equity and a single zero-coupon bond.'],
   mathematicalFoundation: ['E = V_0 N(d_1) - D e^{-rT} N(d_2)', 'd_1 = \\frac{\\ln(V_0/D) + (r + \\sigma^2/2)T}{\\sigma\\sqrt{T}}'],
-  implementationCode: '',
+  implementationCode: `function mertonEquity(V0, D, r, sigmaV, T) {
+  const d1 = (Math.log(V0 / D) + (r + 0.5 * sigmaV * sigmaV) * T) / (sigmaV * Math.sqrt(T));
+  const d2 = d1 - sigmaV * Math.sqrt(T);
+  const N = x => 0.5 * (1 + erf(x / Math.sqrt(2)));
+  const equity = V0 * N(d1) - D * Math.exp(-r * T) * N(d2);
+  const pd = N(-d2);
+  const creditSpread = -Math.log(1 - pd) / T;
+  return { equity, pd, d1, d2, creditSpread };
+}
+
+function mertonDebt(V0, D, r, sigmaV, T) {
+  const { pd } = mertonEquity(V0, D, r, sigmaV, T);
+  const debtValue = V0 - mertonEquity(V0, D, r, sigmaV, T).equity;
+  const debtYield = -Math.log(debtValue / D) / T;
+  return { debtValue, debtYield, spread: debtYield - r };
+}
+
+function erf(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x >= 0 ? 1 : -1;
+  x = Math.abs(x);
+  const t = 1 / (1 + p * x);
+  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}`,
   inputOutputSpec: [
     { input: 'V₀ — current firm asset value', output: 'E — equity value (call option price)' },
     { input: 'D — debt face value', output: 'PD = N(-d₂) — risk-neutral default probability' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Asset volatility σV is estimated with high estimation error', consequence: 'Equity and credit spread values are highly sensitive to σV; small errors produce large valuation biases', mitigation: 'Use maximum-likelihood estimation on equity returns with Kalman filter; cross-validate with CDS-implied volatilities' },
+    { condition: 'Firm has multiple debt tranches with different seniorities', consequence: 'Single-tranche model misprices junior debt and overstates equity value by ignoring structural subordination', mitigation: 'Extend to multi-tranche Merton model with waterfall payment hierarchy; price each tranche as nested options' },
+    { condition: 'Asset value process exhibits jumps (e.g., bankruptcy events)', consequence: 'Continuous GBM assumption underestimates tail default probability and credit spreads', mitigation: 'Switch to jump-diffusion Merton model (Merton 1976) with Poisson jump component for tail events' },
+  ],
 });
 
 register({
@@ -748,12 +814,37 @@ register({
   theoreticalContext: 'CreditMetrics (J.P. Morgan, 1997) is a portfolio credit risk model measuring the distribution of portfolio value changes due to credit migrations, defaults, and recovery rate uncertainty. It uses a Merton-style asset value model with correlations to generate joint credit migration scenarios.',
   baselineAssumptions: ['Credit ratings follow a Markov chain with historical transition probabilities.', 'Asset returns follow a multivariate normal distribution.'],
   mathematicalFoundation: ['\\text{CVaR}_\\alpha = \\mathbb{E}[L \\mid L \\geq \\text{VaR}_\\alpha]', 'L = \\sum_i \\text{EAD}_i \\cdot (1 - \\text{RR}_i) \\cdot \\mathbf{1}_{\\text{default}_i}'],
-  implementationCode: '',
+  implementationCode: `function creditMetricsSimulate(weights, pdMatrix, corrMatrix, recoveryRates, nSims, seed) {
+  const n = weights.length;
+  const losses = [];
+  // Cholesky decomposition for correlated defaults
+  const L = cholesky(corrMatrix);
+  for (let s = 0; s < nSims; s++) {
+    let portfolioLoss = 0;
+    const z = Array.from({ length: n }, () => normalRandom(seed + s * n));
+    const correlatedReturns = L.map(row => row.reduce((sum, l, j) => sum + l * z[j], 0));
+    for (let i = 0; i < n; i++) {
+      const threshold = normInv(pdMatrix[i]);
+      if (correlatedReturns[i] < threshold) {
+        portfolioLoss += weights[i] * (1 - recoveryRates[i]);
+      }
+    }
+    losses.push(portfolioLoss);
+  }
+  losses.sort((a, b) => a - b);
+  const var95 = losses[Math.floor(0.95 * nSims)];
+  const cvar95 = losses.slice(Math.floor(0.95 * nSims)).reduce((s, l) => s + l, 0) / (0.05 * nSims);
+  return { losses, var95, cvar95 };
+}`,
   inputOutputSpec: [
     { input: 'Default probabilities, recovery rates, exposures', output: 'Credit VaR at given confidence level' },
     { input: 'Asset return correlations', output: 'Portfolio loss distribution' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Transition matrix is estimated from short historical windows', consequence: 'Tail default probabilities are unreliable; crisis-period correlations are underestimated', mitigation: 'Use through-the-cycle transition matrices; supplement with stress-period data and Bayesian shrinkage estimators' },
+    { condition: 'Asset return correlation matrix is singular or poorly conditioned', consequence: 'Cholesky decomposition fails; simulated default clusters are unrealistic', mitigation: 'Apply Ledoit-Wolf shrinkage to correlation matrix; validate eigenvalue spectrum before simulation' },
+    { condition: 'Recovery rates are assumed constant across rating classes', consequence: 'Model ignores LGD procyclicality where recoveries drop during systemic crises', mitigation: 'Use rating-dependent stochastic recovery rates; incorporate default-rate dependent LGD models (Altman 2006)' },
+  ],
 });
 
 register({
@@ -764,12 +855,34 @@ register({
   theoreticalContext: "Black's model (1976) extends the Black-Scholes framework to price interest rate caps, floors, and swaptions by modeling the forward rate as log-normal. Each caplet is priced as a European option on a forward rate, with the entire cap being the sum of individual caplets.",
   baselineAssumptions: ['Forward rates follow a log-normal distribution.', 'Constant volatility over the option tenor.'],
   mathematicalFoundation: ['\\text{Caplet} = L\\delta N(d_1) - K\\delta e^{-rT} N(d_2)', 'd_1 = \\frac{\\ln(L/K) + \\sigma^2 T/2}{\\sigma\\sqrt{T}}'],
-  implementationCode: '',
+  implementationCode: `function blackCaplet(L, K, sigma, T, r, delta) {
+  const sqrtT = Math.sqrt(T);
+  const d1 = (Math.log(L / K) + 0.5 * sigma * sigma * T) / (sigma * sqrtT);
+  const d2 = d1 - sigma * sqrtT;
+  const N = x => 0.5 * (1 + erf(x / Math.sqrt(2)));
+  return L * delta * N(d1) - K * delta * Math.exp(-r * T) * N(d2);
+}
+
+function blackFloor(L, K, sigma, T, r, delta) {
+  const sqrtT = Math.sqrt(T);
+  const d1 = (Math.log(L / K) + 0.5 * sigma * sigma * T) / (sigma * sqrtT);
+  const d2 = d1 - sigma * sqrtT;
+  const N = x => 0.5 * (1 + erf(x / Math.sqrt(2)));
+  return K * delta * Math.exp(-r * T) * N(-d2) - L * delta * N(-d1);
+}
+
+function blackCap(forwardRates, strikes, volatilities, r, delta) {
+  return forwardRates.reduce((sum, L, i) => sum + blackCaplet(L, strikes[i], volatilities[i], delta * (i + 1), r, delta), 0);
+}`,
   inputOutputSpec: [
     { input: 'Forward rate (L), strike (K), volatility (σ), maturity (T)', output: 'Caplet/Floorlet premium' },
     { input: 'Reset dates and tenors', output: 'Total cap/floor premium = Σ caplets' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Forward rate is near-zero or negative', consequence: 'Log-normal assumption produces complex or infinite d1; caplet prices become undefined or meaningless', mitigation: 'Switch to normal (Bachelier) model for low/negative rate regimes; use shifted log-normal with floor on forward rate' },
+    { condition: 'Volatility smile/skew is significant', consequence: 'Flat vol assumption misprices deep in/out-of-money caplets; portfolio hedging is suboptimal', mitigation: 'Use SABR model for vol surface calibration; apply caplet-level vega adjustments from market swaption vol cube' },
+    { condition: 'Cap tenor mismatches with reset dates', consequence: 'Mismanaged accrual periods produce incorrect day-count fractions and pricing errors', mitigation: 'Use ACT/360 or 30/360 consistently per currency convention; validate date roll conventions against ISDA definitions' },
+  ],
 });
 
 register({
@@ -780,12 +893,35 @@ register({
   theoreticalContext: 'The Constant Product Market Maker model, popularized by Uniswap, maintains the invariant x·y = k where x and y are token reserves. Any trade changes reserves while preserving k, determining price as the ratio of reserves. This automated market maker enables permissionless liquidity provision and decentralized exchange.',
   baselineAssumptions: ['No price manipulation within a single block.', 'Arbitrageurs instantly correct off-chain price deviations.'],
   mathematicalFoundation: ['x \\cdot y = k', '\\Delta y = \\frac{y \\cdot \\Delta x}{x + \\Delta x}', '\\text{Price} = \\frac{y}{x}'],
-  implementationCode: '',
+  implementationCode: `function cpmmSwap(x, y, deltaIn, feePercent = 0.3) {
+  const k = x * y;
+  const fee = deltaIn * feePercent / 100;
+  const deltaInAfterFee = deltaIn - fee;
+  const newX = x + deltaInAfterFee;
+  const newY = k / newX;
+  const deltaOut = y - newY;
+  const priceBefore = y / x;
+  const priceAfter = newY / newX;
+  const priceImpact = Math.abs((priceAfter - priceBefore) / priceBefore) * 100;
+  return { deltaOut, newX, newY, priceBefore, priceAfter, priceImpact };
+}
+
+function cpmmAddLiquidity(x, y, deltaToken0) {
+  const k = x * y;
+  const ratio = deltaToken0 / x;
+  const deltaToken1 = y * ratio;
+  const lpMinted = Math.sqrt(deltaToken0 * deltaToken1);
+  return { deltaToken1, lpMinted, newK: (x + deltaToken0) * (y + deltaToken1) };
+}`,
   inputOutputSpec: [
     { input: 'x, y — token reserves, Δx — input amount', output: 'Δy — output amount after fee' },
     { input: 'Fee tier (e.g. 0.3%)', output: 'Price impact = (Δx/x) × 100%' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Large trade relative to reserve depth (Δx >> x)', consequence: 'Extreme price impact approaching 100% of reserve ratio; trade becomes economically irrational', mitigation: 'Enforce maximum trade size cap at 5% of reserves; implement dynamic fee tiers that scale with order size' },
+    { condition: 'One token reserve approaches zero (x → 0 or y → 0)', consequence: 'Infinite price impact; pool becomes completely one-sided and vulnerable to extraction attacks', mitigation: 'Implement minimum reserve ratio circuit breaker; trigger LP rebalancing rewards when imbalance exceeds threshold' },
+    { condition: 'Sandwich attack on pending swap transactions', consequence: 'Arbitrageur front-runs and back-runs the trade extracting MEV; effective execution price is significantly worse', mitigation: 'Use private mempool (Flashbots Protect); implement slippage tolerance parameter; batch auctions for large trades' },
+  ],
 });
 
 register({
@@ -796,12 +932,40 @@ register({
   theoreticalContext: 'Uniswap v3 introduces concentrated liquidity where LPs can allocate capital within custom price ranges, increasing capital efficiency. Liquidity is represented as virtual reserves L = Δy/(√pᵤ - √pₗ) within a tick range, with fees earned only when price is within range.',
   baselineAssumptions: ['Liquidity is uniformly distributed within the chosen price range.', 'Price ticks are discretized per the Uniswap v3 tick spacing.'],
   mathematicalFoundation: ['L = \\frac{\\Delta y}{\\sqrt{p_u} - \\sqrt{p_l}}', 'V_0 = \\frac{L}{\\sqrt{p_0}}, \\quad V_1 = \\frac{L}{\\sqrt{p_1}}'],
-  implementationCode: '',
+  implementationCode: `function concentratedLiquidityAmounts(pLow, pHigh, pCurrent, liquidity) {
+  const sqrtPLow = Math.sqrt(pLow);
+  const sqrtPHigh = Math.sqrt(pHigh);
+  const sqrtPCurrent = Math.sqrt(pCurrent);
+  let amount0 = 0, amount1 = 0;
+  if (pCurrent <= pLow) {
+    amount0 = liquidity * (1 / sqrtPLow - 1 / sqrtPHigh);
+    amount1 = 0;
+  } else if (pCurrent >= pHigh) {
+    amount0 = 0;
+    amount1 = liquidity * (sqrtPHigh - sqrtPLow);
+  } else {
+    amount0 = liquidity * (1 / sqrtPCurrent - 1 / sqrtPHigh);
+    amount1 = liquidity * (sqrtPCurrent - sqrtPLow);
+  }
+  return { amount0, amount1 };
+}
+
+function concentratedLiquidityFees(liquidity, pLow, pHigh, volume, sqrtPriceRatio) {
+  const sqrtPLow = Math.sqrt(pLow);
+  const sqrtPHigh = Math.sqrt(pHigh);
+  const effectiveLiquidity = liquidity * (sqrtPHigh - sqrtPLow);
+  const feeShare = effectiveLiquidity / (effectiveLiquidity + volume);
+  return feeShare * volume * 0.003;
+}`,
   inputOutputSpec: [
     { input: 'Price range [pₗ, pᵤ], current price p₀, liquidity L', output: 'Token amounts (x, y) required' },
     { input: 'Price moves to p₁', output: 'Fee accumulation and position value' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Narrow liquidity range with high volatility', consequence: 'Position goes out-of-range frequently; LP earns zero fees and bears full impermanent loss while idle', mitigation: 'Use dynamic range adjustment algorithms; pair with limit-order-style ranges based on historical volatility bands' },
+    { condition: 'Tick spacing too coarse for desired range granularity', consequence: 'Cannot precisely target price ranges; capital efficiency is reduced by forced rounding to nearest tick', mitigation: 'Choose pools with appropriate tick spacing (e.g., 1 tick for stable pairs, 60 for volatile); account for tick rounding in calculations' },
+    { condition: 'Fee tier competition from other LPs', consequence: 'If market-wide fee compression occurs, concentrated positions may not earn enough fees to justify the IL risk', mitigation: 'Monitor fee APR relative to IL estimates across fee tiers; rebalance to optimal tier using fee-vs-IL optimization' },
+  ],
 });
 
 register({
@@ -812,12 +976,43 @@ register({
   theoreticalContext: 'Impermanent loss (divergence loss) quantifies the opportunity cost of providing liquidity in an AMM versus simply holding the tokens. IL = 2√r/(1+r) - 1 where r = P₁/P₀ is the price ratio. Stochastic models extend this by simulating IL under GBM price paths to compute expected loss distributions.',
   baselineAssumptions: ['Token prices follow geometric Brownian motion.', 'No fee income offset is considered in raw IL calculation.'],
   mathematicalFoundation: ['\\text{IL} = \\frac{2\\sqrt{r}}{1+r} - 1, \\quad r = \\frac{P_1}{P_0}', '\\mathbb{E}[\\text{IL}] = \\int \\text{IL}(r) \\cdot f(r \\mid \\sigma, T) \\, dr'],
-  implementationCode: '',
+  implementationCode: `function impermanentLoss(priceRatio) {
+  const sqrtR = Math.sqrt(priceRatio);
+  return (2 * sqrtR) / (1 + priceRatio) - 1;
+}
+
+function expectedImpermanentLoss(sigma, T, nSimulations, seed) {
+  let sumIL = 0;
+  const ilSamples = [];
+  for (let i = 0; i < nSimulations; i++) {
+    const z = normalRandom(seed + i);
+    const r = Math.exp(((-0.5 * sigma * sigma) * T) + sigma * Math.sqrt(T) * z);
+    const il = impermanentLoss(r);
+    ilSamples.push(il);
+    sumIL += il;
+  }
+  ilSamples.sort((a, b) => a - b);
+  const meanIL = sumIL / nSimulations;
+  const medianIL = ilSamples[Math.floor(nSimulations / 2)];
+  const p5IL = ilSamples[Math.floor(0.05 * nSimulations)];
+  const p95IL = ilSamples[Math.floor(0.95 * nSimulations)];
+  return { meanIL, medianIL, p5IL, p95IL };
+}
+
+function normalRandom(seed) {
+  const u1 = Math.random();
+  const u2 = Math.random();
+  return Math.sqrt(-2 * Math.log(Math.max(u1, 1e-10))) * Math.cos(2 * Math.PI * u2);
+}`,
   inputOutputSpec: [
     { input: 'P₀ — initial price, P₁ — final price', output: 'Impermanent loss as % of HODL value' },
     { input: 'Volatility σ, time horizon T', output: 'Expected IL distribution percentiles' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Very high volatility (σ > 100%)', consequence: 'IL exceeds 50% of LP position value; fee income unlikely to compensate for divergence loss', mitigation: 'Set maximum volatility threshold for LP allocation; use single-sided concentrated liquidity near current price' },
+    { condition: 'One-sided price crash (r → 0 or r → ∞)', consequence: 'IL approaches -50% asymptotically; LP holds only the depreciated token with no upside participation', mitigation: 'Implement stop-loss rebalancing triggers; use range orders that automatically exit position at IL threshold' },
+    { condition: 'Fee income not accounted for in raw IL calculation', consequence: 'Underestimates true LP profitability; misleads capital allocation decisions by showing only the cost side', mitigation: 'Always compute net LP return = fees earned + IL; compare against HODL benchmark inclusive of same fee income' },
+  ],
 });
 
 register({
@@ -828,12 +1023,36 @@ register({
   theoreticalContext: 'Perpetual futures use funding rates to anchor contract prices to spot. When mark > index, longs pay shorts to incentivize convergence. The funding rate = premium index + clamp(interest rate - premium index). Arbitrageurs capture funding payments by taking offsetting spot and futures positions.',
   baselineAssumptions: ['Spot markets are liquid enough to execute hedge trades.', 'Funding payments occur at regular intervals (typically 8h).'],
   mathematicalFoundation: ['\\text{Funding} = \\text{Position} \\times \\text{MarkPrice} \\times \\text{FundingRate}', '\\text{LiqPrice} = \\frac{\\text{EntryPrice}}{1 \\pm 1/\\text{Leverage}}'],
-  implementationCode: '',
+  implementationCode: `function perpFunding(positionSize, markPrice, fundingRate, hoursHeld) {
+  const fundingPayment = positionSize * markPrice * fundingRate * (hoursHeld / 8);
+  return fundingPayment;
+}
+
+function perpFundingAPY(fundingRate, paymentsPerYear = 1095) {
+  return Math.pow(1 + fundingRate, paymentsPerYear) - 1;
+}
+
+function perpLiquidationPrice(entryPrice, leverage, side, maintenanceMargin = 0.005) {
+  if (side === 'long') {
+    return entryPrice * (1 - 1 / leverage + maintenanceMargin);
+  }
+  return entryPrice * (1 + 1 / leverage - maintenanceMargin);
+}
+
+function perpArbPnL(spotNotional, perpNotional, spotEntry, perpEntry, spotExit, perpExit, fundingCollected) {
+  const spotPnl = spotNotional * (spotExit - spotEntry) / spotEntry;
+  const perpPnl = perpNotional * (perpEntry - perpExit) / perpEntry;
+  return { spotPnl, perpPnl, fundingCollected, totalPnl: spotPnl + perpPnl + fundingCollected };
+}`,
   inputOutputSpec: [
     { input: 'Spot price, mark price, funding rate, leverage', output: 'Expected funding APY and liquidation price' },
     { input: 'Position size and collateral', output: 'P&L scenarios under funding rate regimes' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Extreme funding rate spike (>0.1% per 8h)', consequence: 'Funding costs erode arb profits rapidly; leveraged longs face liquidation cascade', mitigation: 'Monitor funding rate Z-score; reduce position when funding exceeds 3σ historical mean; use partial hedge ratios' },
+    { condition: 'Spot market liquidity dries up during volatility', consequence: 'Cannot close spot leg to realize arb; funding continues to accrue on unhedged perp leg', mitigation: 'Maintain spot reserves on multiple venues; use pre-placed limit orders; cap perp position at available spot depth' },
+    { condition: 'Exchange index price manipulation during funding settlement', consequence: 'Artificial index spike triggers excessive funding payments; perp position marked against manipulated reference', mitigation: 'Use volume-weighted index from multiple exchanges; implement index manipulation detection; spread across exchanges' },
+  ],
 });
 
 register({
@@ -844,12 +1063,55 @@ register({
   theoreticalContext: 'The Ornstein-Uhlenbeck process with jumps models commodity prices exhibiting both mean-reverting base dynamics and discontinuous spike behavior typical in power and energy markets. The jump component captures supply-demand shocks while the OU component models the base-load reversion dynamics.',
   baselineAssumptions: ['Base-load prices revert to a long-term equilibrium level.', 'Jumps arrive as a Poisson process with normally distributed magnitudes.'],
   mathematicalFoundation: ['dS = \\theta(\\mu - S)dt + \\sigma dW + J dN', 'J \\sim \\mathcal{N}(\\mu_J, \\sigma_J^2), \\quad N \\sim \\text{Poisson}(\\lambda t)'],
-  implementationCode: '',
+  implementationCode: `function ouJumpSimulate(S0, theta, mu, sigma, lambda, muJ, sigmaJ, T, dt, seed) {
+  const steps = Math.ceil(T / dt);
+  const path = [S0];
+  let S = S0;
+  for (let i = 0; i < steps; i++) {
+    const dW = Math.sqrt(dt) * normalRandom(seed + i);
+    const dN = poissonRandom(lambda * dt, seed + i + 10000);
+    const jump = dN > 0 ? gaussianRandom(muJ, sigmaJ, seed + i + 20000) * dN : 0;
+    const dS = theta * (mu - S) * dt + sigma * dW + jump;
+    S = Math.max(S + dS, 0.01);
+    path.push(S);
+  }
+  return path;
+}
+
+function ouJumpStationaryMean(mu, lambda, muJ) {
+  return mu + lambda * muJ / 1;
+}
+
+function ouJumpStationaryVariance(sigma, theta, lambda, sigmaJ, muJ) {
+  const baseVar = sigma * sigma / (2 * theta);
+  const jumpVar = lambda * (sigmaJ * sigmaJ + muJ * muJ);
+  return baseVar + jumpVar;
+}
+
+function normalRandom(seed) {
+  const u1 = Math.sin(seed * 9301 + 49297) * 233280;
+  const u2 = Math.sin(seed * 49731 + 71971) * 233280;
+  const r1 = u1 - Math.floor(u1);
+  const r2 = u2 - Math.floor(u2);
+  return Math.sqrt(-2 * Math.log(Math.max(r1, 1e-10))) * Math.cos(2 * Math.PI * r2);
+}
+
+function gaussianRandom(mu, sigma, seed) { return mu + sigma * normalRandom(seed); }
+
+function poissonRandom(lambda, seed) {
+  let L = Math.exp(-lambda), k = 0, p = 1;
+  do { k++; p *= Math.sin(seed * k) * 0.5 + 0.5; } while (p > L && k < 100);
+  return k - 1;
+}`,
   inputOutputSpec: [
     { input: 'θ (mean reversion speed), μ (long-term mean), σ (volatility)', output: 'Simulated price path with mean-reversion and jumps' },
     { input: 'λ (jump intensity), μⱼ (jump mean), σⱼ (jump std)', output: 'Jump probability and magnitude distributions' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Jump intensity λ is poorly estimated from limited historical spikes', consequence: 'Underestimates frequency of extreme price events; option prices and risk metrics are understated', mitigation: 'Use Poisson-GARCH intensity estimation; incorporate regime-switching for structural break detection' },
+    { condition: 'Mean reversion speed θ is near zero', consequence: 'Process degenerates to random walk plus jumps; loses mean-reverting property essential for spread trading', mitigation: 'Test for unit root; constrain θ > 0.01 via Bayesian prior; use rolling ADF tests to detect regime changes' },
+    { condition: 'Negative prices in simulation paths', consequence: 'Commodity prices can simulate below zero (as seen in WTI April 2020); breaks physical delivery models', mitigation: 'Apply reflection barrier at zero or use truncated normal jumps; switch to GBM base when negative prices are possible' },
+  ],
 });
 
 register({
@@ -860,12 +1122,45 @@ register({
   theoreticalContext: 'Crack spreads measure the refining margin between crude oil inputs and refined petroleum product outputs. The 3:2:1 crack spread (3 crude → 2 gasoline + 1 heating oil) is the industry benchmark. This model values the spread as a real option on refining operations.',
   baselineAssumptions: ['Refinery yield ratios are fixed based on configuration.', 'Operating costs and seasonality affect net margins.'],
   mathematicalFoundation: ['\\text{CrackSpread} = P_{\\text{gas}} \\cdot R_{\\text{gas}} + P_{\\text{heat}} \\cdot R_{\\text{heat}} - P_{\\text{crude}} \\cdot R_{\\text{crude}}'],
-  implementationCode: '',
+  implementationCode: `function crackSpread321(crudePrice, gasolinePrice, heatingOilPrice) {
+  return (2 * gasolinePrice + 1 * heatingOilPrice - 3 * crudePrice) / 3;
+}
+
+function crackSpreadWithCosts(crudePrice, gasolinePrice, heatingOilPrice, opex, yieldGas, yieldHeat, qualityAdj) {
+  const margin = yieldGas * gasolinePrice + yieldHeat * heatingOilPrice - crudePrice - opex + qualityAdj;
+  return margin;
+}
+
+function crackMarginDistribution(crudeMean, gasMean, heatMean, crudeVol, gasVol, heatVol, correlation, nSims, T, seed) {
+  const margins = [];
+  for (let i = 0; i < nSims; i++) {
+    const z1 = normalRandom(seed + i);
+    const z2 = correlation * z1 + Math.sqrt(1 - correlation * correlation) * normalRandom(seed + i + 10000);
+    const pCrude = crudeMean * Math.exp((-0.5 * crudeVol * crudeVol) * T + crudeVol * Math.sqrt(T) * z1);
+    const pGas = gasMean * Math.exp((-0.5 * gasVol * gasVol) * T + gasVol * Math.sqrt(T) * z2);
+    const pHeat = heatMean * Math.exp((-0.5 * heatVol * heatVol) * T + heatVol * Math.sqrt(T) * (0.7 * z1 + 0.3 * z2));
+    margins.push(crackSpread321(pCrude, pGas, pHeat));
+  }
+  margins.sort((a, b) => a - b);
+  return { mean: margins.reduce((s, m) => s + m, 0) / nSims, p5: margins[Math.floor(0.05 * nSims)], p95: margins[Math.floor(0.95 * nSims)] };
+}
+
+function normalRandom(seed) {
+  const u1 = Math.sin(seed * 9301 + 49297) * 233280;
+  const r = u1 - Math.floor(u1);
+  const u2 = Math.sin(seed * 49731 + 71971) * 233280;
+  const r2 = u2 - Math.floor(u2);
+  return Math.sqrt(-2 * Math.log(Math.max(r, 1e-10))) * Math.cos(2 * Math.PI * r2);
+}`,
   inputOutputSpec: [
     { input: 'Crude oil, gasoline, heating oil prices and crack ratios', output: 'Crack spread margin per barrel' },
     { input: 'Time horizon and storage costs', output: 'Spread option valuation' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Seasonal demand shifts cause gasoline/heating oil ratio to diverge from 2:1', consequence: 'Fixed-ratio spread misprices actual refinery output mix; margin estimate is biased', mitigation: 'Use dynamic yield ratios that adjust to seasonal product demand curves; update ratios monthly from EIA data' },
+    { condition: 'Refinery outage disrupts crack spread equilibrium', consequence: 'Product supply shock causes crack margin to spike or collapse unpredictably', mitigation: 'Monitor refinery utilization rates; incorporate outage probability into expected margin calculations; hedge with options' },
+    { condition: 'Crude-product basis risk between physical and financial positions', consequence: 'Financial crack spread settles on different grade/location than physical operations', mitigation: 'Use basis-adjusted crack spreads matching physical delivery location; incorporate pipeline/tankage basis swaps' },
+  ],
 });
 
 register({
@@ -876,12 +1171,43 @@ register({
   theoreticalContext: 'Spark spreads measure the margin from converting natural gas into electricity, defined as power price minus gas cost adjusted for heat rate (efficiency). This model values the option to operate a gas-fired power plant, accounting for emission costs and start-up expenses.',
   baselineAssumptions: ['Heat rate (MMBtu/MWh) is constant for the plant design.', 'Emission costs are fully passed through.'],
   mathematicalFoundation: ['\\text{SparkSpread} = P_{\\text{power}} - HR \\cdot P_{\\text{gas}} - EC'],
-  implementationCode: '',
+  implementationCode: `function sparkSpread(powerPrice, gasPrice, heatRate, emissionCost = 0) {
+  return powerPrice - heatRate * gasPrice - emissionCost;
+}
+
+function sparkSpreadHeatRate(powerPrice, gasPrice, targetMargin) {
+  return (powerPrice - targetMargin) / gasPrice;
+}
+
+function sparkOptionValue(powerMean, gasMean, powerVol, gasVol, correlation, heatRate, emissionCost, T, r, nSims, seed) {
+  let payoffSum = 0;
+  for (let i = 0; i < nSims; i++) {
+    const z1 = normalRandom(seed + i);
+    const z2 = correlation * z1 + Math.sqrt(1 - correlation * correlation) * normalRandom(seed + i + 10000);
+    const pPower = powerMean * Math.exp((-0.5 * powerVol * powerVol) * T + powerVol * Math.sqrt(T) * z1);
+    const pGas = gasMean * Math.exp((-0.5 * gasVol * gasVol) * T + gasVol * Math.sqrt(T) * z2);
+    const spread = pPower - heatRate * pGas - emissionCost;
+    payoffSum += Math.max(spread, 0);
+  }
+  return Math.exp(-r * T) * payoffSum / nSims;
+}
+
+function normalRandom(seed) {
+  const u1 = Math.sin(seed * 9301 + 49297) * 233280;
+  const r = u1 - Math.floor(u1);
+  const u2 = Math.sin(seed * 49731 + 71971) * 233280;
+  const r2 = u2 - Math.floor(u2);
+  return Math.sqrt(-2 * Math.log(Math.max(r, 1e-10))) * Math.cos(2 * Math.PI * r2);
+}`,
   inputOutputSpec: [
     { input: 'Power price, gas price, heat rate, emission cost', output: 'Spark spread margin per MWh' },
     { input: 'Option tenor and volatility assumptions', output: 'Spark spread option value (plant optionality)' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Heat rate degrades due to plant aging or cycling stress', consequence: 'Actual spark spread is worse than modeled; plant becomes uneconomic faster than expected', mitigation: 'Use fleet-average heat rate with degradation factor; update HR quarterly from actual dispatch data' },
+    { condition: 'Carbon price shock (e.g., EU ETS spike)', consequence: 'Emission cost component dominates spread; previously profitable plants become loss-making', mitigation: 'Stress-test spark spreads against carbon price scenarios (€50-€150/tCO2); hedge with EUA futures' },
+    { condition: 'Gas supply disruption causes extreme gas price spike', consequence: 'Spark spread goes deeply negative; plant forced to curtail but fixed costs continue', mitigation: 'Model gas supply disruption scenarios; maintain gas storage position; use spark spread options for downside protection' },
+  ],
 });
 
 register({
@@ -892,12 +1218,44 @@ register({
   theoreticalContext: 'The Gibson-Schwartz (1990) two-factor model extends the convenience yield to a stochastic process. Spot price mean-reverts around the convenience yield-adjusted long-term level, while convenience yield itself follows an OU process. The model produces closed-form futures prices and is standard for commodity derivatives.',
   baselineAssumptions: ['Spot price and convenience yield follow correlated OU processes.', 'Futures are priced under risk-neutral measure with market prices of risk.'],
   mathematicalFoundation: ['dS = \\kappa(\\alpha - \\delta - S)dt + \\sigma_S dW_1', 'd\\delta = \\kappa_\\delta(\\alpha_\\delta - \\delta)dt + \\sigma_\\delta dW_2'],
-  implementationCode: '',
+  implementationCode: `function gibsonSchwartzFutures(S0, delta0, kappa, alpha, kappaDelta, alphaDelta, sigmaS, sigmaDelta, rho, T, t) {
+  const tau = T - t;
+  const B = (1 - Math.exp(-kappa * tau)) / kappa;
+  const BDelta = (1 - Math.exp(-kappaDelta * tau)) / kappaDelta;
+  const drift = S0 * Math.exp(-kappa * tau) + (alpha - delta0) * (1 - Math.exp(-kappa * tau))
+    - delta0 * (1 - Math.exp(-kappaDelta * tau)) + alphaDelta * (1 - Math.exp(-kappaDelta * tau));
+  const variance = (sigmaS * sigmaS / (2 * kappa)) * (1 - Math.exp(-2 * kappa * tau)) * B * B
+    + (sigmaDelta * sigmaDelta / (2 * kappaDelta)) * (1 - Math.exp(-2 * kappaDelta * tau)) * BDelta * BDelta
+    + 2 * rho * sigmaS * sigmaDelta * B * BDelta * (1 - Math.exp(-(kappa + kappaDelta) * tau)) / (kappa + kappaDelta);
+  return Math.exp(-0.5 * variance) * drift;
+}
+
+function gibsonSchwartzOptionOnFutures(F, K, sigma, T, r) {
+  const sqrtT = Math.sqrt(T);
+  const d1 = (Math.log(F / K) + 0.5 * sigma * sigma * T) / (sigma * sqrtT);
+  const d2 = d1 - sigma * sqrtT;
+  const N = x => 0.5 * (1 + erf(x / Math.sqrt(2)));
+  return Math.exp(-r * T) * (F * N(d1) - K * N(d2));
+}
+
+function erf(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x >= 0 ? 1 : -1;
+  x = Math.abs(x);
+  const t = 1 / (1 + p * x);
+  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}`,
   inputOutputSpec: [
     { input: 'S₀ (spot), δ₀ (convenience yield), κ, α, σₛ, σ_δ, ρ', output: 'Futures price term structure F(t,T)' },
     { input: 'Time horizon T', output: 'Option prices on futures (Black-76)' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Convenience yield estimation is noisy due to sparse storage data', consequence: 'Futures curve calibration is biased; short-dated contracts mispriced relative to spot', mitigation: 'Use Kalman filter with observable futures prices to extract latent convenience yield; cross-validate with storage cost data' },
+    { condition: 'Correlation ρ between spot and convenience yield changes sign', consequence: 'Model dynamics reverse; contango/backwardation transitions are poorly captured', mitigation: 'Allow time-varying ρ via DCC-GARCH; detect regime changes in spot-convenience yield relationship' },
+    { condition: 'Supply shock causes spot price to gap far from mean-reversion target', consequence: 'Model predicts faster reversion than reality; overestimates futures price convergence speed', mitigation: 'Incorporate jump component for supply shocks; use regime-switching between normal and crisis dynamics' },
+  ],
 });
 
 register({
@@ -908,12 +1266,42 @@ register({
   theoreticalContext: 'SRISK (Acharya et al., 2012; Brownlees & Engle, 2017) measures the expected capital shortfall of a financial institution conditional on a severe market decline. It combines leverage, firm size, and marginal expected shortfall (MES) to estimate systemic risk contribution. SRISK = max(0, k(D+E) - (1-k)E·(1-LRMES)) where LRMES is long-run marginal expected shortfall.',
   baselineAssumptions: ['Capital requirement k is typically set at 8% for regulatory purposes.', 'A systemic crisis corresponds to a 40% market decline over 6 months.'],
   mathematicalFoundation: ['\\text{SRISK}_i = \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}]'],
-  implementationCode: '',
+  implementationCode: `function computeSRISK(debt, marketCap, lrmes, k = 0.08) {
+  const srisk = Math.max(0, k * (debt + marketCap) - (1 - k) * marketCap * (1 - lrmes));
+  return srisk;
+}
+
+function computeLRMES(returns, window = 126, threshold = -0.4) {
+  // Simplified: conditional expected loss given market return below threshold
+  const marketReturns = returns.map(r => r.market);
+  const crisisReturns = marketReturns.filter(r => r <= threshold);
+  if (crisisReturns.length === 0) return 0.0;
+  const beta = computeBeta(returns);
+  const conditionalMean = crisisReturns.reduce((s, r) => s + r, 0) / crisisReturns.length;
+  return 1 - Math.exp(beta * conditionalMean * window / 252);
+}
+
+function computeBeta(returns) {
+  const assetReturns = returns.map(r => r.asset);
+  const marketReturns = returns.map(r => r.market);
+  const meanAsset = assetReturns.reduce((s, r) => s + r, 0) / assetReturns.length;
+  const meanMarket = marketReturns.reduce((s, r) => s + r, 0) / marketReturns.length;
+  let cov = 0, varM = 0;
+  for (let i = 0; i < returns.length; i++) {
+    cov += (assetReturns[i] - meanAsset) * (marketReturns[i] - meanMarket);
+    varM += (marketReturns[i] - meanMarket) * (marketReturns[i] - meanMarket);
+  }
+  return varM > 0 ? cov / varM : 1;
+}`,
   inputOutputSpec: [
     { input: 'Debt book, market equity, capital threshold, LRMES', output: 'SRISK capital shortfall per institution' },
     { input: 'Panel of firm returns over rolling windows', output: 'Systemic risk ranking and aggregate SRISK' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'LRMES beta estimation uses short rolling windows', consequence: 'Beta is unstable during crises when it matters most; SRISK rankings flip frequently', mitigation: 'Use exponentially weighted beta estimation with longer half-life; combine with fundamental beta from asset volatility decomposition' },
+    { condition: 'Capital threshold k does not reflect actual regulatory requirements', consequence: 'SRISK overstates or understates true capital shortfall for institutions with different regulatory regimes', mitigation: 'Use institution-specific capital requirements (Basel III leverage ratio); adjust k for G-SIB surcharges' },
+    { condition: 'Market capitalization is stale or illiquid', consequence: 'Equity-based SRISK is unreliable for thinly traded or distressed firms; produces misleading systemic rankings', mitigation: 'Apply liquidity discounts to market cap; use book equity as supplementary input for illiquid institutions' },
+  ],
 });
 
 register({
@@ -924,12 +1312,41 @@ register({
   theoreticalContext: 'CoVaR (Adrian & Brunnermeier, 2016) measures systemic risk as the VaR of the financial system conditional on an institution being in distress. ΔCoVaR captures the marginal contribution of each institution to system-wide tail risk. It is estimated using quantile regression of system returns on institution returns.',
   baselineAssumptions: ['Tail dependencies are captured by time-varying quantile regressions.', 'Distress is defined as returns at or below the q-th percentile.'],
   mathematicalFoundation: ['\\Delta\\text{CoVaR}_q^{j|i} = \\beta^{j|i}(\\text{VaR}_q^i - \\text{VaR}_{50}^i)'],
-  implementationCode: '',
+  implementationCode: `function computeCoVaR(systemReturns, institutionReturns, quantile = 0.05) {
+  // Quantile regression: R_system = alpha + beta * R_institution + epsilon
+  const n = systemReturns.length;
+  const sortedInst = institutionReturns.map((r, i) => ({ r, sys: systemReturns[i] }))
+    .sort((a, b) => a.r - b.r);
+  const qIndex = Math.floor(quantile * n);
+  const distressInst = sortedInst.slice(0, qIndex);
+  const medianInst = sortedInst.slice(Math.floor(0.45 * n), Math.floor(0.55 * n));
+  const varInst = sortedInst[qIndex]?.r || 0;
+  const var50Inst = medianInst.reduce((s, d) => s + d.r, 0) / medianInst.length;
+  const varSystem = distressInst.reduce((s, d) => s + d.sys, 0) / distressInst.length;
+  const normalSystem = medianInst.reduce((s, d) => s + d.sys, 0) / medianInst.length;
+  const covar = varSystem;
+  const deltaCovar = varSystem - normalSystem;
+  return { covar, deltaCovar, varInst, var50Inst };
+}
+
+function rollingCoVaR(systemReturns, institutionReturns, window, quantile = 0.05) {
+  const results = [];
+  for (let i = window; i < systemReturns.length; i++) {
+    const sysWindow = systemReturns.slice(i - window, i);
+    const instWindow = institutionReturns.slice(i - window, i);
+    results.push(computeCoVaR(sysWindow, instWindow, quantile));
+  }
+  return results;
+}`,
   inputOutputSpec: [
     { input: 'Institution returns, system returns, quantile q', output: 'CoVaR and ΔCoVaR estimates' },
     { input: 'Rolling window length and state variables', output: 'Time-varying systemic risk contributions' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Quantile regression with limited tail observations', consequence: 'ΔCoVaR estimates have wide confidence intervals; statistically indistinguishable from zero for many institutions', mitigation: 'Use bootstrap confidence intervals; require minimum 1000 observations; apply Bayesian quantile regression with informative priors' },
+    { condition: 'System proxy (e.g., financial sector index) does not capture true system', consequence: 'CoVaR misattributes systemic risk; large non-bank institutions may appear systemically unimportant', mitigation: 'Construct system proxy from CDS spreads of major dealers; use network-based system definition instead of market-cap weighted index' },
+    { condition: 'Rolling window captures multiple regime changes', consequence: 'Time-varying CoVaR mixes crisis and normal periods; produces misleading averages', mitigation: 'Use regime-dependent CoVaR with Markov-switching; condition on VIX level or credit spread regimes' },
+  ],
 });
 
 register({
@@ -940,12 +1357,40 @@ register({
   theoreticalContext: 'Climate VaR quantifies portfolio value at risk from climate-related factors including physical risks (extreme weather, sea-level rise) and transition risks (carbon pricing, regulation, technology shifts). The framework applies scenario-dependent return distributions and asset-level sensitivity analysis to estimate climate-adjusted risk metrics.',
   baselineAssumptions: ['Climate scenarios are exogenous inputs from integrated assessment models.', 'Asset valuations adjust linearly to climate factor exposures.'],
   mathematicalFoundation: ['\\text{C-VaR} = \\mathbb{E}_s\\left[\\frac{\\partial V}{\\partial s} \\cdot \\Delta s\\right]'],
-  implementationCode: '',
+  implementationCode: `function climateVaR(portfolioValue, scenarios, riskWeights) {
+  let totalCVaR = 0;
+  const scenarioImpacts = [];
+  for (const scenario of scenarios) {
+    let scenarioImpact = 0;
+    for (const [factor, weight] of Object.entries(riskWeights)) {
+      const factorShock = scenario.shocks[factor] || 0;
+      scenarioImpact += weight * factorShock;
+    }
+    scenarioImpacts.push({ name: scenario.name, impact: scenarioImpact * portfolioValue, probability: scenario.probability });
+    totalCVaR += scenario.probability * Math.abs(scenarioImpact * portfolioValue);
+  }
+  return { totalCVaR, scenarioImpacts };
+}
+
+function climateTransitionRisk(carbonIntensity, carbonPriceChange, portfolioExposure) {
+  const transitionLoss = carbonIntensity * carbonPriceChange * portfolioExposure;
+  return { transitionLoss, adjustedValue: portfolioExposure - Math.abs(transitionLoss) };
+}
+
+function climatePhysicalRisk(hazardProbability, damageRatio, portfolioExposure) {
+  const expectedLoss = hazardProbability * damageRatio * portfolioExposure;
+  const tailLoss = Math.min(damageRatio, 1) * portfolioExposure;
+  return { expectedLoss, tailLoss, riskAdjustedReturn: -expectedLoss / portfolioExposure };
+}`,
   inputOutputSpec: [
     { input: 'Portfolio value, scenario impact, transition/physical risk parameters', output: 'Climate-adjusted VaR and tail risk' },
     { input: 'Time horizon and emission pathways', output: 'Scenario-specific P&L distributions' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Climate scenarios are based on IAM models with structural uncertainty', consequence: 'Scenario probabilities and damage functions may be systematically biased; tail risks are poorly calibrated', mitigation: 'Use ensemble of IAM scenarios (NGFS, IPCC); apply fat-tailed distributions to damage estimates; stress-test across all SSP pathways' },
+    { condition: 'Asset-level emission data is incomplete or estimated via proxies', consequence: 'Carbon intensity exposure is mismeasured; transition risk allocation across portfolio is unreliable', mitigation: 'Use PCA-based emission estimation for missing data; cross-validate with supply chain emission databases (PCAF methodology)' },
+    { condition: 'Physical risk models assume linear damage functions', consequence: 'Non-linear catastrophe thresholds (e.g., coral bleaching, crop failure) are underestimated in tail scenarios', mitigation: 'Use non-linear damage functions from empirical climate science; incorporate tipping point probabilities from IPCC AR6' },
+  ],
 });
 
 register({
@@ -956,12 +1401,60 @@ register({
   theoreticalContext: 'Network contagion models simulate shock propagation through interbank lending networks. Default cascades occur when a bank failure triggers losses at counterparties, potentially causing a systemic collapse. The model incorporates balance sheet linkages, fire-sale dynamics, and liquidity hoarding to quantify systemic vulnerability.',
   baselineAssumptions: ['Interbank exposures are known (complete network information).', 'Defaults are deterministic based on capital adequacy.'],
   mathematicalFoundation: ['\\Delta E_i = \\sum_j w_{ij} \\cdot \\min(\\Delta E_j, 0)', 'w_{ij} = \\frac{\\text{exposure}_{ij}}{\\text{capital}_i}'],
-  implementationCode: '',
+  implementationCode: `function networkContagion(exposureMatrix, capitals, initialShock, maxRounds = 20) {
+  const n = capitals.length;
+  const losses = [...initialShock];
+  const defaults = new Array(n).fill(false);
+  const cascade = [];
+  // Initial defaults from shock
+  for (let i = 0; i < n; i++) {
+    if (losses[i] >= capitals[i]) {
+      defaults[i] = true;
+    }
+  }
+  for (let round = 0; round < maxRounds; round++) {
+    let newDefault = false;
+    const roundLosses = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      if (defaults[i]) continue;
+      for (let j = 0; j < n; j++) {
+        if (i === j || !defaults[j]) continue;
+        const weight = exposureMatrix[i][j] / capitals[i];
+        roundLosses[i] += weight * Math.min(losses[j], capitals[j]);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      if (defaults[i]) continue;
+      losses[i] += roundLosses[i];
+      if (losses[i] >= capitals[i]) {
+        defaults[i] = true;
+        newDefault = true;
+      }
+    }
+    cascade.push({ round, newDefaults: defaults.filter(d => d).length });
+    if (!newDefault) break;
+  }
+  return { totalDefaults: defaults.filter(d => d).length, cascade, losses };
+}
+
+function networkCentrality(exposureMatrix) {
+  const n = exposureMatrix.length;
+  const totalExposure = exposureMatrix.map(row => row.reduce((s, v) => s + v, 0));
+  return totalExposure.map((e, i) => ({
+    index: i,
+    exposure: e,
+    centrality: e / (totalExposure.reduce((s, v) => s + v, 0) || 1)
+  }));
+}`,
   inputOutputSpec: [
     { input: 'N banks, interbank ratios, capital ratios, initial shock size', output: 'Number of defaults and cascade depth' },
     { input: 'Fire-sale discount rate', output: 'Amplified losses through asset price-mediated contagion' },
   ],
-  failureModes: [],
+  failureModes: [
+    { condition: 'Interbank exposure matrix is estimated rather than observed', consequence: 'Network topology is misspecified; cascade predictions are unreliable; systemically important nodes may be hidden', mitigation: 'Use maximum entropy or maximum likelihood estimation for missing links; cross-validate with BIS bilateral statistics' },
+    { condition: 'Model assumes deterministic defaults (no stochastic recovery)', consequence: 'Cascade dynamics are overly binary; partial defaults and debt restructuring are not captured', mitigation: 'Extend to stochastic recovery with LGD distributions; incorporate debt restructuring probability in intermediate states' },
+    { condition: 'Fire-sale dynamics are ignored or poorly calibrated', consequence: 'Asset price-mediated contagion channel is missing; total systemic loss is understated by 30-60%', mitigation: 'Add fire-sale module with price impact functions; calibrate illiquidity discount curves from historical crisis episodes' },
+  ],
 });
 
 

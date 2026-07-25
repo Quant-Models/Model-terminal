@@ -2351,7 +2351,7 @@ def bollinger_regime_detection(prices, n=20, k=2.0):
 });
 
 register({
-  id: 'binomial',
+  id: 'BINOMIAL',
   name: 'Binomial Tree (CRR)',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -2435,7 +2435,7 @@ print(f"Binomial: {price:.4f}, BS Reference: {bs_ref:.4f}, Error: {abs(price-bs_
 });
 
 register({
-  id: 'heston',
+  id: 'HESTON',
   name: 'Heston Stochastic Volatility',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -2522,7 +2522,7 @@ print(f"Heston Call: {price:.4f}, Implied Vol: {iv:.4f}")
 });
 
 register({
-  id: 'sabr',
+  id: 'SABR',
   name: 'SABR Model',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -2610,7 +2610,7 @@ print(f"ATM SABR Vol: {vols[30]:.4f}, ATM Price: {price:.4f}")
 });
 
 register({
-  id: 'local_vol',
+  id: 'LOCAL_VOL',
   name: 'Local Volatility (Dupire)',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -2700,7 +2700,7 @@ print(f"Local Vol Call Price: {price:.4f}")
 });
 
 register({
-  id: 'vix_variance',
+  id: 'VIX_VARIANCE',
   name: 'VIX Variance Swap',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -2797,7 +2797,7 @@ print(f"Implied Variance: {sigma_sq:.6f}, VIX Level: {vix:.2f}")
 });
 
 register({
-  id: 'lmm',
+  id: 'LMM',
   name: 'LIBOR Market Model (BGM)',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -2912,7 +2912,7 @@ print(f"Tenors: {np.round(tenors, 2)}")
 });
 
 register({
-  id: 'heston_nandi',
+  id: 'HESTON_NANDI',
   name: 'Heston-Nandi GARCH',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -3001,7 +3001,7 @@ print(f"Long-run variance: {0.0001 / max(1 - 0.15*(1.0025) - 0.82, 1e-8):.6f}")
 });
 
 register({
-  id: 'rough_bergomi',
+  id: 'ROUGH_BERGOMI',
   name: 'Rough Bergomi',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -3119,7 +3119,7 @@ print(f"H=0.1 → ATM skew decays as τ^{{-0.4}} (empirical: τ^{{-0.4}})")
 });
 
 register({
-  id: 'vanna_volga',
+  id: 'VANNA_VOLGA',
   name: 'Vanna-Volga Method',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -3246,7 +3246,7 @@ print(f"Weights x={weights[0]:.4f}, y={weights[1]:.4f}")
 });
 
 register({
-  id: 'hull_white',
+  id: 'HULL_WHITE',
   name: 'Hull-White (Extended Vasicek)',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -3360,7 +3360,7 @@ print(f"Caplet Price: {caplet:.6f}, Forward Rate: {F:.4f}, σ_P: {sig_P:.6f}")
 });
 
 register({
-  id: 'black_karasinski',
+  id: 'BLACK_KARASINSKI',
   name: 'Black-Karasinski',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -3464,7 +3464,7 @@ print(f"Median rate at T=10: {np.median(fan[:, -1]):.4f}")
 });
 
 register({
-  id: 'lsv_model',
+  id: 'LSV_MODEL',
   name: 'LSV (Local-Stochastic Volatility)',
   domain: 'Derivatives Pricing & Volatility',
   domainColor: DOMAIN_COLORS['Derivatives Pricing & Volatility'],
@@ -5200,7 +5200,7 @@ def simulate_lob(params: LOBParams):
 });
 
 register({
-  id: 'tca',
+  id: 'TCA',
   name: 'Transaction Cost Analysis (TCA) Engine',
   domain: 'Market Microstructure & Execution',
   domainColor: DOMAIN_COLORS['Market Microstructure & Execution'],

@@ -229,23 +229,23 @@ DV_i &= q_i \\cdot P_i
          Market Structure Parameters
         </h3>
 
-        <SliderInput symbol="$P_0$" value={p0} min={20} max={500} step={1} decimals={2}
+        <SliderInput label="Initial Price" symbol="$P_0$" value={p0} min={20} max={500} step={1} decimals={2}
          subtext="Initial price anchor for interval 0."
          onChange={setP0} />
 
-        <SliderInput symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
+        <SliderInput label="Volatility" symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
          subtext="Background variance of asset returns."
          onChange={setSigma} />
 
-        <SliderInput symbol="ADV" value={adv} min={50000} max={10000000} step={50000} decimals={0}
+        <SliderInput label="Avg Daily Volume" symbol="ADV" value={adv} min={50000} max={10000000} step={50000} decimals={0}
          subtext="Baseline liquidity depth across the asset profile."
          onChange={setAdv} />
 
-        <SliderInput symbol="N" value={nSteps} min={20} max={500} step={10} decimals={0}
+        <SliderInput label="Intervals" symbol="N" value={nSteps} min={20} max={500} step={10} decimals={0}
          subtext="Discrete intervals along the testing horizon."
          onChange={setNSteps} />
 
-        <SliderInput symbol="X" value={shockX} min={0} max={5000000} step={100000} decimals={0}
+        <SliderInput label="Block Trade Size" symbol="X" value={shockX} min={0} max={5000000} step={100000} decimals={0}
          subtext="Institutional block transaction spike at interval N/2."
          onChange={setShockX} />
 

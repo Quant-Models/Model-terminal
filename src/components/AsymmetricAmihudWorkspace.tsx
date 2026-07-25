@@ -217,27 +217,27 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
         Market Structure Parameters
        </h3>
 
-        <SliderInput symbol="ξ" value={xi} min={-1} max={1} step={0.05} decimals={2}
+        <SliderInput label="Order Imbalance" symbol="ξ" value={xi} min={-1} max={1} step={0.05} decimals={2}
          subtext="-1 = pure selling, 0 = symmetric, +1 = pure buying."
          onChange={setXi} />
 
-        <SliderInput symbol="γâº/γâ»" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
+        <SliderInput label="Gamma Ratio" symbol="γâº/γâ»" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
          subtext="Relative slope resistance: buys vs sells."
          onChange={setGammaRatio} />
 
-        <SliderInput symbol="ρ" value={replenishRate} min={0} max={1} step={0.05} decimals={2}
+        <SliderInput label="Replenish Rate" symbol="ρ" value={replenishRate} min={0} max={1} step={0.05} decimals={2}
          subtext="Speed of LOB queue healing post-exhaustion."
          onChange={setReplenishRate} />
 
-        <SliderInput symbol="Pâ‚€" value={p0} min={20} max={500} step={1} decimals={2}
+        <SliderInput label="Initial Price" symbol="Pâ‚€" value={p0} min={20} max={500} step={1} decimals={2}
          subtext="Initial pricing anchor."
          onChange={setP0} />
 
-        <SliderInput symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
+        <SliderInput label="Volatility" symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
          subtext="Background variance of asset returns."
          onChange={setSigma} />
 
-        <SliderInput symbol="N" value={nSteps} min={20} max={500} step={10} decimals={0}
+        <SliderInput label="Intervals" symbol="N" value={nSteps} min={20} max={500} step={10} decimals={0}
          subtext="Discrete intervals along the testing horizon."
          onChange={setNSteps} />
 

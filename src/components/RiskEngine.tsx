@@ -307,7 +307,7 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 <span className="text-xs font-bold text-white/40 uppercase tracking-wider">Risk Diagnostics</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {modelTab === 'VAR' ? [
+                {(modelTab === 'VAR' ? [
                   { label: 'CVaR (Expected Shortfall)', val: `$${Math.abs(varResult.cvar).toLocaleString('en-US', { maximumFractionDigits: 0 })}`, color: '#10B981' },
                   { label: 'VaR %', val: (Math.abs(varResult.var_) / portfolio * 100).toFixed(2) + '%', color: '#06b6d4' },
                   { label: 'Portfolio at Risk', val: `$${portfolio.toLocaleString()}`, color: '#8b5cf6' },
@@ -327,7 +327,7 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                   { label: 'Explained Variance', val: (pcaVarExplained * 100).toFixed(0) + '%', color: '#06b6d4' },
                   { label: 'Remaining Dims', val: `${Math.max(0, 20 - nComponents)}`, color: '#8b5cf6' },
                   { label: 'Compression Ratio', val: `${(nComponents / 20 * 100).toFixed(0)}%`, color: '#f59e0b' },
-                ].map(g => (
+                ]).map(g => (
                   <div key={g.label} className="flex justify-between items-center bg-[#0a0b0d] p-2 rounded border border-white/5">
                     <span className="text-[10px] font-mono text-white/40">{g.label}</span>
                     <span className="text-xs font-bold font-mono" style={{ color: g.color }}>{g.val}</span>

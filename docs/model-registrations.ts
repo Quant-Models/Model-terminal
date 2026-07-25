@@ -3,6 +3,11 @@
 // Generated from spec files in docs/
 // =============================================================================
 
+import { DOMAIN_COLORS } from '../src/shared/types/newModels';
+
+const ACADEMY_DATA: Record<string, any> = {};
+const register = (d: any) => { ACADEMY_DATA[d.id] = d; };
+
 // ─── 1. VWAP & TWAP Execution Models ────────────────────────────────────────
 register({
   id: 'vwap-twap',

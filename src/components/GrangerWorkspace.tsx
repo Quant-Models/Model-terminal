@@ -229,11 +229,11 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
 
       <div className="space-y-4">
-        <SliderInput label="Lookback Window (T)" value={T} min={50} max={1000} step={10}
+        <SliderInput label="Lookback Window (T)" symbol="T" value={T} min={50} max={1000} step={10}
          subtext="The historical observation window used to extract continuous concurrent asset streams."
          onChange={setT} />
 
-        <SliderInput label="Lag Horizon Depth (p)" value={p} min={1} max={12} step={1}
+        <SliderInput label="Lag Horizon Depth (p)" symbol="p" value={p} min={1} max={12} step={1}
          subtext="The lookback window depth checked for trailing predictive information transfer."
          onChange={setP} />
 

@@ -671,15 +671,15 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         </span>
        </div>
 
-       <SliderInput label="Sentiment Confidence Threshold" value={threshold} min={0.1} max={0.95} step={0.05}
+       <SliderInput label="Sentiment Confidence Threshold" symbol="τ" value={threshold} min={0.1} max={0.95} step={0.05}
         subtext="Minimum Softmax probability to classify as positive/negative before defaulting to neutral."
         onChange={setThreshold} />
 
-       <SliderInput label="Max Sequence Length" value={maxSeqLen} min={16} max={512} step={16}
+       <SliderInput label="Max Sequence Length" symbol="L" value={maxSeqLen} min={16} max={512} step={16}
         subtext="Maximum token length allocation per transformer evaluation pass. Longer segments truncated."
         onChange={setMaxSeqLen} />
 
-       <SliderInput label="Temperature Adjustment (T)" value={temperature} min={0.1} max={2.0} step={0.1}
+       <SliderInput label="Temperature Adjustment (T)" symbol="T" value={temperature} min={0.1} max={2.0} step={0.1}
         subtext="Scales logit entropy. Low values sharpen decisive splits; high values smooth across classes."
         onChange={setTemperature} />
 

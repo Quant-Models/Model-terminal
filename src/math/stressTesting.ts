@@ -219,15 +219,15 @@ export interface TornadoResult {
   lowOutput: number;
   highOutput: number;
   swing: number;
-}[]
+}
 
 export function sensitivityTornado(
   baseParams: Record<string, number>,
   paramRanges: Record<string, { low: number; high: number; base: number }>,
   modelFn: (params: Record<string, number>) => number,
-): TornadoResult {
+): TornadoResult[] {
   const baseOutput = modelFn(baseParams);
-  const results: TornadoResult = [];
+  const results: TornadoResult[] = [];
 
   for (const [param, range] of Object.entries(paramRanges)) {
     const lowParams = { ...baseParams, [param]: range.low };

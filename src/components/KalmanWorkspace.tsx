@@ -238,19 +238,19 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
 
       <div className="space-y-4">
-        <SliderInput label="Process Noise Covariance (Q)" value={Q} min={0.000001} max={0.010000} step={0.000001}
+        <SliderInput label="Process Noise Covariance (Q)" symbol="Q" value={Q} min={0.000001} max={0.010000} step={0.000001}
          subtext="The system variance representing structural drift rate of the hidden state. Higher allows rapid adaptation."
          onChange={setQ} decimals={6} />
 
-        <SliderInput label="Measurement Noise Covariance (R)" value={R} min={0.0001} max={1.0000} step={0.0001}
+        <SliderInput label="Measurement Noise Covariance (R)" symbol="R" value={R} min={0.0001} max={1.0000} step={0.0001}
          subtext="The estimated variance of pure market microstructure noise. Higher forces the filter to smooth out tracks."
          onChange={setR} decimals={4} />
 
-        <SliderInput label="Initial State Uncertainty (Pâ‚€)" value={P0} min={0.1} max={10.0} step={0.1}
+        <SliderInput label="Initial State Uncertainty (Pâ‚€)" symbol="Pâ‚€" value={P0} min={0.1} max={10.0} step={0.1}
          subtext="The baseline uncertainty error variance envelope surrounding the system's initial coefficient state guess."
          onChange={setP0} decimals={1} />
 
-        <SliderInput label="Lookback Window" value={lookback} min={50} max={500} step={10}
+        <SliderInput label="Lookback Window" symbol="L" value={lookback} min={50} max={500} step={10}
          subtext="The total historical data length the recursive engine processes to calibrate its tracking coefficients."
          onChange={setLookback} decimals={0} />
 

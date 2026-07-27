@@ -629,6 +629,136 @@ def arima_forecast(data, p, d, q, steps):
       },
     ],
   },
+
+  FF3: {
+    modelId: 'FF3',
+    title: 'Fama-French Three-Factor Model',
+    domain: 'Macro & Cross-Sectional Factor Models',
+    proofs: [
+      'E(Rᵢ) - R_f = β₁(R_m - R_f) + β₂·SMB + β₃·HML',
+      'SMB = Small Minus Big (size premium)',
+      'HML = High Minus Low (value premium)',
+      'Extends CAPM by adding size and value factors to explain cross-section of returns',
+    ],
+    params: [
+      { symbol: 'rf', name: 'Risk-Free Rate', definition: 'Annualized risk-free rate', typicalRange: '0 - 0.15', unit: 'Decimal' },
+      { symbol: 'mkt_rf', name: 'Market Risk Premium', definition: 'Excess return of market over risk-free', typicalRange: '0 - 0.15', unit: 'Decimal' },
+      { symbol: 'smb', name: 'SMB Factor', definition: 'Small minus big size factor return', typicalRange: '-0.10 - 0.10', unit: 'Decimal' },
+      { symbol: 'hml', name: 'HML Factor', definition: 'High minus low value factor return', typicalRange: '-0.10 - 0.10', unit: 'Decimal' },
+    ],
+    whitepapers: [
+      { title: 'Common Risk Factors in the Returns on Stocks and Bonds', authors: 'E. F. Fama, K. R. French', year: 1993, description: 'Proposed the three-factor model capturing size and value premia beyond market risk.' },
+    ],
+    codeSnippets: [
+      {
+        lang: 'python',
+        label: 'FF3 Expected Return',
+        code: `def ff3_expected_return(rf, mkt_rf, smb, hml, b1, b2, b3):
+    return rf + b1*mkt_rf + b2*smb + b3*hml`,
+      },
+    ],
+  },
+
+  FAMA_FRENCH_5: {
+    modelId: 'FAMA_FRENCH_5',
+    title: 'Fama-French Five-Factor Model',
+    domain: 'Macro & Cross-Sectional Factor Models',
+    proofs: [
+      'E(Rᵢ) - R_f = β₁(R_m-R_f) + β₂·SMB + β₃·HML + β₄·RMW + β₅·CMA',
+      'RMW = Robust Minus Weak (profitability factor)',
+      'CMA = Conservative Minus Aggressive (investment factor)',
+      'Extends FF3 by adding profitability and investment factors',
+    ],
+    params: [
+      { symbol: 'rf', name: 'Risk-Free Rate', definition: 'Annualized risk-free rate', typicalRange: '0 - 0.15', unit: 'Decimal' },
+      { symbol: 'mkt_rf', name: 'Market Risk Premium', definition: 'Excess return of market over risk-free', typicalRange: '0 - 0.15', unit: 'Decimal' },
+      { symbol: 'smb', name: 'SMB Factor', definition: 'Small minus big size factor', typicalRange: '-0.10 - 0.10', unit: 'Decimal' },
+      { symbol: 'hml', name: 'HML Factor', definition: 'High minus low value factor', typicalRange: '-0.10 - 0.10', unit: 'Decimal' },
+      { symbol: 'rmw', name: 'RMW Factor', definition: 'Robust minus weak profitability factor', typicalRange: '-0.10 - 0.10', unit: 'Decimal' },
+      { symbol: 'cma', name: 'CMA Factor', definition: 'Conservative minus aggressive investment factor', typicalRange: '-0.10 - 0.10', unit: 'Decimal' },
+    ],
+    whitepapers: [
+      { title: 'A Five-Factor Asset Pricing Model', authors: 'E. F. Fama, K. R. French', year: 2015, description: 'Extended the three-factor model with profitability and investment factors.' },
+    ],
+    codeSnippets: [
+      {
+        lang: 'python',
+        label: 'FF5 Expected Return',
+        code: `def ff5_expected_return(rf, mkt_rf, smb, hml, rmw, cma, b1, b2, b3, b4, b5):
+    return rf + b1*mkt_rf + b2*smb + b3*hml + b4*rmw + b5*cma`,
+      },
+    ],
+  },
+
+  FCFE: {
+    modelId: 'FCFE',
+    title: 'Free Cash Flow to Equity',
+    domain: 'Macro & Cross-Sectional Factor Models',
+    proofs: [
+      'V₀ = Σ FCFEₜ/(1+r_E)^t + TV/(1+r_E)^n',
+      'FCFE = NI + Dep - Capex - ΔWC + ΔDebt',
+      'Terminal Value: TV = FCFE_n × (1+g) / (r_E - g)',
+      'Values equity directly by discounting cash flows available to shareholders',
+    ],
+    params: [
+      { symbol: 'NI', name: 'Net Income', definition: 'Bottom-line earnings after tax', typicalRange: '10 - 10000', unit: 'USD' },
+      { symbol: 'Capex', name: 'Capital Expenditure', definition: 'Investment in fixed assets', typicalRange: '0 - 5000', unit: 'USD' },
+      { symbol: 'Dep', name: 'Depreciation', definition: 'Non-cash depreciation charge', typicalRange: '0 - 3000', unit: 'USD' },
+      { symbol: 'DebtChange', name: 'Change in Debt', definition: 'Net new borrowing', typicalRange: '-5000 - 5000', unit: 'USD' },
+      { symbol: 'growthRate', name: 'Growth Rate', definition: 'FCFE growth rate', typicalRange: '0 - 0.15', unit: 'Decimal' },
+      { symbol: 'nYears', name: 'Projection Years', definition: 'Number of forecast years', typicalRange: '3 - 15', unit: 'Years' },
+    ],
+    whitepapers: [
+      { title: 'Valuation: Measuring and Managing the Value of Companies', authors: 'T. Copeland, T. Koller, J. Murrin', year: 2000, description: 'Comprehensive framework for DCF valuation including FCFE methodology.' },
+    ],
+    codeSnippets: [
+      {
+        lang: 'python',
+        label: 'FCFE Valuation',
+        code: `def fcfe_valuation(net_income, capex, dep, debt_change, growth, r_e, n_years):
+    fcfe = net_income + dep - capex + debt_change
+    fcfes = [fcfe * (1 + growth)**t for t in range(1, n_years + 1)]
+    tv = fcfes[-1] * (1 + growth) / (r_e - growth)
+    return sum(cf / (1 + r_e)**t for t, cf in enumerate(fcfes, 1)) + tv / (1 + r_e)**n_years`,
+      },
+    ],
+  },
+
+  FCFF: {
+    modelId: 'FCFF',
+    title: 'Free Cash Flow to Firm',
+    domain: 'Macro & Cross-Sectional Factor Models',
+    proofs: [
+      'V₀ = Σ FCFFₜ/(1+WACC)^t + TV/(1+WACC)^n',
+      'FCFF = EBIT(1-τ) + Dep - Capex - ΔWC',
+      'Terminal Value: TV = FCFF_n × (1+g) / (WACC - g)',
+      'Values the entire firm by discounting unlevered free cash flows at WACC',
+    ],
+    params: [
+      { symbol: 'EBIT', name: 'Earnings Before Interest & Tax', definition: 'Operating profit before financing costs', typicalRange: '10 - 10000', unit: 'USD' },
+      { symbol: 'taxRate', name: 'Tax Rate', definition: 'Effective corporate tax rate', typicalRange: '0.10 - 0.40', unit: 'Decimal' },
+      { symbol: 'Capex', name: 'Capital Expenditure', definition: 'Investment in fixed assets', typicalRange: '0 - 5000', unit: 'USD' },
+      { symbol: 'Dep', name: 'Depreciation', definition: 'Non-cash depreciation charge', typicalRange: '0 - 3000', unit: 'USD' },
+      { symbol: 'wcChange', name: 'Change in Working Capital', definition: 'Net change in operating WC', typicalRange: '-2000 - 2000', unit: 'USD' },
+      { symbol: 'growthRate', name: 'Growth Rate', definition: 'FCFF growth rate', typicalRange: '0 - 0.15', unit: 'Decimal' },
+      { symbol: 'wacc', name: 'WACC', definition: 'Weighted average cost of capital', typicalRange: '0.05 - 0.20', unit: 'Decimal' },
+      { symbol: 'nYears', name: 'Projection Years', definition: 'Number of forecast years', typicalRange: '3 - 15', unit: 'Years' },
+    ],
+    whitepapers: [
+      { title: 'Valuation: Measuring and Managing the Value of Companies', authors: 'T. Copeland, T. Koller, J. Murrin', year: 2000, description: 'Standard reference for FCFF-based enterprise valuation.' },
+    ],
+    codeSnippets: [
+      {
+        lang: 'python',
+        label: 'FCFF Valuation',
+        code: `def fcff_valuation(ebit, tax_rate, capex, dep, wc_change, growth, wacc, n_years):
+    fcff = ebit * (1 - tax_rate) + dep - capex - wc_change
+    fcffs = [fcff * (1 + growth)**t for t in range(1, n_years + 1)]
+    tv = fcffs[-1] * (1 + growth) / (wacc - growth)
+    return sum(cf / (1 + wacc)**t for t, cf in enumerate(fcffs, 1)) + tv / (1 + wacc)**n_years`,
+      },
+    ],
+  },
 };
 
 export function getDocForModel(modelId: string): ModelDoc | null {

@@ -1,6 +1,6 @@
 ﻿import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, TrendingUp, Zap, AlertTriangle, Binary, GitBranch, Sigma } from 'lucide-react';
-import { ResponsiveContainer, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
+import { ResponsiveContainer, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ScatterChart, Scatter, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
 
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
@@ -3956,22 +3956,26 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
         // TERM_STRUCTURE // SMILE_SURFACE
        </div>
 
-       <div className="bg-[#0a0b0d] border border-white/5 p-2">
-        <ResponsiveContainer width="100%" height={300}>
-         <LineChart data={rbPipeline.smileData} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-          <XAxis dataKey="strike" tick={{ fontSize: 9, fill: 'rgba(255,255,255,0.4)' }} tickFormatter={(v: number) => v.toFixed(0)} />
-          <YAxis tick={{ fontSize: 9, fill: 'rgba(255,255,255,0.4)' }} tickFormatter={(v: number) => `${v}%`} domain={['auto', 'auto']} />
-          <Tooltip
-           contentStyle={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 0, fontSize: 11, fontFamily: 'monospace' }}
-           labelFormatter={(v: number) => `Strike: $${v.toFixed(2)}`}
-           formatter={(value: number, name: string) => [`${value}%`, name === 'iv1w' ? '1-Week' : name === 'iv1m' ? '1-Month' : '6-Month']} />
-          <Line type="monotone" dataKey="iv1w" stroke="#ec4899" strokeWidth={2} dot={false} name="iv1w" />
-          <Line type="monotone" dataKey="iv1m" stroke="#06b6d4" strokeWidth={2} dot={false} name="iv1m" />
-          <Line type="monotone" dataKey="iv6m" stroke="#64748b" strokeWidth={1.5} dot={false} name="iv6m" strokeDasharray="4 2" />
-         </LineChart>
-        </ResponsiveContainer>
-       </div>
+        <div className="bg-[#0a0b0d] border border-white/5 p-2 overflow-x-auto">
+         <div style={{ minWidth: 280 }}>
+          <ResponsiveContainer width="100%" height={300}>
+           <LineChart data={rbPipeline.smileData} margin={{ top: 8, right: 8, bottom: 8, left: 12 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+            <XAxis dataKey="strike" tick={{ fontSize: 9, fill: 'rgba(255,255,255,0.4)' }} tickFormatter={(v: number) => v.toFixed(0)}
+             label={{ value: 'Strike ($)', position: 'bottom', fill: 'rgba(255,255,255,0.3)', fontSize: 8, fontFamily: 'monospace', offset: -2 }} />
+            <YAxis tick={{ fontSize: 9, fill: 'rgba(255,255,255,0.4)' }} tickFormatter={(v: number) => `${v}%`} domain={['auto', 'auto']}
+             width={40} />
+            <Tooltip
+             contentStyle={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 0, fontSize: 11, fontFamily: 'monospace' }}
+             labelFormatter={(v: number) => `Strike: $${v.toFixed(2)}`}
+             formatter={(value: number, name: string) => [`${value}%`, name === 'iv1w' ? '1-Week' : name === 'iv1m' ? '1-Month' : '6-Month']} />
+            <Line type="monotone" dataKey="iv1w" stroke="#ec4899" strokeWidth={2} dot={false} name="iv1w" />
+            <Line type="monotone" dataKey="iv1m" stroke="#06b6d4" strokeWidth={2} dot={false} name="iv1m" />
+            <Line type="monotone" dataKey="iv6m" stroke="#64748b" strokeWidth={1.5} dot={false} name="iv6m" strokeDasharray="4 2" />
+           </LineChart>
+          </ResponsiveContainer>
+         </div>
+        </div>
 
        <div className="flex items-center gap-4 text-[10px] font-mono flex-wrap">
         <span className="flex items-center gap-1"><span className="w-3 h-0.5 inline-block" style={{ backgroundColor: '#ec4899' }} /> Ultra-Short (1W)</span>
@@ -4205,23 +4209,39 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        </div>
 
        {chartView === 'donut' ? (
-        <div className="bg-[#0a0b0d] border border-white/5 p-2" style={{ height: 200 }}>
-         <div className="flex items-center justify-center h-full">
-          <div className="grid grid-cols-2 gap-1.5 w-full">
-           {mvoResult.weights.slice(0, 8).map((w, i) => (
-            <div key={i} className="flex items-center justify-between px-2 py-1" style={{ borderLeft: `3px solid ${COLORS[i % COLORS.length]}` }}>
-             <span className="text-[10px] font-mono text-white/60">{ASSET_NAMES[i % ASSET_NAMES.length]}</span>
-             <span className="text-[10px] font-mono font-bold" style={{ color: COLORS[i % COLORS.length] }}>{(w * 100).toFixed(1)}%</span>
-            </div>
-           ))}
-          </div>
-         </div>
+        <div className="bg-[#0a0b0d] border border-white/5 p-2" style={{ height: 220 }}>
+         <ResponsiveContainer width="100%" height={220}>
+          <PieChart>
+           <Pie data={mvoResult.weights.slice(0, 8).map((w, i) => ({ name: ASSET_NAMES[i % ASSET_NAMES.length], value: Math.round(w * 1000) / 10 }))}
+            cx="50%" cy="50%" innerRadius={45} outerRadius={80} paddingAngle={2} dataKey="value">
+            {mvoResult.weights.slice(0, 8).map((_, i) => (
+             <Cell key={i} fill={COLORS[i % COLORS.length]} />
+            ))}
+           </Pie>
+           <Tooltip contentStyle={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '11px', fontFamily: 'monospace' }}
+            formatter={(value: number) => [`${value.toFixed(1)}%`, 'Allocation']} />
+           <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '4px' }}
+            formatter={(value: string) => <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '8px' }}>{value}</span>} />
+          </PieChart>
+         </ResponsiveContainer>
         </div>
        ) : (
-        <div className="bg-[#0a0b0d] border border-white/5 p-2" style={{ height: 200 }}>
-         <div className="flex items-center justify-center h-full text-[10px] font-mono text-white/40">
-          <span>Frontier scatter: {mvoResult.frontierPoints.length} candidates &middot; Optimal: &bull; ({mvoResult.portfolioReturn.toFixed(2)}, {mvoResult.portfolioVol.toFixed(2)})</span>
-         </div>
+        <div className="bg-[#0a0b0d] border border-white/5 p-2" style={{ height: 220 }}>
+         <ResponsiveContainer width="100%" height={220}>
+          <ScatterChart margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
+           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+           <XAxis dataKey="vol" tick={{ fontSize: 9, fill: 'rgba(255,255,255,0.4)' }}
+            tickFormatter={(v: number) => `${(v * 100).toFixed(1)}%`}
+            label={{ value: 'Risk (Volatility)', position: 'bottom', fill: 'rgba(255,255,255,0.4)', fontSize: 8, fontFamily: 'monospace', offset: -2 }} />
+           <YAxis dataKey="ret" tick={{ fontSize: 9, fill: 'rgba(255,255,255,0.4)' }}
+            tickFormatter={(v: number) => `${(v * 100).toFixed(1)}%`} />
+           <Tooltip contentStyle={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '11px', fontFamily: 'monospace' }}
+            formatter={(value: number) => `${(value * 100).toFixed(2)}%`}
+            labelFormatter={() => ''} />
+           <Scatter name="Portfolios" data={mvoResult.frontierPoints.map(p => ({ vol: p.vol, ret: p.ret }))} fill="rgba(255,255,255,0.2)" opacity={0.5} />
+           <Scatter name="Optimal" data={[{ vol: mvoResult.portfolioVol, ret: mvoResult.portfolioReturn }]} fill="#06b6d4" shape={(props: any) => <circle cx={props.cx} cy={props.cy} r={6} fill="#06b6d4" stroke="#0a0b0b" strokeWidth={2} />} />
+          </ScatterChart>
+         </ResponsiveContainer>
         </div>
        )}
 
@@ -4426,32 +4446,23 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        </div>
 
        <div className="bg-[#0a0b0d] border border-white/5 p-2">
-        <div className="space-y-1.5">
-         {blResult.wBL.slice(0, blResult.n).map((w, i) => (
-          <div key={i} className="space-y-0.5">
-           <div className="flex items-center justify-between text-[10px] font-mono">
-            <span className="text-white/60">{BL_ASSET_NAMES[i % BL_ASSET_NAMES.length]}</span>
-            <span className="text-white/40 text-[9px]">mkt: {(blResult.wMkt[i] * 100).toFixed(1)}%</span>
-           </div>
-           <div className="flex items-center gap-1.5">
-            <div className="flex-1 h-3 bg-[#0a0b0d] border border-white/5 relative">
-             <div className="absolute inset-0 flex items-center">
-              <div className="h-full" style={{ width: `${blResult.wMkt[i] * 100}%`, background: 'rgba(255,255,255,0.2)' }} />
-             </div>
-             <div className="absolute inset-0 flex items-center">
-              <div className="h-full" style={{ width: `${w * 100}%`, background: '#06b6d4', opacity: 0.8 }} />
-             </div>
-            </div>
-            <span className="text-[10px] font-mono font-bold w-[42px] text-right" style={{ color: '#06b6d4' }}>{(w * 100).toFixed(1)}%</span>
-           </div>
-          </div>
-         ))}
-        </div>
-       </div>
-
-       <div className="flex items-center gap-4 text-[10px] font-mono flex-wrap">
-        <span className="flex items-center gap-1"><span className="w-3 h-2 inline-block" style={{ background: 'rgba(255,255,255,0.2)' }} /> Market Cap (Prior)</span>
-        <span className="flex items-center gap-1"><span className="w-3 h-2 inline-block" style={{ background: '#06b6d4' }} /> BL Posterior</span>
+        <ResponsiveContainer width="100%" height={Math.max(160, blResult.n * 36)}>
+         <BarChart data={blResult.wBL.slice(0, blResult.n).map((w, i) => ({
+          name: BL_ASSET_NAMES[i % BL_ASSET_NAMES.length],
+          posterior: +(w * 100).toFixed(1),
+          prior: +(blResult.wMkt[i] * 100).toFixed(1),
+         }))} layout="vertical" margin={{ top: 4, right: 8, bottom: 4, left: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" horizontal={false} />
+          <XAxis type="number" tick={{ fontSize: 8, fill: 'rgba(255,255,255,0.4)' }} domain={[0, 'auto']} />
+          <YAxis type="category" dataKey="name" tick={{ fontSize: 8, fill: 'rgba(255,255,255,0.6)' }} width={80} />
+          <Tooltip contentStyle={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '10px', fontFamily: 'monospace' }}
+           formatter={(value: number, name: string) => [`${value.toFixed(1)}%`, name === 'posterior' ? 'BL Posterior' : 'Market Cap (Prior)']} />
+          <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '2px' }}
+           formatter={(value: string) => <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '8px' }}>{value === 'posterior' ? 'BL Posterior' : 'Market Cap (Prior)'}</span>} />
+          <Bar dataKey="prior" fill="rgba(255,255,255,0.2)" barSize={12} />
+          <Bar dataKey="posterior" fill="#06b6d4" barSize={12} />
+         </BarChart>
+        </ResponsiveContainer>
        </div>
 
        <div className="text-xs font-mono text-white/40 bg-[#0a0b0d] border border-white/5 p-3 leading-relaxed">

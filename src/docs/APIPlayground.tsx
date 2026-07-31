@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { getDocForModel, type CodeSnippet } from './docRegistry';
+import { getDocForModel, type CodeSnippet } from './registry';
 import { Copy, Check, Terminal, Send, ChevronDown } from 'lucide-react';
 
 interface APIPlaygroundProps {

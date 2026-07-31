@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { getDocForModel, type ModelDoc, type CodeSnippet } from './docRegistry';
+import { getDocForModel, type ModelDoc, type CodeSnippet } from './registry';
 import { Book, FileText, Code, ChevronDown, ExternalLink, Copy, Check, Terminal } from 'lucide-react';
 
 interface DocPanelProps {

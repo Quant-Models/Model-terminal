@@ -55,6 +55,10 @@ import { CoVaRWorkspace } from './CoVaRWorkspace';
 import { CVaRClimateWorkspace } from './CVaRClimateWorkspace';
 import { NetworkContagionWorkspace } from './NetworkContagionWorkspace';
 import { SystemicRiskDashboard } from './SystemicRiskDashboard';
+import { HestonWorkspace } from './HestonWorkspace';
+import { SabrEngine } from './SabrEngine';
+import { MODEL_WORKSPACE_MAP } from '../shared/models';
+import type { WorkspaceRoute } from '../shared/models';
 
 const MODEL_GUIDES = [
  { title: 'Black-Scholes (Option Pricing)', desc: 'Use for pricing European options, calculating Greeks (Delta, Gamma, Vega, Theta, Rho), and implied volatility analysis. Best for liquid equity and index options with known dividends.' },
@@ -63,61 +67,7 @@ const MODEL_GUIDES = [
  { title: 'Almgren-Chriss (Execution)', desc: 'Use for optimal trade execution, minimizing market impact and timing risk. Set urgency, participation rate, and horizon to generate VWAP/TWAP schedules.' },
 ];
 
-const MODEL_WORKSPACE_MAP: Record<string, string> = {
- 'FF3': 'fama-french',
- 'FAMA_FRENCH_5': 'fama-french-5',
- 'DDM': 'ddm',
- 'DCF': 'dcf',
- 'FCFE': 'fcfe',
- 'FCFF': 'fcff',
- 'ARIMA': 'arima',
- 'GARCH': 'garch',
- 'VAR_ECONOMETRIC': 'var',
- 'ECM': 'ecm',
- 'OU_PROCESS': 'ou',
- 'KALMAN_FILTER': 'kalman',
- 'GRANGER_CAUSALITY': 'granger',
- 'BOLLINGER_BANDS': 'bollinger',
- 'BLACK_SCHOLES': 'bsm',
- 'BINOMIAL': 'lattice',
-  'HESTON': 'heston',
-  'LOCAL_VOL': 'local-vol',
- 'VIX_VARIANCE': 'vix',
- 'LMM': 'lmm',
- 'HESTON_NANDI': 'heston-nandi',
- 'ROUGH_BERGOMI': 'rough-bergomi',
- 'VANNA_VOLGA': 'vanna-volga',
- 'HULL_WHITE': 'hull-white',
- 'HULL_WHITE_1F': 'hull-white',
- 'BLACK_KARASINSKI': 'black-karasinski',
- 'LSV_MODEL': 'lsv',
- 'MVO': 'mvo',
- 'BLACK_LITTERMAN': 'black-litterman',
- 'HRP': 'hrp',
- 'RISK_PARITY': 'risk-parity',
- 'VAR': 'var-risk',
- 'CVAR': 'expected-shortfall',
- 'KELLY': 'kelly',
- 'MONTE_CARLO_PORTFOLIO': 'monte-carlo',
- 'SHARPE_RATIO': 'sharpe-ratio',
- 'SORTINO_RATIO': 'sortino-ratio',
- 'EVT_POT': 'evt-pot',
- 'EVT_BLOCK_MAXIMA': 'evt-block-maxima',
- 'ALMGREN_CHRISS': 'almgren-chriss',
- 'VWAP_TWAP': 'vwap-twap',
-  'IMPLEMENTATION_SHORTFALL': 'implementation-shortfall',
- 'LOB_SIMULATION': 'lob-sim',
- 'TCA': 'tca',
-  'RF_SVM': 'rf-svm',
-  'RANDOM_FOREST': 'rf-svm',
-  'SRISK': 'srisk',
-  'COVAR': 'covar',
-  'CVAR_CLIMATE': 'cvar-climate',
-  'NETWORK_CONTAGION': 'network-contagion',
-  'SYSTEMIC_DASHBOARD': 'systemic-dashboard',
-};
-
-const WORKSPACE_COMPONENTS: Record<string, React.FC<{ onBack: () => void }>> = {
+const WORKSPACE_COMPONENTS: Record<WorkspaceRoute, React.FC<{ onBack: () => void }>> = {
  'fama-french': FamaFrenchWorkspace,
  'fama-french-5': FamaFrench5Workspace,
  'ddm': DDMWorkspace,
@@ -166,6 +116,8 @@ const WORKSPACE_COMPONENTS: Record<string, React.FC<{ onBack: () => void }>> = {
   'cvar-climate': CVaRClimateWorkspace,
   'network-contagion': NetworkContagionWorkspace,
   'systemic-dashboard': SystemicRiskDashboard,
+  'heston': HestonWorkspace,
+  'sabr': SabrEngine,
 };
 
 function getComplexityScore(computeTime: string): number {
@@ -264,7 +216,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
  const [selectedModelForPanel, setSelectedModelForPanel] = useState<FinancialModel | null>(null);
  const [showAcademy, setShowAcademy] = useState(false);
  const [activeFooterModal, setActiveFooterModal] = useState<string | null>(null);
- const [workspaceMode, setWorkspaceMode] = useState<string | null>(null);
+ const [workspaceMode, setWorkspaceMode] = useState<WorkspaceRoute | null>(null);
  const [showBollinger, setShowBollinger] = useState(false);
   const [rawInputData, setRawInputData] = useState('82.4, 83.1, 85.0, 84.2, 86.1, 87.61');
   const [terminalSpotOverride, setTerminalSpotOverride] = useState<number | ''>('');

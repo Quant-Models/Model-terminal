@@ -4,8 +4,8 @@ import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS, getModelById } from '../shared/types/models';
 import type { FinancialModel } from '../shared/types/models';
-import ACADEMY_DATA from '../shared/academyData';
-import type { AcademyDossier } from '../shared/academyData';
+import ACADEMY_DATA from '../shared/academy';
+import type { AcademyDossier } from '../shared/academy';
 import { generateDossier } from '../utils/generateDossier';
 
 type TabId = 'theory' | 'math' | 'code' | 'bounds';

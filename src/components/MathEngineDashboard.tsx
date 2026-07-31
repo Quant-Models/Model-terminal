@@ -3,7 +3,7 @@ import { EChartsLite as ReactECharts } from './EChartsLite';
 import 'echarts-gl';
 import { BlockMath } from 'react-katex';
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';
-import { MODEL_FORMULA_MAP } from '../shared/engineModelConfig';
+import { MODEL_FORMULA_MAP } from '../shared/models';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { Loader2, Cpu } from 'lucide-react';
 import { useStore } from '../store/useStore';

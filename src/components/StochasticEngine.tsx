@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
 
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';
-import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_PARAM_FIELDS, MODEL_FORMULA_MAP } from '../shared/engineModelConfig';
+import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_PARAM_FIELDS, MODEL_FORMULA_MAP } from '../shared/models';
 import { ParamInput } from './ParamInput';
 import { ModelOutputsGrid } from './ModelOutputsGrid';
 import { MathEngineDashboard } from './MathEngineDashboard';

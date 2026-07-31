@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';
-import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_PARAM_FIELDS, MODEL_FORMULA_MAP, MODEL_ALIAS_MAP } from '../shared/engineModelConfig';
+import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_PARAM_FIELDS, MODEL_FORMULA_MAP, MODEL_ALIAS_MAP } from '../shared/models';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 
 const DESKS = (() => {

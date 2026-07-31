@@ -6,6 +6,7 @@ import { EChartsLite as ReactECharts } from './EChartsLite';
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';
 import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_PARAM_FIELDS, MODEL_FORMULA_MAP, MODEL_ALIAS_MAP } from '../shared/models';
 import { useAsyncModel } from '../hooks/useAsyncModel';
+import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 
 const DESKS = (() => {
  const deskMap: Record<string, { value: string; label: string }[]> = {};
@@ -627,7 +628,12 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
     {isExecuting ? 'COMPUTING...' : status === 'COMPLETED' ? 'CALCULATED' : 'IDLE'}
    </span>
    </div>
+   </div>
   </div>
+
+  {/* Execution-grade transparency strip */}
+  <div className="flex-shrink-0 px-4 sm:px-6 py-2 bg-[#0a0b0d]">
+   <WorkspaceTransparencyBar modelId={engineModelId} modelName={doc?.name} />
   </div>
 
   {/* 3-Column Layout */}

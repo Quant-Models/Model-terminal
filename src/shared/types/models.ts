@@ -15,6 +15,25 @@ export {
 } from './newModels';
 
 // ============================================================================
+// Execution Grading & Transparency Registry
+// ============================================================================
+
+export {
+  type ModelExecutionGrade,
+  type ModelTransparency,
+  MODEL_GRADE_META,
+  MODEL_GRADE_ORDER,
+  getGradeLabel,
+  getGradeColor,
+  MODEL_GRADES,
+  getModelGrade,
+  MODEL_TRANSPARENCY,
+  getModelTransparency,
+  hasRegisteredTransparency,
+  ALL_GRADED_MODEL_IDS,
+} from '../grading';
+
+// ============================================================================
 // Legacy Engine Model System — kept for backward compatibility
 // ============================================================================
 

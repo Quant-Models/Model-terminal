@@ -5,6 +5,8 @@ import { BlockMath, InlineMath } from 'react-katex';
 
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
 import type { FinancialDomain, FinancialModel } from '../shared/types/models';
+import { ExecutionGradeBadge } from './ExecutionGradeBadge';
+import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
 import { FamaFrenchWorkspace } from './FamaFrenchWorkspace';
@@ -1507,8 +1509,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   };
 
  if (workspaceMode) {
- const Component = WORKSPACE_COMPONENTS[workspaceMode];
- if (Component) return <Component onBack={() => setWorkspaceMode(null)} />;
+  const Component = WORKSPACE_COMPONENTS[workspaceMode];
+  if (Component) {
+   const modelId = Object.keys(MODEL_WORKSPACE_MAP).find(k => MODEL_WORKSPACE_MAP[k] === workspaceMode) || '';
+   return (
+    <div className="flex flex-col h-screen w-full overflow-hidden" style={{ backgroundColor: '#0a0b0d' }}>
+     <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10">
+      {modelId
+       ? <WorkspaceTransparencyBar modelId={modelId} />
+       : <span className="text-[9px] font-mono uppercase tracking-widest text-white/30">EXECUTION WORKSPACE</span>}
+     </div>
+     <div className="flex-1 min-h-0 overflow-hidden">
+      <Component onBack={() => setWorkspaceMode(null)} />
+     </div>
+    </div>
+   );
+  }
  }
 
  return (
@@ -4528,33 +4544,34 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       <h3 className="text-xs font-bold text-white leading-tight pr-2">{model.name}</h3>
       <span className="text-[10px] font-mono text-white/40 flex-shrink-0">{model.computeTime}</span>
       </div>
-      <div className="flex items-center gap-2 mb-2">
-      <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
-       {DOMAIN_SHORT_LABELS[model.domain]}
-      </span>
-      <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
+       <div className="flex items-center gap-2 mb-2">
+       <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+        {DOMAIN_SHORT_LABELS[model.domain]}
+       </span>
+       <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
+       <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
+       </div>
+       <p className="text-[10px] text-white/50 mb-2.5 line-clamp-1">{model.description}</p>
+       <div className="flex items-center gap-2">
+       <button
+        onClick={(e) => { e.stopPropagation(); handleLaunchEngine(model.id); }}
+        className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-emerald-400"
+        style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+       >
+        // LAUNCH_ENGINE //
+       </button>
+       <button
+        onClick={(e) => { e.stopPropagation(); onStudyModel?.(model.id); }}
+        className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-cyan-400"
+        style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+       >
+        // OPEN_ACADEMY //
+       </button>
+       </div>
       </div>
-      <p className="text-[10px] text-white/50 mb-2.5 line-clamp-1">{model.description}</p>
-      <div className="flex items-center gap-2">
-      <button
-       onClick={(e) => { e.stopPropagation(); handleLaunchEngine(model.id); }}
-       className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-emerald-400"
-       style={{ border: '1px solid rgba(255,255,255,0.1)' }}
-      >
-       // LAUNCH_ENGINE //
-      </button>
-      <button
-       onClick={(e) => { e.stopPropagation(); onStudyModel?.(model.id); }}
-       className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-cyan-400"
-       style={{ border: '1px solid rgba(255,255,255,0.1)' }}
-      >
-       // OPEN_ACADEMY //
-      </button>
-      </div>
+      ))}
      </div>
-     ))}
-    </div>
-    <div className="md:hidden space-y-2">
+     <div className="md:hidden space-y-2">
      {filteredModels.map(model => (
      <div
       key={model.id}
@@ -4566,12 +4583,13 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       <h3 className="text-xs font-bold text-white pr-2">{model.name}</h3>
       <span className="text-[10px] font-mono text-white/40 flex-shrink-0">{model.computeTime}</span>
       </div>
-      <div className="flex items-center gap-2 mb-1.5">
-      <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
-       {DOMAIN_SHORT_LABELS[model.domain]}
-      </span>
-      <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
-      </div>
+       <div className="flex items-center gap-2 mb-1.5">
+       <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+        {DOMAIN_SHORT_LABELS[model.domain]}
+       </span>
+       <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
+       <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
+       </div>
       <p className="text-[10px] text-white/50 mb-2 line-clamp-1">{model.description}</p>
       <div className="flex items-center gap-2">
       <button

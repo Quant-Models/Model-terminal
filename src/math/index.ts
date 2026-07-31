@@ -1,15 +1,49 @@
 // Normal distribution
-export { normCdf, normPdf, erf, invNormCdf } from './normal';
+export { normCdf, normPdf, erf, erfc, normSf, invNormCdf } from './normal';
+
+// Closed-form valuation & risk library (production-candidate numerics)
+export {
+ capmExpectedReturn,
+ capmBeta,
+ gordonGrowthPrice,
+ discountCashFlows,
+ dcfValue,
+ gordonTerminalValue,
+ fcfeValue,
+ fcffValue,
+ garchForecast,
+ bollingerBands,
+ kellyFraction,
+ kellyContinuous,
+ riskParityWeights,
+ sharpeRatio,
+ downsideDeviation,
+ sortinoRatio,
+ amihudIlliquidity,
+ linearPriceImpact,
+ nelsonSiegelYield,
+ nelsonSiegelCurve,
+ mertonDistanceToDefault,
+ mertonDefaultProbability,
+ black76Price,
+ capletPrice,
+ floorletPrice,
+ cpmmPrice,
+ cpmmSwapOutput,
+ cpmmSwapInput,
+ annVolFromDaily,
+ zScoreOf,
+} from './valuation';
 
 // Complex arithmetic
 export { cAdd, cSub, cMul, cDiv, cExp, cLog, cSqrt, cFromReal, cAbs } from './complex';
 export type { Complex } from './complex';
 
 // Matrix operations
-export { matMul, matVecMul, vecMul, matScale, matAdd, matSub, matTranspose, matInv, matIdentity, matDiag } from './matrix';
+export { matMul, matVecMul, vecMul, matScale, matAdd, matSub, matTranspose, matInv, matIdentity, matDiag, solveLinearSystem, cholesky } from './matrix';
 
 // Random number generation
-export { seededRandom, seededRandomSingle, boxMuller, randn } from './random';
+export { seededRandom, seededRandomSingle, boxMuller, boxMullerPolar, randn, randnArray } from './random';
 
 // Black-Scholes-Merton
 export { bsmPrice, bsmGreeks } from './bsm';
@@ -22,7 +56,7 @@ export { sabrATMVol, sabrSmileVol, computeSmileData } from './sabr';
 export { hnCharFunc, hnOptionPrice } from './hestonNandi';
 
 // Markowitz portfolio optimization
-export { projectWeights, optimizePortfolio, generateFrontier, generateAssetUniverse } from './markowitz';
+export { projectWeights, optimizePortfolio, generateFrontier, generateAssetUniverse, minVariancePortfolio } from './markowitz';
 
 // Black-Litterman
 export { generateBLUniverse, blackLitterman } from './blackLitterman';
@@ -31,10 +65,10 @@ export { generateBLUniverse, blackLitterman } from './blackLitterman';
 export { vasicekYield, cirYield, hwYield } from './fixedIncome';
 
 // Risk metrics
-export { simulateVaR } from './risk';
+export { simulateVaR, analyticGaussianVaR, analyticGaussianES } from './risk';
 
 // Numerical methods
-export { mcSimulate, fdmPrice } from './numerical';
+export { mcSimulate, crrBinomialPrice, fdmPrice } from './numerical';
 
 // GARCH models
 export { garchOmega, garchPersistence, garchUnconditionalVol, garchVarianceRecursion } from './garch';

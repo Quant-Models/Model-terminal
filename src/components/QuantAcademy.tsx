@@ -7,6 +7,8 @@ import type { FinancialModel } from '../shared/types/models';
 import ACADEMY_DATA from '../shared/academy';
 import type { AcademyDossier } from '../shared/academy';
 import { generateDossier } from '../utils/generateDossier';
+import { ExecutionGradeBadge } from './ExecutionGradeBadge';
+import { ModelTransparencyPanel } from './ModelTransparencyPanel';
 
 type TabId = 'theory' | 'math' | 'code' | 'bounds';
 
@@ -126,9 +128,10 @@ export const QuantAcademy: React.FC<{
   <div className="flex-shrink-0 flex items-center justify-between px-4 sm:px-6 h-11 border-b border-white/5">
    <div className="flex items-center gap-3 min-w-0 flex-1">
    <div className="w-6 h-6 flex items-center justify-center text-[9px] font-bold flex-shrink-0" style={{ border: '1px solid rgba(255,255,255,0.15)', color: '#06b6d4' }}>Q</div>
-   <span className="text-[10px] text-white/40 font-mono truncate">
-    // ACADEMY_STUDY: <span className="text-white font-bold">{activeModel.name}</span> // <span className="text-emerald-400">STATUS: READY</span>
-   </span>
+    <span className="text-[10px] text-white/40 font-mono truncate">
+     // ACADEMY_STUDY: <span className="text-white font-bold">{activeModel.name}</span> // <span className="text-emerald-400">STATUS: READY</span>
+    </span>
+    <ExecutionGradeBadge modelId={activeModel.id} grade={activeModel.executionGrade} size="xs" />
    {/* Mobile model selector */}
    <select
     className="md:hidden flex-1 bg-transparent text-white text-[10px] font-mono px-2 py-1 border border-white/10 appearance-none cursor-pointer min-w-0"
@@ -169,11 +172,12 @@ export const QuantAcademy: React.FC<{
   </div>
 
   {/* CONTENT */}
-  <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5" style={{ minWidth: 0 }}>
-   <div className="max-w-4xl mx-auto" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-   <DossierContent dossier={activeDossier} tab={activeTab} />
+   <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5" style={{ minWidth: 0 }}>
+    <div className="max-w-4xl mx-auto space-y-4" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+    <ModelTransparencyPanel modelId={activeModel.id} />
+    <DossierContent dossier={activeDossier} tab={activeTab} />
+    </div>
    </div>
-  </div>
   </div>
  </div>
  );

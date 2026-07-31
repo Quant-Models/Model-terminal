@@ -71,3 +71,67 @@ export function matDiag(v: number[]): number[][] {
   Array.from({ length: n }, (_, j) => (i === j ? v[i] : 0))
  );
 }
+
+// ---------------------------------------------------------------------------
+// Linear algebra solvers (partial-pivot Gaussian elimination).
+// ---------------------------------------------------------------------------
+
+/**
+ * Solves A x = b via Gaussian elimination with partial pivoting.
+ * Returns null when A is numerically singular.
+ */
+export function solveLinearSystem(A: number[][], b: number[]): number[] | null {
+ const n = A.length;
+ if (n === 0) return null;
+ const aug: number[][] = A.map((row, i) => [...row, b[i]]);
+ for (let col = 0; col < n; col++) {
+  let pivot = col;
+  let best = Math.abs(aug[col][col]);
+  for (let r = col + 1; r < n; r++) {
+   const v = Math.abs(aug[r][col]);
+   if (v > best) {
+    best = v;
+    pivot = r;
+   }
+  }
+  if (best < 1e-12) return null;
+  if (pivot !== col) [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
+  const div = aug[col][col];
+  for (let j = col; j <= n; j++) aug[col][j] /= div;
+  for (let r = col + 1; r < n; r++) {
+   const factor = aug[r][col];
+   if (factor !== 0) {
+    for (let j = col; j <= n; j++) aug[r][j] -= factor * aug[col][j];
+   }
+  }
+ }
+ const x: number[] = Array(n).fill(0);
+ for (let i = n - 1; i >= 0; i--) {
+  let s = aug[i][n];
+  for (let j = i + 1; j < n; j++) s -= aug[i][j] * x[j];
+  x[i] = s / aug[i][i];
+ }
+ return x;
+}
+
+/**
+ * Cholesky decomposition of a symmetric positive-definite matrix.
+ * Returns lower-triangular L with A = L·Lᵀ, or null if A is not positive definite.
+ */
+export function cholesky(A: number[][]): number[][] | null {
+ const n = A.length;
+ const L: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
+ for (let i = 0; i < n; i++) {
+  for (let j = 0; j <= i; j++) {
+   let s = A[i][j];
+   for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+   if (i === j) {
+    if (s <= 1e-12) return null;
+    L[i][j] = Math.sqrt(s);
+   } else {
+    L[i][j] = s / L[j][j];
+   }
+  }
+ }
+ return L;
+}

@@ -255,6 +255,7 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       description="Single-factor equilibrium framework for expected return estimation."
       icon="β"
       onBack={onBack}
+      modelId="CAPM"
       governingEquation={governingEquation}
       parameterControls={parameterControls}
       outputPanel={outputPanel}

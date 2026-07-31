@@ -1,27 +1,59 @@
-const { abs, exp, log, sqrt, PI } = Math;
+const { exp, log, sqrt, PI } = Math;
 
-const A1 = 0.254829592;
-const A2 = -0.284496736;
-const A3 = 1.421413741;
-const A4 = -1.453152027;
-const A5 = 1.061405429;
-const P = 0.3275911;
+// ---------------------------------------------------------------------------
+// Complementary error function — rational approximation (Numerical Recipes
+// `erfc`), relative error < 1.2e-7 over the full real line. Computed directly
+// (not via normCdf) so tail values do not suffer subtractive cancellation.
+// ---------------------------------------------------------------------------
 
- export function normCdf(x: number): number {
-  const sign = x < 0 ? -1 : 1;
-  const ax = abs(x) / sqrt(2);
-  const t = 1 / (1 + P * ax);
-  const y = 1 - ((((A5 * t + A4) * t + A3) * t + A2) * t + A1) * t * exp(-ax * ax);
-  return 0.5 * (1 + sign * y);
- }
+export function erfc(x: number): number {
+ if (x === 0) return 1;
+ const ax = Math.abs(x);
+ const t = 1 / (1 + 0.5 * ax);
+ const ans =
+  t *
+  exp(
+   -ax * ax -
+    1.26551223 +
+    t *
+     (1.00002368 +
+      t *
+       (0.37409196 +
+        t *
+         (0.09678418 +
+          t *
+           (-0.18628806 +
+            t *
+             (0.27886807 +
+              t *
+               (-1.13520398 +
+                t *
+                 (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))
+  );
+ return x >= 0 ? ans : 2 - ans;
+}
+
+export function normCdf(x: number): number {
+ return 0.5 * erfc(-x / sqrt(2));
+}
+
+/** Survival function 1 − Φ(x). */
+export function normSf(x: number): number {
+ return 0.5 * erfc(x / sqrt(2));
+}
 
 export function normPdf(x: number): number {
  return exp(-0.5 * x * x) / sqrt(2 * PI);
 }
 
 export function erf(x: number): number {
- return 2 * normCdf(x * sqrt(2)) - 1;
+ return 1 - erfc(x);
 }
+
+// ---------------------------------------------------------------------------
+// Inverse standard normal CDF — Acklam's algorithm (rational approximation,
+// absolute error < 1.15e-9 in the central region, competitive in the tails).
+// ---------------------------------------------------------------------------
 
 export function invNormCdf(p: number): number {
  if (p <= 0) return -Infinity;

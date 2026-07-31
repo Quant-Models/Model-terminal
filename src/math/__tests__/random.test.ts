@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { seededRandom, seededRandomSingle, boxMuller, randn } from '../random';
+import { seededRandom, seededRandomSingle, boxMuller, boxMullerPolar, randn, randnArray } from '../random';
 
 describe('seededRandom', () => {
  it('returns values in [0,1]', () => {
@@ -57,5 +57,27 @@ describe('boxMuller', () => {
 describe('randn', () => {
  it('returns a finite number', () => {
   expect(Number.isFinite(randn())).toBe(true);
+ });
+});
+
+describe('boxMullerPolar', () => {
+ it('produces roughly normal output with seeded rng', () => {
+  const rng = seededRandom(7);
+  const samples = Array.from({ length: 20000 }, () => boxMullerPolar(rng));
+  const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+  const variance = samples.reduce((a, b) => a + (b - mean) ** 2, 0) / samples.length;
+  expect(mean).toBeCloseTo(0, 1);
+  expect(variance).toBeCloseTo(1, 0);
+ });
+ it('returns a finite number', () => {
+  expect(Number.isFinite(boxMullerPolar(seededRandom(1)))).toBe(true);
+ });
+});
+
+describe('randnArray', () => {
+ it('returns the requested count of finite draws', () => {
+  const draws = randnArray(500, seededRandom(99));
+  expect(draws.length).toBe(500);
+  for (const d of draws) expect(Number.isFinite(d)).toBe(true);
  });
 });

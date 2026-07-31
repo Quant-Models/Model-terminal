@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
  matMul, matVecMul, vecMul, matScale, matAdd, matSub,
  matTranspose, matInv, matIdentity, matDiag,
+ solveLinearSystem, cholesky,
 } from '../matrix';
 
 const eqM = (a: number[][], b: number[][]) => {
@@ -98,5 +99,53 @@ describe('matInv', () => {
 describe('matDiag', () => {
  it('creates diagonal matrix', () => {
   eqM(matDiag([1, 2, 3]), [[1, 0, 0], [0, 2, 0], [0, 0, 3]]);
+ });
+});
+
+describe('solveLinearSystem', () => {
+ it('solves a 2x2 system', () => {
+  const x = solveLinearSystem([[2, 1], [1, 3]], [5, 5]);
+  expect(x).not.toBeNull();
+  expect(x![0]).toBeCloseTo(2, 9);
+  expect(x![1]).toBeCloseTo(1, 9);
+ });
+ it('solves a 3x3 system', () => {
+  const x = solveLinearSystem(
+   [[3, 2, -1], [2, -2, 4], [-1, 0.5, -1]],
+   [1, -2, 0]
+  );
+  expect(x).not.toBeNull();
+  expect(x![0]).toBeCloseTo(1, 6);
+  expect(x![1]).toBeCloseTo(-2, 6);
+  expect(x![2]).toBeCloseTo(-2, 6);
+ });
+ it('returns null for singular systems', () => {
+  expect(solveLinearSystem([[1, 2], [2, 4]], [3, 6])).toBeNull();
+ });
+ it('A·x = b residual is ~0', () => {
+  const A = [[4, 1, 0], [1, 3, 1], [0, 1, 2]];
+  const b = [1, 2, 3];
+  const x = solveLinearSystem(A, b)!;
+  const r = matVecMul(A, x).map((v, i) => v - b[i]);
+  for (const v of r) expect(Math.abs(v)).toBeLessThan(1e-9);
+ });
+});
+
+describe('cholesky', () => {
+ it('L·Lᵀ = A for a SPD matrix', () => {
+  const A = [[4, 2, 0], [2, 5, 1], [0, 1, 3]];
+  const L = cholesky(A);
+  expect(L).not.toBeNull();
+  const LLt = matMul(L!, matTranspose(L!));
+  eqM(LLt, A);
+ });
+ it('returns null for a non-SPD matrix', () => {
+  expect(cholesky([[1, 2], [2, 1]])).toBeNull();
+ });
+ it('diagonal is the sqrt of the diagonal for diagonal input', () => {
+  const L = cholesky([[4, 0, 0], [0, 9, 0], [0, 0, 16]])!;
+  expect(L[0][0]).toBeCloseTo(2, 9);
+  expect(L[1][1]).toBeCloseTo(3, 9);
+  expect(L[2][2]).toBeCloseTo(4, 9);
  });
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { FinancialModel } from '../shared/types/models';
 import { DOMAIN_COLORS } from '../shared/types/models';
+import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 
 interface ModelRowMobileProps {
  model: FinancialModel;
@@ -78,12 +79,19 @@ export const ModelRowMobile: React.FC<ModelRowMobileProps> = ({ model, index, on
 
    <div style={{
     flexShrink: 0,
-    fontSize: '9px',
-    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-    color: '#4a5568',
-    whiteSpace: 'nowrap',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
    }}>
-    {model.computeTime}
+    <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
+    <span style={{
+     fontSize: '9px',
+     fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+     color: '#4a5568',
+     whiteSpace: 'nowrap',
+    }}>
+     {model.computeTime}
+    </span>
    </div>
 
    <ChevronRight size={14} style={{ color: '#4a5568', flexShrink: 0 }} />

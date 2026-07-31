@@ -12,6 +12,7 @@ import { PrivacyFramework } from './compliance/PrivacyFramework';
 import { ConsentBanner } from './compliance/ConsentBanner';
 import { DocPanel } from './docs/DocPanel';
 import { useAuditStore } from './compliance/auditStore';
+import { WorkspaceTransparencyBar } from './components/WorkspaceTransparencyBar';
 import type { FinancialDomain } from './shared/types/models';
 
 const lazyWorkspace = (importFn: () => Promise<{ default: ComponentType<{ onBack?: () => void }> }>) =>
@@ -220,16 +221,30 @@ export default function App() {
             onBackToLanding={handleBackToLanding}
           />
         )}
-        {currentView === 'engine' && WorkspaceComponent && (
+        {currentView === 'engine' && WorkspaceComponent && selectedModel && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
-            <Suspense fallback={<WorkspaceFallback />}>
-              <WorkspaceComponent onBack={handleBackToDashboard} />
-            </Suspense>
+            <div className="flex flex-col h-full w-full overflow-hidden">
+              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10">
+                <WorkspaceTransparencyBar modelId={selectedModel} />
+              </div>
+              <div className="flex-1 min-h-0 overflow-hidden">
+                <Suspense fallback={<WorkspaceFallback />}>
+                  <WorkspaceComponent onBack={handleBackToDashboard} />
+                </Suspense>
+              </div>
+            </div>
           </div>
         )}
         {currentView === 'engine' && selectedModel && !WorkspaceComponent && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
-            <TriPanelShell onBack={handleBackToDashboard} />
+            <div className="flex flex-col h-full w-full overflow-hidden">
+              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10">
+                <WorkspaceTransparencyBar modelId={selectedModel} />
+              </div>
+              <div className="flex-1 min-h-0 overflow-hidden">
+                <TriPanelShell onBack={handleBackToDashboard} />
+              </div>
+            </div>
           </div>
         )}
         {currentView === 'academy' && (

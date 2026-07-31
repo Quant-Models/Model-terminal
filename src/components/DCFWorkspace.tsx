@@ -322,6 +322,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       description="Multi-period enterprise valuation via discrete forecasting & perpetuity terminal value bridge"
       icon="DCF"
       onBack={onBack}
+      modelId="DCF"
       governingEquation={governingEquation}
       parameterControls={parameterControls}
       outputPanel={outputPanel}

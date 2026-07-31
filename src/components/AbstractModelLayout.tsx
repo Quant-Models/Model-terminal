@@ -1,11 +1,13 @@
 import React, { ReactNode } from 'react';
 import { ArrowLeft, TrendingUp, Zap } from 'lucide-react';
+import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 
 export interface AbstractModelLayoutProps {
   title: string;
   description: string;
   icon?: string;
   onBack?: () => void;
+  modelId?: string;
 
   parameterControls?: ReactNode;
   outputPanel?: ReactNode;
@@ -28,6 +30,7 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
   description,
   icon = '◆',
   onBack,
+  modelId,
   parameterControls,
   outputPanel,
   outputsGrid = [],
@@ -70,6 +73,13 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
             <span className="text-xs font-mono font-bold text-emerald-400">{latency}</span>
           </div>
         </div>
+
+        {/* EXECUTION GRADE + ASSUMPTIONS */}
+        {modelId && (
+          <div className="pt-3">
+            <WorkspaceTransparencyBar modelId={modelId} modelName={title} />
+          </div>
+        )}
 
         {/* GOVERNING EQUATION */}
         {governingEquation && (

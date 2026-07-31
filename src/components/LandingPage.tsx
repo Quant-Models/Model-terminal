@@ -6,6 +6,7 @@ import { Sigma, Box, Grid3X3, Cpu, ChevronRight, Zap, Sparkles, ArrowRight } fro
 import { ResponsiveContainer, LineChart, Line, ComposedChart, Area, AreaChart, BarChart, Bar, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import type { FinancialDomain } from '../shared/types/models';
 import { ComplianceFooter } from './ComplianceFooter';
+import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 
 
 const MATH_SYMBOLS = [
@@ -692,16 +693,17 @@ function ComputationRow({ model, section, index, onQuickDeploy }: {
   {/* Left Panel — Identity & Mathematical Core */}
   <div className="w-full lg:w-[40%] p-4 space-y-3">
    <div className="flex items-center gap-2">
-   <span
-    className="text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded-none"
-    style={{
-    color: section.color,
-    backgroundColor: `${section.color}10`,
-    border: `1px solid ${section.color}20`,
-    }}
-   >
-    {section.id === 'stochastic' ? 'SDE CORE' : section.id === 'linear-algebra' ? 'FACTOR CORE' : 'KERNEL CORE'}
-   </span>
+    <span
+     className="text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded-none"
+     style={{
+     color: section.color,
+     backgroundColor: `${section.color}10`,
+     border: `1px solid ${section.color}20`,
+     }}
+    >
+     {section.id === 'stochastic' ? 'SDE CORE' : section.id === 'linear-algebra' ? 'FACTOR CORE' : 'KERNEL CORE'}
+    </span>
+    <ExecutionGradeBadge modelId={model.id} size="xs" />
    </div>
 
    <h4 className="text-xs font-bold text-white leading-tight tracking-tight">{model.name}</h4>

@@ -1,6 +1,9 @@
-// ============================================================================
+﻿// ============================================================================
 // Financial Model Terminal — 11 Domain Data Architecture (Expanded)
 // ============================================================================
+
+import { getModelGrade } from '../grading';
+import type { ModelExecutionGrade } from '../grading';
 
 export type FinancialDomain =
   | 'Macro & Cross-Sectional Factor Models'
@@ -79,13 +82,14 @@ export interface FinancialModel {
   domain: FinancialDomain;
   description: string;
   chartCategory: ChartCategory;
+  executionGrade: ModelExecutionGrade;
 }
 
 // ============================================================================
 // Domain 1: Macro & Cross-Sectional Factor Models (Asset Pricing)
 // ============================================================================
 
-const DOMAIN_1_MODELS: FinancialModel[] = [
+const DOMAIN_1_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'CAPM',
     name: 'Capital Asset Pricing Model (CAPM)',
@@ -148,7 +152,7 @@ const DOMAIN_1_MODELS: FinancialModel[] = [
 // Domain 2: Statistical Arbitrage & Time-Series Econometrics
 // ============================================================================
 
-const DOMAIN_2_MODELS: FinancialModel[] = [
+const DOMAIN_2_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'ARIMA',
     name: 'ARIMA',
@@ -219,7 +223,7 @@ const DOMAIN_2_MODELS: FinancialModel[] = [
 // Domain 3: Derivatives Pricing & Volatility Modeling
 // ============================================================================
 
-const DOMAIN_3_MODELS: FinancialModel[] = [
+const DOMAIN_3_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'BLACK_SCHOLES',
     name: 'Black-Scholes-Merton (BSM)',
@@ -330,7 +334,7 @@ const DOMAIN_3_MODELS: FinancialModel[] = [
 // Domain 4: Portfolio Construction & Strategic Risk Management
 // ============================================================================
 
-const DOMAIN_4_MODELS: FinancialModel[] = [
+const DOMAIN_4_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'MVO',
     name: 'Markowitz Mean-Variance Optimization',
@@ -433,7 +437,7 @@ const DOMAIN_4_MODELS: FinancialModel[] = [
 // Domain 5: Market Microstructure & Algorithmic Execution
 // ============================================================================
 
-const DOMAIN_5_MODELS: FinancialModel[] = [
+const DOMAIN_5_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'ALMGREN_CHRISS',
     name: 'Almgren-Chriss Framework',
@@ -536,7 +540,7 @@ const DOMAIN_5_MODELS: FinancialModel[] = [
 // Domain 6: Machine Learning & Alternative Data Alpha Models
 // ============================================================================
 
-const DOMAIN_6_MODELS: FinancialModel[] = [
+const DOMAIN_6_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'GRADIENT_BOOSTED_TREES',
     name: 'GBDT Interactive Simulator (XGBoost / LightGBM / CatBoost)',
@@ -615,7 +619,7 @@ const DOMAIN_6_MODELS: FinancialModel[] = [
 // Domain 7: Bleeding Edge & Quantum Finance
 // ============================================================================
 
-const DOMAIN_7_MODELS: FinancialModel[] = [
+const DOMAIN_7_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'DEEP_HEDGING_RL',
     name: 'Deep Hedging with RL',
@@ -646,7 +650,7 @@ const DOMAIN_7_MODELS: FinancialModel[] = [
 // Domain 8: Fixed Income, Interest Rates & Structured Credit
 // ============================================================================
 
-const DOMAIN_8_MODELS: FinancialModel[] = [
+const DOMAIN_8_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'NELSON_SIEGEL',
     name: 'Nelson-Siegel Yield Curve Fitting',
@@ -693,7 +697,7 @@ const DOMAIN_8_MODELS: FinancialModel[] = [
 // Domain 9: Decentralized Finance (DeFi) & Crypto Microstructure
 // ============================================================================
 
-const DOMAIN_9_MODELS: FinancialModel[] = [
+const DOMAIN_9_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'CPMM',
     name: 'Constant Product Market Maker Model (xy = k)',
@@ -732,7 +736,7 @@ const DOMAIN_9_MODELS: FinancialModel[] = [
 // Domain 10: Commodities, Energy & Physical Asset Analytics
 // ============================================================================
 
-const DOMAIN_10_MODELS: FinancialModel[] = [
+const DOMAIN_10_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'OU_JUMP',
     name: 'Ornstein-Uhlenbeck Mean-Reversion with Jumps',
@@ -771,7 +775,7 @@ const DOMAIN_10_MODELS: FinancialModel[] = [
 // Domain 11: Climate Risk, ESG Factors & Systemic Contagion
 // ============================================================================
 
-const DOMAIN_11_MODELS: FinancialModel[] = [
+const DOMAIN_11_MODELS: Omit<FinancialModel, 'executionGrade'>[] = [
   {
     id: 'SRISK',
     name: 'SRISK Systemic Risk Index Model',
@@ -822,7 +826,7 @@ export const ALL_MODELS: FinancialModel[] = [
   ...DOMAIN_9_MODELS,
   ...DOMAIN_10_MODELS,
   ...DOMAIN_11_MODELS,
-];
+].map(m => ({ ...m, executionGrade: getModelGrade(m.id) }));
 
 export function getModelsByDomain(domain: FinancialDomain | 'ALL'): FinancialModel[] {
   if (domain === 'ALL') return ALL_MODELS;

@@ -261,6 +261,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       description="Closed-form European option pricing under log-normal assumptions with continuous-time hedging framework."
       icon="BSM"
       onBack={onBack}
+      modelId="BLACK_SCHOLES"
       parameterControls={parameterControls}
       governingEquation={governingEquation}
       outputPanel={outputPanel}

@@ -1,5 +1,13 @@
 const { exp, sqrt, max } = Math;
+import { boxMuller } from './random';
 
+/**
+ * Monte-Carlo option pricing under geometric Brownian motion.
+ *
+ * Shocks use a true Gaussian sampler (Box-Muller) instead of the historical
+ * uniform-noise approximation, so the terminal distribution converges to the
+ * correct log-normal law and the price converges to Black-Scholes in N.
+ */
 export function mcSimulate(
  S0: number, K: number, T: number, r: number, sigma: number, N: number
 ): { price: number; paths: number[][]; distribution: number[] } {
@@ -12,7 +20,7 @@ export function mcSimulate(
   let s = S0;
   const p: number[] = [s];
   for (let t = 0; t < 252; t++) {
-   s *= exp((r - 0.5 * sigma * sigma) * dt + sigma * sqrt(dt) * (Math.random() - 0.5) * 3.464);
+   s *= exp((r - 0.5 * sigma * sigma) * dt + sigma * sqrt(dt) * boxMuller());
    p.push(s);
   }
   paths.push(p);
@@ -30,6 +38,32 @@ export function mcSimulate(
  );
 
  return { price, paths: paths.slice(0, 10), distribution };
+}
+
+/**
+ * Cox-Ross-Rubinstein binomial tree. Converges to Black-Scholes as steps grow;
+ * used as an independent check on the Monte-Carlo and FDM engines.
+ */
+export function crrBinomialPrice(
+ S0: number, K: number, T: number, r: number, sigma: number, steps: number
+): { price: number; tree: number[][] } {
+ const dt = T / steps;
+ const u = exp(sigma * sqrt(dt));
+ const d = 1 / u;
+ const p = (exp(r * dt) - d) / (u - d);
+ const disc = exp(-r * dt);
+
+ const tree: number[][] = Array.from({ length: steps + 1 }, () => new Array(steps + 1).fill(0));
+ for (let j = 0; j <= steps; j++) {
+  const s = S0 * Math.pow(u, steps - j) * Math.pow(d, j);
+  tree[steps][j] = max(s - K, 0);
+ }
+ for (let i = steps - 1; i >= 0; i--) {
+  for (let j = 0; j <= i; j++) {
+   tree[i][j] = disc * (p * tree[i + 1][j] + (1 - p) * tree[i + 1][j + 1]);
+  }
+ }
+ return { price: tree[0][0], tree };
 }
 
 export function fdmPrice(

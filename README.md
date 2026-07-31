@@ -1,12 +1,15 @@
 # Model Terminal
 
-An institutional-grade quantitative finance platform for options pricing, risk analysis, portfolio optimization, and financial model execution. Built as a self-contained, browser-based computational kernel with **80+ stochastic, algebraic, and machine learning modules** — zero external API dependencies.
+A transparent, client-side quantitative finance platform for options pricing, risk analysis, portfolio optimization, and financial model execution. Built as a self-contained, browser-based computational kernel with **80+ stochastic, algebraic, and machine learning modules** — zero external API dependencies.
+
+> **Honesty over hype.** Every model ships with an explicit **execution grade** (`EDUCATIONAL` · `SIMULATOR` · `RESEARCH` · `PRODUCTION CANDIDATE`) and a transparency dossier listing its assumptions, limitations, and validation references. Grades describe the *implementation in this app*, never the underlying academic methodology. Only models graded `production_candidate` claim closed-form or rigorously testable numerics, and those claims are enforced by unit tests. See [Execution Grades](#execution-grades).
 
 ---
 
 ## Features
 
 - **80+ Quantitative Models** organized across 14 specialized desks
+- **Execution Grading & Transparency** — every model carries a visible execution grade (`EDUCATIONAL` · `SIMULATOR` · `RESEARCH` · `PRODUCTION CANDIDATE`) plus a per-model dossier of assumptions, limitations, and validation references
 - **Real-time Computation** — all models execute client-side with sub-millisecond latency
 - **Interactive Workspaces** — adjustable parameter sliders with live chart visualization (Recharts, ECharts, Three.js)
 - **Quant Academy** — integrated educational layer with theoretical context, math foundations, production code, and operational bounds for every model
@@ -14,6 +17,27 @@ An institutional-grade quantitative finance platform for options pricing, risk a
 - **Compliance Framework** — EULA, privacy consent, and risk disclaimer modals with audit logging
 - **Responsive Design** — works on desktop and mobile with a tri-panel shell layout
 - **Lazy-loaded Workspaces** — code-split per model for fast initial load
+
+---
+
+## Execution Grades
+
+Grades are **statements about the shipped implementation**, not about the underlying academic methodology. A model may be a well-established theory yet still ship as `educational` if this app implements a simplified demonstration of it.
+
+| Grade | Badge | Meaning |
+|-------|-------|---------|
+| `educational` | EDU `#8b5cf6` | Simplified demonstration for learning; parameter-driven illustration, not a production engine |
+| `simulator` | SIM `#f59e0b` | Synthetic simulation / scenario tool; outputs are illustrative paths, not calibrated forecasts |
+| `research` | R&D `#06b6d4` | Implemented per the reference methodology but without production-grade calibration or validation |
+| `production_candidate` | PROD `#10b981` | Closed-form or directly verifiable numerics, validated by unit tests against analytical benchmarks |
+
+The grade registry (`src/shared/grading.ts`) is a superset of the model catalog and also covers dashboard-only aliases (e.g. `FAMA_FRENCH`). Every registered id resolves to a `ModelGrade` plus a complete `ModelTransparency` dossier (assumptions, limitations, validation references), with explicit fallback strings so no model ever renders an empty transparency panel.
+
+### Production-candidate models (21)
+
+CAPM, DDM, DCF, FCFE, FCFF, GARCH, Bollinger Bands, Black-Scholes-Merton, Binomial Lattice, Mean-Variance (Markowitz), VaR, CVaR, Kelly Criterion, Risk Parity, Sharpe Ratio, Sortino Ratio, Amihud Price Impact, Nelson-Siegel, Merton Credit Risk, Black-76 Cap/Floor, CPMM (Constant Product).
+
+These are backed by closed-form implementations in `src/math/valuation.ts` and a hardened math kernel (Gaussian MC, KKT active-set QP solver, Cholesky, linear-system solver, `erfc`/`normSf`). The analytical benchmarks live in `src/math/__tests__/productionValidation.test.ts` (e.g. the two-asset MVO exact solution `w = [0.25, 0.75]`, BSM ≈ 4.4852, CRR→BSM convergence, put-call parity via Black-76).
 
 ---
 
@@ -53,8 +77,12 @@ Model-terminal/
 │   │   ├── ParamInput.tsx         # Reusable parameter input control
 │   │   ├── ParamSlider.tsx        # Slider-based parameter control
 │   │   ├── ModelCard.tsx          # Model selection card
+│   │   ├── ModelRowMobile.tsx     # Mobile model list row
 │   │   ├── DomainTabs.tsx         # Domain filter tabs
 │   │   ├── AnalyticsPanel.tsx     # Results display panel
+│   │   ├── ExecutionGradeBadge.tsx# Grade badge (EDU/SIM/R&D/PROD)
+│   │   ├── ModelTransparencyPanel.tsx # Assumptions/limitations dossier panel
+│   │   ├── WorkspaceTransparencyBar.tsx # Grade bar rendered above workspaces
 │   │   ├── BSMWorkspace.tsx       # Black-Scholes-Merton engine
 │   │   ├── HestonWorkspace.tsx    # Heston stochastic volatility
 │   │   ├── SabrEngine.tsx         # SABR smile model
@@ -67,24 +95,25 @@ Model-terminal/
 │   │
 │   ├── math/                      # Pure math/finance computation modules
 │   │   ├── index.ts               # Barrel export
-│   │   ├── normal.ts              # Normal CDF, PDF, inverse CDF
+│   │   ├── normal.ts              # Normal CDF/PDF, erfc, survival function, inverse CDF
 │   │   ├── complex.ts             # Complex number arithmetic
-│   │   ├── matrix.ts              # Matrix operations (multiply, inverse, transpose)
-│   │   ├── random.ts              # Seeded RNG, Box-Muller
+│   │   ├── matrix.ts              # Matrix ops, linear system solver, Cholesky
+│   │   ├── random.ts              # Seeded RNG, polar Box-Muller, randn arrays
+│   │   ├── valuation.ts           # Closed-form production-candidate numerics
 │   │   ├── bsm.ts                 # Black-Scholes-Merton pricing & Greeks
 │   │   ├── sabr.ts                # SABR model
 │   │   ├── hestonNandi.ts         # Heston-Nandi GARCH option pricing
-│   │   ├── markowitz.ts           # Portfolio optimization (efficient frontier)
+│   │   ├── markowitz.ts           # KKT active-set QP, min-variance portfolio
 │   │   ├── blackLitterman.ts      # Black-Litterman model
 │   │   ├── fixedIncome.ts         # Vasicek, CIR, Hull-White yield curves
 │   │   ├── garch.ts               # GARCH variance recursion
-│   │   ├── risk.ts                # Value-at-Risk simulation
-│   │   ├── numerical.ts           # Monte Carlo, FDM
+│   │   ├── risk.ts                # Gaussian MC VaR/CVaR + analytic ES
+│   │   ├── numerical.ts           # Monte Carlo, FDM, CRR binomial
 │   │   ├── timeSeries.ts          # ARIMA generation, Hurst exponent
 │   │   ├── sde.ts                 # GBM, OU process simulation
 │   │   ├── systemicRisk.ts        # MES, LRMES, SRISK, CoVaR, network contagion
 │   │   ├── stressTesting.ts       # Historical scenario stress tests
-│   │   └── __tests__/             # Math module tests
+│   │   └── __tests__/             # Math module tests (incl. production validation)
 │   │
 │   ├── store/                     # Zustand state management
 │   │   ├── triPanelStore.ts       # Tri-panel layout state
@@ -98,9 +127,10 @@ Model-terminal/
 │   │   └── useQuantModel.ts       # Quantitative model hook
 │   │
 │   ├── shared/                    # Shared data & configuration
+│   │   ├── grading.ts             # Execution-grade + transparency registry
 │   │   ├── types/
 │   │   │   ├── models.ts          # ALL_MODELS registry, domain taxonomy
-│   │   │   └── newModels.ts       # Extended model definitions
+│   │   │   └── newModels.ts       # Extended model definitions (executionGrade)
 │   │   ├── engineModelConfig.ts   # Desk assignments, default params, LaTeX formulas
 │   │   ├── academyData.ts         # Pre-built educational dossiers
 │   │   ├── chartSimulators.ts     # Chart simulation generators

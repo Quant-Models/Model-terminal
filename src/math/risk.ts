@@ -1,10 +1,23 @@
+const { sqrt } = Math;
+import { boxMuller } from './random';
+import { invNormCdf, normPdf } from './normal';
+
+/**
+ * Monte-Carlo Value-at-Risk under geometric/daily normal returns.
+ *
+ * Daily log-returns are drawn with a true Gaussian sampler (Marsaglia/Box-Muller)
+ * rather than the historical uniform-noise approximation, and the analytic
+ * Gaussian VaR/CVaR are provided alongside for cross-checking.
+ */
 export function simulateVaR(
  portfolio: number, vol: number, mu: number, horizon: number, nSims: number, alpha: number
 ): { var_: number; cvar: number; distribution: number[]; labels: string[] } {
  const returns: number[] = [];
+ const sigmaDaily = vol / sqrt(252);
+ const muDaily = mu / 252;
  for (let i = 0; i < nSims; i++) {
-  let r = mu * horizon;
-  for (let d = 0; d < horizon; d++) r += vol * (Math.random() - 0.5) * 3.464;
+  let r = 0;
+  for (let d = 0; d < horizon; d++) r += muDaily + sigmaDaily * boxMuller();
   returns.push(r);
  }
  returns.sort((a, b) => a - b);
@@ -23,4 +36,21 @@ export function simulateVaR(
   ((minR + i * binW) * 100).toFixed(1) + '%'
  );
  return { var_, cvar, distribution, labels };
+}
+
+/** Analytic normal VaR (positive loss amount) over a horizon, in return units. */
+export function analyticGaussianVaR(
+ mu: number, vol: number, horizon: number, alpha: number
+): number {
+ const z = invNormCdf(alpha);
+ return -(mu * horizon + vol * sqrt(horizon) * z);
+}
+
+/** Analytic normal expected shortfall (positive loss amount) in return units. */
+export function analyticGaussianES(
+ mu: number, vol: number, horizon: number, alpha: number
+): number {
+ const z = invNormCdf(alpha);
+ return analyticGaussianVaR(mu, vol, horizon, alpha) +
+  (vol * sqrt(horizon) * normPdf(z)) / alpha;
 }

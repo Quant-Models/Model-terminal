@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normCdf, normPdf, erf, invNormCdf } from '../normal';
+import { normCdf, normPdf, erf, erfc, normSf, invNormCdf } from '../normal';
 
 describe('normCdf', () => {
  it('returns 0.5 at x=0', () => {
@@ -68,5 +68,33 @@ describe('invNormCdf', () => {
  });
  it('invNormCdf(0.975) ≈ 1.96', () => {
   expect(invNormCdf(0.975)).toBeCloseTo(1.96, 2);
+ });
+});
+
+describe('erfc', () => {
+ it('erfc(0) = 1', () => {
+  expect(erfc(0)).toBe(1);
+ });
+ it('erfc(x) + erfc(−x) = 2', () => {
+  for (const x of [0.5, 1, 2, 3, 4]) {
+   expect(erfc(x) + erfc(-x)).toBeCloseTo(2, 9);
+  }
+ });
+ it('matches the complementary identity with normCdf', () => {
+  for (const x of [-3, -1, 0.5, 2]) {
+   expect(normCdf(x)).toBeCloseTo(0.5 * erfc(-x / Math.sqrt(2)), 9);
+  }
+ });
+});
+
+describe('normSf', () => {
+ it('normSf(x) = 1 − normCdf(x)', () => {
+  for (const x of [-2, -0.5, 0.25, 1.5]) {
+   expect(normSf(x)).toBeCloseTo(1 - normCdf(x), 9);
+  }
+ });
+ it('tail value is small but positive', () => {
+  expect(normSf(5)).toBeGreaterThan(0);
+  expect(normSf(5)).toBeLessThan(1e-6);
  });
 });

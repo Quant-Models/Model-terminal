@@ -3,6 +3,8 @@ import { X, Activity, Play, Settings2, ArrowRight, BarChart3 } from 'lucide-reac
 import type { FinancialModel } from '../shared/types/models';
 import { DOMAIN_COLORS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
 import { ParamInput } from './ParamInput';
+import { ExecutionGradeBadge } from './ExecutionGradeBadge';
+import { ModelTransparencyPanel } from './ModelTransparencyPanel';
 
 interface AnalyticsPanelProps {
  model: FinancialModel | null;
@@ -171,6 +173,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
           {model.computeTime}
          </span>
         </div>
+        <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="sm" />
        </div>
        <h2 className="text-xl font-bold text-[#e8eaed] leading-tight mb-1">
         {model.name}
@@ -271,6 +274,14 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
 
         {hasComputed && kpis.length > 0 && (
          <div className="p-5">
+          <div className="mb-4 border border-amber-400/25 bg-amber-400/5 px-3 py-2">
+           <p className="text-[9px] font-mono uppercase tracking-widest text-amber-400/80 font-bold">
+            ILLUSTRATIVE PREVIEW — NOT PRODUCTION OUTPUT
+           </p>
+           <p className="text-[10px] text-white/40 font-mono mt-0.5 leading-snug">
+            These figures are sample previews generated from model parameters. Launch the full engine for actually computed results.
+           </p>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
            {kpis.map((kpi) => (
             <div key={kpi.label} className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 flex flex-col items-center justify-center text-center fluid-card">
@@ -291,13 +302,16 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
              <span className="fluid-text">Launch Full Engine for Interactive Charts</span>
              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform flex-shrink-0" />
             </button>
-            <p className="text-xs text-white/40 text-center mt-2 font-mono">
-             View 3D surfaces, greeks, volatility cones, and interactive visualizations
-            </p>
+             <p className="text-xs text-white/40 text-center mt-2 font-mono">
+              View 3D surfaces, greeks, volatility cones, and interactive visualizations
+             </p>
+            </div>
+           )}
+           <div className="mt-4">
+            <ModelTransparencyPanel modelId={model.id} />
            </div>
-          )}
-         </div>
-        )}
+          </div>
+         )}
        </div>
       </div>
 

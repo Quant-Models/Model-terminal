@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity } from 'lucide-react';
 import type { FinancialModel } from '../shared/types/models';
 import { DOMAIN_SHORT_LABELS, DOMAIN_COLORS } from '../shared/types/models';
+import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 
 interface ModelCardProps {
  model: FinancialModel;
@@ -38,7 +39,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, index, onClick, onS
     </div>
    </div>
 
-   <div className="mb-2">
+   <div className="mb-2 flex items-center gap-1.5 flex-wrap">
     <span
      className="text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5"
      style={{
@@ -48,6 +49,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, index, onClick, onS
     >
      {domainLabel}
     </span>
+    <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
    </div>
 
    <p className="text-[10px] text-white/50 leading-relaxed line-clamp-2 flex-1">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Droplet, Shuffle } from 'lucide-react';
 
@@ -488,7 +488,7 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Trade Execution</p>
-        <SliderInput symbol="Î”x" value={dx} min={0.01} max={xReserve * 0.5} step={0.1} decimals={1} onChange={setDx} desc="Tokens X swapped into pool" />
+        <SliderInput symbol="Δx" value={dx} min={0.01} max={xReserve * 0.5} step={0.1} decimals={1} onChange={setDx} desc="Tokens X swapped into pool" />
        <div className="flex items-center gap-2 mt-2">
         {FeeTier.map(f => (
          <button key={f.value} onClick={() => setFee(f.value)}

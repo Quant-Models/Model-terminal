@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, Eye, DollarSign, Layers } from 'lucide-react';
 import { ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Legend, Bar, Scatter, ScatterChart, ReferenceLine, Cell } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -195,13 +195,13 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <br />Permanent information impact
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
-        <span className="text-amber-400 font-bold">Inventory Holding (Ï†):</span>
-        <br />M_t = V_t + Ï†·x_t
+        <span className="text-amber-400 font-bold">Inventory Holding (φ):</span>
+        <br />M_t = V_t + φ·x_t
         <br />MM skew to balance inventory
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
         <span className="text-sky-400 font-bold">Processing Cost (γ):</span>
-        <br />γ·Î”x_t transient friction
+        <br />γ·Δx_t transient friction
         <br />Fees, clearing, dealer rents
        </div>
       </div>
@@ -271,7 +271,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         {totalSpread.toFixed(3)}
        </div>
        <p className="text-[11px] text-white/40 font-mono mt-1">
-        2(θ + Ï† + γ) = 2({theta.toFixed(3)} + {phi.toFixed(3)} + {gamma.toFixed(3)})
+        2(θ + φ + γ) = 2({theta.toFixed(3)} + {phi.toFixed(3)} + {gamma.toFixed(3)})
        </p>
       </div>
 
@@ -293,7 +293,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="flex justify-between items-center px-4 py-3">
          <div>
           <span className="text-sm text-white/40 font-medium">Inventory Holding</span>
-          <p className="text-[10px] text-white/40 font-mono">MM risk premium for order imbalance (Ï†)</p>
+          <p className="text-[10px] text-white/40 font-mono">MM risk premium for order imbalance (φ)</p>
          </div>
          <span className="font-mono text-sm font-bold text-amber-400">
           {inventoryPct.toFixed(1)}%
@@ -317,7 +317,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         </div>
         <div className="flex justify-between items-center px-4 py-3">
          <div>
-          <span className="text-sm text-white/40 font-medium">Ï† (Inventory)</span>
+          <span className="text-sm text-white/40 font-medium">φ (Inventory)</span>
           <p className="text-[10px] text-white/40 font-mono">Scalar coefficient</p>
          </div>
          <span className="font-mono text-sm font-bold text-amber-400">{phi.toFixed(3)}</span>

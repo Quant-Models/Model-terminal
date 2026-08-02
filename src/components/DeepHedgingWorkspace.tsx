@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, Waves, DollarSign } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -387,7 +387,7 @@ const HedgingEnvelope: React.FC<{
   ctx.fillStyle = '#64748b';
   ctx.font = '7px JetBrains Mono, monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Dynamic Hedging Envelope | Cyan: price path | Green â–² buy / Red â–¼ sell', padL + 4, 12);
+  ctx.fillText('Dynamic Hedging Envelope | Cyan: price path | Green ▲ buy / Red ▼ sell', padL + 4, 12);
  }, [pricePaths, hedgeRatios, bsHedgeRatios, animFrame]);
 
  useEffect(() => { draw(); }, [draw]);
@@ -744,7 +744,7 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
           subtext="" onChange={setNumSteps} />
         </div>
         <div className="grid grid-cols-2 gap-3">
-         <SliderInput symbol="Sâ‚€" value={S0} min={50} max={200} step={5}
+         <SliderInput symbol="S₀" value={S0} min={50} max={200} step={5}
           subtext="" onChange={setS0} />
          <SliderInput symbol="K" value={K} min={50} max={200} step={5}
           subtext="" onChange={setK} />

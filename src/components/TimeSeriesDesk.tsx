@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
@@ -143,11 +143,11 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'ARIMA': return 'Ï•(B)(1âˆ’B)áµˆXâ‚œ = θ(B)εâ‚œ  where B is the backshift operator';
-      case 'HMM': return 'P(Xâ‚œ | Xâ‚..â‚œâ‚‹â‚) = P(Xâ‚œ | Sâ‚œ)  where Sâ‚œ follows a Markov Chain';
-      case 'HURST': return 'E[R/S] → C·ná´´  as n → âˆž (Rescaled Range Analysis)';
-      case 'COPULA': return 'C(u,v) = Φ_ρ(Φâ»Â¹(u), Φâ»Â¹(v))  (Gaussian Copula)';
-      case 'PAIRS': return 'Spread = Pâ‚ âˆ’ β·Pâ‚‚  |z| > threshold â‡’ trade (mean reversion)';
+      case 'ARIMA': return 'ϕ(B)(1−B)ᵈXₜ = θ(B)εₜ  where B is the backshift operator';
+      case 'HMM': return 'P(Xₜ | X₁..ₜ₋₁) = P(Xₜ | Sₜ)  where Sₜ follows a Markov Chain';
+      case 'HURST': return 'E[R/S] → C·nᴴ  as n → ∞ (Rescaled Range Analysis)';
+      case 'COPULA': return 'C(u,v) = Φ_ρ(Φ⁻¹(u), Φ⁻¹(v))  (Gaussian Copula)';
+      case 'PAIRS': return 'Spread = P₁ − β·P₂  |z| > threshold ⇒ trade (mean reversion)';
       default: return '';
     }
   })();
@@ -217,7 +217,7 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-          {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+          {/* ─── PILLAR 1: GOVERNING EQUATION ─── */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
@@ -225,14 +225,14 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
               {modelTab === 'ARIMA' && <> <span>p: AR Order</span> <span>d: Diff Order</span> <span>q: MA Order</span> <span>ε: White Noise</span> <span>B: Backshift</span> </>}
-              {modelTab === 'HMM' && <> <span>Sâ‚œ: Hidden State</span> <span>Xâ‚œ: Observation</span> <span>Ï€: Initial Dist</span> <span>A: Transition Matrix</span> </>}
+              {modelTab === 'HMM' && <> <span>Sₜ: Hidden State</span> <span>Xₜ: Observation</span> <span>π: Initial Dist</span> <span>A: Transition Matrix</span> </>}
               {modelTab === 'HURST' && <> <span>H: Hurst Exponent</span> <span>0.5 = Brownian</span> <span>0.5&lt;H = Trending</span> <span>H&lt;0.5 = Mean-Reverting</span> </>}
               {modelTab === 'COPULA' && <> <span>u, v: Marginal CDFs</span> <span>ρ: Correlation</span> <span>Φ: Normal CDF</span> <span>Tail Dependence</span> </>}
-              {modelTab === 'PAIRS' && <> <span>Pâ‚, Pâ‚‚: Asset Prices</span> <span>β: Hedge Ratio</span> <span>z: Z-Score</span> <span>σ: Spread Std</span> </>}
+              {modelTab === 'PAIRS' && <> <span>P₁, P₂: Asset Prices</span> <span>β: Hedge Ratio</span> <span>z: Z-Score</span> <span>σ: Spread Std</span> </>}
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
@@ -275,7 +275,7 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-white/5 pb-2">
               <Sigma size={14} className="text-cyan-400" />
@@ -317,7 +317,7 @@ export const TimeSeriesDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

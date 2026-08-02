@@ -228,10 +228,10 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Sharpe Ratio Optimization — Tangency Portfolio Solver</h1>
      </div>
 
-     {/* PILLAR 1 � GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
       <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation � Framework Core
+       Governing Equation — Framework Core
       </span>
       <div className="pillar1-classic-typeset">
       

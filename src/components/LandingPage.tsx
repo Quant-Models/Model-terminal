@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -10,25 +10,25 @@ import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 
 
 const MATH_SYMBOLS = [
- 'âˆ‘', 'âˆ«', 'âˆ‚', 'âˆ‡', 'λ', 'μ', 'σ', 'Ï€', 'θ', 'Ï‰',
- 'α', 'β', 'γ', 'δ', 'ε', 'Ï†', 'ψ', 'ρ', 'Ï„', 'ξ',
- 'âˆš', 'âˆ', 'âˆž', 'â‰ˆ', 'â‰ ', 'âˆˆ', 'âŠ‚', 'âŠ†', 'âˆª', 'âˆ©',
- 'âŠ—', 'âŠ•', 'âˆ§', 'âˆ¨', 'âˆ€', 'âˆƒ', 'â„•', 'â„', 'â„‚', 'â„š',
+ '∑', '∫', '∂', '∇', 'λ', 'μ', 'σ', 'π', 'θ', 'ω',
+ 'α', 'β', 'γ', 'δ', 'ε', 'φ', 'ψ', 'ρ', 'τ', 'ξ',
+ '√', '∏', '∞', '≈', '≠', '∈', '⊂', '⊆', '∪', '∩',
+ '⊗', '⊕', '∧', '∨', '∀', '∃', 'ℕ', 'ℝ', 'ℂ', 'ℚ',
 ];
 
 const fmt = (s: string) => s.replace(/\\\\/g, '\\');
 
 const PDE_STREAMS = [
  'dS_t = μS_t dt + σS_t dW_t',
- 'âˆ‚V/âˆ‚t + ½σ²S²âˆ‚²V/âˆ‚S² + rSâˆ‚V/âˆ‚S - rV = 0',
+ '∂V/∂t + ½σ²S²∂²V/∂S² + rS∂V/∂S - rV = 0',
  'dX_t = θ(μ - X_t)dt + σdW_t',
- 'C(S,t) = SN(dâ‚) - Ke^{-rt}N(dâ‚‚)',
- 'σ²_t = Ï‰ + αε²_{t-1} + βσ²_{t-1}',
- 'âˆ‚u/âˆ‚t + (u·âˆ‡)u = -âˆ‡p/ρ + νâˆ‡²u',
+ 'C(S,t) = SN(d₁) - Ke^{-rt}N(d₂)',
+ 'σ²_t = ω + αε²_{t-1} + βσ²_{t-1}',
+ '∂u/∂t + (u·∇)u = -∇p/ρ + ν∇²u',
  'dS_t = μdt + σdW_t + J_t dN_t',
- 'y(Ï„) = βâ‚€ + βâ‚(1-e^{-λÏ„})/(λÏ„)',
- 'VaR_α = -inf{x: P(L â‰¤ x) â‰¥ α}',
- 'CoVaR^{j|i}_q = β^{j|i}(VaR^i_q - VaR^iâ‚…â‚€)',
+ 'y(τ) = β₀ + β₁(1-e^{-λτ})/(λτ)',
+ 'VaR_α = -inf{x: P(L ≤ x) ≥ α}',
+ 'CoVaR^{j|i}_q = β^{j|i}(VaR^i_q - VaR^i₅₀)',
 ];
 
 interface TooltipEntry {
@@ -37,7 +37,7 @@ interface TooltipEntry {
 }
 
 const TOOLTIPS: Record<string, TooltipEntry> = {
- S0: { symbol: 'Sâ‚€', label: 'Initial asset price' },
+ S0: { symbol: 'S₀', label: 'Initial asset price' },
  K: { symbol: 'K', label: 'Strike price' },
  T: { symbol: 'T', label: 'Time to maturity' },
  r: { symbol: 'r', label: 'Risk-free rate' },
@@ -49,7 +49,7 @@ const TOOLTIPS: Record<string, TooltipEntry> = {
  rho: { symbol: 'ρ', label: 'Correlation coefficient' },
  lambda: { symbol: 'λ', label: 'Jump intensity / decay' },
  alpha: { symbol: 'α', label: 'Confidence level / intercept' },
- omega: { symbol: 'Ï‰', label: 'GARCH constant term' },
+ omega: { symbol: 'ω', label: 'GARCH constant term' },
  Rm: { symbol: 'E(R_m)', label: 'Expected market return' },
 };
 
@@ -443,7 +443,7 @@ function HeroKernel({ onLaunchEngine, onLaunchAcademy }: {
     color: '#10b981',
    }}
    >
-   âˆ‡
+   ∇
    </div>
    <div>
    <span className="text-sm font-bold tracking-widest text-white">MATH KERNEL <span className="text-[11px] text-emerald-400 ml-1 font-mono tracking-[0.15em]">v3.0.1</span></span>
@@ -825,7 +825,7 @@ function ComputationRow({ model, section, index, onQuickDeploy }: {
  );
 }
 
-/* â”€â”€â”€ Recharts Visualizations â”€â”€â”€ */
+/* ─── Recharts Visualizations ─── */
 
 const chartStyles = {
  bg: '#0a0b0d', tooltip: { backgroundColor: '#0a0b0d', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '0', fontSize: '11px', padding: '6px 10px' },

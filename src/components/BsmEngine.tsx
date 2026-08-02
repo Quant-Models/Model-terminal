@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, Zap, Sigma, TrendingUp, BarChart3, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -262,7 +262,7 @@ const GreekCard: React.FC<{ label: string; symbol: string; desc: string; value: 
    const theoVal = params[1]?.data[1] || 0;
    const mode = chartMode === 'call' ? 'Call' : 'Put';
     return `
-     <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-bottom:2px;">â–¸ ${mode} Payoff @ $${fmtNum(spot, 0)}</div>
+     <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-bottom:2px;">▸ ${mode} Payoff @ $${fmtNum(spot, 0)}</div>
      <div style="display:flex;justify-content:space-between;gap:12px;">
      <span style="color:rgba(255,255,255,0.6);">Intrinsic:</span><span style="color:#10b981;font-weight:bold;">$${fmtNum(intrinsicVal, 2)}</span>
      </div>
@@ -344,7 +344,7 @@ const GreekCard: React.FC<{ label: string; symbol: string; desc: string; value: 
    const val = params[0].data[1];
    const label = greekLabelMap[greekSelect] || greekSelect;
    return `
-   <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-bottom:2px;">â–¸ ${label} @ $${fmtNum(spot, 0)}</div>
+   <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-bottom:2px;">▸ ${label} @ $${fmtNum(spot, 0)}</div>
    <div style="display:flex;justify-content:space-between;gap:12px;">
     <span style="color:rgba(255,255,255,0.6);">Value:</span><span style="color:${greekColorMap[greekSelect] || '#10b981'};font-weight:bold;">${fmtNum(val, 4)}</span>
    </div>

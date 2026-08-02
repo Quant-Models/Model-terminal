@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, DollarSign, Layers, Target } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, BarChart, Bar, Legend, ReferenceLine, Scatter } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -362,9 +362,9 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
         <div className="pillar1-classic-typeset"><BlockMath math="I_{\text{Expected}} = \alpha \cdot \sigma_{\text{Daily}} \cdot \left( \frac{X}{\text{ADV}} \right)^\beta + \frac{\text{Spread}_0}{2}" /></div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>PÌ„: Volume-weighted avg execution price</span>
+       <span>P̄: Volume-weighted avg execution price</span>
        <span>C_BM: Benchmark-relative cost in basis points</span>
-       <span>Side = +1 Buy, âˆ’1 Sell</span>
+       <span>Side = +1 Buy, −1 Sell</span>
        <span>I_Expected: Pre-trade power-law impact estimate</span>
        <span>α, β: Microstructure regression coefficients</span>
       </div>
@@ -584,7 +584,7 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
        <h3 className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2 mb-3">
         <BarChart3 size={12} className="text-cyan-400" />
-        Fill Execution Histogram — Size Ã— Venue
+        Fill Execution Histogram — Size × Venue
        </h3>
        <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none" style={{ height: 160 }}>
         <ResponsiveContainer width="100%" height={160}>

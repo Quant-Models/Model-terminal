@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
@@ -186,13 +186,13 @@ export const OptionsDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', backgroundColor: '#0a0b0d', borderColor: '#10b981', textStyle: { color: '#e8eaed', fontSize: 10 } },
-      legend: { data: ['Delta', 'Gamma (Ã—10â´)', 'Vega'], textStyle: { color: '#6B7280', fontSize: 9 }, top: 0 },
+      legend: { data: ['Delta', 'Gamma (×10⁴)', 'Vega'], textStyle: { color: '#6B7280', fontSize: 9 }, top: 0 },
       grid: { left: '10%', right: '4%', bottom: '15%', top: '18%' },
       xAxis: { type: 'category', data: greeks.map(g => g.spot + 'k'), axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10 } },
       yAxis: { type: 'value', axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)', type: 'dashed' } } },
       series: [
         { name: 'Delta', type: 'line', data: greeks.map(g => +g.delta.toFixed(4)), itemStyle: { color: '#10b981' }, lineStyle: { width: 2 }, smooth: true, symbol: 'none' },
-        { name: 'Gamma (Ã—10â´)', type: 'line', data: greeks.map(g => +(g.gamma * 10000).toFixed(2)), itemStyle: { color: '#06b6d4' }, lineStyle: { width: 2 }, smooth: true, symbol: 'none' },
+        { name: 'Gamma (×10⁴)', type: 'line', data: greeks.map(g => +(g.gamma * 10000).toFixed(2)), itemStyle: { color: '#06b6d4' }, lineStyle: { width: 2 }, smooth: true, symbol: 'none' },
         { name: 'Vega', type: 'line', data: greeks.map(g => +g.vega.toFixed(2)), itemStyle: { color: '#8b5cf6' }, lineStyle: { width: 2 }, smooth: true, symbol: 'none' },
       ]
     };
@@ -285,7 +285,7 @@ d_2 &= d_1 - \\sigma \\sqrt{T}
            </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
@@ -314,7 +314,7 @@ d_2 &= d_1 - \\sigma \\sqrt{T}
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-white/5 pb-2">
               <Sigma size={14} className="text-cyan-400" />
@@ -347,8 +347,8 @@ d_2 &= d_1 - \\sigma \\sqrt{T}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { label: 'Î” Delta', val: selectedDelta, color: '#10B981' },
-                  { label: 'Î“ Gamma', val: pipeline.gamma, color: '#06b6d4' },
+                  { label: 'Δ Delta', val: selectedDelta, color: '#10B981' },
+                  { label: 'Γ Gamma', val: pipeline.gamma, color: '#06b6d4' },
                   { label: 'Θ Theta', val: selectedTheta, color: '#F43F5E' },
                   { label: 'ν Vega', val: pipeline.vega, color: '#8b5cf6' },
                   { label: 'ρ Rho', val: selectedRho, color: '#f59e0b' },
@@ -362,11 +362,11 @@ d_2 &= d_1 - \\sigma \\sqrt{T}
             </div>
 
             <div className="text-[10px] font-mono text-white/40 leading-relaxed bg-[#0a0b0d] p-3 rounded-none border border-white/5">
-              <span className="text-white/80 font-bold">Pricing Diagnostics:</span> dâ‚ = {pipeline.d1.toFixed(4)}, dâ‚‚ = {pipeline.d2.toFixed(4)}. The {contractTab} option is {selectedDelta !== undefined && selectedDelta > 0.5 ? 'in-the-money' : selectedDelta !== undefined && selectedDelta < -0.5 ? 'in-the-money' : 'out-of-the-money'} with a delta of {selectedDelta !== undefined ? selectedDelta.toFixed(4) : '—'}.
+              <span className="text-white/80 font-bold">Pricing Diagnostics:</span> d₁ = {pipeline.d1.toFixed(4)}, d₂ = {pipeline.d2.toFixed(4)}. The {contractTab} option is {selectedDelta !== undefined && selectedDelta > 0.5 ? 'in-the-money' : selectedDelta !== undefined && selectedDelta < -0.5 ? 'in-the-money' : 'out-of-the-money'} with a delta of {selectedDelta !== undefined ? selectedDelta.toFixed(4) : '—'}.
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

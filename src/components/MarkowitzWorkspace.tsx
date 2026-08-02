@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, PieChart, Zap } from 'lucide-react';
 import { BlockMath } from 'react-katex';
@@ -188,7 +188,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— Computational Kernel Active
+       ● Computational Kernel Active
       </span>
      </div>
     </div>
@@ -268,7 +268,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
 
 
 
-     {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) â”€â”€â”€ */}
+     {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>

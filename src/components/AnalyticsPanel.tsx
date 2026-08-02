@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X, Activity, Play, Settings2, ArrowRight, BarChart3 } from 'lucide-react';
 import type { FinancialModel } from '../shared/types/models';
 import { DOMAIN_COLORS, DOMAIN_SHORT_LABELS } from '../shared/types/models';

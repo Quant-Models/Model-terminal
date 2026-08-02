@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -461,7 +461,7 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </button>
      )}
      <div className="border border-white/10 p-2">
-      <span className="font-mono text-sm text-cyan-400">ð’ªð’°ð’¥</span>
+      <span className="font-mono text-sm text-cyan-400">𝒪𝒰𝒥</span>
      </div>
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Ornstein-Uhlenbeck Mean-Reversion with Jumps</h1>
     </div>
@@ -492,7 +492,7 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
-       <SliderInput label="Initial Spot Price" symbol="Xâ‚€" value={X0} min={1} max={200} step={0.5} decimals={1} onChange={setX0} subtext="Starting asset price level" />
+       <SliderInput label="Initial Spot Price" symbol="X₀" value={X0} min={1} max={200} step={0.5} decimals={1} onChange={setX0} subtext="Starting asset price level" />
        <SliderInput label="Long-Term Equilibrium Mean" symbol="μ" value={mu} min={1} max={200} step={0.5} decimals={1} onChange={setMu} subtext="Central economic equilibrium anchor" />
       </div>
 
@@ -517,7 +517,7 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
       <div className="grid grid-cols-2 gap-2">
-       <MetricBlock label="Half-Life Decay" value={result.halfLife === Infinity ? 'âˆž' : result.halfLife.toFixed(3) + ' yr'} sub="Ï„â‚/â‚‚ = ln(2)/θ" />
+       <MetricBlock label="Half-Life Decay" value={result.halfLife === Infinity ? '∞' : result.halfLife.toFixed(3) + ' yr'} sub="τ₁/₂ = ln(2)/θ" />
        <MetricBlock label="Asymptotic Std Dev" value={fmtNum(result.asymStd)} sub="Stationary volatility" />
        <MetricBlock label="Terminal Mean" value={fmtNum(result.meanTerminal)} sub="E[X_T] across paths" />
        <MetricBlock label="Terminal Std Dev" value={fmtNum(result.stdTerminal)} sub="Dispersion at horizon T" />

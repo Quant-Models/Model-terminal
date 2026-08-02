@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, GripVertical } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
@@ -307,7 +307,7 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Core Market Variables</p>
         <div className="space-y-2">
-         <ParamSlider label="Spot Price" symbol="Sâ‚€" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price — drives intrinsic moneyness" />
+         <ParamSlider label="Spot Price" symbol="S₀" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price — drives intrinsic moneyness" />
          <ParamSlider label="Strike Price" symbol="K" value={K} min={10} max={500} step={0.5} decimals={2} onChange={setK} subtext="Option exercise price — determines payoff at expiration" />
         </div>
        </div>
@@ -323,10 +323,10 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
        <div>
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Stochastic Volatility Parameters</p>
         <div className="space-y-2">
-         <ParamSlider label="Initial Variance" symbol="vâ‚€" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (σ²) — starting volatility level" />
+         <ParamSlider label="Initial Variance" symbol="v₀" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (σ²) — starting volatility level" />
          <ParamSlider label="Mean Rev Speed" symbol="κ" value={kappa} min={0.1} max={10.0} step={0.1} decimals={1} onChange={setKappa} subtext="Speed of variance mean reversion — higher = faster pull to θ" />
-         <ParamSlider label="Long-Term Variance" symbol="θ" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance — the level vâ‚€ reverts toward" />
-         <ParamSlider label="Vol of Volatility" symbol="σáµ¥" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process — controls smile convexity" />
+         <ParamSlider label="Long-Term Variance" symbol="θ" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance — the level v₀ reverts toward" />
+         <ParamSlider label="Vol of Volatility" symbol="σᵥ" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process — controls smile convexity" />
          <ParamSlider label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-var correlation — negative ρ produces leverage effect (down moves spike vol)" />
         </div>
        </div>
@@ -382,7 +382,7 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
            tickFormatter={(v: number) => `$${v.toFixed(0)}`} />
           <YAxis stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' }} />
           <Tooltip contentStyle={{ backgroundColor: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '10px', fontFamily: 'ui-monospace, monospace' }}
-           labelFormatter={(label: number) => `Sâ‚€ = $${label.toFixed(2)}`}
+           labelFormatter={(label: number) => `S₀ = $${label.toFixed(2)}`}
            formatter={(value: number, name: string) => {
             const labels: Record<string, string> = { pnl: 'Heston Premium', payoff: 'Intrinsic Payoff' };
             return [`$${value.toFixed(4)}`, labels[name] || name];
@@ -397,7 +397,7 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
 
        <div className="space-y-1.5 border border-white/5 p-3">
         <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-         <span className="text-white/60">Premium Dynamics:</span> The solid yellow line maps intrinsic payoff at expiration. The dashed cyan curve traces the Heston stochastic premium. Adjusting ρ toward extreme negative values skews PnL asymmetry (leverage effect); increasing σáµ¥ expands tail horizons.
+         <span className="text-white/60">Premium Dynamics:</span> The solid yellow line maps intrinsic payoff at expiration. The dashed cyan curve traces the Heston stochastic premium. Adjusting ρ toward extreme negative values skews PnL asymmetry (leverage effect); increasing σᵥ expands tail horizons.
         </div>
        </div>
       </div>

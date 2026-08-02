@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { ShieldAlert } from 'lucide-react';
 
 export const ComplianceFooter: React.FC<{ onOpenTerms: () => void; onOpenPrivacy: () => void; onOpenRisk: () => void }> = ({ onOpenTerms, onOpenPrivacy, onOpenRisk }) => {

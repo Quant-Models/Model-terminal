@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle, WifiOff } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ComposedChart, Line } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
@@ -315,7 +315,7 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <span className="font-mono text-sm text-cyan-400">{totalVariance.toFixed(6)}</span>
         </div>
         <div className="flex justify-between items-center py-2">
-         <span className="font-mono text-xs text-white/60">VIX (σ Ã— 100)</span>
+         <span className="font-mono text-xs text-white/60">VIX (σ × 100)</span>
          <span className="font-mono text-sm text-emerald-400">{vixPct.toFixed(2)}</span>
         </div>
         <div className="flex justify-between items-center py-2">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -42,7 +42,7 @@ const SliderInput: React.FC<{
 
 export const MonteCarloParams = ({ params, onChange }: { params: Record<string, any>; onChange: (key: string, value: number) => void; }) => {
   const fields = [
-    { key: 'S0', label: 'Spot (Sâ‚€)', defaultVal: 100 },
+    { key: 'S0', label: 'Spot (S₀)', defaultVal: 100 },
     { key: 'K', label: 'Strike (K)', defaultVal: 100 },
     { key: 'T', label: 'Time (T)', defaultVal: 1.0 },
     { key: 'r', label: 'Rate (r)', defaultVal: 0.05 },
@@ -66,7 +66,7 @@ export const MonteCarloParams = ({ params, onChange }: { params: Record<string, 
 
 export const FdmParams = ({ params, onChange }: { params: Record<string, any>; onChange: (key: string, value: number) => void; }) => {
   const fields = [
-    { key: 'S0', label: 'Spot (Sâ‚€)', defaultVal: 100 },
+    { key: 'S0', label: 'Spot (S₀)', defaultVal: 100 },
     { key: 'Smax', label: 'Smax', defaultVal: 250 },
     { key: 'K', label: 'Strike (K)', defaultVal: 100 },
     { key: 'T', label: 'Time (T)', defaultVal: 1.0 },
@@ -154,12 +154,12 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', backgroundColor: '#0a0b0d', borderColor: '#10b981', textStyle: { color: '#e8eaed', fontSize: 10 } },
-      legend: { data: spotIndices.map(i => `Sâ‰ˆ${(i * S0 * 3 / surface.length).toFixed(0)}`), textStyle: { color: '#6B7280', fontSize: 7 }, top: 0 },
+      legend: { data: spotIndices.map(i => `S≈${(i * S0 * 3 / surface.length).toFixed(0)}`), textStyle: { color: '#6B7280', fontSize: 7 }, top: 0 },
       grid: { left: '8%', right: '4%', bottom: '15%', top: '20%' },
       xAxis: { type: 'category', data: timeLabels, axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 8, interval: Math.max(1, Math.floor(timeLabels.length / 8)) } },
       yAxis: { type: 'value', axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)', type: 'dashed' } } },
       series: spotIndices.map((si, idx) => ({
-        name: `Sâ‰ˆ${(si * S0 * 3 / surface.length).toFixed(0)}`, type: 'line', data: surface[si]?.map(v => +v.toFixed(2)) || [],
+        name: `S≈${(si * S0 * 3 / surface.length).toFixed(0)}`, type: 'line', data: surface[si]?.map(v => +v.toFixed(2)) || [],
         itemStyle: { color: ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b', '#f43f5e', '#10b981', '#ec4899', '#06b6d4', '#a855f7', '#84cc16'][idx % 10] },
         lineStyle: { width: 1.5 }, smooth: true, symbol: 'none',
       }))
@@ -213,7 +213,7 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
 
             <div className="space-y-4">
-              <SliderInput label="Spot Price (Sâ‚€)" value={S0} min={10} max={500} step={1} subtext="Initial underlying asset price." onChange={setS0} accentColor="#3b82f6" decimals={0} />
+              <SliderInput label="Spot Price (S₀)" value={S0} min={10} max={500} step={1} subtext="Initial underlying asset price." onChange={setS0} accentColor="#3b82f6" decimals={0} />
               <SliderInput label="Strike (K)" value={K} min={10} max={500} step={1} subtext="Option strike price." onChange={setK} accentColor="#06b6d4" decimals={0} />
               <SliderInput label="Time to Maturity (T)" value={T} min={0.1} max={5} step={0.1} subtext="Time horizon in years." onChange={setT} accentColor="#10b981" decimals={1} suffix="y" />
               <SliderInput label="Risk-Free Rate (r)" value={r} min={0} max={0.15} step={0.005} subtext="Continuous compounding rate." onChange={setR} accentColor="#a855f7" decimals={3} />
@@ -251,11 +251,11 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { label: 'Spot (Sâ‚€)', val: S0.toFixed(2), color: '#10B981' },
+                  { label: 'Spot (S₀)', val: S0.toFixed(2), color: '#10B981' },
                   { label: 'Strike (K)', val: K.toFixed(2), color: '#06b6d4' },
                   { label: 'Time (T)', val: T.toFixed(2) + 'y', color: '#8b5cf6' },
                   { label: 'Vol (σ)', val: (sigma * 100).toFixed(1) + '%', color: '#f59e0b' },
-                  { label: modelTab === 'MONTE_CARLO' ? 'Paths (N)' : 'Grid (MÃ—N)', val: modelTab === 'MONTE_CARLO' ? N.toLocaleString() : `${M}Ã—${Nsteps}`, color: '#F43F5E' },
+                  { label: modelTab === 'MONTE_CARLO' ? 'Paths (N)' : 'Grid (M×N)', val: modelTab === 'MONTE_CARLO' ? N.toLocaleString() : `${M}×${Nsteps}`, color: '#F43F5E' },
                 ].map(g => (
                   <div key={g.label} className="flex justify-between items-center bg-[#0a0b0d] p-2 rounded border border-white/5">
                     <span className="text-[10px] font-mono text-white/40">{g.label}</span>
@@ -266,7 +266,7 @@ export const NumericalEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
 
             <div className="text-[10px] font-mono text-white/40 leading-relaxed bg-[#0a0b0d] p-3 rounded-none border border-white/5">
-              <span className="text-white/80 font-bold">Numerical Insight:</span> {modelTab === 'MONTE_CARLO' ? `MC converges at O(1/âˆšN). With N=${N.toLocaleString()} paths, standard error â‰ˆ ${(sigma * S0 / Math.sqrt(N)).toFixed(4)}. Increase N for higher precision.` : `FDM uses Crank-Nicolson (O(Î”t², Î”S²)). Grid ${M}Ã—${Nsteps} yields a tridiagonal system solved iteratively. Stability requires σ²Î”t/Î”S² â‰¤ 1.`}
+              <span className="text-white/80 font-bold">Numerical Insight:</span> {modelTab === 'MONTE_CARLO' ? `MC converges at O(1/√N). With N=${N.toLocaleString()} paths, standard error ≈ ${(sigma * S0 / Math.sqrt(N)).toFixed(4)}. Increase N for higher precision.` : `FDM uses Crank-Nicolson (O(Δt², ΔS²)). Grid ${M}×${Nsteps} yields a tridiagonal system solved iteratively. Stability requires σ²Δt/ΔS² ≤ 1.`}
             </div>
           </div>
 

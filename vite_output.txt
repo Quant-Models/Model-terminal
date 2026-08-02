@@ -1,4 +1,4 @@
-﻿
+
 > model-terminal@1.0.0 dev
 > vite
 

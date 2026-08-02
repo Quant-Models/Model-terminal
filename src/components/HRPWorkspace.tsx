@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, Network } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -318,7 +318,7 @@ export const HRPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— ML Clustering Kernel Active
+       ● ML Clustering Kernel Active
       </span>
      </div>
     </div>
@@ -423,7 +423,7 @@ className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) â”€â”€â”€ */}
+     {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
       {/* A) Structural ML Tree Mapping Governing Equations */}
@@ -433,11 +433,11 @@ className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
        </div>
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none divide-y divide-white/5">
         <div className="flex items-center justify-between px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">d(i,j) = âˆš(½ · (1 âˆ’ ρ(i,j)))</span>
-         <span className="text-[11px] font-mono font-bold text-cyan-400">{corrMatrix.length}Ã—{corrMatrix.length} distance matrix</span>
+         <span className="text-[11px] font-mono text-white/50">d(i,j) = √(½ · (1 − ρ(i,j)))</span>
+         <span className="text-[11px] font-mono font-bold text-cyan-400">{corrMatrix.length}×{corrMatrix.length} distance matrix</span>
         </div>
         <div className="flex items-center justify-between px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">α = 1 âˆ’ Vâ‚/(Vâ‚+Vâ‚‚)</span>
+         <span className="text-[11px] font-mono text-white/50">α = 1 − V₁/(V₁+V₂)</span>
          <span className="text-[11px] font-mono font-bold text-emerald-400">α = {result.topLevelAlpha.toFixed(4)}</span>
         </div>
        </div>
@@ -496,7 +496,7 @@ className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
       <style>{`@keyframes hrpBlink { 50% { opacity: 0; } }`}</style>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) â”€â”€â”€ */}
+     {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>

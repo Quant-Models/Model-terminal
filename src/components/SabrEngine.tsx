@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, Zap, Sigma, TrendingUp, BarChart3, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -145,7 +145,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const iv = params[0].data[1];
   const atmRef = params[1]?.data[1] || 0;
    return `
-    <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-bottom:2px;">â–¸ SABR Implied Volatility</div>
+    <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-bottom:2px;">▸ SABR Implied Volatility</div>
     <div style="display:flex;justify-content:space-between;gap:12px;">
     <span style="color:rgba(255,255,255,0.6);">Strike:</span><span style="color:#fff;font-weight:bold;">$${fmtNum(strike, 2)}</span>
     </div>
@@ -308,7 +308,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <MetricCard label="β Elasticity" value={beta.toFixed(3)} sub={beta < 0.01 ? 'Normal' : beta > 0.99 ? 'Lognormal' : `CEV β=${beta.toFixed(2)}`} />
     <MetricCard label="Backbone Slope" value={backboneSlope.toFixed(4)} sub="dσ/dF at β" color="#06b6d4" />
     <MetricCard label="Vol Convexity" value={convexityIntensity.toFixed(4)} sub="Wing curvature (driven by ν)" color="#8b5cf6" />
-    <MetricCard label="Smile Skew Î”IV" value={`${smileSkew >= 0 ? '+' : ''}${smileSkew.toFixed(2)}%`} sub="Right wing âˆ’ Left wing" color="#f59e0b" />
+    <MetricCard label="Smile Skew ΔIV" value={`${smileSkew >= 0 ? '+' : ''}${smileSkew.toFixed(2)}%`} sub="Right wing − Left wing" color="#f59e0b" />
    </div>
    </div>
 

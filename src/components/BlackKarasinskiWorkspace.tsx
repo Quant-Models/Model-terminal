@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -245,7 +245,7 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Market Curve Layer</p>
        <div className="space-y-2">
-        <SliderInput symbol="râ‚€" value={r0_pct} min={0.5} max={15.0} step={0.1} decimals={2} suffix="%" onChange={setR0} desc="Starting instantaneous short rate baseline" />
+        <SliderInput symbol="r₀" value={r0_pct} min={0.5} max={15.0} step={0.1} decimals={2} suffix="%" onChange={setR0} desc="Starting instantaneous short rate baseline" />
         <SliderInput symbol="R_flat" value={R_flat_pct} min={1.0} max={12.0} step={0.1} decimals={2} suffix="%" onChange={setR_flat} desc="Target forward curve for theta(t) calibration" />
        </div>
       </div>

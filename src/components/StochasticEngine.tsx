@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ChevronDown, Check, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';

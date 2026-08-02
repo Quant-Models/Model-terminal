@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -170,7 +170,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-transparent border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— Statistical Bands Ready
+       ● Statistical Bands Ready
       </span>
      </div>
     </div>
@@ -218,7 +218,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
 
-     {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+     {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5 space-y-5">
       <div className="text-xs text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-2">
        <TrendingUp size={14} className="text-cyan-400" />
@@ -267,7 +267,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
+     {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className=" bg-transparent border border-white/5 rounded-none p-5">
        <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
@@ -286,7 +286,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
           </span>
          </div>
          <p className="text-xs font-mono text-white/40 leading-relaxed">
-          |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} â‰¥ Z<span className="align-sub">crit</span> = {zCrit.toFixed(1)}. Price has breached the {zCrit.toFixed(1)}σ threshold. Initiate mean-reversion or breakout execution sequence.
+          |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} ≥ Z<span className="align-sub">crit</span> = {zCrit.toFixed(1)}. Price has breached the {zCrit.toFixed(1)}σ threshold. Initiate mean-reversion or breakout execution sequence.
          </p>
         </div>
        )}
@@ -315,7 +315,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
            {currentZ >= 0 ? '+' : ''}{currentZ.toFixed(4)}
           </div>
           <div className="text-[11px] font-mono mt-2" style={{ color: isZBreach ? '#10b981' : 'rgba(255,255,255,0.4)' }}>
-           {isZBreach ? 'âœ¦ BREACH ACTIVE — Outside critical threshold' : 'Within normal range'}
+           {isZBreach ? '✦ BREACH ACTIVE — Outside critical threshold' : 'Within normal range'}
           </div>
          </div>
         </div>
@@ -343,7 +343,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
          <span className="text-slate-100 font-bold">Execution Ledger Summary:</span>{' '}
          {isZBreach ? (
-          <span className="text-emerald-400 font-bold">TAIL SIGNAL — |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} â‰¥ {zCrit.toFixed(1)}σ. Breach confirmed. Execution threshold activated.</span>
+          <span className="text-emerald-400 font-bold">TAIL SIGNAL — |Z<span className="align-sub">t</span>| = {Math.abs(currentZ).toFixed(2)} ≥ {zCrit.toFixed(1)}σ. Breach confirmed. Execution threshold activated.</span>
          ) : isRegimeShift ? (
           <span className="text-rose-400 font-bold">REGIME SHIFT — Price outside bands with elevated bandwidth ({bandwidth.toFixed(2)}). Trending breakout in effect. Mean-reversion routines suspended.</span>
          ) : isSqueeze ? (
@@ -367,7 +367,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        </div>
       </div>
 
-     {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+     {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>

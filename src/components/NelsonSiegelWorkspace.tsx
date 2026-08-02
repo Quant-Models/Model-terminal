@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, DollarSign } from 'lucide-react';
 
@@ -353,7 +353,7 @@ const TermStructureCanvas: React.FC<{
   ctx.fillStyle = '#64748b';
   ctx.font = '7px JetBrains Mono, monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Term Structure Spline | Emerald: NS fitted curve | Gold â™¦: market yields', padL + 4, 12);
+  ctx.fillText('Term Structure Spline | Emerald: NS fitted curve | Gold ♦: market yields', padL + 4, 12);
  }, [result, animFrame]);
 
  useEffect(() => { draw(); }, [draw]);
@@ -396,9 +396,9 @@ const FactorLoadingCanvas: React.FC<{
   const maxTau = 30;
 
   const series = [
-   { data: result.factorLoadings.map(f => f.l0), color: '#3b82f6', label: 'βâ‚€ (Level)' },
-   { data: result.factorLoadings.map(f => f.l1), color: '#dc2626', label: 'βâ‚ (Slope)' },
-   { data: result.factorLoadings.map(f => f.l2), color: '#f59e0b', label: 'βâ‚‚ (Curvature)' },
+   { data: result.factorLoadings.map(f => f.l0), color: '#3b82f6', label: 'β₀ (Level)' },
+   { data: result.factorLoadings.map(f => f.l1), color: '#dc2626', label: 'β₁ (Slope)' },
+   { data: result.factorLoadings.map(f => f.l2), color: '#f59e0b', label: 'β₂ (Curvature)' },
   ];
 
   const all = series.flatMap(s => s.data);
@@ -716,15 +716,15 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
          </h3>
          <div className="border border-white/5 rounded-none overflow-hidden bg-[#0a0b0d] divide-y divide-slate-800/60">
           <div className="flex justify-between items-center px-4 py-3">
-           <span className="text-sm font-bold text-blue-400">βâ‚€ (Level)</span>
+           <span className="text-sm font-bold text-blue-400">β₀ (Level)</span>
            <span className="font-mono text-sm font-bold text-white">{result.beta0.toFixed(4)}</span>
           </div>
           <div className="flex justify-between items-center px-4 py-3">
-           <span className="text-sm font-bold text-red-400">βâ‚ (Slope)</span>
+           <span className="text-sm font-bold text-red-400">β₁ (Slope)</span>
            <span className="font-mono text-sm font-bold text-white">{result.beta1.toFixed(4)}</span>
           </div>
           <div className="flex justify-between items-center px-4 py-3">
-           <span className="text-sm font-bold text-amber-400">βâ‚‚ (Curvature)</span>
+           <span className="text-sm font-bold text-amber-400">β₂ (Curvature)</span>
            <span className="font-mono text-sm font-bold text-white">{result.beta2.toFixed(4)}</span>
           </div>
           <div className="flex justify-between items-center px-4 py-3">
@@ -776,10 +776,10 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
          <FactorLoadingCanvas result={result} animFrame={animFrame} />
         </div>
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed space-y-1">
-         <p><span className="text-white/40 font-bold">Term Structure:</span> Emerald fitted curve through Gold â™¦ market yields. Pulsing dot tracks the curve.</p>
-         <p><span className="text-white/40 font-bold">Factor Loadings:</span> Blue βâ‚€ (constant), Red βâ‚ (decays from 1→0), Amber βâ‚‚ (hump peaks at medium tenor).</p>
+         <p><span className="text-white/40 font-bold">Term Structure:</span> Emerald fitted curve through Gold ♦ market yields. Pulsing dot tracks the curve.</p>
+         <p><span className="text-white/40 font-bold">Factor Loadings:</span> Blue β₀ (constant), Red β₁ (decays from 1→0), Amber β₂ (hump peaks at medium tenor).</p>
          <p><span className="text-white/40 font-bold">λ Increase:</span> Amber hump contracts leftward; the fitted curve's mid-section stiffens.</p>
-         <p><span className="text-white/40 font-bold">Inversion:</span> βâ‚ flips positive; Emerald curve inverts downward (short rates &gt; long rates).</p>
+         <p><span className="text-white/40 font-bold">Inversion:</span> β₁ flips positive; Emerald curve inverts downward (short rates &gt; long rates).</p>
         </div>
        </>
       )}

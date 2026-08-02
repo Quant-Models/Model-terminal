@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, AlertTriangle, Lock, Repeat, Search, Play, Pause, StepForward, RotateCcw, ZoomOut } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';

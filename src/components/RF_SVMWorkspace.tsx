@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, BarChart3, GitBranch, Network, Layers, Shield, Zap, ScatterChart } from 'lucide-react';
 import { BarChart, Bar, Cell, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LineChart, Line, Legend } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -450,7 +450,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
              className={`px-2 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider border transition-all ${
               maxFeatures === key ? 'text-white border-white/20' : 'text-white/40 border-white/5'
              }`}>
-             {key === 'sqrt' ? 'âˆšM' : key === 'log2' ? 'logâ‚‚M' : 'All'}
+             {key === 'sqrt' ? '√M' : key === 'log2' ? 'log₂M' : 'All'}
             </button>
            ))}
           </div>

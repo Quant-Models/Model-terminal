@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceDot, ReferenceLine } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -21,7 +21,7 @@ const SliderInput: React.FC<{
    />
    {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
    {hazard && (
-    <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider">âš  SINGULARITY HAZARD — APPROACHING BOUNDARY</div>
+    <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider">⚠ SINGULARITY HAZARD — APPROACHING BOUNDARY</div>
    )}
    <style>{`
     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
@@ -53,7 +53,7 @@ const CustomTooltip: React.FC<{ active?: boolean; payload?: any[]; label?: numbe
  return (
   <div className="border border-white/10 p-2 font-mono text-xs" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="text-white/40">g: {d.g?.toFixed(2) ?? '—'}%</div>
-   <div className="text-cyan-400">Pâ‚€: ${d.p0?.toFixed(2) ?? 'âˆž'}</div>
+   <div className="text-cyan-400">P₀: ${d.p0?.toFixed(2) ?? '∞'}</div>
   </div>
  );
 };
@@ -163,7 +163,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-      <SliderInput symbol="Dâ‚€" value={d0} min={0} max={50} step={0.05} decimals={2}
+      <SliderInput symbol="D₀" value={d0} min={0} max={50} step={0.05} decimals={2}
        subtext="Trailing twelve-month cash distribution per share." onChange={setD0} />
 
       <SliderInput symbol="r" value={r} min={0.5} max={25} step={0.05} decimals={2} unit="%"
@@ -174,7 +174,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        subtext="Long-term perpetual compound expansion rate of corporate payouts."
        hazard={narrowSpread && !invalid} onChange={setG} />
 
-      <SliderInput symbol="Pâ‚˜" value={pMarket} min={1} max={500} step={0.5} decimals={2}
+      <SliderInput symbol="Pₘ" value={pMarket} min={1} max={500} step={0.5} decimals={2}
        subtext="Current public market exchange price for divergence tracking." onChange={setPMarket} />
 
       <div className="flex items-center gap-2">
@@ -215,7 +215,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
         {/* PILLAR 3: Growth Sensitivity Matrix (visible even during hazard) */}
         <div className="border border-white/5 p-3 overflow-x-auto">
-         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix — Pâ‚€ Across r Offsets</div>
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix — P₀ Across r Offsets</div>
          <table className="w-full font-mono text-[10px] border-collapse">
           <thead>
            <tr>
@@ -231,7 +231,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
              <td className="border border-white/5 px-1 py-1 text-white/40">{row.rOffset}</td>
              {row.values.map(v => (
               <td key={v.gRate} className={`border border-white/5 px-1 py-1 text-right ${!isFinite(v.p0) ? 'text-amber-400' : 'text-white/80'}`}>
-               {isFinite(v.p0) ? `$${v.p0.toFixed(1)}` : 'âˆž'}
+               {isFinite(v.p0) ? `$${v.p0.toFixed(1)}` : '∞'}
               </td>
              ))}
             </tr>
@@ -246,7 +246,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="border border-white/5 p-3 space-y-1.5">
          <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Intrinsic Equity Premium / Discount Variance</div>
          <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] text-white/40">Intrinsic Fair Value (Pâ‚€)</span>
+          <span className="font-mono text-[10px] text-white/40">Intrinsic Fair Value (P₀)</span>
           <span className="font-mono text-sm text-white">${computations.p0.toFixed(2)}</span>
          </div>
          <div className="flex items-center justify-between">
@@ -266,11 +266,11 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="border border-white/5 p-3 space-y-1.5">
          <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Growth Horizon Phase-Decay Error</div>
          <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] text-white/40">Terminal Value Sensitivity (âˆ‚Pâ‚€/âˆ‚g)</span>
+          <span className="font-mono text-[10px] text-white/40">Terminal Value Sensitivity (∂P₀/∂g)</span>
           <span className="font-mono text-sm text-white">{(computations.p0 / (rDec - gDec) / 100).toFixed(2)}</span>
          </div>
          <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] text-white/40">Hurdle Spread (r âˆ’ g)</span>
+          <span className="font-mono text-[10px] text-white/40">Hurdle Spread (r − g)</span>
           <span className={`font-mono text-sm ${narrowSpread ? 'text-amber-400' : 'text-white'}`}>
            {((rDec - gDec) * 100).toFixed(2)}%
           </span>
@@ -298,7 +298,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
         {/* PILLAR 3: Growth Sensitivity Matrix */}
         <div className="border border-white/5 p-3 overflow-x-auto">
-         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix — Pâ‚€ Across r Offsets</div>
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider mb-2">Growth Sensitivity Matrix — P₀ Across r Offsets</div>
          <table className="w-full font-mono text-[10px] border-collapse">
           <thead>
            <tr>
@@ -314,7 +314,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
              <td className="border border-white/5 px-1 py-1 text-white/40">{row.rOffset}</td>
              {row.values.map(v => (
               <td key={v.gRate} className={`border border-white/5 px-1 py-1 text-right ${!isFinite(v.p0) ? 'text-amber-400' : 'text-white/80'}`}>
-               {isFinite(v.p0) ? `$${v.p0.toFixed(1)}` : 'âˆž'}
+               {isFinite(v.p0) ? `$${v.p0.toFixed(1)}` : '∞'}
               </td>
              ))}
             </tr>
@@ -349,7 +349,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <XAxis dataKey="g" stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9 }} domain={[0, 'auto']} tickFormatter={(v: number) => `${v.toFixed(1)}%`}
           label={{ value: 'Growth Rate (g)', position: 'bottom', dy: 6, style: { fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' } }} />
          <YAxis stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9 }} domain={[0, 'auto']} tickFormatter={(v: number) => `$${v.toFixed(0)}`}
-          label={{ value: 'Pâ‚€ ($)', angle: -90, position: 'insideLeft', dx: -2, style: { fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' } }} />
+          label={{ value: 'P₀ ($)', angle: -90, position: 'insideLeft', dx: -2, style: { fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' } }} />
          <Tooltip content={<CustomTooltip />} />
          <Line type="monotone" dataKey="p0" stroke="#06b6d4" strokeWidth={1.5} dot={false} activeDot={false} connectNulls={false} isAnimationActive={false} />
          {/* PILLAR 4: Asymptotic boundary line */}
@@ -376,15 +376,15 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <div className="space-y-1.5 border border-white/5 p-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Live Execution Stream</div>
        <div className="flex items-center justify-between border-b border-white/5 pb-1">
-        <span className="font-mono text-[10px] text-white/40">Intrinsic Pâ‚€</span>
-        <span className="font-mono text-xs text-white">{hazardActive ? 'âˆž' : `$${computations.p0.toFixed(2)}`}</span>
+        <span className="font-mono text-[10px] text-white/40">Intrinsic P₀</span>
+        <span className="font-mono text-xs text-white">{hazardActive ? '∞' : `$${computations.p0.toFixed(2)}`}</span>
        </div>
        <div className="flex items-center justify-between border-b border-white/5 pb-1">
-        <span className="font-mono text-[10px] text-white/40">Dâ‚ Projection</span>
+        <span className="font-mono text-[10px] text-white/40">D₁ Projection</span>
         <span className="font-mono text-xs text-cyan-400">{hazardActive ? '—' : `$${computations.d1.toFixed(2)}`}</span>
        </div>
        <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] text-white/40">Spread (râˆ’g)</span>
+        <span className="font-mono text-[10px] text-white/40">Spread (r−g)</span>
         <span className={`font-mono text-xs ${hazardActive ? 'text-amber-400' : 'text-white'}`}>
          {hazardActive ? '0.00%' : `${((rDec - gDec) * 100).toFixed(2)}%`}
         </span>

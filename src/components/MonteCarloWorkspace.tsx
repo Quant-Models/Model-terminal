@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle, Cpu, GitFork } from 'lucide-react';
 import { LineChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -286,7 +286,7 @@ Z_{\\text{correlated}} &= L Z_{\\text{raw}}
      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
       <span>GBM Continuous-Time SDE</span>
       <span>Cholesky Correlated Shocks</span>
-      <span>Î”t = 1/12 Year (Monthly)</span>
+      <span>Δt = 1/12 Year (Monthly)</span>
       <span>N = {nPaths.toLocaleString()} Paths</span>
      </div>
     

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
 import { BlockMath } from 'react-katex';
@@ -202,7 +202,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— Bayesian Kernel Active
+       ● Bayesian Kernel Active
       </span>
      </div>
     </div>
@@ -216,9 +216,9 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         <BlockMath math="\mathbb{E}[R] = \left[ (\tau\Sigma)^{-1} + P^T \Omega^{-1} P \right]^{-1} \left[ (\tau\Sigma)^{-1} \Pi + P^T \Omega^{-1} Q \right]" />
        </div>
       <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-       <span>Î : Market Implied Returns</span>
+       <span>Π: Market Implied Returns</span>
        <span>Σ: Covariance Matrix</span>
-       <span>Ï„: Prior Uncertainty Scalar</span>
+       <span>τ: Prior Uncertainty Scalar</span>
        <span>P: Picking Matrix</span>
        <span>Ω: View Variance</span>
        <span>Q: View Returns</span>
@@ -243,7 +243,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
          subtext="Governs global market risk aversion scaling."
          onChange={setLambda} />
 
-        <SliderInput symbol="Ï„" value={tau} min={0.001} max={0.1} step={0.001} decimals={3}
+        <SliderInput symbol="τ" value={tau} min={0.001} max={0.1} step={0.001} decimals={3}
          subtext="Weight given to the baseline prior estimate."
          onChange={setTau} />
 
@@ -398,7 +398,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
 
 
 
-     {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) â”€â”€â”€ */}
+     {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>

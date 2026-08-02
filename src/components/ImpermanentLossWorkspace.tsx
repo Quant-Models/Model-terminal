@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Shuffle, AlertTriangle } from 'lucide-react';
 
@@ -474,7 +474,7 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
 
       <div className="grid grid-cols-2 gap-2">
        <MetricBlock label="E[IL] Monte Carlo" value={fmtPct(result.meanIL)} sub="Simulated mean divergence" />
-       <MetricBlock label="E[IL] Analytic" value={fmtPct(result.expIL)} sub="âˆ’â…›σ²T drag approximation" />
+       <MetricBlock label="E[IL] Analytic" value={fmtPct(result.expIL)} sub="−⅛σ²T drag approximation" />
        <MetricBlock label="IL Std Dev" value={fmtPct(result.stdIL)} sub="Dispersion of capital divergence" />
        <MetricBlock label="Pooled Vol σ" value={fmtPctS(result.pooledSigma)} sub="Net tracking divergence" />
       </div>

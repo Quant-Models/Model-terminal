@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, GitFork, Gauge, Target } from 'lucide-react';
 import { Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, Scatter, ComposedChart, Line } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -230,10 +230,10 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
        </div>
       </div>
 
-       {/* PILLAR 1 â€" GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
        <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
         <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-         Governing Equation â€" Framework Core
+         Governing Equation — Framework Core
         </span>
         <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
           <div className="pillar1-classic-typeset"><BlockMath math="\text{IS} = \underbrace{\sum (P_{\text{fill},i} - P_{\text{arrival}}) \cdot q_i}_{\text{Execution Cost}} + \underbrace{(P_{\text{arrival}} - P_{\text{close}}) \cdot (Q - \sum q_i)}_{\text{Opportunity Cost}}" /></div>
@@ -247,10 +247,10 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
         </div>
         <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
          <span>IS = Execution Cost + Opportunity Cost (Perold 1988)</span>
-         <span>ϵÏ„ = Tracking Error (shares ahead/behind schedule)</span>
-         <span>vÏ„: Adaptive participation rate, clamped to [1%, vmax]</span>
+         <span>ϵτ = Tracking Error (shares ahead/behind schedule)</span>
+         <span>vτ: Adaptive participation rate, clamped to [1%, vmax]</span>
          <span>κ: Adaptation sensitivity to tracking error</span>
-         <span>Î·: Temporary market impact penalty on fill price</span>
+         <span>η: Temporary market impact penalty on fill price</span>
         </div>
        </div>
 
@@ -291,7 +291,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
           formatValue={v => `${(v * 100).toFixed(1)}%`}
           onChange={setVolatility} accentColor="#3b82f6" />
 
-         <SliderInput label="Temporary Impact Coeff (Î·)" value={impact} min={0.01} max={0.50} step={0.005} decimals={3}
+         <SliderInput label="Temporary Impact Coeff (η)" value={impact} min={0.01} max={0.50} step={0.005} decimals={3}
           subtext="Order-book depth penalty on slice fills."
           onChange={setImpact} accentColor="#ef4444" />
 
@@ -325,10 +325,10 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
          </div>
          <div className="bg-[#0a0b0d] border border-white/5 rounded-none divide-y divide-white/5">
           <div className="flex items-center justify-center px-3 py-2.5">
-           <span className="text-[11px] font-mono text-white/50">IS = Σ(Pfill,i - Pá´€Ê€Ê€Éªá´ á´€ÊŸ)·qi + (Pá´€Ê€Ê€Éªá´ á´€ÊŸ - Pá´„ÊŸá´sá´‡)·(Q - Σqi)</span>
+           <span className="text-[11px] font-mono text-white/50">IS = Σ(Pfill,i - Pᴀʀʀɪᴠᴀʟ)·qi + (Pᴀʀʀɪᴠᴀʟ - Pᴄʟᴏsᴇ)·(Q - Σqi)</span>
           </div>
           <div className="flex items-center justify-center px-3 py-2.5">
-           <span className="text-[11px] font-mono text-white/50">vÏ„ = vbase · (1 + κ · εÏ„ / (σ · âˆšÏ„)) clamped to [1%, vmax]</span>
+           <span className="text-[11px] font-mono text-white/50">vτ = vbase · (1 + κ · ετ / (σ · √τ)) clamped to [1%, vmax]</span>
           </div>
          </div>
         </div>

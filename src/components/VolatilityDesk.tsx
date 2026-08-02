@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
@@ -232,14 +232,14 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'SABR': return 'dF = αFáµdWâ‚, dα = ναdWâ‚‚, dWâ‚dWâ‚‚ = ρdt';
-      case 'DUPIRE': return 'σâ‚—â‚’ð’¸â‚â‚—(K,T) = âˆ‚C/âˆ‚T / (½K²âˆ‚²C/âˆ‚K²)';
-      case 'LOCAL_VOL': return 'dS = μSdt + σâ‚—â‚’ð’¸â‚â‚—(S,t)SdW';
+      case 'SABR': return 'dF = αFᵝdW₁, dα = ναdW₂, dW₁dW₂ = ρdt';
+      case 'DUPIRE': return 'σₗₒ𝒸ₐₗ(K,T) = ∂C/∂T / (½K²∂²C/∂K²)';
+      case 'LOCAL_VOL': return 'dS = μSdt + σₗₒ𝒸ₐₗ(S,t)SdW';
       case 'JUMP_DIFF': return 'dS = μSdt + σSdW + J·S·dN(λ)';
-      case 'BATES': return 'dV = κ(θâˆ’V)dt + σáµ¥âˆšVdWáµ¥ + J·dN(λ)';
-      case 'HESTON_NANDI': return 'σ²â‚œ = Ï‰ + α(εâ‚œâ‚‹â‚âˆ’γâˆšσâ‚œâ‚‹â‚)² + βσ²â‚œâ‚‹â‚';
-      case 'VANNA_VOLGA': return 'σ(K) = σâ‚â‚œâ‚˜ + skew·(Kâˆ’F) + smile·(Kâˆ’F)²';
-      case 'MERTON': return 'dS/S = (μâˆ’λκ)dt + σdW + (eá´¶âˆ’1)dN(λ)';
+      case 'BATES': return 'dV = κ(θ−V)dt + σᵥ√VdWᵥ + J·dN(λ)';
+      case 'HESTON_NANDI': return 'σ²ₜ = ω + α(εₜ₋₁−γ√σₜ₋₁)² + βσ²ₜ₋₁';
+      case 'VANNA_VOLGA': return 'σ(K) = σₐₜₘ + skew·(K−F) + smile·(K−F)²';
+      case 'MERTON': return 'dS/S = (μ−λκ)dt + σdW + (eᴶ−1)dN(λ)';
       default: return '';
     }
   })();
@@ -294,7 +294,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-          {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+          {/* ─── PILLAR 1: GOVERNING EQUATION ─── */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
@@ -307,7 +307,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
@@ -344,7 +344,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-white/5 pb-2">
               <Sigma size={14} className="text-cyan-400" />
@@ -367,7 +367,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
                 {[
                   { label: 'Max Smile Vol', val: (maxSmile * 100).toFixed(2) + '%', color: '#10B981' },
                   { label: 'Min Smile Vol', val: (minSmile * 100).toFixed(2) + '%', color: '#06b6d4' },
-                  { label: 'Skew (Î”σ/Î”K)', val: skewMeasure.toFixed(4), color: '#8b5cf6' },
+                  { label: 'Skew (Δσ/ΔK)', val: skewMeasure.toFixed(4), color: '#8b5cf6' },
                   { label: 'Smile Range', val: ((maxSmile - minSmile) * 100).toFixed(2) + '%', color: '#f59e0b' },
                   { label: 'Forward (F)', val: F.toFixed(1), color: '#F43F5E' },
                 ].map(g => (
@@ -384,7 +384,7 @@ export const VolatilityDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

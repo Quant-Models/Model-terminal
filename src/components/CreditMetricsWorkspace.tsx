@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, Play, AlertTriangle, BarChart3, DollarSign, Sigma, ShieldAlert, TrendingUp, Zap, Grid3x3 } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -491,11 +491,11 @@ const MigrationHeatmapCanvas: React.FC<{ result: SimulationResult | null; animFr
    ctx.fillText('Trial ' + (trialIdx + 1) + '/' + result.nTrials, ox, oy + totalH + 12);
    const legX = ox + 100;
    const legItems = [
-    { label: 'â–² Upgrade', color: 'rgba(59,130,246,0.8)' },
+    { label: '▲ Upgrade', color: 'rgba(59,130,246,0.8)' },
     { label: 'Stable', color: 'rgba(16,185,129,0.7)' },
-    { label: 'â–¼ Downgrade', color: 'rgba(245,158,11,0.8)' },
-    { label: 'âš  Multi-notch', color: 'rgba(147,51,234,0.8)' },
-    { label: 'âœ– Default', color: 'rgba(220,38,38,0.9)' },
+    { label: '▼ Downgrade', color: 'rgba(245,158,11,0.8)' },
+    { label: '⚠ Multi-notch', color: 'rgba(147,51,234,0.8)' },
+    { label: '✖ Default', color: 'rgba(220,38,38,0.9)' },
    ];
    for (let l = 0; l < legItems.length; l++) {
     const lx = legX + l * 80;

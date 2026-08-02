@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { BlockMath } from 'react-katex';
@@ -243,7 +243,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-          {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+          {/* ─── PILLAR 1: GOVERNING EQUATION ─── */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation &mdash; {eqName}</div>
             <div className="pillar1-classic-typeset">
@@ -258,7 +258,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
@@ -275,7 +275,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
 
             <div className="space-y-4">
-              <SliderInput label="Initial Rate (râ‚€)" value={r0} min={0.001} max={0.15} step={0.001} subtext="Starting short rate level." onChange={setR0} accentColor="#3b82f6" decimals={3} />
+              <SliderInput label="Initial Rate (r₀)" value={r0} min={0.001} max={0.15} step={0.001} subtext="Starting short rate level." onChange={setR0} accentColor="#3b82f6" decimals={3} />
               {(modelTab === 'VASICEK' || modelTab === 'CIR') && (
                 <SliderInput label="Long-term Mean (b)" value={b} min={0.001} max={0.15} step={0.001} subtext="Mean reversion target level." onChange={setB} accentColor="#06b6d4" decimals={3} />
               )}
@@ -285,7 +285,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-white/5 pb-2">
               <Sigma size={14} className="text-cyan-400" />
@@ -311,8 +311,8 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
                   { label: 'Max Yield', val: (maxRate * 100).toFixed(3) + '%', color: '#10B981' },
                   { label: 'Min Yield', val: (minRate * 100).toFixed(3) + '%', color: '#06b6d4' },
                   { label: 'Avg Yield', val: (avgRate * 100).toFixed(3) + '%', color: '#8b5cf6' },
-                  { label: 'Spread (Maxâˆ’Min)', val: ((maxRate - minRate) * 100).toFixed(3) + '%', color: '#f59e0b' },
-                  { label: 'Slope (10yâˆ’2y)', val: ((yieldCurve[Math.min(19, yieldCurve.length - 1)] - yieldCurve[Math.min(3, yieldCurve.length - 1)]) * 100).toFixed(3) + '%', color: '#F43F5E' },
+                  { label: 'Spread (Max−Min)', val: ((maxRate - minRate) * 100).toFixed(3) + '%', color: '#f59e0b' },
+                  { label: 'Slope (10y−2y)', val: ((yieldCurve[Math.min(19, yieldCurve.length - 1)] - yieldCurve[Math.min(3, yieldCurve.length - 1)]) * 100).toFixed(3) + '%', color: '#F43F5E' },
                 ].map(g => (
                   <div key={g.label} className="flex justify-between items-center bg-[#0a0b0d] p-2 rounded border border-white/5">
                     <span className="text-[10px] font-mono text-white/40">{g.label}</span>
@@ -327,7 +327,7 @@ export const FixedIncomeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

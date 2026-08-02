@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, TrendingUp, Zap, Sigma, Percent, Shuffle, BarChart3, Gauge } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -449,8 +449,8 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
-       <SliderInput label="Spot Price" symbol="Sâ‚€" value={S0} min={10} max={200} step={0.5} decimals={1} onChange={setS0} subtext="Current commodity spot price" />
-       <SliderInput label="Initial Convenience Yield" symbol="δâ‚€" value={delta0} min={-0.1} max={0.5} step={0.005} decimals={3} onChange={setDelta0} subtext="Initial net convenience yield" />
+       <SliderInput label="Spot Price" symbol="S₀" value={S0} min={10} max={200} step={0.5} decimals={1} onChange={setS0} subtext="Current commodity spot price" />
+       <SliderInput label="Initial Convenience Yield" symbol="δ₀" value={delta0} min={-0.1} max={0.5} step={0.005} decimals={3} onChange={setDelta0} subtext="Initial net convenience yield" />
       </div>
 
       <div className="space-y-3">
@@ -459,8 +459,8 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Spot Volatility" symbol="σâ‚" value={sigmaS} min={0.1} max={1} step={0.01} decimals={2} onChange={setSigmaS} subtext="Annualized spot price volatility" />
-       <SliderInput label="Yield Volatility" symbol="σâ‚‚" value={sigmaDelta} min={0.05} max={0.5} step={0.01} decimals={2} onChange={setSigmaDelta} subtext="Annualized convenience yield volatility" />
+       <SliderInput label="Spot Volatility" symbol="σ₁" value={sigmaS} min={0.1} max={1} step={0.01} decimals={2} onChange={setSigmaS} subtext="Annualized spot price volatility" />
+       <SliderInput label="Yield Volatility" symbol="σ₂" value={sigmaDelta} min={0.05} max={0.5} step={0.01} decimals={2} onChange={setSigmaDelta} subtext="Annualized convenience yield volatility" />
        <SliderInput label="Spot/Yield Correlation" symbol="ρ" value={rho} min={-1} max={1} step={0.05} decimals={2} onChange={setRho} subtext="Correlation between spot and yield shocks" />
       </div>
 
@@ -508,8 +508,8 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         </span>
        </div>
        <div className="grid grid-cols-3 gap-1 text-[9px] font-mono text-white/40">
-        <span className="text-center">σâ‚: {sigmaS.toFixed(2)}</span>
-        <span className="text-center">σâ‚‚: {sigmaDelta.toFixed(2)}</span>
+        <span className="text-center">σ₁: {sigmaS.toFixed(2)}</span>
+        <span className="text-center">σ₂: {sigmaDelta.toFixed(2)}</span>
         <span className="text-center">ρ: {rho.toFixed(2)}</span>
        </div>
       </div>
@@ -537,7 +537,7 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       </div>
 
       <div className="border border-white/5 p-2 text-center">
-       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Higher σâ‚‚ widens the yield fan, steepening the term structure. Negative ρ amplifies contango.</span>
+       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Higher σ₂ widens the yield fan, steepening the term structure. Negative ρ amplifies contango.</span>
       </div>
      </div>
 

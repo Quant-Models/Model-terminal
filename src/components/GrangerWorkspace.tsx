@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
@@ -163,7 +163,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-cyan-400 bg-transparent border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— Causality Scan Ready
+       ● Causality Scan Ready
       </span>
      </div>
     </div>
@@ -325,7 +325,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER — 4 COLUMNS) â”€â”€â”€ */}
+     {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER — 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card space-y-5">
       <div className=" bg-transparent border border-white/5 rounded-none p-5">
        <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
@@ -343,7 +343,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           </span>
          </div>
          <p className="text-xs font-mono text-white/40 leading-relaxed">
-          Augmented Dickey-Fuller (ADF) routine has flagged the input streams as non-stationary (T={T} &lt; 100). Granger causality tests require weakly stationary vectors to avoid spurious regression bias. Increase the lookback window T â‰¥ 100, apply first-differencing, or detrend the series before rerunning the test.
+          Augmented Dickey-Fuller (ADF) routine has flagged the input streams as non-stationary (T={T} &lt; 100). Granger causality tests require weakly stationary vectors to avoid spurious regression bias. Increase the lookback window T ≥ 100, apply first-differencing, or detrend the series before rerunning the test.
          </p>
         </div>
        )}
@@ -369,7 +369,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           </span>
          </div>
          <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-mono text-white/40">Degrees of Freedom (p, Tâˆ’2pâˆ’1)</span>
+          <span className="text-[11px] font-mono text-white/40">Degrees of Freedom (p, T−2p−1)</span>
           <span className="text-xs font-mono font-bold text-white/40 shrink-0">{p}, {Math.max(1, T - 2 * p - 1)}</span>
          </div>
         </div>
@@ -378,9 +378,9 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
          {!isStationary ? (
           <span className="text-rose-400">INCONCLUSIVE — vectors are non-stationary. F-statistic cannot be interpreted.</span>
          ) : isFsignificant ? (
-          <span className="text-emerald-400 font-bold">Hâ‚€ REJECTED — F-statistic exceeds the critical value. The restricted model is significantly worse than the unrestricted model. Lagged predictor variables contain significant joint predictive power.</span>
+          <span className="text-emerald-400 font-bold">H₀ REJECTED — F-statistic exceeds the critical value. The restricted model is significantly worse than the unrestricted model. Lagged predictor variables contain significant joint predictive power.</span>
          ) : (
-          <span className="text-amber-400">FAILED TO REJECT Hâ‚€ — F-statistic lies below the critical threshold. The lagged predictor coefficients are jointly indistinguishable from zero.</span>
+          <span className="text-amber-400">FAILED TO REJECT H₀ — F-statistic lies below the critical threshold. The lagged predictor coefficients are jointly indistinguishable from zero.</span>
          )}
         </div>
        </div>
@@ -400,7 +400,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
            {currentPvalXY.toFixed(4)}
           </span>
           <span className="text-right font-bold text-[10px]" style={{ color: isSignificantXY ? '#10b981' : 'rgba(255,255,255,0.4)' }}>
-           {isSignificantXY ? 'âœ“ LEADING' : 'â”€ INACTIVE'}
+           {isSignificantXY ? '✓ LEADING' : '─ INACTIVE'}
           </span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1 border-t border-white/5">
@@ -409,7 +409,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
            {currentPvalYX.toFixed(4)}
           </span>
           <span className="text-right font-bold text-[10px]" style={{ color: isSignificantYX ? '#10b981' : 'rgba(255,255,255,0.4)' }}>
-           {isSignificantYX ? 'âœ“ FEEDBACK' : 'â”€ INACTIVE'}
+           {isSignificantYX ? '✓ FEEDBACK' : '─ INACTIVE'}
           </span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1 border-t border-white/5">
@@ -441,22 +441,22 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
          <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider pb-1 border-b border-white/5">
           <span className="text-left">Model State</span>
           <span className="text-right">SSR</span>
-          <span className="text-right">Î” vs Restricted</span>
+          <span className="text-right">Δ vs Restricted</span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1">
-          <span className="text-white/40">Restricted (Hâ‚€: β=0)</span>
+          <span className="text-white/40">Restricted (H₀: β=0)</span>
           <span className="text-right font-bold text-slate-100">{ssrRestricted.toFixed(2)}</span>
           <span className="text-right text-white/40">—</span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-1 border-t border-white/5">
-          <span className="text-cyan-400 font-semibold">Unrestricted (Hâ‚: βâ‰ 0)</span>
+          <span className="text-cyan-400 font-semibold">Unrestricted (H₁: β≠0)</span>
           <span className="text-right font-bold text-cyan-400">{ssrUnrestricted.toFixed(2)}</span>
-          <span className="text-right font-bold text-emerald-400">âˆ’{ssrDelta.toFixed(2)}</span>
+          <span className="text-right font-bold text-emerald-400">−{ssrDelta.toFixed(2)}</span>
          </div>
          <div className="grid grid-cols-3 gap-2 text-xs font-mono items-center py-2 border-t border-white/5 bg-transparent">
           <span className="text-slate-100 font-bold">Absolute Contraction</span>
           <span className="text-right font-bold text-emerald-400">{ssrDelta.toFixed(2)}</span>
-          <span className="text-right font-bold text-emerald-400">âˆ’{ssrDeltaPct.toFixed(1)}%</span>
+          <span className="text-right font-bold text-emerald-400">−{ssrDeltaPct.toFixed(1)}%</span>
          </div>
         </div>
         <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
@@ -484,7 +484,7 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+     {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card bg-transparent border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
@@ -544,10 +544,10 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         </div>
         <div className="flex justify-center gap-4 sm:gap-8 mt-2">
          <div className={`text-[9px] font-mono ${isSignificantXY ? 'text-emerald-400' : 'text-white/40'}`}>
-          Feedforward: {isSignificantXY ? 'âœ“ Active' : 'â—‹ Inactive'}
+          Feedforward: {isSignificantXY ? '✓ Active' : '○ Inactive'}
          </div>
          <div className={`text-[9px] font-mono ${isSignificantYX ? 'text-emerald-400' : 'text-white/40'}`}>
-          Feedback: {isSignificantYX ? 'âœ“ Active' : 'â—‹ Inactive'}
+          Feedback: {isSignificantYX ? '✓ Active' : '○ Inactive'}
          </div>
         </div>
        </div>

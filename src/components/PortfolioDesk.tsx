@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
@@ -62,7 +62,7 @@ export const KellyParams = ({ params = {}, onChange }: { params?: Record<string,
 export const BlParams = ({ params = {}, onChange }: { params?: Record<string, any>; onChange?: (key: string, value: number) => void; }) => {
   const fields = [
     { key: 'lambda', label: 'Risk Aversion (λ)', defaultVal: 2.5 },
-    { key: 'tau', label: 'Scalar (Ï„)', defaultVal: 0.05 },
+    { key: 'tau', label: 'Scalar (τ)', defaultVal: 0.05 },
     { key: 'delta', label: 'Delta', defaultVal: 0.1 },
     { key: 'views', label: 'Views (k)', defaultVal: 3 },
   ];
@@ -162,10 +162,10 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'KELLY': return 'f* = (pb âˆ’ q) / b = (p(b+1) âˆ’ 1) / b';
-      case 'BLACK_LITTERMAN': return 'E[R] = [(Ï„Σ)â»Â¹ + Páµ€Ωâ»Â¹P]â»Â¹[(Ï„Σ)â»Â¹Î  + Páµ€Ωâ»Â¹Q]';
-      case 'CVAR': return 'CVaR_α = (1/(1âˆ’α))·âˆ«â‚‹âˆž^{VaR_α} x·f(x)dx';
-      case 'APT': return 'E[Ráµ¢] = R_f + βáµ¢â‚Fâ‚ + βáµ¢â‚‚Fâ‚‚ + ... + βáµ¢â‚–Fâ‚– + εáµ¢';
+      case 'KELLY': return 'f* = (pb − q) / b = (p(b+1) − 1) / b';
+      case 'BLACK_LITTERMAN': return 'E[R] = [(τΣ)⁻¹ + PᵀΩ⁻¹P]⁻¹[(τΣ)⁻¹Π + PᵀΩ⁻¹Q]';
+      case 'CVAR': return 'CVaR_α = (1/(1−α))·∫₋∞^{VaR_α} x·f(x)dx';
+      case 'APT': return 'E[Rᵢ] = R_f + βᵢ₁F₁ + βᵢ₂F₂ + ... + βᵢₖFₖ + εᵢ';
       default: return '';
     }
   })();
@@ -228,21 +228,21 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-          {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+          {/* ─── PILLAR 1: GOVERNING EQUATION ─── */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation — {eqName}</div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap text-base sm:text-lg leading-relaxed">
               <span className="font-mono text-white font-semibold">{eqLabel}</span>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              {modelTab === 'KELLY' && <> <span>f*: Optimal Fraction</span> <span>p: Win Probability</span> <span>b: Win/Loss Ratio</span> <span>q = 1âˆ’p</span> </>}
-              {modelTab === 'BLACK_LITTERMAN' && <> <span>Î : Equilibrium Returns</span> <span>P: Views Matrix</span> <span>Ω: View Uncertainty</span> <span>Ï„: Scalar</span> <span>Σ: Covariance</span> </>}
+              {modelTab === 'KELLY' && <> <span>f*: Optimal Fraction</span> <span>p: Win Probability</span> <span>b: Win/Loss Ratio</span> <span>q = 1−p</span> </>}
+              {modelTab === 'BLACK_LITTERMAN' && <> <span>Π: Equilibrium Returns</span> <span>P: Views Matrix</span> <span>Ω: View Uncertainty</span> <span>τ: Scalar</span> <span>Σ: Covariance</span> </>}
               {modelTab === 'CVAR' && <> <span>α: Confidence Level</span> <span>VaR: Value-at-Risk</span> <span>f(x): Loss PDF</span> </>}
-              {modelTab === 'APT' && <> <span>βáµ¢â‚–: Factor Loadings</span> <span>Fâ‚–: Factor Returns</span> <span>R_f: Risk-Free</span> <span>ε: Idiosyncratic</span> </>}
+              {modelTab === 'APT' && <> <span>βᵢₖ: Factor Loadings</span> <span>Fₖ: Factor Returns</span> <span>R_f: Risk-Free</span> <span>ε: Idiosyncratic</span> </>}
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
@@ -270,7 +270,7 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
               {modelTab === 'BLACK_LITTERMAN' && (
                 <>
                   <SliderInput label="Risk Aversion (λ)" value={lambda} min={0.5} max={5} step={0.1} subtext="Investor risk aversion coefficient." onChange={setLambda} accentColor="#3b82f6" decimals={1} />
-                  <SliderInput label="Scalar (Ï„)" value={tau} min={0.01} max={0.2} step={0.01} subtext="Uncertainty scaling of prior." onChange={setTau} accentColor="#06b6d4" decimals={2} />
+                  <SliderInput label="Scalar (τ)" value={tau} min={0.01} max={0.2} step={0.01} subtext="Uncertainty scaling of prior." onChange={setTau} accentColor="#06b6d4" decimals={2} />
                 </>
               )}
               {modelTab === 'CVAR' && (
@@ -285,7 +285,7 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-white/5 pb-2">
               <Sigma size={14} className="text-cyan-400" />
@@ -339,7 +339,7 @@ export const PortfolioDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { BlockMath } from 'react-katex';
@@ -282,7 +282,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full">
-          {/* â”€â”€â”€ PILLAR 1: GOVERNING EQUATION â”€â”€â”€ */}
+          {/* ─── PILLAR 1: GOVERNING EQUATION ─── */}
           <div className="lg:col-span-12 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-6 text-center">
             <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">Governing Equation &mdash; {eqName}</div>
             <div className="pillar1-classic-typeset">
@@ -298,7 +298,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 2: INPUT PARAMETERS (LEFT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-cyan-400" />
@@ -317,7 +317,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
             <div className="space-y-4">
               {modelTab === 'PINNS' && (
                 <>
-                  <SliderInput label="Spot Price (Sâ‚€)" value={S0} min={10} max={500} step={1} subtext="Initial spot price for PDE domain." onChange={setS0} accentColor="#3b82f6" decimals={0} />
+                  <SliderInput label="Spot Price (S₀)" value={S0} min={10} max={500} step={1} subtext="Initial spot price for PDE domain." onChange={setS0} accentColor="#3b82f6" decimals={0} />
                   <SliderInput label="Time to Maturity (T)" value={T} min={0.1} max={5} step={0.1} subtext="PDE time horizon in years." onChange={setT} accentColor="#06b6d4" decimals={1} suffix="y" />
                   <SliderInput label="Volatility (σ)" value={sigma} min={0.05} max={0.5} step={0.01} subtext="BSM volatility parameter." onChange={setSigma} accentColor="#10b981" decimals={2} />
                   <SliderInput label="Learning Rate (lr)" value={lr} min={0.0001} max={0.1} step={0.001} subtext="Adam optimizer step size." onChange={setLr} accentColor="#a855f7" decimals={4} />
@@ -343,7 +343,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 3: OUTPUT MATRIX (CENTER 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-white/5 pb-2">
               <Sigma size={14} className="text-cyan-400" />
@@ -383,7 +383,7 @@ export const BleedingEdgeDesk: React.FC<{ onBack?: () => void }> = ({ onBack }) 
             </div>
           </div>
 
-          {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+          {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
           <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">

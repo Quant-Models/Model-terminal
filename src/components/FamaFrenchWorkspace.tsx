@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -72,7 +72,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
 
  const chartData = useMemo(() => {
   const regimes = [
-   { name: 'âˆ’2σ', mult: 0.4 }, { name: 'âˆ’1σ', mult: 0.7 },
+   { name: '−2σ', mult: 0.4 }, { name: '−1σ', mult: 0.7 },
    { name: 'Base', mult: 1.0 }, { name: '+1σ', mult: 1.3 }, { name: '+2σ', mult: 1.6 },
   ];
   return regimes.map(r => {
@@ -118,11 +118,11 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
   const residual = mockMarketYield - er;
   return [
    { label: 'Rf Contribution', value: computations.rfContrib, op: 'BASE' },
-   { label: 'β_MKT Ã— MRP Premium', value: computations.mktContrib, op: '+' },
-   { label: 'β_SMB Ã— Size Premium', value: computations.smbContrib, op: '+' },
-   { label: 'β_HML Ã— Value Premium', value: computations.hmlContrib, op: '+' },
+   { label: 'β_MKT × MRP Premium', value: computations.mktContrib, op: '+' },
+   { label: 'β_SMB × Size Premium', value: computations.smbContrib, op: '+' },
+   { label: 'β_HML × Value Premium', value: computations.hmlContrib, op: '+' },
    { label: '= E(Ri) Multi-Factor', value: er, op: '=' },
-   { label: 'Market Yield âˆ’ E(Ri)', value: residual, op: '=' },
+   { label: 'Market Yield − E(Ri)', value: residual, op: '=' },
    { label: '→ Residual Alpha (α)', value: residual, op: 'α' },
   ];
  }, [computations, mockMarketYield]);
@@ -173,7 +173,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider border-l border-white/20 pl-2">Macroeconomic Constants</div>
         <SliderInput label="Risk-Free Rate" symbol="R_f" value={rf} min={0} max={15} step={0.05} decimals={2} unit="%"
          subtext="Global sovereign risk-free benchmark yield." onChange={setRf} />
-        <SliderInput label="Market Risk Premium" symbol="E(Rm)âˆ’Rf" value={mktRf} min={0} max={20} step={0.05} decimals={2} unit="%"
+        <SliderInput label="Market Risk Premium" symbol="E(Rm)−Rf" value={mktRf} min={0} max={20} step={0.05} decimals={2} unit="%"
          subtext="Expected macro return premium of equities over sovereign cash yield." onChange={setMktRf} />
         <SliderInput label="Size Premium Spread" symbol="SMB" value={smb} min={-5} max={10} step={0.05} decimals={2} unit="%"
          subtext="Excess return of small-cap over large-cap assets." onChange={setSmb} />
@@ -249,7 +249,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <div className="border border-white/5">
        <button onClick={() => setShowCalcTrace(!showCalcTrace)}
         className="w-full px-3 py-2 font-mono text-[10px] text-white/40 uppercase tracking-widest hover:text-white transition-colors text-left border-b border-white/5">
-        {showCalcTrace ? 'â–¼' : 'â–¶'} Calculation Trace — Residual Alpha Extraction
+        {showCalcTrace ? '▼' : '▶'} Calculation Trace — Residual Alpha Extraction
        </button>
        {showCalcTrace && (
         <div className="p-3 space-y-1">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, GitFork, Gauge } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -248,10 +248,10 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
      </div>
     </div>
 
-     {/* PILLAR 1 â€" GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€" Framework Core
+       Governing Equation — Framework Core
       </span>
       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
        <div className="pillar1-classic-typeset"><BlockMath math="\min_{x(t)} J(x) = \mathbb{E}[\text{Cost}(x)] + \lambda \cdot \mathbb{V}[\text{Cost}(x)]" /></div>
@@ -308,7 +308,7 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setVolatility} accentColor="#3b82f6" />
 
-       <SliderInput label="Temporary Impact Coeff (Î·)" value={tempImpact} min={0.01} max={0.50} step={0.005} decimals={3}
+       <SliderInput label="Temporary Impact Coeff (η)" value={tempImpact} min={0.01} max={0.50} step={0.005} decimals={3}
         subtext="Liquidity premium — order book depth cost."
         onChange={setTempImpact} accentColor="#ef4444" />
 

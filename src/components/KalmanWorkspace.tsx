@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
@@ -156,7 +156,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-cyan-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       â— Recursive Loop Engaged
+       ● Recursive Loop Engaged
       </span>
      </div>
     </div>
@@ -246,7 +246,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
          subtext="The estimated variance of pure market microstructure noise. Higher forces the filter to smooth out tracks."
          onChange={setR} decimals={4} />
 
-        <SliderInput label="Initial State Uncertainty (Pâ‚€)" symbol="Pâ‚€" value={P0} min={0.1} max={10.0} step={0.1}
+        <SliderInput label="Initial State Uncertainty (P₀)" symbol="P₀" value={P0} min={0.1} max={10.0} step={0.1}
          subtext="The baseline uncertainty error variance envelope surrounding the system's initial coefficient state guess."
          onChange={setP0} decimals={1} />
 
@@ -285,7 +285,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
       </div>
 
-      {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER — 4 COLUMNS) â”€â”€â”€ */}
+      {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER — 4 COLUMNS) ─── */}
       <div className="lg:col-span-4 fluid-card space-y-5">
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-5">
         <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 uppercase tracking-wider mb-4">
@@ -303,7 +303,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
            </span>
           </div>
           <p className="text-xs font-mono text-white/40 leading-relaxed">
-           Measurement noise R ({R.toFixed(4)} â‰¥ 0.90) dominates process noise Q ({Q.toFixed(6)} â‰¤ 5eâ»â¶). The Kalman Gain KÌ„<sub>term</sub> has converged to near-zero, rendering the filter effectively blind to new market observations. Innovation surprises will be entirely ignored. Increase Q or decrease R to restore state awareness.
+           Measurement noise R ({R.toFixed(4)} ≥ 0.90) dominates process noise Q ({Q.toFixed(6)} ≤ 5e⁻⁶). The Kalman Gain K̄<sub>term</sub> has converged to near-zero, rendering the filter effectively blind to new market observations. Innovation surprises will be entirely ignored. Increase Q or decrease R to restore state awareness.
           </p>
          </div>
         )}
@@ -313,13 +313,13 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
          <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Terminal Step Active Kalman Gain Weight [K<span className="align-sub text-[10px]">terminal</span>]</div>
          <div className="border border-white/5 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Steady-State Kalman Gain (KÌ„<sub>term</sub>)</span>
+           <span className="text-[11px] font-mono text-white/40">Steady-State Kalman Gain (K̄<sub>term</sub>)</span>
            <span className="text-xs font-mono font-bold shrink-0" style={{ color: isDiverged ? '#f43f5e' : '#10b981' }}>
             {isDiverged ? kfResult.terminalK.toExponential(2) : kfResult.terminalK.toFixed(6)}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Measurement Weight (1 âˆ’ KÌ„·H)</span>
+           <span className="text-[11px] font-mono text-white/40">Measurement Weight (1 − K̄·H)</span>
            <span className="text-xs font-mono font-bold text-cyan-400 shrink-0">
             {(1 - kfResult.terminalK * F).toFixed(6)}
            </span>
@@ -336,13 +336,13 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
          <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
           <span className="text-white font-bold">Gain Interpretation:</span>{' '}
           {isDiverged ? (
-           <span className="text-rose-400">KÌ„<sub>term</sub> has collapsed to near-zero. The filter assigns negligible weight to new measurements and relies entirely on the prior state prediction. No market data can penetrate the update step.</span>
+           <span className="text-rose-400">K̄<sub>term</sub> has collapsed to near-zero. The filter assigns negligible weight to new measurements and relies entirely on the prior state prediction. No market data can penetrate the update step.</span>
           ) : kfResult.terminalK < 0.01 ? (
-           <span className="text-amber-400">KÌ„<sub>term</sub> is suppressed below 0.01. The filter heavily discounts new observations, weighting prior predictions far more than incoming market data. Smooth but potentially sluggish tracking.</span>
+           <span className="text-amber-400">K̄<sub>term</sub> is suppressed below 0.01. The filter heavily discounts new observations, weighting prior predictions far more than incoming market data. Smooth but potentially sluggish tracking.</span>
           ) : kfResult.terminalK > 0.5 ? (
-           <span className="text-emerald-400">KÌ„<sub>term</sub> is above 0.5 — the filter aggressively weights new measurements. Fast adaptation at the cost of increased noise sensitivity.</span>
+           <span className="text-emerald-400">K̄<sub>term</sub> is above 0.5 — the filter aggressively weights new measurements. Fast adaptation at the cost of increased noise sensitivity.</span>
           ) : (
-           <span>KÌ„<sub>term</sub> sits in the balanced range. The filter maintains a healthy equilibrium between prior prediction trust and measurement innovation incorporation.</span>
+           <span>K̄<sub>term</sub> sits in the balanced range. The filter maintains a healthy equilibrium between prior prediction trust and measurement innovation incorporation.</span>
           )}
          </div>
         </div>
@@ -352,19 +352,19 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
          <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Posterior State Covariance Matrix Convergence [P<span className="align-sub text-[10px]">t</span>]</div>
          <div className="border border-white/5 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Terminal Error Variance (PÌ„<sub>t|t</sub>)</span>
+           <span className="text-[11px] font-mono text-white/40">Terminal Error Variance (P̄<sub>t|t</sub>)</span>
            <span className="text-xs font-mono font-bold text-emerald-400 shrink-0">
             {kfResult.terminalP.toExponential(4)}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-           <span className="text-[11px] font-mono text-white/40">Standard Error Bound (±âˆšPÌ„)</span>
+           <span className="text-[11px] font-mono text-white/40">Standard Error Bound (±√P̄)</span>
            <span className="text-xs font-mono font-bold text-[#a855f7] shrink-0">
             {Math.sqrt(kfResult.terminalP).toFixed(6)}
            </span>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-           <span className="text-[11px] font-mono text-white/40">Initial Uncertainty (Pâ‚€)</span>
+           <span className="text-[11px] font-mono text-white/40">Initial Uncertainty (P₀)</span>
            <span className="text-xs font-mono font-bold text-[#f59e0b] shrink-0">{P0.toFixed(1)}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -377,11 +377,11 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
          <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
           <span className="text-white font-bold">Covariance Convergence:</span>{' '}
           {kfResult.terminalP < 0.001 ? (
-           <span className="text-emerald-400">PÌ„<sub>t|t</sub> has converged to a stable steady-state plateau. The filter uncertainty envelope has reached equilibrium — model confidence is fully calibrated to the R/Q ratio.</span>
+           <span className="text-emerald-400">P̄<sub>t|t</sub> has converged to a stable steady-state plateau. The filter uncertainty envelope has reached equilibrium — model confidence is fully calibrated to the R/Q ratio.</span>
           ) : kfResult.terminalP > 1.0 ? (
-           <span className="text-rose-400">PÌ„<sub>t|t</sub> remains elevated above 1.0. State uncertainty has not yet converged — the filter may still be in a transient learning phase or the process noise Q is dominating the update cycle.</span>
+           <span className="text-rose-400">P̄<sub>t|t</sub> remains elevated above 1.0. State uncertainty has not yet converged — the filter may still be in a transient learning phase or the process noise Q is dominating the update cycle.</span>
           ) : (
-           <span>PÌ„<sub>t|t</sub> is in a moderate convergence zone. The error covariance is decaying toward steady state but has not yet fully plateaued.</span>
+           <span>P̄<sub>t|t</sub> is in a moderate convergence zone. The error covariance is decaying toward steady state but has not yet fully plateaued.</span>
           )}
          </div>
         </div>
@@ -410,7 +410,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
          <div className="text-[11px] font-mono text-white/40 leading-relaxed border border-white/5 p-3">
           <span className="text-white font-bold">Prediction Quality:</span>{' '}
           {isDiverged ? (
-           <span className="text-rose-400">MSE is artificially suppressed because KÌ„<sub>term</sub> â‰ˆ 0 — the filter ignores innovations entirely. Residuals reflect prior-only prediction errors without measurement correction.</span>
+           <span className="text-rose-400">MSE is artificially suppressed because K̄<sub>term</sub> ≈ 0 — the filter ignores innovations entirely. Residuals reflect prior-only prediction errors without measurement correction.</span>
           ) : kfResult.mse > R * 2 ? (
            <span className="text-amber-400">MSE exceeds twice the measurement noise variance R. The filter's prior predictions are systematically missing the true market realizations — consider increasing Q to allow faster state adaptation.</span>
           ) : kfResult.mse < R * 0.5 ? (
@@ -432,7 +432,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        </div>
       </div>
 
-      {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) â”€â”€â”€ */}
+      {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT 4 COLUMNS) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>
@@ -459,13 +459,13 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             labelStyle={{ fontWeight: 'bold', color: '#fff', fontSize: '11px' }}
             labelFormatter={(label: number) => `Step ${label}`}
             formatter={(value: number, name: string) => {
-             const labels: Record<string, string> = { rawPrice: 'Observed Price (Z)', filterEstimate: 'Filter Estimate (Å¶)' };
+             const labels: Record<string, string> = { rawPrice: 'Observed Price (Z)', filterEstimate: 'Filter Estimate (Ŷ)' };
              return [value.toFixed(2), labels[name] || name];
             }}
            />
            <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '4px' }}
             formatter={(value: string) => {
-             const labels: Record<string, string> = { rawPrice: 'Observed Z', filterEstimate: 'Filter Å¶' };
+             const labels: Record<string, string> = { rawPrice: 'Observed Z', filterEstimate: 'Filter Ŷ' };
              return <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '9px' }}>{labels[value] || value}</span>;
             }} />
            <Line type="monotone" dataKey="rawPrice" name="rawPrice" stroke="#64748b" strokeWidth={1.2} dot={false} connectNulls={true} />
@@ -477,7 +477,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
 
        {/* Canvas B: Latent State Track */}
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-2">
-        <p className="text-[10px] font-mono text-white/40 mb-1">Canvas B — Latent Hidden State Path (βÌ‚<span className="align-sub text-[8px]">t|t</span>) & 95% Confidence Ribbon</p>
+        <p className="text-[10px] font-mono text-white/40 mb-1">Canvas B — Latent Hidden State Path (β̂<span className="align-sub text-[8px]">t|t</span>) & 95% Confidence Ribbon</p>
         <div style={{ height: 150 }}>
          <ResponsiveContainer width="100%" height={150}>
           <ComposedChart data={kfResult.chartData} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
@@ -489,13 +489,13 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
             labelStyle={{ fontWeight: 'bold', color: '#fff', fontSize: '11px' }}
             labelFormatter={(label: number) => `Step ${label}`}
             formatter={(value: number, name: string) => {
-             const labels: Record<string, string> = { latentState: 'βÌ‚ (State Estimate)', upperBound: '+2âˆšP', lowerBound: '-2âˆšP' };
+             const labels: Record<string, string> = { latentState: 'β̂ (State Estimate)', upperBound: '+2√P', lowerBound: '-2√P' };
              return [value.toFixed(4), labels[name] || name];
             }}
            />
            <Legend wrapperStyle={{ fontSize: '8px', paddingTop: '4px' }}
             formatter={(value: string) => {
-             const labels: Record<string, string> = { latentState: 'βÌ‚', upperBound: '95% CI', lowerBound: '' };
+             const labels: Record<string, string> = { latentState: 'β̂', upperBound: '95% CI', lowerBound: '' };
              return value === 'lowerBound' ? null : <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '9px' }}>{labels[value] || value}</span>;
             }} />
            {/* Confidence ribbon */}
@@ -512,7 +512,7 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
 
       <div className="mt-2 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed text-center">
-       <span className="text-white/40 font-bold">Recursive Tracking & Ribbon Dynamics:</span> Canvas A overlays the raw observed price path (slate) with the filter's reconstructed estimate (neon blue). Canvas B isolates the latent state βÌ‚ and wraps it in a translucent neon green 95% confidence ribbon (±2âˆšP<span className="align-sub text-[10px]">t|t</span>). Increasing Q causes βÌ‚ to dance erratically, while increasing R flattens it into a rigid trend — visually tuning the trust balance between model predictions and scenario data.
+       <span className="text-white/40 font-bold">Recursive Tracking & Ribbon Dynamics:</span> Canvas A overlays the raw observed price path (slate) with the filter's reconstructed estimate (neon blue). Canvas B isolates the latent state β̂ and wraps it in a translucent neon green 95% confidence ribbon (±2√P<span className="align-sub text-[10px]">t|t</span>). Increasing Q causes β̂ to dance erratically, while increasing R flattens it into a rigid trend — visually tuning the trust balance between model predictions and scenario data.
       </div>
      </div>
     </div>

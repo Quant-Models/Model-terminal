@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
 
 function seededRandom(seed: number): number {
@@ -441,7 +441,7 @@ const PriceExecutionChart: React.FC<{
   ctx.fillStyle = '#64748b';
   ctx.font = '7px JetBrains Mono, monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('Price Chart & Execution Map | Green â–² Long | Red â–¼ Short | Gray â— Cash', padL + 4, 12);
+  ctx.fillText('Price Chart & Execution Map | Green ▲ Long | Red ▼ Short | Gray ● Cash', padL + 4, 12);
  }, [prices, positions, animFrame]);
 
  useEffect(() => { draw(); }, [draw]);
@@ -769,14 +769,14 @@ export const DQNWorspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider text-center">MSBE Loss</h3>
         <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>L(&theta;) = &#x1D0C;[(r + &gamma;maxQ(s',a';&theta;â») - Q(s,a;&theta;))²]</div>
+         <div>L(&theta;) = &#x1D0C;[(r + &gamma;maxQ(s',a';&theta;⁻) - Q(s,a;&theta;))²]</div>
          <div className="text-[10px] text-white/40 mt-1">Mean-squared Bellman error minimization</div>
         </div>
        </div>
        <div className="space-y-3 p-4 rounded-none bg-[#0a0b0d]/30 border border-white/5/50">
         <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider text-center">Target Network</h3>
         <div className="text-xs text-white/40 leading-relaxed space-y-2 font-mono text-center">
-         <div>&theta;â» &larr; &theta; every N steps</div>
+         <div>&theta;⁻ &larr; &theta; every N steps</div>
          <div className="text-[10px] text-white/40 mt-1">Frozen copy prevents chasing targets</div>
         </div>
        </div>
@@ -815,11 +815,11 @@ export const DQNWorspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         </div>
         <div className="mt-3">
          <SliderInput label="Target Sync Stride" value={targetSyncStride} min={100} max={2000} step={100}
-          subtext="Steps between &theta;â» &larr; &theta; copies." onChange={setTargetSyncStride} accentColor="#8b5cf6" />
+          subtext="Steps between &theta;⁻ &larr; &theta; copies." onChange={setTargetSyncStride} accentColor="#8b5cf6" />
         </div>
         <div className="mt-3">
          <SliderInput label="Replay Capacity" value={replayCapacity} min={10000} max={200000} step={10000}
-          subtext="Max |ð’Ÿ| memory buffer size." onChange={setReplayCapacity} accentColor="#06b6d4" />
+          subtext="Max |𝒟| memory buffer size." onChange={setReplayCapacity} accentColor="#06b6d4" />
         </div>
         <div className="mt-3">
          <SliderInput label="Batch Size" value={batchSize} min={8} max={128} step={8}
@@ -990,7 +990,7 @@ export const DQNWorspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          <QValueActionPanel prices={result.envPrices} positions={result.envPositions} avgQValues={result.avgQValues} animFrame={animFrame} />
         </div>
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed space-y-1">
-         <p><span className="text-white/40 font-bold">Price Chart & Execution:</span> Blue price line. Green â— = Long, Red â— = Short, Gray â— = Cash. Pulsing node = current step.</p>
+         <p><span className="text-white/40 font-bold">Price Chart & Execution:</span> Blue price line. Green ● = Long, Red ● = Short, Gray ● = Cash. Pulsing node = current step.</p>
          <p><span className="text-white/40 font-bold">Q(s,a) Action Bars:</span> Height represents learned action preference weight. Green bar = Long, Red = Short, Gray = Cash.</p>
          <p><span className="text-white/40 font-bold">&epsilon;=1.0:</span> Bars bounce randomly; chart flashes all colors — pure exploration.</p>
          <p><span className="text-white/40 font-bold">&epsilon;&darr;0:</span> Dominant bar locks in; execution path stabilizes into a structured strategy.</p>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
@@ -233,7 +233,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </div>
           <div className="ml-auto hidden sm:block">
             <span className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-              â— Pairs Arbitrage Engine Standby
+              ● Pairs Arbitrage Engine Standby
             </span>
           </div>
         </div>
@@ -266,9 +266,9 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+          {/* ═══════════════════════════════════════════════════════
               PILLAR 2: INPUT PARAMETERS (LEFT — 4 COLUMNS)
-             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+             ═══════════════════════════════════════════════════════ */}
           <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5 space-y-5">
             <div className="text-xs text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-2">
               <TrendingUp size={14} className="text-emerald-400" />
@@ -312,11 +312,11 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 onChange={setGammaAdj} decimals={2} />
 
               <SliderInput symbol="p" value={p} min={1} max={8} step={1}
-                subtext="The historical window depth tracking short-run return dependencies and momentum frictions (p for Î”Y, q for Î”X)."
+                subtext="The historical window depth tracking short-run return dependencies and momentum frictions (p for ΔY, q for ΔX)."
                 onChange={setP} decimals={0} />
 
               <SliderInput symbol="q" value={q} min={1} max={8} step={1}
-                subtext="The historical window depth tracking cross-asset lead-lag return mechanics for Î”X."
+                subtext="The historical window depth tracking cross-asset lead-lag return mechanics for ΔX."
                 onChange={setQ} decimals={0} />
             </div>
 
@@ -381,9 +381,9 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </button>
           </div>
 
-          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+          {/* ═══════════════════════════════════════════════════════
               PILLAR 3: DETAILED OUTPUT MATRIX (CENTER — 4 COLUMNS)
-             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+             ═══════════════════════════════════════════════════════ */}
           <div className="lg:col-span-4 space-y-5">
             {/* DYNAMIC STATIONARITY FLAG — WARNING */}
             {!isCointegrated || !isGammaValid ? (
@@ -433,7 +433,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               <div className="mt-3 flex items-center justify-between border-t border-white/5/40 pt-2">
                 <span className="text-[11px] font-mono text-white/40">Critical Value (α = {sigLevel})</span>
                 <span className={'text-[11px] font-mono font-bold ' + (isCointegrated ? 'text-emerald-400' : 'text-amber-400')}>
-                  {isCointegrated ? 'STATIONARY âœ“' : 'NON-STATIONARY âœ—'}
+                  {isCointegrated ? 'STATIONARY ✓' : 'NON-STATIONARY ✗'}
                 </span>
               </div>
             </div>
@@ -464,7 +464,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                     </tr>
                     <tr className="border-b border-white/5/20">
                       <td className="py-2 pr-3">
-                        <span className="text-sm text-slate-100">Î”Y Momentum (Ï†)</span>
+                        <span className="text-sm text-slate-100">ΔY Momentum (φ)</span>
                       </td>
                       <td className="py-2 px-3">
                         <span className="text-sm font-mono text-cyan-400">{momentumContrib.phiAvg}</span>
@@ -475,7 +475,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                     </tr>
                     <tr>
                       <td className="py-2 pr-3">
-                        <span className="text-sm text-slate-100">Î”X Cross-Lag (θ)</span>
+                        <span className="text-sm text-slate-100">ΔX Cross-Lag (θ)</span>
                       </td>
                       <td className="py-2 px-3">
                         <span className="text-sm font-mono text-[#a855f7]">{momentumContrib.thetaAvg}</span>
@@ -497,9 +497,9 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             </div>
           </div>
 
-          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+          {/* ═══════════════════════════════════════════════════════
               PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT — 4 COLUMNS)
-             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+             ═══════════════════════════════════════════════════════ */}
           <div className="lg:col-span-4 bg-transparent border border-white/5 rounded-none p-5">
             <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
               <div>

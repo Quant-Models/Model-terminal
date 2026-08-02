@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, Gauge, Activity, Sigma, ShieldAlert, GitBranch, RefreshCw, DollarSign } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Bar, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -157,7 +157,7 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
        </div>
        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
         <Gauge size={12} className="text-cyan-400" />
-        <span className="text-cyan-400">Î”Äª = {divergenceSpread.toFixed(4)}</span>
+        <span className="text-cyan-400">ΔĪ = {divergenceSpread.toFixed(4)}</span>
        </div>
      </div>
     </div>
@@ -221,7 +221,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
          subtext="-1 = pure selling, 0 = symmetric, +1 = pure buying."
          onChange={setXi} />
 
-        <SliderInput label="Gamma Ratio" symbol="γâº/γâ»" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
+        <SliderInput label="Gamma Ratio" symbol="γ⁺/γ⁻" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
          subtext="Relative slope resistance: buys vs sells."
          onChange={setGammaRatio} />
 
@@ -229,7 +229,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
          subtext="Speed of LOB queue healing post-exhaustion."
          onChange={setReplenishRate} />
 
-        <SliderInput label="Initial Price" symbol="Pâ‚€" value={p0} min={20} max={500} step={1} decimals={2}
+        <SliderInput label="Initial Price" symbol="P₀" value={p0} min={20} max={500} step={1} decimals={2}
          subtext="Initial pricing anchor."
          onChange={setP0} />
 
@@ -258,7 +258,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
        <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Directional Volume Decomposition — Non-Linear Elasticity Protocol</div>
        <div className="flex justify-center text-[10px] font-mono">
-        <span className="text-white/40">Decompose DV → DVâº, DVâ» via ξ → apply power-law scaling with directional multipliers → aggregate directional Äª coefficients</span>
+        <span className="text-white/40">Decompose DV → DV⁺, DV⁻ via ξ → apply power-law scaling with directional multipliers → aggregate directional Ī coefficients</span>
        </div>
       </div>
 
@@ -266,14 +266,14 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
        <p className="text-xs text-white/40 font-mono uppercase tracking-wider mb-2">Directional Illiquidity</p>
        <div className="flex items-center justify-center gap-6">
         <div>
-         <p className="text-xs text-emerald-400 font-mono">Äªâº (Buy)</p>
+         <p className="text-xs text-emerald-400 font-mono">Ī⁺ (Buy)</p>
          <p className="text-2xl font-extrabold font-mono text-emerald-400">
           {iPlus.toFixed(4)}
          </p>
         </div>
         <div className="text-2xl text-white/40 font-mono">|</div>
         <div>
-         <p className="text-xs text-rose-400 font-mono">Äªâ» (Sell)</p>
+         <p className="text-xs text-rose-400 font-mono">Ī⁻ (Sell)</p>
          <p className="text-2xl font-extrabold font-mono text-rose-400">
           {iMinus.toFixed(4)}
          </p>
@@ -281,7 +281,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
        </div>
        <div className="flex justify-center gap-6 mt-4 text-xs font-mono">
         <div>
-         <p className="text-white/40">Divergence Spread (Î”Äª)</p>
+         <p className="text-white/40">Divergence Spread (ΔĪ)</p>
          <p className="text-lg font-bold text-[#10b981]">{divergenceSpread.toFixed(4)}</p>
         </div>
         <div>
@@ -305,21 +305,21 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
        <div className="border border-white/5 rounded-none overflow-hidden bg-[#0a0b0d] divide-y divide-slate-800/60">
         <div className="flex justify-between items-center px-4 py-3">
          <div>
-          <span className="text-sm text-white/40 font-medium">Buy-Side Illiquidity (Äªâº)</span>
-          <p className="text-[10px] text-white/40 font-mono">Price impact per unit buy volume (Ã—10â¶)</p>
+          <span className="text-sm text-white/40 font-medium">Buy-Side Illiquidity (Ī⁺)</span>
+          <p className="text-[10px] text-white/40 font-mono">Price impact per unit buy volume (×10⁶)</p>
          </div>
          <span className="font-mono text-sm font-bold text-emerald-400">{iPlus.toFixed(4)}</span>
         </div>
         <div className="flex justify-between items-center px-4 py-3">
          <div>
-          <span className="text-sm text-white/40 font-medium">Sell-Side Illiquidity (Äªâ»)</span>
-          <p className="text-[10px] text-white/40 font-mono">Price impact per unit sell volume (Ã—10â¶)</p>
+          <span className="text-sm text-white/40 font-medium">Sell-Side Illiquidity (Ī⁻)</span>
+          <p className="text-[10px] text-white/40 font-mono">Price impact per unit sell volume (×10⁶)</p>
          </div>
          <span className="font-mono text-sm font-bold text-rose-400">{iMinus.toFixed(4)}</span>
         </div>
         <div className="flex justify-between items-center px-4 py-3">
          <div>
-          <span className="text-sm text-white/40 font-medium">Elasticity Divergence Spread (Î”Äª)</span>
+          <span className="text-sm text-white/40 font-medium">Elasticity Divergence Spread (ΔĪ)</span>
           <p className="text-[10px] text-white/40 font-mono">Variance between buy and sell impact</p>
          </div>
          <span className={`font-mono text-sm font-bold ${divergenceSpread > 0.5 ? 'text-rose-400' : 'text-emerald-400'}`}>
@@ -396,7 +396,7 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
        </ResponsiveContainer>
       </div>
 
-      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume Decomposition — Emerald (DVâº) / Crimson (DVâ») with Skew Offset</div>
+      <div className="text-[10px] text-white/40 font-mono mb-1 uppercase tracking-wider">Volume Decomposition — Emerald (DV⁺) / Crimson (DV⁻) with Skew Offset</div>
       <div className="w-full bg-[#0a0b0d] border border-white/5 rounded-none mb-3" style={{ height: 130 }}>
        <ResponsiveContainer width="100%" height={130}>
         <ComposedChart data={priceHistory} margin={{ top: 4, right: 10, bottom: 2, left: 6 }}>
@@ -406,8 +406,8 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
           tickFormatter={(v: number) => `${(v / 1e6).toFixed(1)}M`} />
          <Tooltip contentStyle={{ backgroundColor: '#090d16', borderColor: 'rgba(255,255,255,0.2)', borderRadius: '8px', fontSize: '10px', fontFamily: 'JetBrains Mono' }} />
          <Legend wrapperStyle={{ fontSize: '9px', fontFamily: 'JetBrains Mono', color: 'rgba(255,255,255,0.4)' }} />
-         <Bar dataKey="dvPlus" stackId="vol" fill="#10b981" opacity={0.7} name="DVâº (Buy)" />
-         <Bar dataKey="dvMinus" stackId="vol" fill="#ef4444" opacity={0.7} name="DVâ» (Sell)" />
+         <Bar dataKey="dvPlus" stackId="vol" fill="#10b981" opacity={0.7} name="DV⁺ (Buy)" />
+         <Bar dataKey="dvMinus" stackId="vol" fill="#ef4444" opacity={0.7} name="DV⁻ (Sell)" />
         </ComposedChart>
        </ResponsiveContainer>
       </div>
@@ -433,12 +433,12 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
 
       <div className="mt-2 flex items-center justify-center gap-4 text-[10px] font-mono text-white/40">
        <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-cyan-400 inline-block" /> Price</span>
-       <span className="flex items-center gap-1"><span className="w-3 h-2 bg-[#10b981] rounded inline-block" /> DVâº</span>
-       <span className="flex items-center gap-1"><span className="w-3 h-2 bg-[#ef4444] rounded inline-block" /> DVâ»</span>
+       <span className="flex items-center gap-1"><span className="w-3 h-2 bg-[#10b981] rounded inline-block" /> DV⁺</span>
+       <span className="flex items-center gap-1"><span className="w-3 h-2 bg-[#ef4444] rounded inline-block" /> DV⁻</span>
       </div>
 
       <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed">
-       <span className="text-white/40 font-bold">Interaction Physics:</span> Sliding ξ toward +1.0 (Heavy Buying Bias) color-shifts volume bars to emerald green. The cyan price line warps from random walk into a convex upward trajectory — overhead liquidity evaporation accelerates alpha leakage. Increasing the Elasticity Asymmetry Ratio (γâº/γâ») steepens the buy-side impact curve. The price spline visibly bends as non-linear liquidity layers absorb or yield to institutional blocks.
+       <span className="text-white/40 font-bold">Interaction Physics:</span> Sliding ξ toward +1.0 (Heavy Buying Bias) color-shifts volume bars to emerald green. The cyan price line warps from random walk into a convex upward trajectory — overhead liquidity evaporation accelerates alpha leakage. Increasing the Elasticity Asymmetry Ratio (γ⁺/γ⁻) steepens the buy-side impact curve. The price spline visibly bends as non-linear liquidity layers absorb or yield to institutional blocks.
       </div>
      </div>
     </div>

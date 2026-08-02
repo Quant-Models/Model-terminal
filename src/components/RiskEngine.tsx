@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Zap, Activity, Sigma, BarChart3 } from 'lucide-react';
 import { ParamInput } from './ParamInput';
@@ -81,7 +81,7 @@ export const CapmParams = ({ params = {}, onChange }: { params?: Record<string, 
         );
       })}
       <div className="mt-4 p-2 bg-[#0a0b0d] border border-white/5 rounded text-center">
-        <span className="text-[#10B981] font-bold">CAPM E[R] = Rf + β(Rmâˆ’Rf)</span>
+        <span className="text-[#10B981] font-bold">CAPM E[R] = Rf + β(Rm−Rf)</span>
       </div>
     </div>
   );
@@ -154,10 +154,10 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
   const eqLabel = (() => {
     switch (modelTab) {
-      case 'VAR': return 'VaR_α = âˆ’Fâ»Â¹(1âˆ’α) · σâˆšÎ”t · V  where F is the CDF of portfolio returns';
-      case 'CAPM': return 'E[Ráµ¢] = R_f + βáµ¢·(E[Râ‚˜] âˆ’ R_f)  where βáµ¢ = Cov(Ráµ¢,Râ‚˜)/Var(Râ‚˜)';
-      case 'FAMA_FRENCH': return 'E[Ráµ¢] âˆ’ R_f = βâ‚·MktRF + βâ‚‚·SMB + βâ‚ƒ·HML + βâ‚„·RMW + βâ‚…·CMA + ε';
-      case 'PCA': return 'X = T·Páµ€ + E  where T = XP are principal component scores';
+      case 'VAR': return 'VaR_α = −F⁻¹(1−α) · σ√Δt · V  where F is the CDF of portfolio returns';
+      case 'CAPM': return 'E[Rᵢ] = R_f + βᵢ·(E[Rₘ] − R_f)  where βᵢ = Cov(Rᵢ,Rₘ)/Var(Rₘ)';
+      case 'FAMA_FRENCH': return 'E[Rᵢ] − R_f = β₁·MktRF + β₂·SMB + β₃·HML + β₄·RMW + β₅·CMA + ε';
+      case 'PCA': return 'X = T·Pᵀ + E  where T = XP are principal component scores';
       default: return '';
     }
   })();
@@ -229,8 +229,8 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               <span className="font-mono text-white font-semibold">{eqLabel}</span>
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
-              {modelTab === 'VAR' && <> <span>V: Portfolio Value</span> <span>σ: Volatility</span> <span>α: Confidence</span> <span>Î”t: Horizon</span> </>}
-              {modelTab === 'CAPM' && <> <span>R_f: Risk-Free</span> <span>β: Systematic Risk</span> <span>Râ‚˜: Market Return</span> <span>Equity Risk Premium</span> </>}
+              {modelTab === 'VAR' && <> <span>V: Portfolio Value</span> <span>σ: Volatility</span> <span>α: Confidence</span> <span>Δt: Horizon</span> </>}
+              {modelTab === 'CAPM' && <> <span>R_f: Risk-Free</span> <span>β: Systematic Risk</span> <span>Rₘ: Market Return</span> <span>Equity Risk Premium</span> </>}
               {modelTab === 'FAMA_FRENCH' && <> <span>Mkt-Rf: Market</span> <span>SMB: Size</span> <span>HML: Value</span> <span>RMW: Profitability</span> <span>CMA: Investment</span> </>}
               {modelTab === 'PCA' && <> <span>X: Data Matrix</span> <span>T: Scores</span> <span>P: Loadings</span> <span>E: Residuals</span> <span>Eigenvalues</span> </>}
             </div>
@@ -314,7 +314,7 @@ export const RiskEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                   { label: 'Simulations', val: nSims.toLocaleString(), color: '#f59e0b' },
                 ] : modelTab === 'CAPM' ? [
                   { label: 'Equity Risk Premium', val: ((marketRet - rf) * 100).toFixed(2) + '%', color: '#10B981' },
-                  { label: 'β Ã— ERP', val: (beta * (marketRet - rf) * 100).toFixed(2) + '%', color: '#06b6d4' },
+                  { label: 'β × ERP', val: (beta * (marketRet - rf) * 100).toFixed(2) + '%', color: '#06b6d4' },
                   { label: 'Total Risk Premium', val: ((capmReturn - rf) * 100).toFixed(2) + '%', color: '#8b5cf6' },
                   { label: 'Beta (β)', val: beta.toFixed(2), color: '#f59e0b' },
                 ] : modelTab === 'FAMA_FRENCH' ? [

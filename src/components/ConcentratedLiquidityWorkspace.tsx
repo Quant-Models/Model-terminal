@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Droplet, Shuffle, GanttChartSquare } from 'lucide-react';
 
@@ -453,7 +453,7 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Market State &amp; Capital</p>
         <SliderInput symbol="P" value={currentPrice} min={0.01} max={100} step={0.001} decimals={3} onChange={setCurrentPrice} desc="Active pool execution price" />
-        <SliderInput symbol="Vâ‚€" value={capital} min={100} max={1000000} step={100} decimals={0} suffix="" onChange={setCapital} desc="Total nominal value to deposit" />
+        <SliderInput symbol="V₀" value={capital} min={100} max={1000000} step={100} decimals={0} suffix="" onChange={setCapital} desc="Total nominal value to deposit" />
        <div className="flex items-center gap-2 mt-2">
         {FeePresets.map(f => (
          <button key={f.value} onClick={() => setFee(f.value)}

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
 import { BlockMath } from 'react-katex';
 
@@ -729,8 +729,8 @@ const MetricsChart: React.FC<{
   const series = [
    { data: policyLosses.slice(0, 200), color: '#ef4444', label: 'Policy Loss' },
    { data: valueLosses.slice(0, 200), color: '#f59e0b', label: 'Value MSE' },
-   { data: entropies.slice(0, 200).map(e => e * 10), color: '#8b5cf6', label: 'EntropyÃ—10' },
-   { data: klDivergences.slice(0, 200).map(k => k * 5), color: '#06b6d4', label: 'KLÃ—5' },
+   { data: entropies.slice(0, 200).map(e => e * 10), color: '#8b5cf6', label: 'Entropy×10' },
+   { data: klDivergences.slice(0, 200).map(k => k * 5), color: '#06b6d4', label: 'KL×5' },
   ];
 
   const all = series.flatMap(s => s.data);
@@ -943,7 +943,7 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <SliderInput label="Clip &epsilon;" value={clipEpsilon} min={0.1} max={0.3} step={0.01}
          subtext="Policy ratio safety constraint." onChange={setClipEpsilon} accentColor="#ef4444" />
         <div className="mt-3">
-         <SliderInput label="Entropy câ‚‚" value={entropyCoef} min={0.0} max={0.5} step={0.01}
+         <SliderInput label="Entropy c₂" value={entropyCoef} min={0.0} max={0.5} step={0.01}
           subtext="Exploration bonus coefficient." onChange={setEntropyCoef} accentColor="#8b5cf6" />
         </div>
         <div className="mt-3">
@@ -1096,7 +1096,7 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         <div className="mt-3 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed space-y-1">
          <p><span className="text-white/40 font-bold">Policy Action Heatmap:</span> Cyan price path with Neon Violet action density bands. Wider = higher allocation probability.</p>
          <p><span className="text-white/40 font-bold">Clipped Ratio Envelope:</span> Cyan r{'\u209c'}(&theta;) trajectory bounded by Crimson ±&epsilon; trust region. Dots mark clipped violations.</p>
-         <p><span className="text-white/40 font-bold">câ‚‚ Increase:</span> Widens Violet heatmap — agent diversifies exploratory bets.</p>
+         <p><span className="text-white/40 font-bold">c₂ Increase:</span> Widens Violet heatmap — agent diversifies exploratory bets.</p>
          <p><span className="text-white/40 font-bold">&epsilon; Decrease:</span> Crimson boundaries contract; ratio spline flatlines against the clip limit.</p>
         </div>
        </>

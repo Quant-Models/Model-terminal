@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, Sigma, BarChart3, Cpu, GitFork, Gauge } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -324,7 +324,7 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      )}
      <div className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold"
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>
-      SRâ‚›
+      SRₛ
      </div>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Sortino Ratio Optimization</h1>
@@ -364,7 +364,7 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
      <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6 text-xs text-white/40 font-mono leading-relaxed flex-wrap">
       <span>Sortino Objective: max_w excess return per unit downside risk</span>
       <span>Semi-Variance: Σ min(0, R_i — R_t)²</span>
-      <span>Budget Constraint: wáµ€1 = 1</span>
+      <span>Budget Constraint: wᵀ1 = 1</span>
       <span>Downside Co-Movement: Σ_d</span>
      </div>
     
@@ -384,7 +384,7 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
         Strategic Control Parameters
        </h3>
 
-       <SliderInput label="Minimum Acceptable Return (MAR / Râ‚œ)" value={R_t} min={-0.02} max={0.10} step={0.005} decimals={3}
+       <SliderInput label="Minimum Acceptable Return (MAR / Rₜ)" value={R_t} min={-0.02} max={0.10} step={0.005} decimals={3}
         subtext="Hurdle rate: returns below this threshold count as downside risk."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setR_t} accentColor="#10b981" />
@@ -427,12 +427,12 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
           Short-Sellers Enabled
          </button>
         </div>
-        <p className="text-[11px] text-white/40 font-mono">{longOnly ? 'No short-selling allowed (wáµ¢ â‰¥ 0).' : 'Short-selling permitted — higher downside exposure may occur.'}</p>
+        <p className="text-[11px] text-white/40 font-mono">{longOnly ? 'No short-selling allowed (wᵢ ≥ 0).' : 'Short-selling permitted — higher downside exposure may occur.'}</p>
        </div>
       </div>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) â”€â”€â”€ */}
+     {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 flex flex-col gap-4">
 
       {/* A) Sortino Governing Equations */}
@@ -442,10 +442,10 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
        </div>
        <div className="bg-[#0a0b0d] border border-white/5 rounded-none divide-y divide-white/5">
         <div className="flex items-center justify-center px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">Sortino = (wáµ€·μ âˆ’ Râ‚œ) / σ_d</span>
+         <span className="text-[11px] font-mono text-white/50">Sortino = (wᵀ·μ − Rₜ) / σ_d</span>
         </div>
         <div className="flex items-center justify-center px-3 py-2.5">
-         <span className="text-[11px] font-mono text-white/50">σ_d² = (1/N) · Σ min(0, R_p,i âˆ’ Râ‚œ)²</span>
+         <span className="text-[11px] font-mono text-white/50">σ_d² = (1/N) · Σ min(0, R_p,i − Rₜ)²</span>
         </div>
        </div>
       </div>
@@ -514,7 +514,7 @@ w^\\top \\mathbf{1} &= 1, \\quad w_i \\ge 0
       <style>{`@keyframes srBlink { 50% { opacity: 0; } }`}</style>
      </div>
 
-     {/* â”€â”€â”€ PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) â”€â”€â”€ */}
+     {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
       <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
        <div>

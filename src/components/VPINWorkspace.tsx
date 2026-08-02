@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, Zap, Clock, DollarSign } from 'lucide-react';
 import { ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Legend, ReferenceLine, Bar } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -293,7 +293,7 @@ V &= \\text{const}
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
         <span className="text-cyan-400 font-bold">Trade Classification:</span>
-        <br />Φ(Î”P/σ_Î”P) kernel assigns buy/sell prob
+        <br />Φ(ΔP/σ_ΔP) kernel assigns buy/sell prob
         <br />Continuous sign — no tick rule needed
        </div>
        <div className="bg-[#0a0b0d] p-2 rounded border border-white/5/60">
@@ -373,7 +373,7 @@ V &= \\text{const}
       <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4">
        <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest mb-2 text-center">Volume-Time Bucket Accumulator — Tick Flow Decomposition</div>
        <div className="flex justify-center text-[10px] font-mono">
-        <span className="text-white/40">Stream ticks → group into V-sized buckets → classify via Φ(Î”P/σ) kernel → compute rolling |Váµ‡ âˆ’ VË¢| / NV</span>
+        <span className="text-white/40">Stream ticks → group into V-sized buckets → classify via Φ(ΔP/σ) kernel → compute rolling |Vᵇ − Vˢ| / NV</span>
        </div>
       </div>
 
@@ -401,7 +401,7 @@ V &= \\text{const}
         <div className="flex justify-between items-center px-4 py-3">
          <div>
           <span className="text-sm text-white/40 font-medium">VPIN Score</span>
-          <p className="text-[10px] text-white/40 font-mono">Rolling toxicity: |Váµ‡âˆ’VË¢| / NV</p>
+          <p className="text-[10px] text-white/40 font-mono">Rolling toxicity: |Vᵇ−Vˢ| / NV</p>
          </div>
          <span className={`font-mono text-sm font-bold ${currentVPIN > 0.5 ? 'text-amber-400' : 'text-emerald-400'}`}>
           {(currentVPIN * 100).toFixed(2)}%
@@ -489,7 +489,7 @@ V &= \\text{const}
           chartData.filter(d => d.tau % 10 === 0).map(d => d.tau)
          } />
          <XAxis dataKey="tau" stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 7, fontFamily: 'JetBrains Mono' }}
-          label={{ value: 'Volume Bucket (Ï„)', position: 'bottom', fill: 'rgba(255,255,255,0.4)', fontSize: 8 }}
+          label={{ value: 'Volume Bucket (τ)', position: 'bottom', fill: 'rgba(255,255,255,0.4)', fontSize: 8 }}
           tickFormatter={(v: number) => `#${v}`} />
          <YAxis yAxisId="price" orientation="right" stroke="#e2e8f0" tick={{ fill: '#e2e8f0', fontSize: 7, fontFamily: 'JetBrains Mono' }}
           tickFormatter={(v: number) => `$${v.toFixed(1)}`} domain={['auto', 'auto']} />

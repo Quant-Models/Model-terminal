@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, Legend } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -249,10 +249,10 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
      </div>
     </div>
 
-     {/* PILLAR 1 â€" GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-       Governing Equation â€" Framework Core
+       Governing Equation — Framework Core
       </span>
       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
        {algoMode === 'vwap' ? (
@@ -276,12 +276,12 @@ x_j &= \\frac{X}{N}
         <>
          <span>VWAP: Volume-weighted average benchmark</span>
          <span>S-Curve: Heavy open/close, slow midday</span>
-         <span>Slice = X Ã— historical volume distribution</span>
+         <span>Slice = X × historical volume distribution</span>
         </>
        ) : (
         <>
          <span>TWAP: Time-weighted average benchmark</span>
-         <span>Linear diagonal â€" equal slices across N intervals</span>
+         <span>Linear diagonal — equal slices across N intervals</span>
          <span>Disregards volume spikes or lulls entirely</span>
         </>
        )}
@@ -343,7 +343,7 @@ x_j &= \\frac{X}{N}
         formatValue={v => `${(v * 100).toFixed(1)}%`}
         onChange={setVolatility} accentColor="#3b82f6" />
 
-       <SliderInput label="Impact Slippage Coeff (Î·)" value={tempImpact} min={0.01} max={0.50} step={0.005} decimals={3}
+       <SliderInput label="Impact Slippage Coeff (η)" value={tempImpact} min={0.01} max={0.50} step={0.005} decimals={3}
         subtext="Temporary liquidity premium per trading rate unit."
         onChange={setTempImpact} accentColor="#ef4444" /> 
 

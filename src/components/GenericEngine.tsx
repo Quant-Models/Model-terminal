@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { ArrowLeft, Zap, Activity, Cpu, Sigma, BookOpen, ChevronDown, Check, Search, Info, TrendingUp, TrendingDown, Minus, AlertTriangle, BarChart3, LineChart, PieChart, CandlestickChart } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -21,17 +21,17 @@ const DESKS = (() => {
 const fmt = (s: string) => s.replace(/\\\\/g, '\\');
 
 const PARAM_ANNOTATIONS: Record<string, { definition: string; significance: string; impact: string }> = {
- S0: { definition: 'Current spot/underlying price of the asset', significance: 'Foundation of all derivative pricing; intrinsic value reference', impact: 'Increasing Sâ‚€ raises call premiums linearly via intrinsic value' },
+ S0: { definition: 'Current spot/underlying price of the asset', significance: 'Foundation of all derivative pricing; intrinsic value reference', impact: 'Increasing S₀ raises call premiums linearly via intrinsic value' },
  K: { definition: 'Strike price — the fixed price at which the option can be exercised', significance: 'Defines moneyness and intrinsic value boundaries', impact: 'Increasing K lowers call value; higher strike reduces likelihood of ITM expiry' },
  T: { definition: 'Time to expiration in years', significance: 'Horizon for probability of exercise and time decay', impact: 'Increasing T expands the time-value premium of both Calls and Puts' },
  r: { definition: 'Risk-free interest rate (continuous compounding)', significance: 'Opportunity cost of capital; discounting factor', impact: 'Increasing r raises call values (lower PV of strike) and lowers puts' },
  sigma: { definition: 'Volatility — annualized standard deviation of returns', significance: 'Primary driver of option time value and risk premium', impact: 'Increasing σ expands the distribution of terminal prices, raising all option premiums' },
- v0: { definition: 'Initial variance level in stochastic volatility models', significance: 'Starting point for variance process evolution', impact: 'Higher vâ‚€ increases near-term option premiums and skew steepness' },
+ v0: { definition: 'Initial variance level in stochastic volatility models', significance: 'Starting point for variance process evolution', impact: 'Higher v₀ increases near-term option premiums and skew steepness' },
  kappa: { definition: 'Mean-reversion speed of the variance process', significance: 'Rate at which variance reverts to its long-term mean', impact: 'Higher κ pulls variance back faster, reducing persistence of volatility shocks' },
  theta: { definition: 'Long-term mean level of variance', significance: 'Anchor level for variance process', impact: 'Higher θ raises the entire term structure of volatility expectations' },
  sigma_v: { definition: 'Volatility of volatility — volatility of the variance process', significance: 'Controls kurtosis and tail thickness of returns', impact: 'Higher σ_v increases volatility-of-volatility, fattening tails and raising OTM option premiums' },
  rho: { definition: 'Correlation between asset returns and variance shocks', significance: 'Captures leverage effect', impact: 'Negative ρ creates negative skew; lowering ρ reduces call prices and raises put prices' },
- omega: { definition: 'Intercept term in variance dynamics', significance: 'Base level of variance independent of past shocks', impact: 'Higher Ï‰ raises baseline volatility floor, increasing all option premiums' },
+ omega: { definition: 'Intercept term in variance dynamics', significance: 'Base level of variance independent of past shocks', impact: 'Higher ω raises baseline volatility floor, increasing all option premiums' },
  alpha: { definition: 'ARCH effect — sensitivity to recent squared returns', significance: 'Reaction to new market information', impact: 'Higher α makes volatility more responsive to recent returns, increasing short-term variance' },
  beta: { definition: 'GARCH persistence — impact of past variance', significance: 'Memory of volatility process', impact: 'Higher β increases volatility persistence, lengthening shock half-life' },
  nu: { definition: 'Vol-of-vol parameter in SABR/Rough models', significance: 'Controls the volatility process stochasticity', impact: 'Higher ν increases the curvature of the volatility smile' },
@@ -149,7 +149,7 @@ interface SliderInputProps {
 }
 
 const PARAM_GLOSSARY: Record<string, { short: string; long: string }> = {
- S0: { short: 'Current underlying asset price', long: 'The present market price of the asset. Increasing Sâ‚€ raises the intrinsic value of call options linearly, since calls pay max(Sâ‚œ - K, 0). For puts, higher Sâ‚€ reduces intrinsic value.' },
+ S0: { short: 'Current underlying asset price', long: 'The present market price of the asset. Increasing S₀ raises the intrinsic value of call options linearly, since calls pay max(Sₜ - K, 0). For puts, higher S₀ reduces intrinsic value.' },
  K: { short: 'Strike price', long: 'The fixed price at which the option buyer can purchase (call) or sell (put) the underlying at expiry. A higher strike reduces call value but increases put value, shifting the moneyness spectrum.' },
  T: { short: 'Time to maturity in years', long: 'Time remaining until option expiry. More time increases the probability of the option expiring in-the-money and expands the time-value premium for both calls and puts via the square-root-of-time rule in volatility scaling.' },
  r: { short: 'Risk-free interest rate', long: 'The continuously compounded annualized return on risk-free assets. Higher rates increase call values (lower present value of the strike cost) and decrease put values in the BSM framework.' },
@@ -196,7 +196,7 @@ const InfoTooltip: React.FC<{ paramKey: string }> = ({ paramKey }) => {
 
 const SliderInput: React.FC<SliderInputProps> = ({ label, symbol, tooltipKey, value, min, max, step, decimals = 2, onChange }) => {
  const pct = ((value - min) / (max - min)) * 100;
- const cleanSymbol = symbol.replace(/[â‚€â‚â‚‚â‚ƒâ‚„â‚…â‚†â‚‡â‚ˆâ‚‰]/g, '');
+ const cleanSymbol = symbol.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, '');
  return (
  <div className="space-y-1.5 group">
   <div className="flex items-center justify-between">
@@ -244,7 +244,7 @@ const SensitivityBadge: React.FC<{ level: string }> = ({ level }) => {
  <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[7px] font-bold uppercase tracking-wider border ${c}`}>
   {icons[level] || icons.medium}
   {level === 'high' ? 'Sensitive' : level === 'medium' ? 'Stable' : 'Firm'}
-  <span className="text-[6px] opacity-50 ml-0.5">Î”</span>
+  <span className="text-[6px] opacity-50 ml-0.5">Δ</span>
  </span>
  );
 };
@@ -318,13 +318,13 @@ const modelIconLetter = (modelId: string) => {
 
 const paramSymbol = (key: string): string => {
  const symbolMap: Record<string, string> = {
- S0: 'Sâ‚€', K: 'K', T: 'T', r: 'r', v0: 'νâ‚€', kappa: 'κ', theta: 'θ',
- sigma_v: 'σáµ¥', rho: 'ρ', omega: 'Ï‰', alpha: 'α', beta: 'β', gamma: 'γ',
- sigma: 'σ', nu: 'ν', H: 'H', phi: 'Ï†', xi: 'ξ', lambda: 'λ',
- lambda_j: 'λâ±¼', mu_j: 'μâ±¼', sigma_j: 'σâ±¼', delta: 'δ', N: 'N',
- nDays: 'n', nEstimators: 'nâ‚‘', maxDepth: 'd', epochs: 'E', lr: 'Î·',
+ S0: 'S₀', K: 'K', T: 'T', r: 'r', v0: 'ν₀', kappa: 'κ', theta: 'θ',
+ sigma_v: 'σᵥ', rho: 'ρ', omega: 'ω', alpha: 'α', beta: 'β', gamma: 'γ',
+ sigma: 'σ', nu: 'ν', H: 'H', phi: 'φ', xi: 'ξ', lambda: 'λ',
+ lambda_j: 'λⱼ', mu_j: 'μⱼ', sigma_j: 'σⱼ', delta: 'δ', N: 'N',
+ nDays: 'n', nEstimators: 'nₑ', maxDepth: 'd', epochs: 'E', lr: 'η',
  mu: 'μ', epsilon: 'ε', p: 'p', F: 'F', d: 'd', b: 'b', a: 'a', c: 'c',
- r0: 'râ‚€', fcff: 'FCFF', growthRate: 'g', wacc: 'WACC',
+ r0: 'r₀', fcff: 'FCFF', growthRate: 'g', wacc: 'WACC',
  terminalGrowth: 'g_T', nYears: 'n_y', mkt_rf: 'Mkt-Rf',
  smb: 'SMB', hml: 'HML', rmw: 'RMW', cma: 'CMA',
  };
@@ -851,7 +851,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
      </button>
      ))}
      <span className="text-[6px] font-mono text-slate-600 ml-auto whitespace-nowrap">
-     {status === 'COMPLETED' ? 'â— Data streaming live' : ''}
+     {status === 'COMPLETED' ? '● Data streaming live' : ''}
      </span>
     </div>
     </>

@@ -382,10 +382,10 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
     <p className="font-mono text-[10px] text-white/40 text-center -mt-4">Power plant margin analytics with heat rate sensitivity, carbon cost impact, and forward curve simulation</p>
 
-      {/* PILLAR 1 � GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
       <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
         <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-          Governing Equation � Framework Core
+          Governing Equation — Framework Core
         </span>
         <div className="pillar1-classic-typeset">
       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle, Network, DollarSign } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -440,9 +440,9 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Initial Shock Magnitude" symbol="Î”" value={shockMagnitude} min={0} max={1} step={0.05} decimals={2} onChange={setShockMagnitude} subtext="External asset impairment at trigger bank" />
+       <SliderInput label="Initial Shock Magnitude" symbol="Δ" value={shockMagnitude} min={0} max={1} step={0.05} decimals={2} onChange={setShockMagnitude} subtext="External asset impairment at trigger bank" />
        <SliderInput label="Loss Given Default" symbol="LGD" value={lossGivenDefault} min={0} max={0.6} step={0.05} decimals={2} onChange={setLossGivenDefault} subtext="Recovery rate on interbank exposures" />
-       <SliderInput label="Fire Sale Discount" symbol="Ï†" value={fireSaleDiscount} min={0} max={0.15} step={0.01} decimals={2} onChange={setFireSaleDiscount} subtext="Asset liquidation penalty" />
+       <SliderInput label="Fire Sale Discount" symbol="φ" value={fireSaleDiscount} min={0} max={0.15} step={0.01} decimals={2} onChange={setFireSaleDiscount} subtext="Asset liquidation penalty" />
       </div>
 
       <div className="space-y-3">
@@ -516,7 +516,7 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
 
       <div className="border border-white/5 p-2 text-center">
-       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Raising Î” amplifies the trigger shock. Higher k connectivity accelerates cascade propagation.</span>
+       <span className="font-mono text-[10px] text-white/40">Interactive Physics: Raising Δ amplifies the trigger shock. Higher k connectivity accelerates cascade propagation.</span>
       </div>
      </div>
 

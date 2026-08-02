@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from 'react-katex';
@@ -70,7 +70,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
  // PILLAR 4: Multi-line chart data with 5-factor variance delta paths
  const chartData = useMemo(() => {
   const regimes = [
-   { name: 'âˆ’2σ', mult: 0.4 }, { name: 'âˆ’1σ', mult: 0.7 },
+   { name: '−2σ', mult: 0.4 }, { name: '−1σ', mult: 0.7 },
    { name: 'Base', mult: 1.0 }, { name: '+1σ', mult: 1.3 }, { name: '+2σ', mult: 1.6 },
   ];
   return regimes.map(r => ({

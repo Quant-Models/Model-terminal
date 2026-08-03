@@ -1,0 +1,167 @@
+import { describe, it, expect, vi } from 'vitest';
+import { modelRegistry, runModel, type ModelExecutionOutcome } from '../modelRunner';
+import { MODEL_DEFAULT_PARAMS } from '../shared/models';
+import { MODEL_GRADES } from '../shared/grading';
+import { bsmPrice, bsmGreeks } from '../math/bsm';
+import { useAuditStore } from '../compliance/auditStore';
+import type { ModelRunResult } from '../modelRunner';
+
+const PRODUCTION_CANDIDATES = Object.entries(MODEL_GRADES)
+  .filter(([, grade]) => grade === 'production_candidate')
+  .map(([id]) => id);
+
+describe('modelRunner: registry', () => {
+  it('registers a runner for every production_candidate model', () => {
+    const missing = PRODUCTION_CANDIDATES.filter((id) => !modelRegistry.has(id));
+    expect(missing, `no runner registered for: ${missing.join(', ')}`).toEqual([]);
+  });
+
+  it('registers the default GenericEngine model HESTON', () => {
+    expect(modelRegistry.has('HESTON')).toBe(true);
+  });
+
+  it('refuses to register a runner without a model id', () => {
+    expect(() => modelRegistry.register({ modelId: '', validate: () => ({ valid: true, warnings: [], errors: [] }), run: () => ({ metrics: {}, visualization_data: {} }) })).toThrow();
+  });
+});
+
+describe('modelRunner: unsupported model', () => {
+  it('resolves to a structured UNSUPPORTED_MODEL outcome (never a mock)', async () => {
+    const outcome = await runModel('NO_SUCH_MODEL', { a: 1 }, { emitAudit: false });
+    expect(outcome.status).toBe('UNSUPPORTED_MODEL');
+    expect(outcome.result).toBeNull();
+    expect(outcome.errors.length).toBeGreaterThan(0);
+    expect(outcome.errors[0]).toContain('NO_SUCH_MODEL');
+  });
+
+  it('records the unsupported model in the audit entry', async () => {
+    const outcome = await runModel('GHOST_MODEL', {}, { emitAudit: false });
+    expect(outcome.audit.status).toBe('UNSUPPORTED_MODEL');
+    expect(outcome.audit.modelId).toBe('GHOST_MODEL');
+    expect(outcome.audit.timestamp).toBeGreaterThan(0);
+    expect(outcome.audit.durationMs).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('modelRunner: validation routing', () => {
+  it('blocks execution with VALIDATION_FAILED for non-finite parameters', async () => {
+    const outcome = await runModel('BLACK_SCHOLES', { S0: 100, K: 100, T: 0.25, r: 0.04, sigma: 'NaN' }, { emitAudit: false });
+    expect(outcome.status).toBe('VALIDATION_FAILED');
+    expect(outcome.result).toBeNull();
+    expect(outcome.audit.status).toBe('VALIDATION_FAILED');
+    expect(outcome.errors.length).toBeGreaterThan(0);
+  });
+
+  it('blocks execution with VALIDATION_FAILED for out-of-domain parameters', async () => {
+    const outcome = await runModel('BLACK_SCHOLES', { S0: 100, K: 100, T: 0.25, r: 0.04, sigma: -0.2 }, { emitAudit: false });
+    expect(outcome.status).toBe('VALIDATION_FAILED');
+    expect(outcome.errors.some((e) => e.includes('sigma'))).toBe(true);
+  });
+
+  it('passes through advisory warnings on SUCCESS without blocking', async () => {
+    const outcome = await runModel('BLACK_SCHOLES', { S0: 100, K: 100, T: 0.25, r: 2, sigma: 0.22 }, { emitAudit: false });
+    expect(outcome.status).toBe('SUCCESS');
+    expect(outcome.warnings.length).toBeGreaterThan(0);
+    expect(outcome.warnings.some((w) => w.includes('clamped'))).toBe(true);
+  });
+
+  it('reports GARCH non-stationarity as a validation error', async () => {
+    const outcome = await runModel('GARCH', { omega: 0.0001, alpha: 0.7, beta: 0.7, nDays: 30 }, { emitAudit: false });
+    expect(outcome.status).toBe('VALIDATION_FAILED');
+    expect(outcome.errors.some((e) => e.toLowerCase().includes('persistence'))).toBe(true);
+  });
+});
+
+describe('modelRunner: execution', () => {
+  it('returns a structured SUCCESS outcome with real metrics', async () => {
+    const outcome: ModelExecutionOutcome<ModelRunResult> = await runModel(
+      'BLACK_SCHOLES',
+      { S0: 100, K: 100, T: 0.25, r: 0.04, sigma: 0.22 },
+      { emitAudit: false },
+    );
+    expect(outcome.status).toBe('SUCCESS');
+    expect(outcome.errors).toEqual([]);
+    expect(outcome.result).not.toBeNull();
+    expect(outcome.result!.metrics.primary).toBeTypeOf('number');
+    expect(outcome.audit.status).toBe('SUCCESS');
+  });
+
+  it('matches the closed-form Black-Scholes price and put-call parity', async () => {
+    const S0 = 100;
+    const K = 100;
+    const T = 0.25;
+    const r = 0.04;
+    const sigma = 0.22;
+    const expected = bsmPrice(S0, K, T, r, sigma, true);
+    const outcome = await runModel('BLACK_SCHOLES', { S0, K, T, r, sigma }, { emitAudit: false });
+    const metrics = outcome.result!.metrics as Record<string, number>;
+    expect(metrics.primary).toBeCloseTo(expected, 4);
+    expect(metrics.put).toBeCloseTo(bsmGreeks(S0, K, T, r, sigma).put, 4);
+    expect(metrics.call - metrics.put).toBeCloseTo(S0 - K * Math.exp(-r * T), 2);
+  });
+
+  it('converges Heston to Black-Scholes as vol-of-vol -> 0', async () => {
+    const params = { S0: 100, K: 100, T: 1, r: 0.05, v0: 0.04, kappa: 2, theta: 0.04, sigma_v: 0.01, rho: 0 };
+    const outcome = await runModel('HESTON', params, { emitAudit: false });
+    expect(outcome.status).toBe('SUCCESS');
+    const call = outcome.result!.metrics.primary as number;
+    const bsm = bsmPrice(100, 100, 1, 0.05, Math.sqrt(0.04), true);
+    expect(call).toBeCloseTo(bsm, 1);
+  });
+
+  it('surfaces thrown compute errors as EXECUTION_ERROR', async () => {
+    const outcome = await runModel('DCF', { fcff: 100, growthRate: 0.05, wacc: 0.01, terminalGrowth: 0.02, nYears: 10 }, { emitAudit: false });
+    expect(outcome.status).toBe('EXECUTION_ERROR');
+    expect(outcome.result).toBeNull();
+    expect(outcome.audit.status).toBe('EXECUTION_ERROR');
+    expect(outcome.errors.length).toBeGreaterThan(0);
+  });
+});
+
+describe('modelRunner: telemetry', () => {
+  it('emits a structured audit entry through the compliance store', async () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => (storage.has(k) ? storage.get(k)! : null),
+      setItem: (k: string, v: string) => void storage.set(k, String(v)),
+      removeItem: (k: string) => void storage.delete(k),
+    });
+
+    const store = useAuditStore.getState();
+    store.setAuditEnabled(true);
+    store.clearAuditLog();
+
+    const outcome = await runModel('CAPM', { risk_free_rate: 0.04, beta: 1.2, market_return: 0.09 }, { emitAudit: true });
+
+    expect(outcome.status).toBe('SUCCESS');
+    const entries = useAuditStore.getState().entries;
+    const entry = entries.find((e) => e.modelId === 'CAPM' && e.action === 'MODEL_EXECUTE');
+    expect(entry).toBeTruthy();
+    expect(entry!.severity).toBe('INFO');
+    expect(entry!.metadata).toMatchObject({
+      executionStatus: 'SUCCESS',
+      durationMs: expect.any(Number),
+      warnings: [],
+    });
+
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('modelRunner: every registered runner executes with defaults', () => {
+  const ids = modelRegistry.list();
+
+  it.each(ids)('%s produces a real SUCCESS outcome from default params', async (id) => {
+    const defaults = MODEL_DEFAULT_PARAMS[id];
+    expect(defaults, `${id} has no MODEL_DEFAULT_PARAMS`).toBeTruthy();
+
+    const params: Record<string, unknown> = { ...(defaults as Record<string, unknown>) };
+    if (id === 'MONTE_CARLO_PORTFOLIO') params.nSims = 1000;
+
+    const outcome = await runModel(id, params, { emitAudit: false });
+    expect(outcome.status, `${id} failed: ${outcome.errors.join(' | ')}`).toBe('SUCCESS');
+    expect(outcome.result).not.toBeNull();
+    expect(typeof outcome.result!.metrics.primary).toBe('number');
+    expect(Number.isFinite(outcome.result!.metrics.primary)).toBe(true);
+  });
+});

@@ -529,7 +529,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
  const [paramValues, setParamValues] = useState<Record<string, number>>({});
  const [committedParams, setCommittedParams] = useState<Record<string, number> | null>(null);
  const [runCounter, setRunCounter] = useState(0);
- const { status, result, execute } = useAsyncModel();
+ const { status, result, error, warnings, errorStatus, execute } = useAsyncModel();
  const [selectedChart, setSelectedChart] = useState<string>('primary');
  const [chartStyle, setChartStyle] = useState<'auto' | 'bar' | 'line' | 'pie'>('auto');
 
@@ -621,13 +621,13 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
   <div className="hidden sm:flex items-center gap-3">
    <div className="w-52"><ModelSelector value={activeModel} onChange={setActiveModel} /></div>
    <div className="flex items-center gap-2">
-   <div className={`w-1.5 h-1.5 rounded-none ${isExecuting ? 'bg-amber-400 animate-pulse' : status === 'COMPLETED' ? 'bg-emerald-400' : 'bg-gray-500'}`}
-    style={status === 'COMPLETED' ? { boxShadow: "none" } : undefined} />
-   <span className="text-xs text-white/40 font-mono font-semibold uppercase tracking-wider"
-    style={{ color: isExecuting ? '#fbbf24' : status === 'COMPLETED' ? '#10b981' : '#6B7280' }}>
-    {isExecuting ? 'COMPUTING...' : status === 'COMPLETED' ? 'CALCULATED' : 'IDLE'}
-   </span>
-   </div>
+    <div className={`w-1.5 h-1.5 rounded-none ${isExecuting ? 'bg-amber-400 animate-pulse' : status === 'COMPLETED' ? 'bg-emerald-400' : status === 'FAILED' ? 'bg-red-500' : 'bg-gray-500'}`}
+     style={status === 'COMPLETED' ? { boxShadow: "none" } : undefined} />
+    <span className="text-xs text-white/40 font-mono font-semibold uppercase tracking-wider"
+     style={{ color: isExecuting ? '#fbbf24' : status === 'COMPLETED' ? '#10b981' : status === 'FAILED' ? '#f43f5e' : '#6B7280' }}>
+     {isExecuting ? 'COMPUTING...' : status === 'COMPLETED' ? 'CALCULATED' : status === 'FAILED' ? 'ERROR' : 'IDLE'}
+    </span>
+    </div>
    </div>
   </div>
 
@@ -701,6 +701,25 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
     <Cpu size={24} className="text-white/40 mb-3" />
     <span className="text-xs font-bold text-white/40 uppercase tracking-wider">Configure & Run</span>
     <span className="text-xs text-white/40 mt-1 font-mono">Set parameters and click RUN CALCULATION</span>
+    </div>
+   )}
+   {status === 'FAILED' && (
+    <div className="border border-red-500/30 bg-red-500/5 p-4">
+    <div className="flex items-center gap-2 mb-2">
+     <AlertTriangle size={14} className="text-red-500" />
+     <span className="text-xs font-bold text-red-500 uppercase tracking-wider">
+      {errorStatus === 'UNSUPPORTED_MODEL' ? 'Unsupported Model' :
+       errorStatus === 'VALIDATION_FAILED' ? 'Validation Failed' :
+       errorStatus === 'EXECUTION_ERROR' ? 'Execution Error' : 'Execution Failed'}
+     </span>
+    </div>
+    <p className="text-xs text-red-400/90 font-mono leading-relaxed break-words">{error || 'Model execution failed without a diagnostic message.'}</p>
+    {warnings.length > 0 && (
+     <div className="mt-3 pt-3 border-t border-white/5">
+     <span className="text-[7px] font-mono text-amber-400 uppercase tracking-wider block mb-1.5">Warnings</span>
+     {warnings.map((w, i) => <p key={i} className="text-[10px] font-mono text-amber-400/70 leading-relaxed">{w}</p>)}
+     </div>
+    )}
     </div>
    )}
    {isExecuting && (
@@ -784,7 +803,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
     <span className="text-xs text-white/40 font-mono font-semibold text-emerald-400 uppercase tracking-wider">ENGINE STATUS</span>
    </div>
    <span className="text-xs text-white/40 font-mono text-white/40">
-    {isExecuting ? 'EXECUTING...' : status === 'COMPLETED' ? 'READY' : 'PENDING'}
+    {isExecuting ? 'EXECUTING...' : status === 'COMPLETED' ? 'READY' : status === 'FAILED' ? 'ERROR' : 'PENDING'}
    </span>
    </div>
   </div>
@@ -857,7 +876,13 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
     </>
    ) : (
     <div className="flex-1 flex flex-col items-center justify-center min-h-[320px] bg-[#0a0b0d] rounded-none border border-white/5">
-    {isExecuting ? (
+    {status === 'FAILED' ? (
+     <div className="flex flex-col items-center text-center">
+     <AlertTriangle size={32} className="text-red-500/40 mb-3" />
+     <span className="text-xs font-bold text-red-500/80 uppercase tracking-wider">No visualization data</span>
+     <span className="text-xs text-white/40 mt-1 font-mono">Fix the error to generate charts</span>
+     </div>
+    ) : isExecuting ? (
      <div className="flex flex-col items-center">
      <div className="w-6 h-6 border-2 border-emerald-400/30 border-t-transparent rounded-none animate-spin mb-3" />
      <span className="text-xs font-mono text-white/40">Rendering visualization...</span>

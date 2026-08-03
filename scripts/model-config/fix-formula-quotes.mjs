@@ -1,6 +1,16 @@
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const filePath = 'C:\\Users\\Pavan\\Downloads\\financial-terminal-workspace (1)\\src\\shared\\engineModelConfig.ts';
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const filePath = path.join(repoRoot, 'src', 'shared', 'engineModelConfig.ts');
+
+if (!existsSync(filePath)) {
+  console.error(`Target file not found: ${filePath}`);
+  console.error('Run this script from a checkout of the repository (or with src/shared/engineModelConfig.ts present).');
+  process.exit(1);
+}
+
 let content = readFileSync(filePath, 'utf8');
 const lines = content.split('\n');
 
@@ -72,5 +82,6 @@ for (const [lineStr, rawFormula] of Object.entries(rawFormulas)) {
 }
 
 content = lines.join('\n');
+console.log(`Will write: ${filePath}`);
 writeFileSync(filePath, content, 'utf8');
 console.log(`\nFixed ${Object.keys(rawFormulas).length} lines`);

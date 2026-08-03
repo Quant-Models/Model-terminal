@@ -1,6 +1,16 @@
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const filePath = 'C:\\Users\\Pavan\\Downloads\\financial-terminal-workspace (1)\\src\\shared\\engineModelConfig.ts';
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const filePath = path.join(repoRoot, 'src', 'shared', 'engineModelConfig.ts');
+
+if (!existsSync(filePath)) {
+  console.error(`Target file not found: ${filePath}`);
+  console.error('Run this script from a checkout of the repository (or with src/shared/engineModelConfig.ts present).');
+  process.exit(1);
+}
+
 const content = readFileSync(filePath, 'utf8');
 
 // Parse MODEL_DEFAULT_PARAMS
@@ -95,6 +105,10 @@ function toLabel(name) {
       if (w === 'T') return 'T';
       if (w === 'r') return 'r';
       if (w === 'q') return 'q';
+      if (w === 'b') return 'b';
+      if (w === 'a') return 'a';
+      if (w === 'p') return 'p';
+      if (w === 'd') return 'd';
       return w.charAt(0).toUpperCase() + w.slice(1);
     })
     .join(' ');
@@ -137,6 +151,7 @@ for (const group of deskOrder) {
 const before = content.slice(0, closeIdx);
 const after = content.slice(closeIdx);
 const result = before + '\n' + output.trimEnd() + '\n' + after;
+console.log(`Will write: ${filePath}`);
 writeFileSync(filePath, result, 'utf8');
 
 // Count total param field entries

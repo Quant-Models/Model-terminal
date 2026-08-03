@@ -1,6 +1,17 @@
-import { readFileSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const c = readFileSync('C:\\Users\\Pavan\\Downloads\\financial-terminal-workspace (1)\\src\\shared\\engineModelConfig.ts', 'utf8');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const filePath = path.join(repoRoot, 'src', 'shared', 'engineModelConfig.ts');
+
+if (!existsSync(filePath)) {
+  console.error(`Target file not found: ${filePath}`);
+  console.error('Run this script from a checkout of the repository (or with src/shared/engineModelConfig.ts present).');
+  process.exit(1);
+}
+
+const c = readFileSync(filePath, 'utf8');
 
 const fStart = c.indexOf('export const MODEL_FORMULA_MAP');
 const fOpen = c.indexOf('{', fStart);

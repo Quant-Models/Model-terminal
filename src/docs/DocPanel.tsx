@@ -46,7 +46,7 @@ export const DocPanel: React.FC<DocPanelProps> = ({ modelId, isOpen, onClose }) 
     {doc.domain}
    </span>
    )}
-   <button onClick={onClose} className="p-1 rounded text-white/40 hover:text-white transition-colors">
+   <button onClick={onClose} aria-label="Close documentation" className="p-1 rounded text-white/40 hover:text-white transition-colors">
    <ChevronDown size={14} />
    </button>
   </div>

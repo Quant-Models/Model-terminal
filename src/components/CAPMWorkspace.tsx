@@ -4,6 +4,7 @@ import { BlockMath } from 'react-katex';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
+import { runModelSync } from '../modelRunner';
 
 const BreathingDot: React.FC<{ cx?: number; cy?: number; r?: number }> = ({ cx, cy, r = 5 }) => {
   if (cx == null || cy == null) return null;
@@ -55,23 +56,39 @@ const HISTORIC_PRESETS = [
 ];
 
 function computeCAPM(params: Record<string, number>) {
-  const { rf, beta, erm } = params;
-  const eri = rf + beta * (erm - rf);
-  const riskPremium = beta * (erm - rf);
-  const eriPct = eri * 100;
-  const riskPremiumPct = riskPremium * 100;
-  const mockSpotReturn = erm + 0.008;
-  const alphaDiff = (mockSpotReturn - eri) * 100;
-  const isUndervalued = alphaDiff > 0;
-  const treynorRatio = beta > 0 ? ((eri - rf) / beta) * 100 : 0;
-  const trackingError = Math.abs(alphaDiff) / 100;
+  const { rf, beta, erm, rs } = params;
 
-  const smlData: { beta: number; er: number }[] = [];
-  const step = 2.5 / 24;
-  for (let i = 0; i <= 24; i++) {
-    const b = i * step;
-    smlData.push({ beta: b, er: (rf + b * (erm - rf)) * 100 });
+  const outcome = runModelSync('CAPM', {
+    risk_free_rate: rf,
+    beta,
+    market_return: erm,
+  });
+
+  if (outcome.status !== 'SUCCESS' || !outcome.result) {
+    return {
+      outputs: {},
+      errors: outcome.errors.length ? outcome.errors : ['Model execution failed.'],
+      status: 'error' as const,
+    };
   }
+
+  const m = outcome.result.metrics;
+  const v = outcome.result.visualization_data ?? {};
+
+  const eriPct = m.expected_return_pct as number;
+  const riskPremiumPct = (m.market_risk_premium as number) * 100;
+  const alphaDiff = (rs - eriPct / 100) * 100;
+  const isUndervalued = alphaDiff > 0;
+  const treynorRatio = beta > 0 ? ((eriPct / 100 - rf) / beta) * 100 : 0;
+  const trackingError = Math.abs(alphaDiff) / 100;
+  const spotReturn = rs;
+
+  const smlBetas = Array.isArray(v.betas) ? (v.betas as number[]) : [];
+  const smlReturns = Array.isArray(v.sml_returns) ? (v.sml_returns as number[]) : [];
+  const smlData: { beta: number; er: number }[] = smlBetas.map((b, i) => ({
+    beta: b,
+    er: (smlReturns[i] ?? 0) * 100,
+  }));
 
   const warnings: string[] = [];
   if (erm < rf) warnings.push('Negative Risk Premium — MRP Inversion');
@@ -87,7 +104,7 @@ function computeCAPM(params: Record<string, number>) {
     status: warnings.length > 0 ? 'warning' as const : 'nominal' as const,
     warnings,
     eriPct, riskPremiumPct, alphaDiff, isUndervalued, treynorRatio, trackingError,
-    mockSpotReturn, smlData,
+    spotReturn, smlData,
   };
 }
 
@@ -96,11 +113,11 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
 
   const { params, result, wrapParamChange, setParam } = useQuantModel({
     modelId: 'CAPM',
-    defaultParams: { rf: 0.045, beta: 1.1, erm: 0.10 },
+    defaultParams: { rf: 0.045, beta: 1.1, erm: 0.10, rs: 0.108 },
     compute: computeCAPM,
   });
 
-  const { eriPct, riskPremiumPct, alphaDiff, isUndervalued, treynorRatio, trackingError, mockSpotReturn, smlData } = result;
+  const { eriPct, riskPremiumPct, alphaDiff, isUndervalued, treynorRatio, trackingError, spotReturn, smlData } = result;
   const isExtremeBeta = params.beta > 2.5 || params.beta < 0.1;
   const isExtremeRf = params.rf > 0.12 || (params.rf < 0.001 && params.rf > 0);
 
@@ -151,6 +168,9 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       <ParamSlider symbol="E(R_m)" value={params.erm} min={0} max={0.25} step={0.001} decimals={3}
         subtext="Long-term historical baseline yield of broad equity index."
         onChange={wrapParamChange('erm')} />
+      <ParamSlider symbol="E(R_s)" value={params.rs} min={-0.05} max={0.3} step={0.001} decimals={3}
+        subtext="Observed (realized) spot return — used to compute alpha against the model hurdle."
+        onChange={wrapParamChange('rs')} />
       <div className="space-y-1">
         <div className="font-mono text-[10px] text-white/30 uppercase tracking-wider">Historic Preset Vectors</div>
         <div className="flex flex-wrap gap-1">
@@ -240,9 +260,9 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
           <span className="font-mono text-xs text-cyan-400">{riskPremiumPct?.toFixed(3) ?? '0'}%</span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] text-white/40">Market vs Model</span>
+          <span className="font-mono text-[10px] text-white/40">Observed vs Model</span>
           <span className={`font-mono text-xs ${isUndervalued ? 'text-emerald-400' : 'text-amber-400'}`}>
-            {(mockSpotReturn * 100).toFixed(2)}% / {eriPct?.toFixed(2) ?? '0'}%
+            {(spotReturn * 100).toFixed(2)}% / {eriPct?.toFixed(2) ?? '0'}%
           </span>
         </div>
       </div>

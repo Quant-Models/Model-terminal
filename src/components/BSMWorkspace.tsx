@@ -5,15 +5,13 @@ import { Activity } from 'lucide-react';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
-import { normCdf, normPdf, bsmGreeks } from '../math';
+import { runModelSync } from '../modelRunner';
 
 function computeBSM(params: Record<string, number>) {
   const { S, K, days, r, sigma } = params;
   const T = days / 365;
-  const rDec = r / 100;
-  const sigmaDec = sigma / 100;
 
-  if (T <= 0 || sigmaDec <= 0) {
+  if (T <= 0 || sigma <= 0) {
     return {
       outputs: {},
       errors: ['Invalid parameters — time to maturity or volatility must be positive.'],
@@ -21,40 +19,47 @@ function computeBSM(params: Record<string, number>) {
     };
   }
 
-  const sqrtT = Math.sqrt(T);
-  const d1 = (Math.log(S / K) + (rDec + sigmaDec * sigmaDec / 2) * T) / (sigmaDec * sqrtT);
-  const d2 = d1 - sigmaDec * sqrtT;
+  const outcome = runModelSync('BLACK_SCHOLES', {
+    S0: S,
+    K,
+    T,
+    r: r / 100,
+    sigma: sigma / 100,
+  });
 
-  const callPrice = S * normCdf(d1) - K * Math.exp(-rDec * T) * normCdf(d2);
-  const putPrice = K * Math.exp(-rDec * T) * normCdf(-d2) - S * normCdf(-d1);
-
-  const nd1 = normPdf(d1);
-  const callDelta = normCdf(d1);
-  const putDelta = normCdf(d1) - 1;
-  const gamma = nd1 / (S * sigmaDec * sqrtT);
-
-  const thetaAnnualCall = -(S * nd1 * sigmaDec) / (2 * sqrtT) - rDec * K * Math.exp(-rDec * T) * normCdf(d2);
-  const thetaAnnualPut = -(S * nd1 * sigmaDec) / (2 * sqrtT) + rDec * K * Math.exp(-rDec * T) * normCdf(-d2);
-  const thetaCall = thetaAnnualCall / 365;
-  const thetaPut = thetaAnnualPut / 365;
-
-  const vega = (S * sqrtT * nd1) / 100;
-  const rhoCall = (K * T * Math.exp(-rDec * T) * normCdf(d2)) / 100;
-  const rhoPut = (-K * T * Math.exp(-rDec * T) * normCdf(-d2)) / 100;
-
-  const payoffData: any[] = [];
-  const steps = 100;
-  const maxPrice = 150000;
-  for (let i = 0; i <= steps; i++) {
-    const price = (i / steps) * maxPrice;
-    const intrinsic = Math.max(0, price - K);
-    const dp1 = (Math.log(price / K) + (rDec + sigmaDec * sigmaDec / 2) * T) / (sigmaDec * sqrtT);
-    const dp2 = dp1 - sigmaDec * sqrtT;
-    const premium = price * normCdf(dp1) - K * Math.exp(-rDec * T) * normCdf(dp2);
-    payoffData.push({ price, intrinsic, premium });
+  if (outcome.status !== 'SUCCESS' || !outcome.result) {
+    return {
+      outputs: {},
+      errors: outcome.errors.length ? outcome.errors : ['Model execution failed.'],
+      status: 'error' as const,
+    };
   }
 
+  const m = outcome.result.metrics;
+  const v = outcome.result.visualization_data ?? {};
+
+  const callPrice = m.call as number;
+  const putPrice = m.put as number;
+  const callDelta = m.delta_call as number;
+  const putDelta = m.delta_put as number;
+  const gamma = m.gamma as number;
+  const vega = m.vega as number;
+  const thetaCall = (m.theta_call as number) / 365;
+  const thetaPut = (m.theta_put as number) / 365;
+  const rhoCall = m.rho_call as number;
+  const rhoPut = m.rho_put as number;
+  const d1 = m.d1 as number;
+  const d2 = m.d2 as number;
+
   const isGammaWarning = days < 2 && Math.abs(S - K) / K < 0.01;
+
+  const strikes = Array.isArray(v.strikes) ? (v.strikes as number[]) : [];
+  const callPrices = Array.isArray(v.call_prices) ? (v.call_prices as number[]) : [];
+  const payoffData: any[] = strikes.map((price, i) => ({
+    price,
+    intrinsic: Math.max(0, price - K),
+    premium: callPrices[i] ?? 0,
+  }));
 
   return {
     outputs: {

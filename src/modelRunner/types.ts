@@ -17,6 +17,22 @@ export type ExecutionStatus =
   | 'EXECUTION_ERROR';
 
 /**
+ * Honest three-way classification of how a model is implemented in this build.
+ *
+ *   REAL                → a ModelRunner is registered; runModel executes real
+ *                         computation for the model's own math.
+ *   DEMO_SIMULATION     → no runner; the model ships as an interactive
+ *                         simulator / educational demo (grade simulator or
+ *                         educational). Outputs are illustrative.
+ *   DOCUMENTATION_ONLY  → no runner; the model is documented (research /
+ *                         production_candidate grade) but not executable in
+ *                         this build.
+ *
+ * The distinction matters more than pretending every model is executable.
+ */
+export type ModelExecutionTier = 'REAL' | 'DEMO_SIMULATION' | 'DOCUMENTATION_ONLY';
+
+/**
  * Result of a model's validation pass.
  * `valid` is false whenever `errors` is non-empty; warnings are advisory and
  * do not block execution.
@@ -66,6 +82,7 @@ export interface ModelExecutionAudit {
   modelId: string;
   durationMs: number;
   status: ExecutionStatus;
+  tier: ModelExecutionTier;
   warnings: string[];
   errors: string[];
   params: Record<string, unknown>;
@@ -77,6 +94,7 @@ export interface ModelExecutionOutcome<
 > {
   status: ExecutionStatus;
   audit: ModelExecutionAudit;
+  tier: ModelExecutionTier;
   result: TResult | null;
   warnings: string[];
   errors: string[];

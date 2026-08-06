@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { runModel } from '../modelRunner';
-import type { ExecutionStatus, ModelExecutionAudit } from '../modelRunner';
+import { runModel, getModelExecutionAvailability } from '../modelRunner';
+import type { ExecutionStatus, ModelExecutionAudit, ModelExecutionTier } from '../modelRunner';
 
 export type JobStatus = 'IDLE' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 
@@ -25,6 +25,9 @@ function defer(): Promise<void> {
  * resolves to a structured UNSUPPORTED_MODEL failure (visible via `error`),
  * invalid parameters fail validation, and successful runs emit a structured
  * audit entry. There are no mock fallbacks in this path.
+ *
+ * `tier` is the real-vs-demo-vs-documentation classification resolved at
+ * execute time, so the UI can gate or annotate before/after execution.
  */
 export function useAsyncModel<T = any>() {
   const [status, setStatus] = useState<JobStatus>('IDLE');
@@ -33,6 +36,7 @@ export function useAsyncModel<T = any>() {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [audit, setAudit] = useState<ModelExecutionAudit | null>(null);
   const [errorStatus, setErrorStatus] = useState<ExecutionStatus | null>(null);
+  const [tier, setTier] = useState<ModelExecutionTier | null>(null);
 
   const runIdRef = useRef(0);
 
@@ -44,6 +48,7 @@ export function useAsyncModel<T = any>() {
     setWarnings([]);
     setAudit(null);
     setErrorStatus(null);
+    setTier(getModelExecutionAvailability(modelId).tier);
 
     await defer();
 
@@ -53,6 +58,7 @@ export function useAsyncModel<T = any>() {
 
     setWarnings(outcome.warnings);
     setAudit(outcome.audit);
+    setTier(outcome.tier);
 
     if (outcome.status === 'SUCCESS') {
       setResult(outcome.result as T);
@@ -71,5 +77,5 @@ export function useAsyncModel<T = any>() {
     };
   }, []);
 
-  return { status, result, error, warnings, audit, errorStatus, execute };
+  return { status, result, error, warnings, audit, errorStatus, tier, execute };
 }

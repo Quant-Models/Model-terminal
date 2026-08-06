@@ -5,14 +5,15 @@ import { BlockMath, InlineMath } from 'react-katex';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
+import { runModelSync } from '../modelRunner';
 
 const DEFAULTS = {
   fcf0: 500, gForecast: 8, n: 5, wacc: 8.5, gTerminal: 2.5,
-  ebitdaMultiple: 12, ebitda0: 700, netDebt: 1200, shares: 50, pMarket: 45,
+  netDebt: 1200, shares: 50, pMarket: 45,
 };
 
 function computeDCF(params: Record<string, number>) {
-  const { fcf0, gForecast, n, wacc, gTerminal, ebitdaMultiple, ebitda0, netDebt, shares, pMarket } = params;
+  const { fcf0, gForecast, n, wacc, gTerminal, netDebt, shares, pMarket } = params;
   const waccDec = wacc / 100;
   const gTermDec = gTerminal / 100;
   const gFDec = gForecast / 100;
@@ -27,32 +28,46 @@ function computeDCF(params: Record<string, number>) {
     };
   }
 
+  const outcome = runModelSync('DCF', {
+    fcff: fcf0,
+    growthRate: gFDec,
+    wacc: waccDec,
+    terminalGrowth: gTermDec,
+    nYears: Math.round(n),
+  });
+
+  if (outcome.status !== 'SUCCESS' || !outcome.result) {
+    return {
+      outputs: {},
+      errors: outcome.errors.length ? outcome.errors : ['Model execution failed.'],
+      status: 'error' as const,
+    };
+  }
+
+  const m = outcome.result.metrics;
+  const v = outcome.result.visualization_data ?? {};
+  const ev = m.primary as number;
+  const tv = m.terminal_value as number;
+  const fcffForecast = Array.isArray(v.fcff_forecast) ? (v.fcff_forecast as number[]) : [];
+
   const fcfProjections: number[] = [];
   const pvFcfProjections: number[] = [];
   const discountFactors: number[] = [];
-  const ebitdaProjections: number[] = [];
   let cumulativePv = 0;
   const cumPvArr: number[] = [];
 
   for (let t = 1; t <= n; t++) {
-    const fcf = fcf0 * Math.pow(1 + gFDec, t);
+    const fcf = fcffForecast[t - 1] ?? fcf0 * Math.pow(1 + gFDec, t);
     const df = 1 / Math.pow(1 + waccDec, t);
     const pv = fcf * df;
-    const ebitda = ebitda0 * Math.pow(1 + gFDec, t);
     fcfProjections.push(fcf);
     discountFactors.push(df);
     pvFcfProjections.push(pv);
-    ebitdaProjections.push(ebitda);
     cumulativePv += pv;
     cumPvArr.push(cumulativePv);
   }
 
-  const fcfN = fcfProjections[fcfProjections.length - 1];
-  const ebitdaN = ebitdaProjections[ebitdaProjections.length - 1];
-
-  const tv = (fcfN * (1 + gTermDec)) / (waccDec - gTermDec);
   const pvTv = tv / Math.pow(1 + waccDec, n);
-  const ev = cumulativePv + pvTv;
   const equityValue = ev - netDebt;
   const p0 = equityValue / shares;
   const divergence = p0 - pMarket;

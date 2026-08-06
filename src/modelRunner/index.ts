@@ -3,7 +3,7 @@
 // ============================================================================
 
 export { ModelRegistry, modelRegistry, getModelRunner } from './registry';
-export { runModel } from './execution';
+export { runModel, runModelSync } from './execution';
 export type {
   ExecutionStatus,
   ValidationStatus,
@@ -13,7 +13,14 @@ export type {
   ModelExecutionAudit,
   ModelExecutionOutcome,
   ModelExecutionContext,
+  ModelExecutionTier,
 } from './types';
+export {
+  EXECUTION_TIER_META,
+  getModelExecutionTier,
+  getModelExecutionAvailability,
+} from './tiers';
+export type { ExecutionTierMeta, ModelExecutionAvailability } from './tiers';
 export { ValidationBuilder, hasParam, toFinite } from './validation';
 export { emitExecutionAudit } from './audit';
 export { allModelRunners } from './runners';

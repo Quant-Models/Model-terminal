@@ -4,6 +4,7 @@ import type { FinancialModel } from '../shared/types/models';
 import { DOMAIN_COLORS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
 import { ParamInput } from './ParamInput';
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
+import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { ModelTransparencyPanel } from './ModelTransparencyPanel';
 
 interface AnalyticsPanelProps {
@@ -173,8 +174,9 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
           {model.computeTime}
          </span>
         </div>
-        <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="sm" />
-       </div>
+         <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="sm" />
+         <ExecutionTierBadge modelId={model.id} size="sm" />
+        </div>
        <h2 className="text-xl font-bold text-[#e8eaed] leading-tight mb-1">
         {model.name}
        </h2>

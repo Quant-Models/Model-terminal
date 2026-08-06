@@ -133,7 +133,6 @@ Model-terminal/
 │   │   │   └── newModels.ts       # Extended model definitions (executionGrade)
 │   │   ├── engineModelConfig.ts   # Desk assignments, default params, LaTeX formulas
 │   │   ├── academyData.ts         # Pre-built educational dossiers
-│   │   ├── chartSimulators.ts     # Chart simulation generators
 │   │   └── crashGuard.ts          # Computation error boundary helpers
 │   │
 │   ├── types/

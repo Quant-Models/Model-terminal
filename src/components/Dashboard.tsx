@@ -6,6 +6,7 @@ import { BlockMath, InlineMath } from 'react-katex';
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
 import type { FinancialDomain, FinancialModel } from '../shared/types/models';
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
+import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
@@ -4510,10 +4511,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
         {DOMAIN_SHORT_LABELS[model.domain]}
        </span>
-       <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
-       <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
-       </div>
-       <p className="text-[10px] text-white/50 mb-2.5 line-clamp-1">{model.description}</p>
+        <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
+        <ExecutionTierBadge modelId={model.id} size="xs" />
+        <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
+        </div>
+        <p className="text-[10px] text-white/50 mb-2.5 line-clamp-1">{model.description}</p>
        <div className="flex items-center gap-2">
        <button
         onClick={(e) => { e.stopPropagation(); handleLaunchEngine(model.id); }}
@@ -4549,10 +4551,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
        <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
         {DOMAIN_SHORT_LABELS[model.domain]}
        </span>
-       <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
-       <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
-       </div>
-      <p className="text-[10px] text-white/50 mb-2 line-clamp-1">{model.description}</p>
+        <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
+        <ExecutionTierBadge modelId={model.id} size="xs" />
+        <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
+        </div>
+       <p className="text-[10px] text-white/50 mb-2 line-clamp-1">{model.description}</p>
       <div className="flex items-center gap-2">
       <button
        onClick={(e) => { e.stopPropagation(); handleLaunchEngine(model.id); }}

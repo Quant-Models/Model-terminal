@@ -5,8 +5,10 @@ import { BlockMath, InlineMath } from 'react-katex';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';
 import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_PARAM_FIELDS, MODEL_FORMULA_MAP, MODEL_ALIAS_MAP } from '../shared/models';
+import { getModelExecutionAvailability, EXECUTION_TIER_META } from '../modelRunner';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
+import { ExecutionTierBadge } from './ExecutionTierBadge';
 
 const DESKS = (() => {
  const deskMap: Record<string, { value: string; label: string }[]> = {};
@@ -316,6 +318,60 @@ const modelIconLetter = (modelId: string) => {
  return name.charAt(0);
 };
 
+/**
+ * Build an ECharts option from a runner's real `visualization_data` when the
+ * runner emits well-formed series. Falls back to null so the caller can use the
+ * (simulated) chart generator only for models without real chart data — a REAL
+ * tier model must render its actual computed series, never a fabricated one.
+ */
+function buildRealDataOption(viz: any, overrideType?: 'bar' | 'line' | 'pie'): any {
+ if (!viz || typeof viz !== 'object') return null;
+ const arrays = (k: string) => (Array.isArray(viz[k]) && viz[k].length > 0 ? viz[k] : null);
+ const x = arrays('strikes') || arrays('betas') || arrays('years');
+ if (!x) return null;
+
+ const seriesDefs: { name: string; key: string; color: string }[] = [];
+ const push = (key: string, name: string, color: string) => {
+  if (arrays(key)) seriesDefs.push({ key, name, color });
+ };
+ push('call_prices', 'Call Price', '#10b981');
+ push('put_prices', 'Put Price', '#f43f5e');
+ push('implied_vol_pct', 'Implied Vol %', '#06b6d4');
+ push('atm_vol_pct', 'ATM Vol %', '#8b5cf6');
+ push('sml_returns', 'Expected Return', '#06b6d4');
+ push('fcff_forecast', 'FCFF', '#10b981');
+ push('fcfe_forecast', 'FCFE', '#06b6d4');
+ push('dividends', 'Dividend', '#f59e0b');
+ push('distribution', 'Density', '#8b5cf6');
+ if (seriesDefs.length === 0) return null;
+
+ const numericX = typeof x[0] === 'number';
+ const seriesType = overrideType && overrideType !== 'pie' ? overrideType : 'line';
+ return {
+  backgroundColor: 'transparent',
+  tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: '#0a0b0d', borderColor: '#10b981', textStyle: { color: '#e8eaed', fontSize: 10 } },
+  legend: { data: seriesDefs.map(s => s.name), textStyle: { color: '#6B7280', fontSize: 9 }, top: 0 },
+  grid: { left: '8%', right: '4%', bottom: '12%', top: '15%' },
+  xAxis: numericX
+   ? { type: 'value', name: x[0] >= 100 ? 'Spot' : 'β', nameTextStyle: { color: 'rgba(255,255,255,0.4)', fontSize: 11 }, axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10 } }
+   : { type: 'category', data: x, axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10, interval: 0 } },
+  yAxis: { type: 'value', axisLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } } },
+  series: seriesDefs.map(s => {
+   const scale = s.key === 'sml_returns' ? 100 : 1;
+   return {
+    name: s.name,
+    type: seriesType,
+    data: viz[s.key].map((v: number, i: number) => (numericX ? [x[i], +(v * scale).toFixed(4)] : +(v * scale).toFixed(4))),
+    itemStyle: { color: s.color },
+    lineStyle: { width: 2.5 },
+    smooth: true,
+    symbol: 'none',
+    barMaxWidth: 16,
+   };
+  }),
+ };
+}
+
 const paramSymbol = (key: string): string => {
  const symbolMap: Record<string, string> = {
  S0: 'S₀', K: 'K', T: 'T', r: 'r', v0: 'ν₀', kappa: 'κ', theta: 'θ',
@@ -331,15 +387,18 @@ const paramSymbol = (key: string): string => {
  return symbolMap[key] || key;
 };
 
-function buildChartOption(modelId: string, metrics: any, modelType?: string, chartStyle?: 'auto' | 'bar' | 'line' | 'pie'): any {
+function buildChartOption(modelId: string, metrics: any, modelType?: string, chartStyle?: 'auto' | 'bar' | 'line' | 'pie', visualization?: any): any {
+ const overrideType = (chartStyle && chartStyle !== 'auto') ? chartStyle : undefined;
+
+ const realChart = buildRealDataOption(visualization, overrideType);
+ if (realChart) return realChart;
+
  const mid = modelId.toUpperCase();
  const isDCF = ['DCF', 'FCFF', 'FCFE', 'DDM', 'APV', 'EVA'].some(m => mid.includes(m) || mid === m);
  const isFactor = ['CAPM', 'FAMA_FRENCH', 'FAMA_FRENCH_5', 'PCA', 'CARHART', 'APT'].some(m => mid.includes(m) || mid === m);
  const isPortfolio = ['MVO', 'HRP', 'RISK_PARITY', 'KELLY', 'BLACK_LITTERMAN'].some(m => mid.includes(m) || mid === m);
  const isOption = ['BLACK_SCHOLES', 'HESTON', 'BINOMIAL', 'MERTON_JUMP', 'SABR', 'BATES'].some(m => mid.includes(m) || mid === m);
  const isRisk = ['VAR', 'CVAR', 'EXPECTED_SHORTFALL', 'SPECTRAL_RISK'].some(m => mid.includes(m) || mid === m);
-
- const overrideType = (chartStyle && chartStyle !== 'auto') ? chartStyle : undefined;
 
  if (isDCF) {
  const nYears = 10;
@@ -546,15 +605,19 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
  }
  }, [engineModelId, activeModel]);
 
- useEffect(() => {
- if (committedParams && runCounter > 0) {
-  execute(engineModelId, committedParams);
- }
- }, [committedParams, runCounter, activeModel, execute]);
-
  const fields = MODEL_PARAM_FIELDS[engineModelId] ?? [];
  const formula = MODEL_FORMULA_MAP[engineModelId];
  const doc = MODEL_DOCS[activeModel];
+
+ const availability = getModelExecutionAvailability(engineModelId);
+ const notExecutable = availability.tier !== 'REAL';
+ const tierMeta = EXECUTION_TIER_META[availability.tier];
+
+ useEffect(() => {
+  if (committedParams && runCounter > 0 && !notExecutable) {
+   execute(engineModelId, committedParams);
+  }
+ }, [committedParams, runCounter, activeModel, execute, notExecutable]);
 
  const hasChanges = useMemo(() => {
  if (!committedParams) return true;
@@ -603,18 +666,19 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
    </button>
    )}
    <div className="w-8 h-8 rounded-none flex items-center justify-center text-sm font-bold" style={{
-   background: 'linear-gradient(135deg, rgba(222,255,154,0.15), rgba(59,130,246,0.1))',
-   border: '1px solid rgba(222,255,154,0.2)', boxShadow: "none", color: '#10b981'
-   }}>
-   {modelIconLetter(activeModel)}
+    background: 'linear-gradient(135deg, rgba(222,255,154,0.15), rgba(59,130,246,0.1))',
+    border: '1px solid rgba(222,255,154,0.2)', boxShadow: "none", color: '#10b981'
+    }}>
+    {modelIconLetter(activeModel)}
    </div>
    <div>
-   <h1 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-    {doc?.name || activeModel}
-    <span className="text-xs text-white/40 bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#10b981', borderColor: 'rgba(222,255,154,0.15)' }}>
-    {MODEL_DESK_MAP[activeModel]?.split(':')[1]?.trim() || 'MODEL'}
-    </span>
-   </h1>
+    <h1 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+     {doc?.name || activeModel}
+     <span className="text-xs text-white/40 bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#10b981', borderColor: 'rgba(222,255,154,0.15)' }}>
+     {MODEL_DESK_MAP[activeModel]?.split(':')[1]?.trim() || 'MODEL'}
+     </span>
+     {notExecutable && <ExecutionTierBadge modelId={engineModelId} size="xs" />}
+    </h1>
    <p className="text-sm text-white/40 mt-0.5">{doc?.cls || 'Model Execution Engine'}</p>
    </div>
   </div>
@@ -635,6 +699,22 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
   <div className="flex-shrink-0 px-4 sm:px-6 py-2 bg-[#0a0b0d]">
    <WorkspaceTransparencyBar modelId={engineModelId} modelName={doc?.name} />
   </div>
+
+  {/* Execution-tier notice for non-executable models */}
+  {notExecutable && (
+   <div className="flex-shrink-0 px-4 sm:px-6 pb-2">
+    <div className="border px-3 py-2" style={{ borderColor: `${tierMeta.color}40`, background: `${tierMeta.color}0a` }}>
+     <span className="text-[9px] font-mono font-bold uppercase tracking-widest" style={{ color: tierMeta.color }}>
+      {tierMeta.label}
+     </span>
+     <span className="text-[10px] font-mono text-white/50 ml-2">
+      {availability.tier === 'DOCUMENTATION_ONLY'
+       ? 'This model is documented in the catalog but has no executable runner in this build. Computation is disabled — no fabricated output is shown.'
+       : 'This model ships as an interactive demo/simulator without an engine runner. Open its dedicated workspace to explore it.'}
+     </span>
+    </div>
+   </div>
+  )}
 
   {/* 3-Column Layout */}
   <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 p-0 lg:p-4 lg:gap-4 overflow-hidden">
@@ -663,12 +743,12 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
    </div>
 
    <div className="flex items-center gap-2 pt-3 border-t border-white/5">
-   <button onClick={handleRun} disabled={!hasChanges}
+   <button onClick={handleRun} disabled={!hasChanges || notExecutable}
     className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all ${
-    hasChanges ? 'text-[#0a0b0d] bg-emerald-400 ' : 'text-white/40 bg-[#0a0b0d]/40 cursor-not-allowed'
+    (hasChanges && !notExecutable) ? 'text-[#0a0b0d] bg-emerald-400 ' : 'text-white/40 bg-[#0a0b0d]/40 cursor-not-allowed'
     }`}
    >
-    <Zap size={12} /> {hasChanges ? 'RUN CALCULATION' : 'CALCULATED'}
+    <Zap size={12} /> {notExecutable ? 'NOT EXECUTABLE' : hasChanges ? 'RUN CALCULATION' : 'CALCULATED'}
    </button>
    {hasChanges && (
     <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-amber-500/10 border border-amber-500/30">
@@ -846,7 +926,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
       ))}
      </div>
      </div>
-     <ReactECharts option={buildChartOption(activeModel, metrics, modelType, chartStyle)} style={{ height: '280px', width: '100%' }} />
+     <ReactECharts option={buildChartOption(activeModel, metrics, modelType, chartStyle, result?.visualization_data)} style={{ height: '280px', width: '100%' }} />
     </div>
 
     {/* Chart type selector */}

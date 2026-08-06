@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Eye } from 'lucide-react';
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
+import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { ModelTransparencyPanel } from './ModelTransparencyPanel';
 import { getModelTransparency, getModelGrade, MODEL_GRADE_META } from '../shared/types/models';
 
@@ -32,6 +33,7 @@ export const WorkspaceTransparencyBar: React.FC<WorkspaceTransparencyBarProps> =
         }}
       >
         <ExecutionGradeBadge modelId={modelId} grade={grade} size="sm" />
+        <ExecutionTierBadge modelId={modelId} size="sm" />
         <span className="text-[9px] text-white/40 hidden md:inline truncate">
           {modelName || modelId}
         </span>

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:verify": "npm run build && node scripts/verify-build.mjs && node scripts/verify-build.mjs --smoke",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "test": "vitest run",

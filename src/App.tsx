@@ -3,9 +3,9 @@ import { Toaster } from 'react-hot-toast';
 import { Home, Cpu, BookOpen, GraduationCap, BookText } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
 import { useTriPanelStore } from './store/triPanelStore';
-import { Dashboard } from './components/Dashboard';
+const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 import { LandingPage } from './components/LandingPage';
-import { QuantAcademy } from './components/QuantAcademy';
+const QuantAcademy = lazy(() => import('./components/QuantAcademy').then(m => ({ default: m.QuantAcademy })));
 import { RiskDisclaimerModal } from './components/RiskDisclaimerModal';
 import { EULAModal, isEULAAccepted, acceptEULA, declineEULA } from './compliance/EULAModal';
 import { PrivacyFramework } from './compliance/PrivacyFramework';
@@ -212,14 +212,16 @@ export default function App() {
           />
         )}
         {currentView === 'dashboard' && (
-          <Dashboard
-            onSelectModel={handleSelectModel}
-            onStudyModel={handleStudyModel}
-            initialDomain={terminalDomain}
-            initialSearchQuery={terminalSearch}
-            onQuickDeploy={handleQuickDeploy}
-            onBackToLanding={handleBackToLanding}
-          />
+          <Suspense fallback={<WorkspaceFallback />}>
+            <Dashboard
+              onSelectModel={handleSelectModel}
+              onStudyModel={handleStudyModel}
+              initialDomain={terminalDomain}
+              initialSearchQuery={terminalSearch}
+              onQuickDeploy={handleQuickDeploy}
+              onBackToLanding={handleBackToLanding}
+            />
+          </Suspense>
         )}
         {currentView === 'engine' && WorkspaceComponent && selectedModel && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
@@ -248,7 +250,9 @@ export default function App() {
           </div>
         )}
         {currentView === 'academy' && (
-          <QuantAcademy onLaunchEngine={handleLaunchFromAcademy} initialModel={academyModel} />
+          <Suspense fallback={<WorkspaceFallback />}>
+            <QuantAcademy onLaunchEngine={handleLaunchFromAcademy} initialModel={academyModel} />
+          </Suspense>
         )}
       </div>
 

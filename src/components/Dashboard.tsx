@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, TrendingUp, Zap, AlertTriangle, Binary, GitBranch, Sigma } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ScatterChart, Scatter, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -9,56 +9,6 @@ import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
-import { FamaFrenchWorkspace } from './FamaFrenchWorkspace';
-import { FamaFrench5Workspace } from './FamaFrench5Workspace';
-import { DDMWorkspace } from './DDMWorkspace';
-import { DCFWorkspace } from './DCFWorkspace';
-import { FCFEWorkspace } from './FCFEWorkspace';
-import { FCFFWorkspace } from './FCFFWorkspace';
-import { ARIMAWorkspace } from './ARIMAWorkspace';
-import { GARCHWorkspace } from './GARCHWorkspace';
-import { VARWorkspace } from './VARWorkspace';
-import { ECMWorkspace } from './ECMWorkspace';
-import { OUWorkspace } from './OUWorkspace';
-import { KalmanWorkspace } from './KalmanWorkspace';
-import { GrangerWorkspace } from './GrangerWorkspace';
-import { BollingerWorkspace } from './BollingerWorkspace';
-import { BSMWorkspace } from './BSMWorkspace';
-import { LatticeWorkspace } from './LatticeWorkspace';
-import { LocalVolWorkspace } from './LocalVolWorkspace';
-import { LMMWorkspace } from './LMMWorkspace';
-import { HestonNandiWorkspace } from './HestonNandiWorkspace';
-import { RoughBergomiWorkspace } from './RoughBergomiWorkspace';
-import { VannaVolgaWorkspace } from './VannaVolgaWorkspace';
-import { HullWhiteWorkspace } from './HullWhiteWorkspace';
-import { BlackKarasinskiWorkspace } from './BlackKarasinskiWorkspace';
-import { LSVWorkspace } from './LSVWorkspace';
-import { VIXWorkspace } from './VIXWorkspace';
-import { MarkowitzWorkspace } from './MarkowitzWorkspace';
-import { BlackLittermanWorkspace } from './BlackLittermanWorkspace';
-import { HRPWorkspace } from './HRPWorkspace';
-import { RiskParityWorkspace } from './RiskParityWorkspace';
-import { ValueAtRiskWorkspace } from './ValueAtRiskWorkspace';
-import { ExpectedShortfallWorkspace } from './ExpectedShortfallWorkspace';
-import { KellyWorkspace } from './KellyWorkspace';
-import { MonteCarloWorkspace } from './MonteCarloWorkspace';
-import { SharpeRatioWorkspace } from './SharpeRatioWorkspace';
-import { SortinoRatioWorkspace } from './SortinoRatioWorkspace';
-import { EVTWorkspace } from './EVTWorkspace';
-import { EVTBlockMaximaWorkspace } from './EVTBlockMaximaWorkspace';
-import { AlmgrenChrissWorkspace } from './AlmgrenChrissWorkspace';
-import { ImplementationShortfallWorkspace } from './ImplementationShortfallWorkspace';
-import { VWAPTWAPWorkspace } from './VWAPTWAPWorkspace';
-import { LOBWorkspace } from './LOBWorkspace';
-import { TCAWorkspace } from './TCAWorkspace';
-import { RF_SVMWorkspace } from './RF_SVMWorkspace';
-import { SRISKWorkspace } from './SRISKWorkspace';
-import { CoVaRWorkspace } from './CoVaRWorkspace';
-import { CVaRClimateWorkspace } from './CVaRClimateWorkspace';
-import { NetworkContagionWorkspace } from './NetworkContagionWorkspace';
-import { SystemicRiskDashboard } from './SystemicRiskDashboard';
-import { HestonWorkspace } from './HestonWorkspace';
-import { SabrEngine } from './SabrEngine';
 import { MODEL_WORKSPACE_MAP } from '../shared/models';
 import type { WorkspaceRoute } from '../shared/models';
 
@@ -69,57 +19,60 @@ const MODEL_GUIDES = [
  { title: 'Almgren-Chriss (Execution)', desc: 'Use for optimal trade execution, minimizing market impact and timing risk. Set urgency, participation rate, and horizon to generate VWAP/TWAP schedules.' },
 ];
 
-const WORKSPACE_COMPONENTS: Record<WorkspaceRoute, React.FC<{ onBack: () => void }>> = {
- 'fama-french': FamaFrenchWorkspace,
- 'fama-french-5': FamaFrench5Workspace,
- 'ddm': DDMWorkspace,
- 'dcf': DCFWorkspace,
- 'fcfe': FCFEWorkspace,
- 'fcff': FCFFWorkspace,
- 'arima': ARIMAWorkspace,
- 'garch': GARCHWorkspace,
- 'var': VARWorkspace,
- 'ecm': ECMWorkspace,
- 'ou': OUWorkspace,
- 'kalman': KalmanWorkspace,
- 'granger': GrangerWorkspace,
- 'bollinger': BollingerWorkspace,
- 'bsm': BSMWorkspace,
-   'lattice': LatticeWorkspace,
-  'local-vol': LocalVolWorkspace,
- 'vix': VIXWorkspace,
- 'lmm': LMMWorkspace,
- 'heston-nandi': HestonNandiWorkspace,
- 'rough-bergomi': RoughBergomiWorkspace,
- 'vanna-volga': VannaVolgaWorkspace,
- 'hull-white': HullWhiteWorkspace,
- 'black-karasinski': BlackKarasinskiWorkspace,
- 'lsv': LSVWorkspace,
- 'mvo': MarkowitzWorkspace,
- 'black-litterman': BlackLittermanWorkspace,
- 'hrp': HRPWorkspace,
- 'risk-parity': RiskParityWorkspace,
- 'var-risk': ValueAtRiskWorkspace,
- 'expected-shortfall': ExpectedShortfallWorkspace,
- 'kelly': KellyWorkspace,
- 'monte-carlo': MonteCarloWorkspace,
- 'sharpe-ratio': SharpeRatioWorkspace,
- 'sortino-ratio': SortinoRatioWorkspace,
- 'evt-pot': EVTWorkspace,
- 'evt-block-maxima': EVTBlockMaximaWorkspace,
-  'almgren-chriss': AlmgrenChrissWorkspace,
-  'implementation-shortfall': ImplementationShortfallWorkspace,
- 'vwap-twap': VWAPTWAPWorkspace,
- 'lob-sim': LOBWorkspace,
- 'tca': TCAWorkspace,
-  'rf-svm': RF_SVMWorkspace,
-  'srisk': SRISKWorkspace,
-  'covar': CoVaRWorkspace,
-  'cvar-climate': CVaRClimateWorkspace,
-  'network-contagion': NetworkContagionWorkspace,
-  'systemic-dashboard': SystemicRiskDashboard,
-  'heston': HestonWorkspace,
-  'sabr': SabrEngine,
+const lazyWorkspace = (importFn: () => Promise<{ default: React.ComponentType<{ onBack: () => void }> }>) =>
+  lazy(importFn);
+
+const WORKSPACE_COMPONENTS: Record<WorkspaceRoute, React.LazyExoticComponent<React.ComponentType<{ onBack: () => void }>>> = {
+ 'fama-french': lazyWorkspace(() => import('./FamaFrenchWorkspace').then(m => ({ default: m.FamaFrenchWorkspace }))),
+ 'fama-french-5': lazyWorkspace(() => import('./FamaFrench5Workspace').then(m => ({ default: m.FamaFrench5Workspace }))),
+ 'ddm': lazyWorkspace(() => import('./DDMWorkspace').then(m => ({ default: m.DDMWorkspace }))),
+ 'dcf': lazyWorkspace(() => import('./DCFWorkspace').then(m => ({ default: m.DCFWorkspace }))),
+ 'fcfe': lazyWorkspace(() => import('./FCFEWorkspace').then(m => ({ default: m.FCFEWorkspace }))),
+ 'fcff': lazyWorkspace(() => import('./FCFFWorkspace').then(m => ({ default: m.FCFFWorkspace }))),
+ 'arima': lazyWorkspace(() => import('./ARIMAWorkspace').then(m => ({ default: m.ARIMAWorkspace }))),
+ 'garch': lazyWorkspace(() => import('./GARCHWorkspace').then(m => ({ default: m.GARCHWorkspace }))),
+ 'var': lazyWorkspace(() => import('./VARWorkspace').then(m => ({ default: m.VARWorkspace }))),
+ 'ecm': lazyWorkspace(() => import('./ECMWorkspace').then(m => ({ default: m.ECMWorkspace }))),
+ 'ou': lazyWorkspace(() => import('./OUWorkspace').then(m => ({ default: m.OUWorkspace }))),
+ 'kalman': lazyWorkspace(() => import('./KalmanWorkspace').then(m => ({ default: m.KalmanWorkspace }))),
+ 'granger': lazyWorkspace(() => import('./GrangerWorkspace').then(m => ({ default: m.GrangerWorkspace }))),
+ 'bollinger': lazyWorkspace(() => import('./BollingerWorkspace').then(m => ({ default: m.BollingerWorkspace }))),
+ 'bsm': lazyWorkspace(() => import('./BSMWorkspace').then(m => ({ default: m.BSMWorkspace }))),
+   'lattice': lazyWorkspace(() => import('./LatticeWorkspace').then(m => ({ default: m.LatticeWorkspace }))),
+  'local-vol': lazyWorkspace(() => import('./LocalVolWorkspace').then(m => ({ default: m.LocalVolWorkspace }))),
+ 'vix': lazyWorkspace(() => import('./VIXWorkspace').then(m => ({ default: m.VIXWorkspace }))),
+ 'lmm': lazyWorkspace(() => import('./LMMWorkspace').then(m => ({ default: m.LMMWorkspace }))),
+ 'heston-nandi': lazyWorkspace(() => import('./HestonNandiWorkspace').then(m => ({ default: m.HestonNandiWorkspace }))),
+ 'rough-bergomi': lazyWorkspace(() => import('./RoughBergomiWorkspace').then(m => ({ default: m.RoughBergomiWorkspace }))),
+ 'vanna-volga': lazyWorkspace(() => import('./VannaVolgaWorkspace').then(m => ({ default: m.VannaVolgaWorkspace }))),
+ 'hull-white': lazyWorkspace(() => import('./HullWhiteWorkspace').then(m => ({ default: m.HullWhiteWorkspace }))),
+ 'black-karasinski': lazyWorkspace(() => import('./BlackKarasinskiWorkspace').then(m => ({ default: m.BlackKarasinskiWorkspace }))),
+ 'lsv': lazyWorkspace(() => import('./LSVWorkspace').then(m => ({ default: m.LSVWorkspace }))),
+ 'mvo': lazyWorkspace(() => import('./MarkowitzWorkspace').then(m => ({ default: m.MarkowitzWorkspace }))),
+ 'black-litterman': lazyWorkspace(() => import('./BlackLittermanWorkspace').then(m => ({ default: m.BlackLittermanWorkspace }))),
+ 'hrp': lazyWorkspace(() => import('./HRPWorkspace').then(m => ({ default: m.HRPWorkspace }))),
+ 'risk-parity': lazyWorkspace(() => import('./RiskParityWorkspace').then(m => ({ default: m.RiskParityWorkspace }))),
+ 'var-risk': lazyWorkspace(() => import('./ValueAtRiskWorkspace').then(m => ({ default: m.ValueAtRiskWorkspace }))),
+ 'expected-shortfall': lazyWorkspace(() => import('./ExpectedShortfallWorkspace').then(m => ({ default: m.ExpectedShortfallWorkspace }))),
+ 'kelly': lazyWorkspace(() => import('./KellyWorkspace').then(m => ({ default: m.KellyWorkspace }))),
+ 'monte-carlo': lazyWorkspace(() => import('./MonteCarloWorkspace').then(m => ({ default: m.MonteCarloWorkspace }))),
+ 'sharpe-ratio': lazyWorkspace(() => import('./SharpeRatioWorkspace').then(m => ({ default: m.SharpeRatioWorkspace }))),
+ 'sortino-ratio': lazyWorkspace(() => import('./SortinoRatioWorkspace').then(m => ({ default: m.SortinoRatioWorkspace }))),
+ 'evt-pot': lazyWorkspace(() => import('./EVTWorkspace').then(m => ({ default: m.EVTWorkspace }))),
+ 'evt-block-maxima': lazyWorkspace(() => import('./EVTBlockMaximaWorkspace').then(m => ({ default: m.EVTBlockMaximaWorkspace }))),
+  'almgren-chriss': lazyWorkspace(() => import('./AlmgrenChrissWorkspace').then(m => ({ default: m.AlmgrenChrissWorkspace }))),
+  'implementation-shortfall': lazyWorkspace(() => import('./ImplementationShortfallWorkspace').then(m => ({ default: m.ImplementationShortfallWorkspace }))),
+ 'vwap-twap': lazyWorkspace(() => import('./VWAPTWAPWorkspace').then(m => ({ default: m.VWAPTWAPWorkspace }))),
+ 'lob-sim': lazyWorkspace(() => import('./LOBWorkspace').then(m => ({ default: m.LOBWorkspace }))),
+ 'tca': lazyWorkspace(() => import('./TCAWorkspace').then(m => ({ default: m.TCAWorkspace }))),
+  'rf-svm': lazyWorkspace(() => import('./RF_SVMWorkspace').then(m => ({ default: m.RF_SVMWorkspace }))),
+  'srisk': lazyWorkspace(() => import('./SRISKWorkspace').then(m => ({ default: m.SRISKWorkspace }))),
+  'covar': lazyWorkspace(() => import('./CoVaRWorkspace').then(m => ({ default: m.CoVaRWorkspace }))),
+  'cvar-climate': lazyWorkspace(() => import('./CVaRClimateWorkspace').then(m => ({ default: m.CVaRClimateWorkspace }))),
+  'network-contagion': lazyWorkspace(() => import('./NetworkContagionWorkspace').then(m => ({ default: m.NetworkContagionWorkspace }))),
+  'systemic-dashboard': lazyWorkspace(() => import('./SystemicRiskDashboard').then(m => ({ default: m.SystemicRiskDashboard }))),
+  'heston': lazyWorkspace(() => import('./HestonWorkspace').then(m => ({ default: m.HestonWorkspace }))),
+  'sabr': lazyWorkspace(() => import('./SabrEngine').then(m => ({ default: m.SabrEngine }))),
 };
 
 function getComplexityScore(computeTime: string): number {
@@ -1520,7 +1473,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
        : <span className="text-[9px] font-mono uppercase tracking-widest text-white/30">EXECUTION WORKSPACE</span>}
      </div>
      <div className="flex-1 min-h-0 overflow-hidden">
-      <Component onBack={() => setWorkspaceMode(null)} />
+      <Suspense fallback={
+       <div className="h-full w-full flex items-center justify-center" style={{ background: '#0a0b0d' }}>
+        <div className="flex flex-col items-center gap-3">
+         <div className="w-6 h-6 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin" />
+         <span className="text-xs font-mono text-white/30 tracking-wider">LOADING MODEL</span>
+        </div>
+       </div>
+      }>
+       <Component onBack={() => setWorkspaceMode(null)} />
+      </Suspense>
      </div>
     </div>
    );

@@ -19,6 +19,7 @@ export default defineConfig({
       threshold: 0.15,
     },
   },
+  snapshotPathTemplate: '{snapshotDir}/{testFileName}-snapshots/{arg}{-projectName}{ext}',
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],

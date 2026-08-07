@@ -1,0 +1,58 @@
+import type { Page } from '@playwright/test';
+import { test, expect, expectNoErrorBoundary, expectInteractiveParameters, expectVisibleChart } from '../fixtures/test-fixtures';
+import { gotoLanding, openDashboard, launchModel, expectWorkspaceLive, SEARCH_PLACEHOLDER } from '../helpers';
+import type { LaunchTarget } from '../helpers';
+
+test.skip(({ page }) => (page.viewportSize()?.width ?? 1280) >= 600, 'mobile-only smoke run');
+
+const SABR: LaunchTarget = { id: 'SABR', name: 'SABR Volatility Model' };
+
+function bottomNav(page: Page) {
+  return page.locator('.orbital-hud');
+}
+
+test('mobile: landing and dashboard load with working bottom navigation', async ({ page }) => {
+  await gotoLanding(page);
+
+  const nav = bottomNav(page);
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole('button', { name: /Terminal/ })).toBeVisible();
+
+  await nav.getByRole('button', { name: /Terminal/ }).click();
+  await expect(page.getByPlaceholder(SEARCH_PLACEHOLDER)).toBeVisible();
+
+  await nav.getByRole('button', { name: /Academy/ }).click();
+  await expect(page.getByRole('combobox')).toBeVisible();
+  await expect(page.getByRole('button', { name: '[1] THEORETICAL_CONTEXT' })).toBeVisible();
+  await expect(page.getByText('// INITIALIZE_ENGINE_SESSION', { exact: false })).toBeVisible();
+
+  await expectNoErrorBoundary(page);
+});
+
+test('mobile: landing CTA opens the dashboard and search remains interactive', async ({ page }) => {
+  await gotoLanding(page);
+  await openDashboard(page);
+
+  const search = page.getByPlaceholder(SEARCH_PLACEHOLDER);
+  await expect(search).toBeVisible();
+  await search.fill('Black-Scholes');
+  await expect(page.getByRole('heading', { name: 'Black-Scholes-Merton (BSM)' })).toBeVisible();
+
+  await expectNoErrorBoundary(page);
+});
+
+test('mobile: core model workspace opens with responsive layout', async ({ page }) => {
+  await gotoLanding(page);
+  await openDashboard(page);
+  await launchModel(page, SABR);
+
+  await expectWorkspaceLive(page);
+  await expect(page.getByText('SABR Stochastic Volatility Model', { exact: false }).first()).toBeVisible();
+
+  await expectInteractiveParameters(page);
+  await expectVisibleChart(page);
+
+  await expect(bottomNav(page)).toBeVisible();
+
+  await expectNoErrorBoundary(page);
+});

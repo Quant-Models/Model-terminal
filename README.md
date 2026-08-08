@@ -157,7 +157,7 @@ Model-terminal/
 │
 ├── index.html                     # HTML entry point
 ├── package.json                   # Dependencies & scripts
-├── vite.config.ts                 # Vite config (React + Tailwind, port 3000)
+├── vite.config.ts                 # Vite config (React + Tailwind, port 4173)
 ├── tsconfig.json                  # TypeScript config (ES2022, React JSX)
 ├── vitest.config.ts               # Vitest test config
 ├── vercel.json                    # Vercel deployment config
@@ -224,23 +224,46 @@ SRISK, CoVaR, Climate VaR, Network Contagion, Systemic Risk Dashboard.
 # Install dependencies
 npm install
 
-# Start development server (port 3000)
+# Start development server (port 4173)
 npm run dev
 
 # Open in browser
-open http://localhost:3000
+open http://localhost:4173
 ```
 
 ### Available Scripts
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start Vite dev server on port 3000 |
-| `npm run build` | Production build to `dist/` |
-| `npm run preview` | Preview production build |
-| `npm run lint` | TypeScript type checking (`tsc --noEmit`) |
-| `npm run test` | Run Vitest tests |
+| `npm run dev` | Start Vite dev server on port 4173 |
+| `npm run typecheck` | TypeScript type checking (`tsc --noEmit`) |
+| `npm run build` | Typecheck + production build to `dist/` (`NODE_ENV=production`) |
+| `npm run preview` | Preview the production build on port 4173 |
+| `npm run lint` | TypeScript type checking (alias for `typecheck`) |
+| `npm run test` | Run Vitest unit/math tests |
 | `npm run test:watch` | Run tests in watch mode |
+| `npm run test:smoke` | Playwright smoke tests against the served app |
+| `npm run build:verify` | Build, then verify bundle gates + boot a preview smoke check |
+| `npm run build:analyze` | Report bundle sizes and enforce size thresholds (`dist/` required) |
+| `npm run verify:release-gate` | Full gate: typecheck → unit tests → build → preview smoke |
+
+### Release Gate (CI)
+
+Every push to `main` and every PR against `main` runs the **Release Gate & Production
+Build Verification** workflow (`.github/workflows/ci.yml`), executing in strict order:
+
+1. `npm run typecheck` — TypeScript validation
+2. `npm run test` — unit / math engine tests
+3. `npm run build` — production compilation (`tsc && vite build`, `NODE_ENV=production`)
+4. `npm run build:analyze` — bundle size report + threshold enforcement
+5. `npm run test:smoke` — Playwright smoke tests booted against `npm run preview` (the
+   compiled `dist/` bundle via `vite preview`), **not** the dev server
+
+Any stage failure aborts the pipeline with a non-zero exit code and fails the PR merge
+check. This catches production-only bugs (minification crashes, broken lazy imports /
+`ChunkLoadError`, asset path resolution failures, and bundle size regressions) that a
+dev-server run would miss. A full E2E + visual regression job also runs against the
+production preview in parallel.
 
 ---
 

@@ -1,9 +1,10 @@
-name: CI
+name: Release Gate & Production Build Verification
 
 on:
   push:
     branches: [master, main]
   pull_request:
+    branches: [master, main]
 
 jobs:
   encoding-check:
@@ -17,40 +18,8 @@ jobs:
       - name: Run UTF-8 mojibake detector
         run: python scripts/check_encoding.py
 
-  model-terminal:
-    name: Model-terminal (typecheck + tests)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: TypeScript typecheck
-        run: npm run lint
-      - name: Run tests
-        run: npm run test
-
-  build-verify:
-    name: Model-terminal (build + bundle gates)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: Build and verify bundle gates + preview smoke
-        run: npm run build:verify
-
-  e2e:
-    name: Playwright E2E + visual regression
+  verify-production-build:
+    name: Release gate (typecheck → unit → build → analyze → preview smoke)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -63,6 +32,38 @@ jobs:
         run: npm ci
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+
+      - name: 1. Run Typecheck
+        run: npm run typecheck
+
+      - name: 2. Run Unit Tests
+        run: npm run test
+
+      - name: 3. Build Production Bundle
+        run: npm run build
+
+      - name: 4. Analyze & Report Bundle Size
+        run: npm run build:analyze
+
+      - name: 5. Smoke Test Production Preview
+        run: npm run test:smoke
+
+  e2e:
+    name: Playwright E2E + visual regression (production preview)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Build production bundle
+        run: npm run build
       - name: Run E2E tests
         run: npm run test:e2e
       - uses: actions/upload-artifact@v5

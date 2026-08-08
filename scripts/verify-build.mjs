@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(root, 'dist');
 const assetsDir = join(distDir, 'assets');
 
-const GATES = {
+export const GATES = {
   FIRST_LOAD_GZIP_KB: 650,
   ENTRY_GZIP_KB: 350,
   LARGEST_DYNAMIC_GZIP_KB: 300,
@@ -22,18 +22,16 @@ function gzipSize(file) {
   return gzipSync(readFileSync(file)).length;
 }
 
-function main() {
-  const failures = [];
-
+export function analyzeBuild() {
   if (!statSync(distDir, { throwIfNoParent: false })) {
-    console.error(`[verify-build] dist/ not found. Run \`npm run build\` first.`);
-    process.exit(1);
+    throw new Error('dist/ not found. Run `npm run build` first.');
   }
 
   const html = readFileSync(join(distDir, 'index.html'), 'utf8');
   const refs = [...html.matchAll(/href="(\/assets\/[^"]+\.(?:js|css))"|src="(\/assets\/[^"]+\.js)"/g)]
     .map((m) => m[1] || m[2]);
 
+  const failures = [];
   for (const ref of refs) {
     const p = join(distDir, ref.replace(/^\//, ''));
     if (!statSync(p, { throwIfNoParent: false })) {
@@ -62,28 +60,35 @@ function main() {
     .sort((a, b) => b.gzip - a.gzip);
 
   const firstLoadGzip = firstLoad.reduce((s, f) => s + f.gzip, 0);
+  const largestDynamic = dynamic.length ? dynamic[0].gzip : 0;
+  const totalRaw = firstLoad.reduce((s, f) => s + f.raw, 0) + dynamic.reduce((s, f) => s + f.raw, 0);
 
+  return { html, refs, failures, firstLoad, dynamic, firstLoadGzip, entry, largestDynamic, totalRaw };
+}
+
+export function renderReport(a) {
   console.log('\n── Production build verification ──\n');
   console.log('First-load (entry + static deps referenced by index.html):');
-  for (const f of firstLoad) {
+  for (const f of a.firstLoad) {
     console.log(`  ${f.ref.padEnd(52)} ${kb(f.raw).padStart(8)} kB  gzip ${kb(f.gzip).padStart(8)} kB`);
   }
-  console.log(`\n  TOTAL first-load JS: ${kb(firstLoadGzip)} kB gzip`);
+  console.log(`\n  TOTAL first-load JS: ${kb(a.firstLoadGzip)} kB gzip`);
+  console.log(`  TOTAL bundled JS (all chunks): ${kb(a.totalRaw)} kB raw`);
 
-  console.log(`\nLargest code-split (lazy) chunks (${dynamic.length} total):`);
-  for (const f of dynamic.slice(0, 12)) {
+  console.log(`\nLargest code-split (lazy) chunks (${a.dynamic.length} total):`);
+  for (const f of a.dynamic.slice(0, 12)) {
     console.log(`  ${f.ref.padEnd(52)} ${kb(f.raw).padStart(8)} kB  gzip ${kb(f.gzip).padStart(8)} kB`);
   }
-  if (dynamic.length > 12) console.log(`  … and ${dynamic.length - 12} more`);
+  if (a.dynamic.length > 12) console.log(`  … and ${a.dynamic.length - 12} more`);
+}
 
-  const largestDynamic = dynamic.length ? dynamic[0].gzip : 0;
-
+export function runChecks(a) {
   const checks = [
-    ['first-load gzip ≤ ' + GATES.FIRST_LOAD_GZIP_KB + ' kB', firstLoadGzip / 1024 <= GATES.FIRST_LOAD_GZIP_KB],
-    ['entry chunk gzip ≤ ' + GATES.ENTRY_GZIP_KB + ' kB', entry.gzip / 1024 <= GATES.ENTRY_GZIP_KB],
-    ['largest dynamic chunk gzip ≤ ' + GATES.LARGEST_DYNAMIC_GZIP_KB + ' kB', largestDynamic / 1024 <= GATES.LARGEST_DYNAMIC_GZIP_KB],
-    [`code-split chunks ≥ ${GATES.MIN_DYNAMIC_CHUNKS}`, dynamic.length >= GATES.MIN_DYNAMIC_CHUNKS],
-    ['no missing assets referenced by index.html', failures.length === 0],
+    ['first-load gzip ≤ ' + GATES.FIRST_LOAD_GZIP_KB + ' kB', a.firstLoadGzip / 1024 <= GATES.FIRST_LOAD_GZIP_KB],
+    ['entry chunk gzip ≤ ' + GATES.ENTRY_GZIP_KB + ' kB', a.entry.gzip / 1024 <= GATES.ENTRY_GZIP_KB],
+    ['largest dynamic chunk gzip ≤ ' + GATES.LARGEST_DYNAMIC_GZIP_KB + ' kB', a.largestDynamic / 1024 <= GATES.LARGEST_DYNAMIC_GZIP_KB],
+    [`code-split chunks ≥ ${GATES.MIN_DYNAMIC_CHUNKS}`, a.dynamic.length >= GATES.MIN_DYNAMIC_CHUNKS],
+    ['no missing assets referenced by index.html', a.failures.length === 0],
   ];
 
   let ok = true;
@@ -92,8 +97,20 @@ function main() {
     console.log(`  ${pass ? 'PASS' : 'FAIL'}  ${name}`);
     if (!pass) ok = false;
   }
-  for (const f of failures) console.log(`  FAIL  ${f}`);
+  for (const f of a.failures) console.log(`  FAIL  ${f}`);
+  return { checks, ok };
+}
 
+function main() {
+  let analysis;
+  try {
+    analysis = analyzeBuild();
+  } catch (err) {
+    console.error(`[verify-build] ${err.message}`);
+    process.exit(1);
+  }
+  renderReport(analysis);
+  const { ok } = runChecks(analysis);
   if (!ok) {
     console.error('\n[verify-build] bundle gates failed.\n');
     process.exit(1);
@@ -146,8 +163,14 @@ function previewSmoke() {
   poll();
 }
 
-if (process.argv.includes('--smoke')) {
-  previewSmoke();
-} else {
-  main();
+const isMain =
+  process.argv[1] &&
+  resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
+
+if (isMain) {
+  if (process.argv.includes('--smoke')) {
+    previewSmoke();
+  } else {
+    main();
+  }
 }

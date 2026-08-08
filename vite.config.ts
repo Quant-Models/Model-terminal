@@ -6,7 +6,7 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     server: {
-      port: 3000,
+      port: 4173,
       host: '0.0.0.0',
     },
     build: {

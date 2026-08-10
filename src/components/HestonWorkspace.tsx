@@ -307,27 +307,27 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Core Market Variables</p>
         <div className="space-y-2">
-         <ParamSlider label="Spot Price" symbol="S₀" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price — drives intrinsic moneyness" />
-         <ParamSlider label="Strike Price" symbol="K" value={K} min={10} max={500} step={0.5} decimals={2} onChange={setK} subtext="Option exercise price — determines payoff at expiration" />
+         <ParamSlider modelId="HESTON" label="Spot Price" symbol="S₀" value={S0} min={10} max={500} step={0.5} decimals={2} onChange={setS0} subtext="Current underlying asset price — drives intrinsic moneyness" />
+         <ParamSlider modelId="HESTON" label="Strike Price" symbol="K" value={K} min={10} max={500} step={0.5} decimals={2} onChange={setK} subtext="Option exercise price — determines payoff at expiration" />
         </div>
        </div>
 
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Contract Dimensions</p>
         <div className="space-y-2">
-         <ParamSlider label="Time to Maturity" symbol="T" value={T} min={0.05} max={5.0} step={0.05} decimals={2} onChange={setT} subtext="Time until option expiration in years — theta decay horizon" />
-         <ParamSlider label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.2} step={0.001} decimals={3} onChange={setR} subtext="Continuous risk-free interest rate — discounting factor" />
+         <ParamSlider modelId="HESTON" label="Time to Maturity" symbol="T" value={T} min={0.05} max={5.0} step={0.05} decimals={2} onChange={setT} subtext="Time until option expiration in years — theta decay horizon" />
+         <ParamSlider modelId="HESTON" label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.2} step={0.001} decimals={3} onChange={setR} subtext="Continuous risk-free interest rate — discounting factor" />
         </div>
        </div>
 
        <div>
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Stochastic Volatility Parameters</p>
         <div className="space-y-2">
-         <ParamSlider label="Initial Variance" symbol="v₀" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (σ²) — starting volatility level" />
-         <ParamSlider label="Mean Rev Speed" symbol="κ" value={kappa} min={0.1} max={10.0} step={0.1} decimals={1} onChange={setKappa} subtext="Speed of variance mean reversion — higher = faster pull to θ" />
-         <ParamSlider label="Long-Term Variance" symbol="θ" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance — the level v₀ reverts toward" />
-         <ParamSlider label="Vol of Volatility" symbol="σᵥ" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process — controls smile convexity" />
-         <ParamSlider label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-var correlation — negative ρ produces leverage effect (down moves spike vol)" />
+         <ParamSlider modelId="HESTON" label="Initial Variance" symbol="v₀" value={v0} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setV0} subtext="Current instantaneous variance (σ²) — starting volatility level" />
+         <ParamSlider modelId="HESTON" label="Mean Rev Speed" symbol="κ" value={kappa} min={0.1} max={10.0} step={0.1} decimals={1} onChange={setKappa} subtext="Speed of variance mean reversion — higher = faster pull to θ" />
+         <ParamSlider modelId="HESTON" label="Long-Term Variance" symbol="θ" value={theta} min={0.01} max={1.0} step={0.001} decimals={3} onChange={setTheta} subtext="Long-run average variance — the level v₀ reverts toward" />
+         <ParamSlider modelId="HESTON" label="Vol of Volatility" symbol="σᵥ" value={sigma_v} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setSigmaV} subtext="Volatility of the variance process — controls smile convexity" />
+         <ParamSlider modelId="HESTON" label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-var correlation — negative ρ produces leverage effect (down moves spike vol)" />
         </div>
        </div>
       </div>

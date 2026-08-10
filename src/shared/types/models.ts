@@ -34,6 +34,25 @@ export {
 } from '../grading';
 
 // ============================================================================
+// Model Quality & Assumption Labeling Registry
+// ============================================================================
+
+export {
+  type EngineParadigm,
+  type SuitabilityLevel,
+  type ParameterBound,
+  type ModelMetadata,
+} from '../../types/model-registry';
+
+export {
+  MODEL_METADATA,
+  MODEL_METADATA_IDS,
+  getModelMetadata,
+  getMetadataParam,
+  hasRegisteredMetadata,
+} from '../modelMetadata';
+
+// ============================================================================
 // Legacy Engine Model System — kept for backward compatibility
 // ============================================================================
 

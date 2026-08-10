@@ -399,34 +399,34 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
 
       <div className="space-y-3">
-       <ParamSlider label="Asset Baseline Volatility (σ)" symbol="σ" value={sigma} min={0.001} max={0.100} step={0.001}
+       <ParamSlider modelId="GARCH" label="Asset Baseline Volatility (σ)" symbol="σ" value={sigma} min={0.001} max={0.100} step={0.001}
         subtext="The current localized tracking standard deviation of raw asset prints."
         onChange={setSigmaDeferred} decimals={3} />
 
-       <ParamSlider label="Expected Drift (μ)" symbol="μ" value={mu} min={-0.05} max={0.05} step={0.0001}
+       <ParamSlider modelId="GARCH" label="Expected Drift (μ)" symbol="μ" value={mu} min={-0.05} max={0.05} step={0.0001}
         subtext="The baseline expected constant return drift of the underlying asset structure."
         onChange={setMuDeferred} decimals={4} />
 
-        <ParamSlider label="ARCH Coefficient (α)" symbol="α" value={alpha} min={0.01} max={0.40} step={0.01}
+        <ParamSlider modelId="GARCH" label="ARCH Coefficient (α)" symbol="α" value={alpha} min={0.01} max={0.40} step={0.01}
          subtext={locked ? "ARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" : "Short-term variance sensitivity to immediate market innovation shocks."}
          onChange={setAlphaDeferred} decimals={2}
          locked={locked} />
 
-        <ParamSlider label="GARCH Coefficient (β)" symbol="β" value={beta} min={0.50} max={0.98} step={0.01}
+        <ParamSlider modelId="GARCH" label="GARCH Coefficient (β)" symbol="β" value={beta} min={0.50} max={0.98} step={0.01}
          subtext={locked ? "GARCH lag locked via [LOCK_ARCH_LAG] — toggle to unlock" : "Long-term variance persistence and memory decay threshold."}
          onChange={setBetaDeferred} decimals={2}
          locked={locked} />
 
-       <ParamSlider label="Leverage Factor (γ)" symbol="γ" value={gamma} min={-0.50} max={0.50} step={0.01}
+       <ParamSlider modelId="GARCH" label="Leverage Factor (γ)" symbol="γ" value={gamma} min={-0.50} max={0.50} step={0.01}
         subtext={isGammaDisabled ? "γ is unused in standard GARCH — toggle to EGARCH or TGARCH to enable" : "The asymmetric parameter measuring severe impact scaling of negative returns."}
         onChange={setGammaDeferred} decimals={2}
         locked={isGammaDisabled} />
 
-       <ParamSlider label="Monte Carlo Paths" symbol="MC" value={mcPaths} min={100} max={25000} step={100}
+       <ParamSlider modelId="GARCH" label="Monte Carlo Paths" symbol="MC" value={mcPaths} min={100} max={25000} step={100}
         subtext="The volume of synthetic forward stochastic volatility branches generated upon engine execution."
         onChange={setMcPathsDeferred} decimals={0} />
 
-       <ParamSlider label="Forecast Horizon (h)" symbol="h" value={h} min={5} max={100} step={1}
+       <ParamSlider modelId="GARCH" label="Forecast Horizon (h)" symbol="h" value={h} min={5} max={100} step={1}
         subtext="Number of forward periods to project out-of-sample volatility."
         onChange={setHDeferred} decimals={0} />
 

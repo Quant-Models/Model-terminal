@@ -159,16 +159,16 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
 
   const parameterControls = (
     <div className="space-y-4">
-      <ParamSlider symbol="R_f" value={params.rf} min={0} max={0.15} step={0.001} decimals={3}
+      <ParamSlider modelId="CAPM" symbol="R_f" value={params.rf} min={0} max={0.15} step={0.001} decimals={3}
         subtext="Global sovereign risk-free benchmark yield."
         extreme={isExtremeRf} onChange={wrapParamChange('rf')} />
-      <ParamSlider symbol="β" value={params.beta} min={0} max={3.0} step={0.01} decimals={2}
+      <ParamSlider modelId="CAPM" symbol="β" value={params.beta} min={0} max={3.0} step={0.01} decimals={2}
         subtext="Asset sensitivity factor relative to market fluctuations."
         extreme={isExtremeBeta} onChange={wrapParamChange('beta')} />
-      <ParamSlider symbol="E(R_m)" value={params.erm} min={0} max={0.25} step={0.001} decimals={3}
+      <ParamSlider modelId="CAPM" symbol="E(R_m)" value={params.erm} min={0} max={0.25} step={0.001} decimals={3}
         subtext="Long-term historical baseline yield of broad equity index."
         onChange={wrapParamChange('erm')} />
-      <ParamSlider symbol="E(R_s)" value={params.rs} min={-0.05} max={0.3} step={0.001} decimals={3}
+      <ParamSlider modelId="CAPM" symbol="E(R_s)" value={params.rs} min={-0.05} max={0.3} step={0.001} decimals={3}
         subtext="Observed (realized) spot return — used to compute alpha against the model hurdle."
         onChange={wrapParamChange('rs')} />
       <div className="space-y-1">

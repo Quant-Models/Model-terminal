@@ -183,34 +183,34 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/40 border-l-2 border-cyan-400 pl-2">
         Cash Flow & Growth Engine
       </h3>
-      <ParamSlider symbol="CF₀" value={params.fcf0} min={10} max={5000} step={5} decimals={1} unit="M"
+      <ParamSlider modelId="DCF" symbol="CF₀" value={params.fcf0} min={10} max={5000} step={5} decimals={1} unit="M"
         subtext="Starting point trailing twelve-month free cash flow baseline."
         onChange={wrapParamChange('fcf0')} locked={locked} />
-      <ParamSlider symbol="g_forecast" value={params.gForecast} min={-10} max={50} step={0.1} decimals={1} unit="%"
+      <ParamSlider modelId="DCF" symbol="g_forecast" value={params.gForecast} min={-10} max={50} step={0.1} decimals={1} unit="%"
         subtext="Annualized compound growth rate over the forecasting timeline."
         onChange={wrapParamChange('gForecast')} locked={locked} />
-      <ParamSlider symbol="N" value={params.n} min={3} max={15} step={1} decimals={0} unit="yr"
+      <ParamSlider modelId="DCF" symbol="N" value={params.n} min={3} max={15} step={1} decimals={0} unit="yr"
         subtext="Number of discrete periods in the explicit forecasting phase."
         onChange={wrapParamChange('n')} locked={locked} />
       <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/40 border-l-2 border-cyan-400 pl-2 pt-2">
         Macro Rates & Perpetuity Boundaries
       </h3>
-      <ParamSlider symbol="WACC" value={params.wacc} min={3} max={25} step={0.05} decimals={2} unit="%"
+      <ParamSlider modelId="DCF" symbol="WACC" value={params.wacc} min={3} max={25} step={0.05} decimals={2} unit="%"
         subtext="Weighted average cost of capital."
         onChange={wrapParamChange('wacc')} locked={locked} />
-      <ParamSlider symbol="g" value={params.gTerminal} min={0} max={6} step={0.05} decimals={2} unit="%"
+      <ParamSlider modelId="DCF" symbol="g" value={params.gTerminal} min={0} max={6} step={0.05} decimals={2} unit="%"
         subtext="Perpetual long-term macroeconomic growth baseline."
         onChange={wrapParamChange('gTerminal')} locked={locked} />
       <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/40 border-l-2 border-emerald-400 pl-2 pt-2">
         Capital Structure
       </h3>
-      <ParamSlider symbol="D−C" value={params.netDebt} min={0} max={10000} step={10} decimals={1} unit="M"
+      <ParamSlider modelId="DCF" symbol="D−C" value={params.netDebt} min={0} max={10000} step={10} decimals={1} unit="M"
         subtext="Corporate debt minus cash holdings."
         onChange={wrapParamChange('netDebt')} locked={locked} />
-      <ParamSlider symbol="N_shares" value={params.shares} min={1} max={1000} step={1} decimals={1} unit="M"
+      <ParamSlider modelId="DCF" symbol="N_shares" value={params.shares} min={1} max={1000} step={1} decimals={1} unit="M"
         subtext="Total shares outstanding."
         onChange={wrapParamChange('shares')} locked={locked} />
-      <ParamSlider symbol="P̂" value={params.pMarket} min={1} max={500} step={0.5} decimals={2}
+      <ParamSlider modelId="DCF" symbol="P̂" value={params.pMarket} min={1} max={500} step={0.5} decimals={2}
         subtext="Real-time market price reference."
         onChange={wrapParamChange('pMarket')} locked={locked} />
     </div>

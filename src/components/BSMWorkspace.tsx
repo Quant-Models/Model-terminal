@@ -133,19 +133,19 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
   const parameterControls = (
     <div className="space-y-4">
-      <ParamSlider symbol="S" value={params.S} min={10000} max={200000} step={500} decimals={0}
+      <ParamSlider modelId="BLACK_SCHOLES" symbol="S" value={params.S} min={10000} max={200000} step={500} decimals={0}
         subtext="The baseline price vector used as the core variable for all Greek sensitivities."
         onChange={wrapParamChange('S')} />
-      <ParamSlider symbol="K" value={params.K} min={10000} max={200000} step={500} decimals={0}
+      <ParamSlider modelId="BLACK_SCHOLES" symbol="K" value={params.K} min={10000} max={200000} step={500} decimals={0}
         subtext="The fixed execution target of the contract."
         onChange={wrapParamChange('K')} />
-      <ParamSlider symbol="T" value={params.days} min={1} max={365} step={1} decimals={0} unit="d"
+      <ParamSlider modelId="BLACK_SCHOLES" symbol="T" value={params.days} min={1} max={365} step={1} decimals={0} unit="d"
         subtext="The lifespan remaining before the option contract's time value decays to zero."
         onChange={wrapParamChange('days')} />
-      <ParamSlider symbol="r" value={params.r} min={0} max={15} step={0.1} decimals={1} unit="%"
+      <ParamSlider modelId="BLACK_SCHOLES" symbol="r" value={params.r} min={0} max={15} step={0.1} decimals={1} unit="%"
         subtext="The annualized yield of government sovereign debt."
         onChange={wrapParamChange('r')} />
-      <ParamSlider symbol="σ" value={params.sigma} min={5} max={150} step={0.5} decimals={1} unit="%"
+      <ParamSlider modelId="BLACK_SCHOLES" symbol="σ" value={params.sigma} min={5} max={150} step={0.5} decimals={1} unit="%"
         subtext="The speed and dispersion scale of random price innovations."
         onChange={wrapParamChange('sigma')} />
     </div>

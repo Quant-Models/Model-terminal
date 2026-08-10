@@ -9,6 +9,7 @@ import { getModelExecutionAvailability, EXECUTION_TIER_META } from '../modelRunn
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 import { ExecutionTierBadge } from './ExecutionTierBadge';
+import { getMetadataParam } from '../shared/modelMetadata';
 
 const DESKS = (() => {
  const deskMap: Record<string, { value: string; label: string }[]> = {};
@@ -142,6 +143,7 @@ interface SliderInputProps {
  label: string;
  symbol: string;
  tooltipKey?: string;
+ modelId?: string;
  value: number;
  min: number;
  max: number;
@@ -166,10 +168,11 @@ const PARAM_GLOSSARY: Record<string, { short: string; long: string }> = {
  omega: { short: 'Baseline variance intercept', long: 'The constant term in GARCH-style variance equations. Sets the floor level of conditional variance when all other terms are zero, anchoring the volatility baseline.' },
 };
 
-const InfoTooltip: React.FC<{ paramKey: string }> = ({ paramKey }) => {
+const InfoTooltip: React.FC<{ paramKey: string; symbol?: string; modelId?: string }> = ({ paramKey, symbol, modelId }) => {
  const [visible, setVisible] = useState(false);
  const gloss = PARAM_GLOSSARY[paramKey];
- if (!gloss) return null;
+ const bound = modelId ? getMetadataParam(modelId, symbol ?? paramKey) : undefined;
+ if (!gloss && !bound) return null;
  return (
  <span className="relative inline-flex items-center">
   <span
@@ -181,11 +184,24 @@ const InfoTooltip: React.FC<{ paramKey: string }> = ({ paramKey }) => {
   <Info size={9} className="text-white/40 hover:text-emerald-400 transition-colors" />
   </span>
   {visible && (
-  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 pointer-events-none">
+  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 pointer-events-none">
    <div className="bg-[#0a0b0d]/95 border border-white/5/80 rounded-none p-3 pointer-events-auto" style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(222,255,154,0.05)' }}>
-   <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">{paramKey}</p>
-   <p className="text-xs text-white/40 leading-relaxed mb-1.5">{gloss.short}</p>
-   <p className="text-xs text-white/40 leading-relaxed">{gloss.long}</p>
+   <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">{bound?.symbol ?? paramKey}</p>
+   {bound && (
+    <p className="text-[11px] font-semibold text-cyan-300 mb-1">
+     Valid range: {bound.validRange}
+     {typeof bound.recommendedDefault === 'number' && ` · Default ${bound.recommendedDefault}`}
+    </p>
+   )}
+   {bound?.description && (
+    <p className="text-xs text-white/40 leading-relaxed mb-1.5">{bound.description}</p>
+   )}
+   {gloss && (
+    <>
+     <p className="text-xs text-white/40 leading-relaxed mb-1.5">{gloss.short}</p>
+     <p className="text-xs text-white/40 leading-relaxed">{gloss.long}</p>
+    </>
+   )}
    </div>
    <div className="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 -mt-px pointer-events-none">
    <div className="w-2 h-2 bg-[#0a0b0d] border-r border-b border-white/5/80 rotate-45" style={{ transform: 'rotate(45deg)', marginTop: '-4px' }} />
@@ -196,7 +212,7 @@ const InfoTooltip: React.FC<{ paramKey: string }> = ({ paramKey }) => {
  );
 };
 
-const SliderInput: React.FC<SliderInputProps> = ({ label, symbol, tooltipKey, value, min, max, step, decimals = 2, onChange }) => {
+const SliderInput: React.FC<SliderInputProps> = ({ label, symbol, tooltipKey, modelId, value, min, max, step, decimals = 2, onChange }) => {
  const pct = ((value - min) / (max - min)) * 100;
  const cleanSymbol = symbol.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, '');
  return (
@@ -204,7 +220,7 @@ const SliderInput: React.FC<SliderInputProps> = ({ label, symbol, tooltipKey, va
   <div className="flex items-center justify-between">
   <div className="flex items-center gap-0.5">
    <span className="text-base font-semibold tracking-wide" style={{ color: '#10b981' }}>{symbol}</span>
-   <InfoTooltip paramKey={tooltipKey ?? cleanSymbol} />
+   <InfoTooltip paramKey={tooltipKey ?? cleanSymbol} symbol={symbol} modelId={modelId} />
    {label && label !== cleanSymbol && (
    <span className="text-sm text-white/40 font-mono leading-relaxed ml-1 hidden group-hover:inline transition-opacity lowercase">{label}</span>
    )}
@@ -734,7 +750,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
     const config = inferSliderConfig(f.key, val);
     const step = f.step ?? config.step;
     return (
-    <SliderInput key={f.key} label={f.label} symbol={paramSymbol(f.key)} tooltipKey={f.key}
+    <SliderInput key={f.key} label={f.label} symbol={paramSymbol(f.key)} tooltipKey={f.key} modelId={activeModel}
      value={val} min={config.min} max={config.max} step={step} decimals={config.decimals}
      onChange={(v) => handleSliderChange(f.key, v)}
     />

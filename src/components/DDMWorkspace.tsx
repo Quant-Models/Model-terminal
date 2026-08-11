@@ -178,7 +178,7 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        subtext="Current public market exchange price for divergence tracking." onChange={setPMarket} />
 
       <div className="flex items-center gap-2">
-       <button onClick={() => { setComputing(true); setTimeout(() => setComputing(false), 600); }}
+       <button onClick={() => { setComputing(true); requestAnimationFrame(() => setComputing(false)); }}
         className={`flex-1 border py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
          hazardActive
           ? 'border-amber-400/30 text-amber-400/60 cursor-not-allowed'

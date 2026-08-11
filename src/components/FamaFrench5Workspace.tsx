@@ -157,7 +157,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
 
       <div className="flex items-center gap-2">
-       <button onClick={() => { setComputing(true); setTimeout(() => setComputing(false), 600); }}
+       <button onClick={() => { setComputing(true); requestAnimationFrame(() => setComputing(false)); }}
         className="flex-1 border border-white/10 py-2 font-mono text-xs text-white/40 uppercase tracking-widest hover:border-white/30 transition-colors">
         {computing ? <span className="text-cyan-400 animate-pulse">Computing...</span> : 'Execute 5-Factor Regression'}
        </button>

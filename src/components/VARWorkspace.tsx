@@ -374,7 +374,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               </div>
             </div>
 
-            <button onClick={() => { setComputing(true); setTimeout(() => setComputing(false), 500); }}
+            <button onClick={() => { setComputing(true); requestAnimationFrame(() => setComputing(false)); }}
              className="w-full py-3 text-xs font-bold uppercase tracking-widest border border-white/20 text-white/80 hover:bg-white/5 transition-all"
             >
              <Zap size={12} className="inline mr-1" />

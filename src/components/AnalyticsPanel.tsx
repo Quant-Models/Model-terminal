@@ -75,13 +75,11 @@ function generateMockKpis(category: string, modelName: string): { label: string;
 }
 
 export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, onLaunchEngine }) => {
- const [isComputing, setIsComputing] = useState(false);
  const [hasComputed, setHasComputed] = useState(false);
  const [params, setParams] = useState<Record<string, number>>({});
 
  useEffect(() => {
   setHasComputed(false);
-  setIsComputing(false);
   setParams({});
  }, [model]);
 
@@ -92,16 +90,8 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
   window.addEventListener('keydown', handleEsc);
   return () => window.removeEventListener('keydown', handleEsc);
  }, [model, onClose]);
-
  const handleCompute = () => {
-  setIsComputing(true);
-  const delayMatch = model?.computeTime.match(/\d+/);
-  const baseDelay = delayMatch ? parseInt(delayMatch[0], 10) : 20;
-  const totalDelay = Math.max(600, baseDelay * 10);
-  setTimeout(() => {
-   setIsComputing(false);
-   setHasComputed(true);
-  }, totalDelay);
+  setHasComputed(true);
  };
 
  const paramFields = useMemo(() => {
@@ -221,24 +211,10 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
        <div className="flex items-center justify-between relative z-10">
         <button
          onClick={handleCompute}
-         disabled={isComputing}
-         className={`flex items-center space-x-2 px-6 py-2.5 rounded-none text-sm font-bold transition-all ${
-          isComputing
-           ? 'bg-[#10b981]/20 text-[#10b981] cursor-not-allowed border border-[#10b981]/30'
-           : 'bg-[#10b981] hover:bg-[#059669] text-black'
-         }`}
+         className="flex items-center space-x-2 px-6 py-2.5 rounded-none text-sm font-bold transition-all bg-[#10b981] hover:bg-[#059669] text-black"
         >
-         {isComputing ? (
-          <>
-           <div className="w-4 h-4 border-2 border-[#10b981] border-t-transparent rounded-none animate-spin" />
-           <span>Computing...</span>
-          </>
-         ) : (
-          <>
-           <Play size={16} className="fill-current" />
-           <span>Run Simulation</span>
-          </>
-         )}
+         <Play size={16} className="fill-current" />
+         <span>Run Simulation</span>
         </button>
 
         {onLaunchEngine && (
@@ -259,18 +235,11 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ model, onClose, 
        </h3>
 
        <div className="border border-white/5 rounded-none flex flex-col" style={{ background: '#0a0b0d' }}>
-        {!hasComputed && !isComputing && (
+        {!hasComputed && (
          <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
           <Settings2 className="w-12 h-12 text-[#2a3a5c] mb-3" />
           <p className="text-white/40 text-sm font-medium fluid-text">Configure Parameters & Run Simulation</p>
           <p className="text-white/40 text-xs font-mono mt-1 fluid-text max-w-full">Adjust the engine parameters above, then click Run</p>
-         </div>
-        )}
-
-        {isComputing && (
-         <div className="flex flex-col items-center justify-center py-16" style={{ background: 'rgba(10,11,13,0.9)' }}>
-          <div className="w-12 h-12 border-4 border-white/5 border-t-cyan-400 rounded-none animate-spin mb-4" />
-          <p className="text-cyan-400 text-xs font-mono animate-pulse">Running Monte Carlo Paths...</p>
          </div>
         )}
 

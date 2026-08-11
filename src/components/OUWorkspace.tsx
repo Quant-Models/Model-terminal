@@ -292,7 +292,7 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
          onClick={() => {
           setComputing(true);
           setComputeKey(k => k + 1);
-          setTimeout(() => setComputing(false), 600);
+          requestAnimationFrame(() => setComputing(false));
          }}
          className="w-full flex items-center justify-center gap-2 py-3 rounded-none text-sm font-bold uppercase tracking-widest transition-all duration-200"
          style={{

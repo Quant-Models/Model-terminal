@@ -30,7 +30,10 @@ const garchRunner: ModelRunner = {
     const omega = vb.requireNumber(params, 'omega', 'omega', { min: 1e-12, max: 1 });
     const persistence = garchPersistence(a, b, 0, 'GARCH');
     if (persistence >= 1) {
-      vb.error(`GARCH persistence (alpha + beta = ${r2(persistence)}) must be < 1 for stationarity.`);
+      vb.dependencyError(
+        'persistence',
+        `GARCH persistence (alpha + beta = ${r2(persistence)}) must be < 1 for stationarity.`,
+      );
     }
     return vb.toStatus();
   },

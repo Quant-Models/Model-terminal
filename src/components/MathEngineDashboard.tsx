@@ -5,6 +5,7 @@ import { BlockMath } from 'react-katex';
 import { EngineModel, MODEL_DOCS } from '../shared/types/models';
 import { MODEL_FORMULA_MAP } from '../shared/models';
 import { useAsyncModel } from '../hooks/useAsyncModel';
+import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { Loader2, Cpu } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
@@ -14,7 +15,7 @@ interface MathEngineDashboardProps {
 }
 
 export const MathEngineDashboard: React.FC<MathEngineDashboardProps> = ({ model, params }) => {
- const { status, result, error, execute } = useAsyncModel();
+ const { status, result, error, mode, executionTimeMs, execute } = useAsyncModel();
  const setActiveResult = useStore(useCallback(s => s.setActiveResult, []));
 
  const paramsString = JSON.stringify(params);
@@ -55,13 +56,20 @@ export const MathEngineDashboard: React.FC<MathEngineDashboardProps> = ({ model,
    <p className="text-[10px] text-gray-500 mt-3 font-mono">Parameter values passed to model engine.</p>
   </div>
 
-  {status === 'FAILED' && (
-  <div className="bg-[#F43F5E]/10 border border-[#F43F5E]/50 rounded-none p-4 text-[#F43F5E] mb-6 text-xs font-mono">
-   Error: {error}
-  </div>
-  )}
+   {status === 'FAILED' && (
+   <div className="bg-[#F43F5E]/10 border border-[#F43F5E]/50 rounded-none p-4 text-[#F43F5E] mb-6 text-xs font-mono">
+    Error: {error}
+   </div>
+   )}
 
-  <ModelTelemetryDashboard model={model} result={result} isExecuting={status === 'RUNNING'} />
+   <ExecutionStatusBanner
+    status={status}
+    mode={mode}
+    executionTimeMs={executionTimeMs}
+    warnings={status === 'COMPLETED' ? (result?.warnings ?? []) : []}
+   />
+
+   <ModelTelemetryDashboard model={model} result={result} isExecuting={status === 'RUNNING'} />
 
  </div>
  );

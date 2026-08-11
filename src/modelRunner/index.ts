@@ -7,6 +7,8 @@ export { runModel, runModelSync } from './execution';
 export type {
   ExecutionStatus,
   ValidationStatus,
+  ValidationErrorCode,
+  StructuredValidationError,
   ModelRunResult,
   ModelParams,
   ModelRunner,

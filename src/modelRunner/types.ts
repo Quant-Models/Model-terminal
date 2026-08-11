@@ -33,14 +33,33 @@ export type ExecutionStatus =
 export type ModelExecutionTier = 'REAL' | 'DEMO_SIMULATION' | 'DOCUMENTATION_ONLY';
 
 /**
+ * Machine-readable validation error code, mirroring the decoupled engine
+ * contract (src/engine/types.ts). Structural, deterministic and testable.
+ */
+export type ValidationErrorCode = 'OUT_OF_BOUNDS' | 'INVALID_TYPE' | 'DEPENDENCY_MISMATCH';
+
+/**
+ * Structured validation error: a field-scoped, machine-readable form of a
+ * hard validation failure. Emitted alongside the human-readable `errors`
+ * strings by ValidationBuilder so consumers can render per-field diagnostics.
+ */
+export interface StructuredValidationError {
+  field: string;
+  message: string;
+  code: ValidationErrorCode;
+}
+
+/**
  * Result of a model's validation pass.
  * `valid` is false whenever `errors` is non-empty; warnings are advisory and
- * do not block execution.
+ * do not block execution. `structuredErrors` (when present) mirrors `errors`
+ * in machine-readable form.
  */
 export interface ValidationStatus {
   valid: boolean;
   warnings: string[];
   errors: string[];
+  structuredErrors?: StructuredValidationError[];
 }
 
 /**

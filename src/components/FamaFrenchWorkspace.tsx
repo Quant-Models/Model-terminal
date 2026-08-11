@@ -188,7 +188,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
         <SliderInput label="Value Factor Beta" symbol="β_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
       </div>
 
-      <button onClick={() => { setComputing(true); setTimeout(() => setComputing(false), 600); }}
+      <button onClick={() => { setComputing(true); requestAnimationFrame(() => setComputing(false)); }}
        className="w-full border border-white/10 py-2 font-mono text-xs text-white/40 uppercase tracking-widest hover:border-white/30 transition-colors">
        {computing ? <span className="text-cyan-400 animate-pulse">Computing...</span> : 'Execute Multi-Factor Regression'}
       </button>

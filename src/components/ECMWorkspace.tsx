@@ -358,7 +358,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               {shockActive ? 'Supply Shock Active — Clear' : 'Trigger Structural Supply Shock'}
             </button>
 
-            <button onClick={() => { setComputing(true); setComputeKey(k => k + 1); setTimeout(() => setComputing(false), 600); }}
+            <button onClick={() => { setComputing(true); setComputeKey(k => k + 1); requestAnimationFrame(() => setComputing(false)); }}
               className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase tracking-widest transition-all duration-200"
               style={{
                 background: 'rgba(255,255,255,0.03)',

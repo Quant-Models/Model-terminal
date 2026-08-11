@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { getDocForModel, type CodeSnippet } from './registry';
 import { Copy, Check, Terminal, Send, ChevronDown } from 'lucide-react';
+import { runnerRegistry } from '../engine';
+import { getModelExecutionTier, EXECUTION_TIER_META } from '../modelRunner';
+import { MODEL_DEFAULT_PARAMS } from '../shared/models';
 
 interface APIPlaygroundProps {
  modelId: string | null;
@@ -25,29 +28,91 @@ export const APIPlayground: React.FC<APIPlaygroundProps> = ({ modelId }) => {
   setTimeout(() => setCopiedId(null), 2000);
  };
 
- const handleExecute = () => {
+ const handleExecute = async () => {
+  if (!modelId) return;
   setQueryResult(null);
-  const delay = 600 + Math.random() * 400;
-  setTimeout(() => {
+
+  const runner = runnerRegistry.getRunner<Record<string, unknown>, unknown>(modelId);
+  if (!runner) {
+   const tierMeta = EXECUTION_TIER_META[getModelExecutionTier(modelId)];
    setQueryResult(
     JSON.stringify(
      {
-      status: 'success',
-      modelId: modelId || 'unknown',
+      status: 'error',
+      modelId,
       timestamp: new Date().toISOString(),
-      result: {
-       price: (Math.random() * 50 + 5).toFixed(4),
-       delta: (Math.random() * 0.8 + 0.1).toFixed(4),
-       gamma: (Math.random() * 0.05).toFixed(4),
-       vega: (Math.random() * 0.3).toFixed(4),
-       theta: (-Math.random() * 0.1).toFixed(4),
-      },
+      execution: tierMeta.label,
+      message: `No interactive execution engine is registered for "${modelId}" in this build.`,
+      detail: tierMeta.description,
+      result: null,
      },
      null,
      2,
     ),
    );
-  }, delay);
+   return;
+  }
+
+  const params = MODEL_DEFAULT_PARAMS[modelId] ?? {};
+  const validationErrors = runner.validateParams(params);
+  if (validationErrors.length > 0) {
+   setQueryResult(
+    JSON.stringify(
+     {
+      status: 'validation_failed',
+      modelId,
+      mode: runner.mode,
+      timestamp: new Date().toISOString(),
+      errors: validationErrors,
+      result: null,
+     },
+     null,
+     2,
+    ),
+   );
+   return;
+  }
+
+  try {
+   const outcome = await runner.run(params);
+   setQueryResult(
+    JSON.stringify(
+     {
+      status: outcome.success ? 'success' : 'error',
+      modelId,
+      mode: outcome.mode,
+      timestamp: outcome.executedAt,
+      executionTimeMs: outcome.executionTimeMs,
+      errors: outcome.errors,
+      warnings: outcome.warnings,
+      result: outcome.data,
+     },
+     null,
+     2,
+    ),
+   );
+  } catch (err) {
+   setQueryResult(
+    JSON.stringify(
+     {
+      status: 'error',
+      modelId,
+      mode: runner.mode,
+      timestamp: new Date().toISOString(),
+      errors: [
+       {
+        field: 'execution',
+        message: err instanceof Error ? err.message : String(err),
+        code: 'INVALID_TYPE',
+       },
+      ],
+      result: null,
+     },
+     null,
+     2,
+    ),
+   );
+  }
  };
 
  if (!currentSnippet) {

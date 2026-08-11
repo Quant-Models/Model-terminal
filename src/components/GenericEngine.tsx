@@ -9,6 +9,7 @@ import { getModelExecutionAvailability, EXECUTION_TIER_META } from '../modelRunn
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 import { ExecutionTierBadge } from './ExecutionTierBadge';
+import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { getMetadataParam } from '../shared/modelMetadata';
 
 const DESKS = (() => {
@@ -604,7 +605,7 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
  const [paramValues, setParamValues] = useState<Record<string, number>>({});
  const [committedParams, setCommittedParams] = useState<Record<string, number> | null>(null);
  const [runCounter, setRunCounter] = useState(0);
- const { status, result, error, warnings, errorStatus, execute } = useAsyncModel();
+ const { status, result, error, warnings, errorStatus, mode, executionTimeMs, execute } = useAsyncModel();
  const [selectedChart, setSelectedChart] = useState<string>('primary');
  const [chartStyle, setChartStyle] = useState<'auto' | 'bar' | 'line' | 'pie'>('auto');
 
@@ -781,6 +782,13 @@ export const GenericEngine: React.FC<{ initialModel?: string; onBack?: () => voi
    <Sigma size={12} className="text-emerald-400" />
    <h2 className="text-xs text-white font-semibold uppercase tracking-wider">Model Outputs</h2>
    </div>
+
+   <ExecutionStatusBanner
+    status={status}
+    mode={mode}
+    executionTimeMs={executionTimeMs}
+    warnings={warnings}
+   />
 
    {formula && (
    <div className="bg-[#0a0b0d] p-4 rounded-none border border-white/5 overflow-x-auto">

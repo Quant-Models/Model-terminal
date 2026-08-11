@@ -7,7 +7,7 @@
 // ordered so structured error states are stable and testable.
 // ============================================================================
 
-import type { ValidationStatus } from './types';
+import type { StructuredValidationError, ValidationErrorCode, ValidationStatus } from './types';
 
 export interface NumberConstraints {
   min?: number;
@@ -20,9 +20,25 @@ export interface NumberConstraints {
 export class ValidationBuilder {
   private readonly errors: string[] = [];
   private readonly warnings: string[] = [];
+  private readonly structuredErrors: StructuredValidationError[] = [];
 
-  error(message: string): this {
+  private pushError(message: string, field: string, code: ValidationErrorCode): void {
     this.errors.push(message);
+    this.structuredErrors.push({ field, message, code });
+  }
+
+  /** Generic hard error. Field-scoped variants are preferred (dependencyError). */
+  error(message: string): this {
+    this.pushError(message, 'params', 'INVALID_TYPE');
+    return this;
+  }
+
+  /**
+   * Cross-parameter relationship failure (e.g. persistence >= 1, discount rate
+   * not above terminal growth). Blocking, machine-readable as DEPENDENCY_MISMATCH.
+   */
+  dependencyError(field: string, message: string): this {
+    this.pushError(message, field, 'DEPENDENCY_MISMATCH');
     return this;
   }
 
@@ -43,26 +59,28 @@ export class ValidationBuilder {
   ): number {
     const raw = params[key];
     if (raw === undefined || raw === null || raw === '') {
-      this.errors.push(`Parameter '${label}' (${key}) is required.`);
+      this.pushError(`Parameter '${label}' (${key}) is required.`, key, 'INVALID_TYPE');
       return NaN;
     }
 
     const value = Number(raw);
     if (!Number.isFinite(value)) {
-      this.errors.push(
+      this.pushError(
         `Parameter '${label}' (${key}) must be a finite number, received "${String(raw)}".`,
+        key,
+        'INVALID_TYPE',
       );
       return NaN;
     }
 
     if (opts.integer && !Number.isInteger(value)) {
-      this.errors.push(`Parameter '${label}' (${key}) must be an integer, received ${value}.`);
+      this.pushError(`Parameter '${label}' (${key}) must be an integer, received ${value}.`, key, 'INVALID_TYPE');
     }
     if (opts.min !== undefined && value < opts.min) {
-      this.errors.push(`Parameter '${label}' (${key}) must be >= ${opts.min}, received ${value}.`);
+      this.pushError(`Parameter '${label}' (${key}) must be >= ${opts.min}, received ${value}.`, key, 'OUT_OF_BOUNDS');
     }
     if (opts.max !== undefined && value > opts.max) {
-      this.errors.push(`Parameter '${label}' (${key}) must be <= ${opts.max}, received ${value}.`);
+      this.pushError(`Parameter '${label}' (${key}) must be <= ${opts.max}, received ${value}.`, key, 'OUT_OF_BOUNDS');
     }
     return value;
   }
@@ -105,7 +123,7 @@ export class ValidationBuilder {
         );
         out = opts.min;
       } else {
-        this.errors.push(`Parameter '${label}' (${key}) must be >= ${opts.min}, received ${out}.`);
+        this.pushError(`Parameter '${label}' (${key}) must be >= ${opts.min}, received ${out}.`, key, 'OUT_OF_BOUNDS');
       }
     }
     if (opts.max !== undefined && out > opts.max) {
@@ -115,7 +133,7 @@ export class ValidationBuilder {
         );
         out = opts.max;
       } else {
-        this.errors.push(`Parameter '${label}' (${key}) must be <= ${opts.max}, received ${out}.`);
+        this.pushError(`Parameter '${label}' (${key}) must be <= ${opts.max}, received ${out}.`, key, 'OUT_OF_BOUNDS');
       }
     }
     return out;
@@ -126,6 +144,8 @@ export class ValidationBuilder {
       valid: this.errors.length === 0,
       warnings: [...this.warnings],
       errors: [...this.errors],
+      structuredErrors:
+        this.structuredErrors.length > 0 ? [...this.structuredErrors] : undefined,
     };
   }
 }

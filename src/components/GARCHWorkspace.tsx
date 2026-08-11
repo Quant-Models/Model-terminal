@@ -434,7 +434,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
         onClick={() => {
          setComputing(true);
          setComputeKey(k => k + 1);
-         setTimeout(() => setComputing(false), 600);
+         requestAnimationFrame(() => setComputing(false));
         }}
         className="w-full flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-widest border transition-colors"
         style={computing ? COMPUTE_BUSY : COMPUTE_READY}

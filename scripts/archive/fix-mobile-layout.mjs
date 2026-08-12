@@ -1,7 +1,11 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-const componentsDir = path.join(process.cwd(), 'src', 'components');
+// Historical one-off layout fix (archived). Resolves paths relative to the
+// repo root (this file lives in scripts/archive/), never process.cwd().
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const componentsDir = path.join(REPO_ROOT, 'src', 'components');
 const files = fs.readdirSync(componentsDir);
 
 let changedCount = 0;

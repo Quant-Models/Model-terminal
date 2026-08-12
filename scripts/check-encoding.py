@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Detect mojibake / encoding artifacts in documentation and source files.
 
-Run from the repository root:
-    python scripts/check_encoding.py
+Run from anywhere inside the repository:
+    python scripts/check-encoding.py
 
 Exit code 0 = clean, 1 = issues found (use in pre-commit / CI).
 """
@@ -23,7 +23,11 @@ MOJIBAKE_PATTERNS = [
 
 TARGET_EXTENSIONS = {".md", ".txt", ".ts", ".tsx", ".py", ".json"}
 IGNORE_DIRS = {".git", "node_modules", "dist", "build", ".next", "__pycache__"}
-SELF_NAME = "check_encoding.py"
+SELF_NAME = "check-encoding.py"
+
+# Resolve the repository root relative to this script, never process.cwd(),
+# so the check behaves identically from any working directory.
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Windows-1252 has no mapping for these byte values; a lenient decoder keeps
 # them as the raw C1 control codepoint. Mapping them back to a byte lets us
@@ -88,7 +92,10 @@ def check_file(file_path: Path) -> list[str]:
 
 
 def main():
-    root = Path(".")
+    if not REPO_ROOT.is_dir():
+        sys.stderr.write(f"❌ Repository root not found: {REPO_ROOT}\n")
+        sys.exit(1)
+    root = REPO_ROOT
     failed = False
 
     for path in root.rglob("*"):

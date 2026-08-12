@@ -9,8 +9,9 @@ run. Lines are otherwise untouched (line endings preserved). Files with a
 UTF-8 BOM get it stripped (strict UTF-8, no BOM).
 
 Usage:
-    python scripts/repair_encoding.py            # write mode
-    python scripts/repair_encoding.py --dry-run  # preview only, no writes
+    python scripts/repair-encoding.py            # dry-run: preview only, no writes
+    python scripts/repair-encoding.py --dry-run  # same, explicit
+    python scripts/repair-encoding.py --write    # apply fixes (writes in repo only)
 """
 
 import sys
@@ -19,11 +20,15 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
+# Resolve the repository root relative to this script, never process.cwd(),
+# so writes always stay inside the checkout regardless of the caller's cwd.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
 TARGET_EXTENSIONS = {".md", ".txt", ".ts", ".tsx", ".py", ".json"}
 IGNORE_DIRS = {".git", "node_modules", "dist", "build", ".next", "__pycache__", ".agents", ".gemini"}
 # These files intentionally contain literal mojibake samples (pattern docs)
 # and must never be "repaired".
-SKIP_FILES = {"check_encoding.py", "repair_encoding.py"}
+SKIP_FILES = {"check-encoding.py", "repair-encoding.py"}
 
 # Windows-1252 has no mappings for these byte values; lenient decoders keep
 # them as the raw C1 control codepoint, which we map straight back to a byte.
@@ -94,8 +99,15 @@ def repair_text(text: str) -> str:
 
 
 def main() -> None:
-    dry_run = "--dry-run" in sys.argv
-    root = Path(".")
+    if not REPO_ROOT.is_dir():
+        sys.stderr.write(f"❌ Repository root not found: {REPO_ROOT}\n")
+        sys.exit(1)
+    if "--dry-run" in sys.argv and "--write" in sys.argv:
+        sys.stderr.write("❌ Use either --dry-run or --write, not both.\n")
+        sys.exit(1)
+    write_mode = "--write" in sys.argv
+    dry_run = not write_mode
+    root = REPO_ROOT
     changed = 0
     for path in root.rglob("*"):
         if any(part in IGNORE_DIRS for part in path.parts):
@@ -104,6 +116,9 @@ def main() -> None:
             continue
         if path.name in SKIP_FILES:
             continue
+        if not path.resolve().is_relative_to(root.resolve()):
+            sys.stderr.write(f"❌ Path escapes repository root: {path}\n")
+            sys.exit(1)
         raw = path.read_bytes()
         had_bom = raw.startswith(b"\xef\xbb\xbf")
         body = raw[3:] if had_bom else raw
@@ -126,7 +141,8 @@ def main() -> None:
                     shown += 1
         else:
             path.write_bytes(repaired.encode("utf-8"))
-    print(f"\n{'Would change' if dry_run else 'Changed'} {changed} file(s).")
+    print(f"\n{'Would change' if dry_run else 'Changed'} {changed} file(s). "
+          f"{'Re-run with --write to apply.' if dry_run else ''}")
 
 
 if __name__ == "__main__":

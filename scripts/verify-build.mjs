@@ -1,13 +1,37 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, resolve, dirname, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const distDir = join(root, 'dist');
+const __filename = fileURLToPath(import.meta.url);
+const REPO_ROOT = resolve(dirname(__filename), '..');
+const distDir = join(REPO_ROOT, 'dist');
 const assetsDir = join(distDir, 'assets');
+
+/**
+ * Asserts that target path remains safely inside the repository
+ */
+function assertSafePath(targetPath) {
+  const resolved = isAbsolute(targetPath) ? resolve(targetPath) : resolve(REPO_ROOT, targetPath);
+  const rootPrefix = REPO_ROOT.endsWith(sep) ? REPO_ROOT : REPO_ROOT + sep;
+  if (resolved !== REPO_ROOT && !resolved.startsWith(rootPrefix)) {
+    throw new Error(`Security Violation: Target path is outside repository root:\n  - Target: ${resolved}\n  - Root: ${REPO_ROOT}`);
+  }
+  return resolved;
+}
+
+/**
+ * Verifies a directory exists inside the repo and returns its path
+ */
+function requireRepoDir(dir) {
+  const resolved = assertSafePath(dir);
+  if (!existsSync(resolved)) {
+    throw new Error(`Required directory not found inside repository: ${resolve(REPO_ROOT, dir)}`);
+  }
+  return resolved;
+}
 
 export const GATES = {
   FIRST_LOAD_GZIP_KB: 650,
@@ -23,18 +47,19 @@ function gzipSize(file) {
 }
 
 export function analyzeBuild() {
-  if (!statSync(distDir, { throwIfNoParent: false })) {
-    throw new Error('dist/ not found. Run `npm run build` first.');
+  const distPath = requireRepoDir(distDir);
+  if (!existsSync(join(distPath, 'index.html'))) {
+    throw new Error('dist/index.html not found. Run `npm run build` first.');
   }
 
-  const html = readFileSync(join(distDir, 'index.html'), 'utf8');
+  const html = readFileSync(join(distPath, 'index.html'), 'utf8');
   const refs = [...html.matchAll(/href="(\/assets\/[^"]+\.(?:js|css))"|src="(\/assets\/[^"]+\.js)"/g)]
     .map((m) => m[1] || m[2]);
 
   const failures = [];
   for (const ref of refs) {
-    const p = join(distDir, ref.replace(/^\//, ''));
-    if (!statSync(p, { throwIfNoParent: false })) {
+    const p = assertSafePath(join(distPath, ref.replace(/^\//, '')));
+    if (!existsSync(p)) {
       failures.push(`index.html references missing asset: ${ref}`);
     }
   }
@@ -42,19 +67,20 @@ export function analyzeBuild() {
   const jsRefs = refs.filter((r) => r.endsWith('.js'));
   const firstLoad = jsRefs
     .map((ref) => {
-      const p = join(distDir, ref.replace(/^\//, ''));
+      const p = assertSafePath(join(distPath, ref.replace(/^\//, '')));
       return { ref, raw: statSync(p).size, gzip: gzipSize(p) };
     })
     .sort((a, b) => b.raw - a.raw);
 
   const entry = firstLoad.find((f) => /\/index-.*\.js$/.test(f.ref)) || firstLoad[0];
 
-  const allJs = readdirSync(assetsDir).filter((f) => f.endsWith('.js'));
+  const assetsPath = requireRepoDir(assetsDir);
+  const allJs = readdirSync(assetsPath).filter((f) => f.endsWith('.js'));
   const firstLoadSet = new Set(firstLoad.map((f) => f.ref.replace(/^\/assets\//, '')));
   const dynamic = allJs
     .filter((f) => !firstLoadSet.has(f))
     .map((f) => {
-      const p = join(assetsDir, f);
+      const p = assertSafePath(join(assetsPath, f));
       return { ref: `/assets/${f}`, raw: statSync(p).size, gzip: gzipSize(p) };
     })
     .sort((a, b) => b.gzip - a.gzip);
@@ -102,27 +128,20 @@ export function runChecks(a) {
 }
 
 function main() {
-  let analysis;
-  try {
-    analysis = analyzeBuild();
-  } catch (err) {
-    console.error(`[verify-build] ${err.message}`);
-    process.exit(1);
-  }
+  const analysis = analyzeBuild();
   renderReport(analysis);
   const { ok } = runChecks(analysis);
   if (!ok) {
-    console.error('\n[verify-build] bundle gates failed.\n');
-    process.exit(1);
+    throw new Error('[verify-build] bundle gates failed.');
   }
   console.log('\n[verify-build] bundle gates OK.\n');
 }
 
 function previewSmoke() {
   const port = process.env.VERIFY_PORT || '43123';
-  const viteBin = join(root, 'node_modules', 'vite', 'bin', 'vite.js');
+  const viteBin = assertSafePath(join(REPO_ROOT, 'node_modules', 'vite', 'bin', 'vite.js'));
   const child = spawn(process.execPath, [viteBin, 'preview', '--port', port, '--strictPort'], {
-    cwd: root,
+    cwd: REPO_ROOT,
     stdio: 'ignore',
   });
 
@@ -168,9 +187,14 @@ const isMain =
   resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 
 if (isMain) {
-  if (process.argv.includes('--smoke')) {
-    previewSmoke();
-  } else {
-    main();
+  try {
+    if (process.argv.includes('--smoke')) {
+      previewSmoke();
+    } else {
+      main();
+    }
+  } catch (err) {
+    console.error(`❌ [verify-build] ${err.message}`);
+    process.exit(1);
   }
 }

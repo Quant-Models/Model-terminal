@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.x"
       - name: Run UTF-8 mojibake detector
-        run: python scripts/check_encoding.py
+        run: python scripts/check-encoding.py
 
   verify-production-build:
     name: Release gate (typecheck → unit → build → analyze → preview smoke)

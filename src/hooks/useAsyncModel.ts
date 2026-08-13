@@ -3,6 +3,7 @@ import { runnerRegistry } from '../engine';
 import type { ModelExecutionMode, ValidationError } from '../engine';
 import { getModelExecutionAvailability } from '../modelRunner';
 import type { ExecutionStatus, ModelExecutionAudit, ModelExecutionTier } from '../modelRunner';
+import { useExecutionTelemetry } from '../shared/executionTelemetry';
 
 export type JobStatus = 'IDLE' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 
@@ -127,6 +128,13 @@ export function useAsyncModel<T = any>() {
     }
 
     if (controller.signal.aborted) return;
+
+    // Record the ACTUAL measured execution wall-clock for the header speed tag.
+    // Only ever records real run outcomes — no synthetic delay is introduced.
+    useExecutionTelemetry.getState().recordExecution(modelId, {
+      mode: outcome.mode,
+      executionTimeMs: outcome.executionTimeMs,
+    });
 
     setWarnings(outcome.warnings);
     setMode(outcome.mode);

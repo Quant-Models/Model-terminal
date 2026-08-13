@@ -8,6 +8,7 @@
 // ============================================================================
 
 import type {
+  DynamicTierContext,
   EngineParadigm,
   ModelMetadata,
   ParameterBound,
@@ -35,6 +36,7 @@ const M = (
   parameters: ParameterBound[],
   keyAssumptions: string[],
   knownLimitations: string[],
+  resolveDynamicTier?: (context: DynamicTierContext) => SuitabilityLevel,
 ): ModelMetadata => ({
   id,
   displayName,
@@ -44,6 +46,7 @@ const M = (
   parameters,
   keyAssumptions,
   knownLimitations,
+  resolveDynamicTier,
 });
 
 export const MODEL_METADATA: Record<string, ModelMetadata> = {
@@ -1402,6 +1405,9 @@ export const MODEL_METADATA: Record<string, ModelMetadata> = {
       'No tokenizer or attention implementation runs in the browser build.',
       'Educational outputs only.',
     ],
+    // Dynamic: promotes to PRODUCTION the moment a real FinBERT backend
+    // (pretrained weights / ONNX runtime) is genuinely loaded in this build.
+    ({ isRealModelLoaded }) => (isRealModelLoaded ? 'production' : 'educational'),
   ),
 
   SENTIMENT_ANALYSIS: M(
@@ -1540,6 +1546,9 @@ export const MODEL_METADATA: Record<string, ModelMetadata> = {
       'Policy quality depends entirely on the simulated environment (GBM with cost).',
       'Educational outputs only.',
     ],
+    // Dynamic: promotes to RESEARCH PROTOTYPE the moment custom trained
+    // weights / a converged hedging policy are genuinely attached.
+    ({ isTrained }) => (isTrained ? 'research' : 'educational'),
   ),
 
   PPO_ALGORITHM: M(
@@ -1563,6 +1572,9 @@ export const MODEL_METADATA: Record<string, ModelMetadata> = {
       'Reward shaping and environment are synthetic.',
       'Educational outputs only.',
     ],
+    // Dynamic: promotes to RESEARCH PROTOTYPE the moment custom trained
+    // weights / a converged policy are genuinely attached to the workspace.
+    ({ isTrained }) => (isTrained ? 'research' : 'educational'),
   ),
 
   DQN_AGENT: M(
@@ -1586,6 +1598,9 @@ export const MODEL_METADATA: Record<string, ModelMetadata> = {
       'Environment and rewards are synthetic.',
       'Educational outputs only.',
     ],
+    // Dynamic: promotes to RESEARCH PROTOTYPE the moment custom trained
+    // weights / a converged policy are genuinely attached to the workspace.
+    ({ isTrained }) => (isTrained ? 'research' : 'educational'),
   ),
 
   // =====================================================================

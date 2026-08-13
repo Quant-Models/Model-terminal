@@ -54,6 +54,25 @@ export interface ParameterBound {
 }
 
 /**
+ * Runtime context that can dynamically promote a model to a higher rigor tier
+ * the moment a real artifact is attached. Both flags default to `false` — a
+ * model must never assume an artifact is present. The promotion is only
+ * legitimate when real weights / a trained policy / a live backend are
+ * genuinely loaded, never because a demo simulated one.
+ */
+export interface DynamicTierContext {
+  /** A real pretrained model backend / weights are loaded (e.g. FinBERT). */
+  isRealModelLoaded: boolean;
+  /** A trained policy / checkpoint has been attached to the workspace. */
+  isTrained: boolean;
+}
+
+export const DEFAULT_DYNAMIC_TIER_CONTEXT: DynamicTierContext = {
+  isRealModelLoaded: false,
+  isTrained: false,
+};
+
+/**
  * Complete quality & assumption metadata block required for every model.
  */
 export interface ModelMetadata {
@@ -65,4 +84,11 @@ export interface ModelMetadata {
   parameters: ParameterBound[];
   keyAssumptions: string[]; // e.g., "Constant volatility", "Log-normal returns"
   knownLimitations: string[]; // e.g., "Fails to capture volatility smile/skew"
+  /**
+   * Optional dynamic tier resolver. When present, the effective suitability
+   * is `resolveDynamicTier(context)` instead of the static `suitability`.
+   * Used by models that truthfully upgrade their rigor tier the moment real
+   * artifacts are attached (FinBERT pretrained weights, trained RL policies).
+   */
+  resolveDynamicTier?: (context: DynamicTierContext) => SuitabilityLevel;
 }

@@ -42,7 +42,29 @@ export {
   type SuitabilityLevel,
   type ParameterBound,
   type ModelMetadata,
+  type DynamicTierContext,
+  DEFAULT_DYNAMIC_TIER_CONTEXT,
 } from '../../types/model-registry';
+
+// ============================================================================
+// Canonical Model Quality & Rigor Taxonomy
+// ============================================================================
+
+export {
+  type MathematicalParadigm,
+  type RigorTier,
+  type ModelQualityProfile,
+  type QualityMeta,
+  PARADIGM_META as QUALITY_PARADIGM_META,
+  RIGOR_TIER_META,
+  mapParadigm,
+  mapRigorTier,
+  toModelQualityProfile,
+  resolveRigorTier,
+  getModelQualityProfile,
+  resolveModelRigorTier,
+  isDynamicProfile,
+} from '../../types/model-quality';
 
 export {
   MODEL_METADATA,

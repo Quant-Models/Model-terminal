@@ -4,6 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { runnerRegistry } from '../engine';
 import type { ModelExecutionResult, ModelRunner, ValidationError } from '../engine';
+import { getExecutionTelemetry, useExecutionTelemetry } from '../shared/executionTelemetry';
 
 const TEST_MODEL_ID = 'hook-test-runner';
 
@@ -246,5 +247,43 @@ describe('useAsyncModel', () => {
     });
 
     expect(lastSignal?.aborted).toBe(true);
+  });
+});
+
+describe('useAsyncModel → execution telemetry', () => {
+  beforeEach(() => {
+    registerTestRunner();
+    useExecutionTelemetry.setState({ entries: {} });
+  });
+
+  it('records the actual measured execution time for a successful real run', async () => {
+    const { result } = renderHook(() => useAsyncModel());
+    await act(async () => {
+      await result.current.execute(TEST_MODEL_ID, { spot: 100 });
+    });
+
+    const entry = getExecutionTelemetry(TEST_MODEL_ID);
+    expect(entry).toBeDefined();
+    expect(entry!.mode).toBe('real');
+    expect(entry!.executionTimeMs).toBe(0.5);
+    expect(entry!.count).toBe(1);
+  });
+
+  it('does not fabricate telemetry for a run halted by validation', async () => {
+    const { result } = renderHook(() => useAsyncModel());
+    await act(async () => {
+      await result.current.execute(TEST_MODEL_ID, { spot: -5 });
+    });
+
+    expect(getExecutionTelemetry(TEST_MODEL_ID)).toBeUndefined();
+  });
+
+  it('does not fabricate telemetry for an unsupported model id', async () => {
+    const { result } = renderHook(() => useAsyncModel());
+    await act(async () => {
+      await result.current.execute('definitely-not-registered', {});
+    });
+
+    expect(getExecutionTelemetry('definitely-not-registered')).toBeUndefined();
   });
 });

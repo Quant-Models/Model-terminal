@@ -3,16 +3,27 @@ import {
   Dices,
   FunctionSquare,
   Grid3x3,
+  Sigma,
   BookOpen,
   ShieldCheck,
+  FlaskConical,
+  GraduationCap,
   Info,
   AlertTriangle,
 } from 'lucide-react';
-import type { EngineParadigm, SuitabilityLevel } from '../types/model-registry';
+import type { EngineParadigm, SuitabilityLevel, DynamicTierContext } from '../types/model-registry';
+import {
+  getModelQualityProfile,
+  resolveRigorTier,
+  PARADIGM_META as CANONICAL_PARADIGM_META,
+  RIGOR_TIER_META,
+} from '../types/model-quality';
+import type { MathematicalParadigm, RigorTier } from '../types/model-quality';
 import { getModelMetadata } from '../shared/modelMetadata';
+import { useModelRuntimeContext, getModelRuntimeContext } from '../shared/modelRuntimeContext';
 
 // ============================================================================
-// Quality badge color matrix (terminal / Bloomberg-style typography)
+// Legacy badge color matrix (terminal / Bloomberg-style typography)
 // ============================================================================
 
 export const PARADIGM_META: Record<
@@ -70,6 +81,24 @@ export const SUITABILITY_META: Record<
 };
 
 // ============================================================================
+// Canonical taxonomy badge meta (icons resolved for the React layer)
+// ============================================================================
+
+const PARADIGM_ICONS: Record<MathematicalParadigm, React.ComponentType<{ size?: number | string; className?: string }>> = {
+  analytical: FunctionSquare,
+  numerical: Grid3x3,
+  'monte-carlo': Dices,
+  approximation: Sigma,
+  'demo-simulation': BookOpen,
+};
+
+const RIGOR_TIER_ICONS: Record<RigorTier, React.ComponentType<{ size?: number | string; className?: string }>> = {
+  'production-candidate': ShieldCheck,
+  'research-prototype': FlaskConical,
+  'educational-simulation': GraduationCap,
+};
+
+// ============================================================================
 // Badge components
 // ============================================================================
 
@@ -87,6 +116,8 @@ interface ModelQualityBadgesProps {
   modelId: string;
   size?: 'xs' | 'sm' | 'md';
   showLabels?: boolean;
+  /** Optional explicit runtime context; when absent the shared store is read. */
+  context?: DynamicTierContext;
 }
 
 const SIZE_STYLES: Record<'xs' | 'sm' | 'md', { text: string; px: string; gap: string }> = {
@@ -95,7 +126,7 @@ const SIZE_STYLES: Record<'xs' | 'sm' | 'md', { text: string; px: string; gap: s
   md: { text: 'text-[10px]', px: 'px-2 py-1', gap: 'gap-1.5' },
 };
 
-/** Color-coded pill indicating the engine execution paradigm. */
+/** Color-coded pill indicating the engine execution paradigm (legacy enum). */
 export const ParadigmBadge: React.FC<ParadigmBadgeProps> = ({ paradigm, size = 'sm' }) => {
   const meta = PARADIGM_META[paradigm];
   const s = SIZE_STYLES[size];
@@ -116,7 +147,7 @@ export const ParadigmBadge: React.FC<ParadigmBadgeProps> = ({ paradigm, size = '
   );
 };
 
-/** Visual indicator for the intended suitability / trust level. */
+/** Visual indicator for the intended suitability / trust level (legacy enum). */
 export const SuitabilityBadge: React.FC<SuitabilityBadgeProps> = ({ suitability, size = 'sm' }) => {
   const meta = SUITABILITY_META[suitability];
   const s = SIZE_STYLES[size];
@@ -137,18 +168,74 @@ export const SuitabilityBadge: React.FC<SuitabilityBadgeProps> = ({ suitability,
   );
 };
 
+/** Canonical mathematical-paradigm pill (spec taxonomy). */
+export const MathematicalParadigmBadge: React.FC<{ paradigm: MathematicalParadigm; size?: 'xs' | 'sm' | 'md' }> = ({
+  paradigm,
+  size = 'sm',
+}) => {
+  const meta = CANONICAL_PARADIGM_META[paradigm];
+  const s = SIZE_STYLES[size];
+  const Icon = PARADIGM_ICONS[paradigm];
+  return (
+    <span
+      className={`inline-flex items-center font-mono font-bold uppercase tracking-widest ${s.text} ${s.px} ${s.gap} rounded-none whitespace-nowrap`}
+      style={{
+        color: meta.color,
+        border: `1px solid ${meta.color}40`,
+        background: `${meta.color}0d`,
+      }}
+      title={`Mathematical Paradigm: ${meta.label} — ${meta.description}`}
+    >
+      <Icon size={size === 'xs' ? 8 : size === 'sm' ? 10 : 12} />
+      {meta.shortLabel}
+    </span>
+  );
+};
+
+/** Operational-readiness tier pill (spec taxonomy). */
+export const RigorTierBadge: React.FC<{ tier: RigorTier; size?: 'xs' | 'sm' | 'md'; dynamic?: boolean }> = ({
+  tier,
+  size = 'sm',
+  dynamic = false,
+}) => {
+  const meta = RIGOR_TIER_META[tier];
+  const s = SIZE_STYLES[size];
+  const Icon = RIGOR_TIER_ICONS[tier];
+  return (
+    <span
+      className={`inline-flex items-center font-mono font-bold uppercase tracking-widest ${s.text} ${s.px} ${s.gap} rounded-none whitespace-nowrap`}
+      style={{
+        color: meta.color,
+        border: `1px solid ${meta.color}40`,
+        background: `${meta.color}0d`,
+      }}
+      title={`Rigor Tier: ${meta.label} — ${meta.description}${dynamic ? ' (Dynamic: promotes when real weights / a trained policy are attached.)' : ''}`}
+    >
+      <Icon size={size === 'xs' ? 8 : size === 'sm' ? 10 : 12} />
+      {dynamic ? `${meta.shortLabel}·DYN` : meta.shortLabel}
+    </span>
+  );
+};
+
 /**
- * Compact badge group (paradigm + suitability) rendered at the top of every
- * model workspace. Falls back to explicit "UNLABELED" badges when the model
- * has no registered metadata, so a missing registry entry is always visible.
+ * Canonical badge group (mathematical paradigm + rigor tier) rendered at the
+ * top of every model workspace. The rigor tier is resolved dynamically: the
+ * shared runtime context store is consulted so a model truthfully upgrades
+ * when real weights / a trained policy are attached (FinBERT, RL agents).
+ * Falls back to explicit "UNLABELED" badges when the model has no registered
+ * metadata, so a missing registry entry is always visible.
  */
 export const ModelQualityBadges: React.FC<ModelQualityBadgesProps> = ({
   modelId,
   size = 'sm',
   showLabels = true,
+  context,
 }) => {
+  const storedContext = useModelRuntimeContext((state) => state.contexts[modelId]);
+  const profile = getModelQualityProfile(modelId);
   const meta = getModelMetadata(modelId);
-  if (!meta) {
+
+  if (!meta || !profile) {
     return (
       <span
         className={`inline-flex items-center font-mono font-bold uppercase tracking-widest ${SIZE_STYLES[size].text} ${SIZE_STYLES[size].px} ${SIZE_STYLES[size].gap} rounded-none whitespace-nowrap`}
@@ -159,10 +246,15 @@ export const ModelQualityBadges: React.FC<ModelQualityBadgesProps> = ({
       </span>
     );
   }
+
+  const effectiveContext = context ?? storedContext ?? getModelRuntimeContext(modelId);
+  const effectiveTier = resolveRigorTier(profile, effectiveContext);
+  const dynamic = typeof profile.resolveDynamicTier === 'function';
+
   return (
     <span className="inline-flex items-center gap-1.5 flex-wrap">
-      <ParadigmBadge paradigm={meta.paradigm} size={size} />
-      <SuitabilityBadge suitability={meta.suitability} size={size} />
+      <MathematicalParadigmBadge paradigm={profile.paradigm} size={size} />
+      <RigorTierBadge tier={effectiveTier} size={size} dynamic={dynamic} />
     </span>
   );
 };

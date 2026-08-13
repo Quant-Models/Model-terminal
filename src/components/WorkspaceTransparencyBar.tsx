@@ -5,11 +5,41 @@ import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { ModelQualityBadges } from './ModelQualityBadge';
 import { ModelAssumptionsPanel } from './ModelAssumptionsPanel';
 import { getModelTransparency, getModelGrade, MODEL_GRADE_META } from '../shared/types/models';
+import { useExecutionTelemetry } from '../shared/executionTelemetry';
 
 interface WorkspaceTransparencyBarProps {
   modelId: string;
   modelName?: string;
 }
+
+/**
+ * Measured real-execution speed tag. Renders "● REAL 0.4ms" only when an
+ * engine run actually produced telemetry for this model — the number is the
+ * real performance.now wall-clock from the last execution, never a synthetic
+ * delay. Demo / unavailable models render nothing here.
+ */
+export const ExecutionSpeedTag: React.FC<{ modelId: string }> = ({ modelId }) => {
+  const entry = useExecutionTelemetry((s) => s.entries[modelId]);
+  if (!entry || entry.mode !== 'real') return null;
+  const ms =
+    entry.executionTimeMs < 1
+      ? `${entry.executionTimeMs.toFixed(2)}ms`
+      : `${entry.executionTimeMs.toFixed(1)}ms`;
+  return (
+    <span
+      className="inline-flex items-center font-mono font-bold uppercase tracking-widest text-[9px] px-1.5 py-0.5 whitespace-nowrap"
+      style={{
+        color: '#10b981',
+        border: '1px solid rgba(16,185,129,0.4)',
+        background: 'rgba(16,185,129,0.08)',
+      }}
+      title={`Real execution: measured ${ms} (performance.now, no synthetic delay). Last run ${entry.executedAt}.`}
+    >
+      <span className="inline-block w-1.5 h-1.5 mr-1" style={{ backgroundColor: '#10b981' }} />
+      {ms}
+    </span>
+  );
+};
 
 /**
  * Compact grade + quality badges + assumptions strip rendered inside every
@@ -36,6 +66,7 @@ export const WorkspaceTransparencyBar: React.FC<WorkspaceTransparencyBarProps> =
       >
         <ExecutionGradeBadge modelId={modelId} grade={grade} size="sm" />
         <ExecutionTierBadge modelId={modelId} size="sm" />
+        <ExecutionSpeedTag modelId={modelId} />
         <ModelQualityBadges modelId={modelId} size="xs" />
         <span className="text-[9px] text-white/40 hidden md:inline truncate">
           {modelName || modelId}

@@ -1,6 +1,5 @@
 // ============================================================================
-// Compatibility shim — academy dossiers now live in ./academy
-// (see src/shared/academy/index.ts and src/shared/academy/<domain>/*.ts).
+// Compatibility shim — canonical academy registry lives in src/registries/academy.
 // ============================================================================
-export * from './academy';
-export { default } from './academy';
+export * from '../registries/academy';
+export { default } from '../registries/academy';

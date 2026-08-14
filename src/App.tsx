@@ -104,6 +104,8 @@ const modelWorkspaceMap: Record<string, React.LazyExoticComponent<ComponentType<
   'TCA':                 lazyWorkspace(() => import('./components/TCAWorkspace').then(m => ({ default: m.TCAWorkspace }))),
 };
 
+export const WORKSPACE_COMPONENT_MAP = modelWorkspaceMap;
+
 const WorkspaceFallback = () => (
   <div className="h-full w-full flex items-center justify-center" style={{ background: '#0a0b0d' }}>
     <div className="flex flex-col items-center gap-3">

@@ -47,6 +47,7 @@ const WORKSPACE_COMPONENTS: Record<WorkspaceRoute, React.LazyExoticComponent<Rea
  'rough-bergomi': lazyWorkspace(() => import('./RoughBergomiWorkspace').then(m => ({ default: m.RoughBergomiWorkspace }))),
  'vanna-volga': lazyWorkspace(() => import('./VannaVolgaWorkspace').then(m => ({ default: m.VannaVolgaWorkspace }))),
  'hull-white': lazyWorkspace(() => import('./HullWhiteWorkspace').then(m => ({ default: m.HullWhiteWorkspace }))),
+ 'hull-white-1f': lazyWorkspace(() => import('./HullWhiteWorkspace').then(m => ({ default: m.HullWhiteWorkspace }))),
  'black-karasinski': lazyWorkspace(() => import('./BlackKarasinskiWorkspace').then(m => ({ default: m.BlackKarasinskiWorkspace }))),
  'lsv': lazyWorkspace(() => import('./LSVWorkspace').then(m => ({ default: m.LSVWorkspace }))),
  'mvo': lazyWorkspace(() => import('./MarkowitzWorkspace').then(m => ({ default: m.MarkowitzWorkspace }))),

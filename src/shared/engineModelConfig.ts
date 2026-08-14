@@ -1,5 +1,5 @@
 // ============================================================================
-// Compatibility shim — all engine config registries now live in ./models
-// (see src/shared/models/index.ts and src/shared/models/domains/*).
+// Compatibility shim — all engine config registries now live in ../registries/models
+// (see src/registries/models/index.ts and src/registries/models/domains/*).
 // ============================================================================
-export * from './models';
+export * from '../registries/models';

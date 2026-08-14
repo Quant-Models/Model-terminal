@@ -1,5 +1,5 @@
 // ============================================================================
-// Compatibility shim — documentation registry now lives in ./registry
-// (see src/docs/registry/index.ts and src/docs/registry/domains/*).
+// Compatibility shim — documentation registry now lives in ../registries/docs
+// (see src/registries/docs/index.ts and src/registries/docs/<domain>.ts).
 // ============================================================================
-export * from '../docs/registry';
+export * from '../registries/docs';

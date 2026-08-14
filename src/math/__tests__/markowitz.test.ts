@@ -83,13 +83,13 @@ describe('generateAssetUniverse', () => {
    expect(sigma[i][i]).toBeGreaterThan(0);
   }
  });
- it('sigma is not necessarily symmetric (asymmetric correlation model)', () => {
-  const { sigma } = generateAssetUniverse(4);
-  // Verify sigma is well-formed (all finite, diagonal positive)
-  for (let i = 0; i < 4; i++) {
-   for (let j = 0; j < 4; j++) {
-    expect(Number.isFinite(sigma[i][j])).toBe(true);
+  it('sigma is symmetric (valid covariance matrix)', () => {
+   const { sigma } = generateAssetUniverse(4);
+   for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 4; j++) {
+     expect(Number.isFinite(sigma[i][j])).toBe(true);
+     expect(sigma[i][j]).toBeCloseTo(sigma[j][i], 12);
+    }
    }
-  }
- });
+  });
 });

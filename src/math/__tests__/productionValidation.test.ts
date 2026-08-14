@@ -227,12 +227,11 @@ describe('production-candidate: analytic Gaussian VaR / ES', () => {
   it('VaR = −(μT + σ√T·z_α)', () => {
     expect(analyticGaussianVaR(0, 0.2, 1, 0.05)).toBeCloseTo(0.2 * 1.64485362695, 6);
   });
-  it('ES = VaR + σ√T·φ(z_α)/α', () => {
-    const alpha = 0.05, vol = 0.2, horizon = 1;
-    const es = analyticGaussianES(0, vol, horizon, alpha);
-    const var_ = analyticGaussianVaR(0, vol, horizon, alpha);
+  it('ES = −μT + σ√T·φ(z_α)/α (textbook tail mean, not VaR + φ-term)', () => {
+    const alpha = 0.05, vol = 0.2, horizon = 1, mu = 0;
+    const es = analyticGaussianES(mu, vol, horizon, alpha);
     const z = 1.64485362695;
     const phi = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
-    expect(es).toBeCloseTo(var_ + (vol * Math.sqrt(horizon) * phi) / alpha, 6);
+    expect(es).toBeCloseTo(-mu * horizon + (vol * Math.sqrt(horizon) * phi) / alpha, 6);
   });
 });

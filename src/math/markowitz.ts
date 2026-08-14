@@ -21,9 +21,12 @@ export function projectWeights(w: number[]): number[] {
 // partial-pivot Gaussian elimination, so the returned weights are the true
 // optimum (to machine precision) for the active set, not a gradient step.
 //
-//   minimize  w'Σw - λμ'w
+//   minimize  λ·w'Σw - μ'w           (λ = risk-aversion, λ ≥ 0)
 //   subject to Σw_i = 1, w_i ≥ 0, μ'w ≥ targetReturn
 //
+// Increasing λ tilts the solution toward the minimum-variance portfolio, so
+// portfolio variance is monotonically non-increasing in λ. λ = 0 is the
+// risk-neutral corner (maximum expected return); λ = ∞ the minimum variance.
 // When the target-return constraint binds, we solve the minimum-variance
 // problem at exactly that return. When it is slack, the closed KKT optimum
 // for the λ-regularized objective is returned directly.
@@ -51,7 +54,10 @@ function solveActiveSet(
   let A: number[][];
   let rhs: number[];
   if (target === null) {
-   const h = lambda / 2;
+   // Risk-aversion regularized: minimize λ·w'Σw - μ'w  ⇒  Σw - γ'1 = (1/2λ)·μ.
+   // Larger λ ⇒ smaller return weight ⇒ variance monotonically non-increasing.
+   // λ = 0 ⇒ minimum variance (h = 0), the risk-averse limit.
+   const h = lambda === 0 ? 0 : 1 / (2 * lambda);
    A = Array.from({ length: k + 1 }, () => Array(k + 1).fill(0));
    for (let i = 0; i < k; i++)
     for (let j = 0; j < k; j++) A[i][j] = s[i][j];
@@ -208,7 +214,8 @@ export function generateAssetUniverse(n: number): { mu: number[]; sigma: number[
    if (i === j) {
     sigma[i][j] = baseVols[i % baseVols.length];
    } else {
-    const corr = 0.4 - Math.abs(i - j) * 0.08 + (i % 2 === 0 ? 0.1 : -0.05);
+    const corr = 0.4 - Math.abs(i - j) * 0.08
+     + (i % 2 === 0 ? 0.05 : -0.025) + (j % 2 === 0 ? 0.05 : -0.025);
     sigma[i][j] = Math.max(-0.20, Math.min(0.60, corr)) * baseVols[i % baseVols.length] * baseVols[j % baseVols.length];
    }
   }

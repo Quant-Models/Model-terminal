@@ -46,11 +46,16 @@ export function analyticGaussianVaR(
  return -(mu * horizon + vol * sqrt(horizon) * z);
 }
 
-/** Analytic normal expected shortfall (positive loss amount) in return units. */
+/**
+ * Analytic normal expected shortfall (positive loss amount) in return units.
+ *
+ * ES_α = -μ·h + σ·√h·φ(z_α)/α, with α the lower-tail probability and
+ * z_α = Φ⁻¹(α). This is the textbook tail-mean beyond VaR; it does not
+ * add the VaR quantile again.
+ */
 export function analyticGaussianES(
  mu: number, vol: number, horizon: number, alpha: number
 ): number {
  const z = invNormCdf(alpha);
- return analyticGaussianVaR(mu, vol, horizon, alpha) +
-  (vol * sqrt(horizon) * normPdf(z)) / alpha;
+ return -mu * horizon + (vol * sqrt(horizon) * normPdf(z)) / alpha;
 }

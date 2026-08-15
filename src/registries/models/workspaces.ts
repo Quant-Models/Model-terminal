@@ -78,6 +78,14 @@ export const WORKSPACE_ROUTES = [
 export const NON_MODEL_WORKSPACE_IDS = ['SYSTEMIC_DASHBOARD'] as const;
 
 /**
+ * Model IDs explicitly flagged as documentation-only (docs_only=True).
+ * A model in this allowlist is exempt from the "must map to an active
+ * workspace configuration" availability rule — it is intentionally
+ * rendered from its docs/academy content alone.
+ */
+export const DOCS_ONLY_MODEL_IDS: readonly string[] = [];
+
+/**
  * Model ID -> workspace route key. Only canonical models (plus the explicit
  * allowlist above) may appear as keys.
  */

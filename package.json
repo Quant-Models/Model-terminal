@@ -12,6 +12,7 @@
     "build:verify": "npm run build && node scripts/verify-build.mjs && node scripts/verify-build.mjs --smoke",
     "build:analyze": "node scripts/analyze-bundle.mjs",
     "test": "vitest run",
+    "test:registry": "vitest run src/test/model-registry-integrity.test.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",

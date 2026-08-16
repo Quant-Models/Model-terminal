@@ -1,10 +1,17 @@
 import React, { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
-import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, TrendingUp, Zap, AlertTriangle, Binary, GitBranch, Sigma } from 'lucide-react';
+import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, TrendingUp, Zap, AlertTriangle, Binary, GitBranch, Sigma, Star, GitCompareArrows, SlidersHorizontal, History } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ScatterChart, Scatter, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
 
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
 import type { FinancialDomain, FinancialModel } from '../shared/types/models';
+import {
+  DISCOVERY_DOMAINS,
+  DISCOVERY_DOMAIN_COLORS,
+  DIFFICULTY_COLORS,
+  OUTPUT_TYPE_COLORS,
+} from '../shared/types/newModels';
+import type { ModelDifficultyLevel, ModelOutputType } from '../shared/types/newModels';
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
@@ -12,6 +19,16 @@ import { AnalyticsPanel } from './AnalyticsPanel';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
 import { MODEL_WORKSPACE_MAP } from '../shared/models';
 import type { WorkspaceRoute } from '../shared/models';
+import { useDiscoveryStore } from '../store/discoveryStore';
+import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from '../shared/modelSearch';
+import { DiscoveryFacets } from './DiscoveryFacets';
+import { ModelComparisonModal } from './ModelComparisonModal';
+
+// Facet options surface exactly the primary filter values from the discovery
+// spec (By Difficulty: Beginner|Advanced, By Output Mechanism:
+// Analytical|Simulation) while the full schema enums remain in the registry.
+const DISCOVERY_DIFFICULTY_FACETS: ModelDifficultyLevel[] = ['Beginner', 'Advanced'];
+const DISCOVERY_OUTPUT_FACETS: ModelOutputType[] = ['Analytical', 'Simulation'];
 
 const MODEL_GUIDES = [
  { title: 'Black-Scholes (Option Pricing)', desc: 'Use for pricing European options, calculating Greeks (Delta, Gamma, Vega, Theta, Rho), and implied volatility analysis. Best for liquid equity and index options with known dividends.' },
@@ -91,6 +108,101 @@ function getComplexityScore(computeTime: string): number {
  if (ms <= 70) return 9;
   return 10;
  }
+
+interface ModelGridCardProps {
+ model: FinancialModel;
+ isFavorite: boolean;
+ isCompareSelected: boolean;
+ onToggleFavorite: (id: string) => void;
+ onToggleCompare: (id: string) => void;
+ onOpen: (model: FinancialModel) => void;
+ onLaunch: (id: string) => void;
+ onStudy?: (id: string) => void;
+}
+
+const ModelGridCard: React.FC<ModelGridCardProps> = ({
+ model, isFavorite, isCompareSelected,
+ onToggleFavorite, onToggleCompare, onOpen, onLaunch, onStudy,
+}) => {
+ const discoveryColor = DISCOVERY_DOMAIN_COLORS[model.discoveryDomain] || '#888';
+ return (
+  <div
+   id={`model-card-${model.id}`}
+   onClick={() => onOpen(model)}
+   className="p-3 cursor-pointer transition-colors"
+   style={{
+    border: `1px solid ${isCompareSelected ? 'rgba(6,182,212,0.6)' : 'rgba(255,255,255,0.06)'}`,
+    background: isCompareSelected ? 'rgba(6,182,212,0.04)' : 'transparent',
+   }}
+  >
+   <div className="flex items-start justify-between mb-1.5">
+    <h3 className="text-xs font-bold text-white leading-tight pr-2">{model.name}</h3>
+    <div className="flex items-center gap-1.5 flex-shrink-0">
+     <span className="text-[10px] font-mono text-white/40">{model.computeTime}</span>
+     <button
+      onClick={(e) => { e.stopPropagation(); onToggleFavorite(model.id); }}
+      className="p-1 transition-colors hover:opacity-80"
+      aria-label={isFavorite ? `Remove ${model.name} from favorites` : `Add ${model.name} to favorites`}
+      style={{ color: isFavorite ? '#fbbf24' : 'rgba(255,255,255,0.35)' }}
+     >
+      <Star size={12} fill={isFavorite ? '#fbbf24' : 'none'} />
+     </button>
+    </div>
+   </div>
+   <div className="flex items-center gap-2 mb-2 flex-wrap">
+    <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+     {DOMAIN_SHORT_LABELS[model.domain]}
+    </span>
+    <span className="text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5" style={{ color: discoveryColor, border: `1px solid ${discoveryColor}30` }}>
+     {model.discoveryDomain}
+    </span>
+    <span className="text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5" style={{ color: DIFFICULTY_COLORS[model.difficultyLevel], border: `1px solid ${DIFFICULTY_COLORS[model.difficultyLevel]}30` }}>
+     {model.difficultyLevel}
+    </span>
+    <span className="text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5" style={{ color: OUTPUT_TYPE_COLORS[model.outputType], border: `1px solid ${OUTPUT_TYPE_COLORS[model.outputType]}30` }}>
+     {model.outputType}
+    </span>
+    <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
+    <ExecutionTierBadge modelId={model.id} size="xs" />
+    <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
+   </div>
+   <p className="text-[10px] text-white/50 mb-2.5 line-clamp-1">{model.description}</p>
+   <div className="flex items-center gap-2">
+    <button
+     onClick={(e) => { e.stopPropagation(); onToggleCompare(model.id); }}
+     className="flex items-center gap-1 px-2 py-1 text-[9px] font-mono transition-colors"
+     style={{
+      border: `1px solid ${isCompareSelected ? 'rgba(6,182,212,0.6)' : 'rgba(255,255,255,0.1)'}`,
+      color: isCompareSelected ? '#06b6d4' : 'rgba(255,255,255,0.4)',
+     }}
+     aria-label={`Toggle ${model.name} for comparison`}
+    >
+     <span className="w-2.5 h-2.5 flex items-center justify-center"
+      style={{ border: `1px solid ${isCompareSelected ? '#06b6d4' : 'rgba(255,255,255,0.25)'}`, background: isCompareSelected ? 'rgba(6,182,212,0.2)' : 'transparent' }}>
+      {isCompareSelected && <span className="w-1 h-1 bg-[#06b6d4]" />}
+     </span>
+     COMPARE
+    </button>
+    <button
+     onClick={(e) => { e.stopPropagation(); onLaunch(model.id); }}
+     className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-emerald-400"
+     style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+    >
+     // LAUNCH_ENGINE //
+    </button>
+    {onStudy && (
+     <button
+      onClick={(e) => { e.stopPropagation(); onStudy(model.id); }}
+      className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-cyan-400"
+      style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+     >
+      // OPEN_ACADEMY //
+     </button>
+    )}
+   </div>
+  </div>
+ );
+};
 
 const SliderInput: React.FC<{
  label: string; value: number; min: number; max: number; step: number;
@@ -267,6 +379,40 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
 
  const handleFooterModalClose = useCallback(() => setActiveFooterModal(null), []);
 
+  const {
+   favorites,
+   toggleFavorite,
+   recentlyUsed,
+   recordRun,
+   compareSelection,
+   toggleCompare,
+   clearCompare,
+  } = useDiscoveryStore();
+  const [selectedDiscoveryDomains, setSelectedDiscoveryDomains] = useState<string[]>([]);
+  const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([]);
+  const [selectedOutputTypes, setSelectedOutputTypes] = useState<string[]>([]);
+  const [showCompareModal, setShowCompareModal] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  const searchIndex = useMemo(() => getSearchIndex(ALL_MODELS), []);
+  const searchTokens = useMemo(() => tokenizeQuery(search), [search]);
+
+  const clearAllFacets = useCallback(() => {
+   setSelectedDiscoveryDomains([]);
+   setSelectedDifficulties([]);
+   setSelectedOutputTypes([]);
+  }, []);
+
+  const toggleArrayValue = useCallback(
+   (setter: React.Dispatch<React.SetStateAction<string[]>>) => (value: string) => {
+    setter((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+   },
+   [],
+  );
+  const toggleDiscoveryDomain = useMemo(() => toggleArrayValue(setSelectedDiscoveryDomains), [toggleArrayValue]);
+  const toggleDifficulty = useMemo(() => toggleArrayValue(setSelectedDifficulties), [toggleArrayValue]);
+  const toggleOutputType = useMemo(() => toggleArrayValue(setSelectedOutputTypes), [toggleArrayValue]);
+
  useEffect(() => {
  const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setActiveFooterModal(null); };
  window.addEventListener('keydown', handleKey);
@@ -289,17 +435,57 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
  return counts;
  }, []);
 
- const filteredModels = useMemo(() => {
- return ALL_MODELS.filter(m => {
-  const matchesDomain = activeDomain === 'ALL' || m.domain === activeDomain;
-  const s = search.toLowerCase();
-  const matchesSearch = search === '' ||
-  m.name.toLowerCase().includes(s) ||
-  m.description.toLowerCase().includes(s) ||
-  m.id.toLowerCase().includes(s);
-  return matchesDomain && matchesSearch;
- });
- }, [activeDomain, search]);
+  const filteredModels = useMemo(() => {
+  let base = ALL_MODELS.filter(m => activeDomain === 'ALL' || m.domain === activeDomain);
+  base = searchModels(base, search, searchIndex);
+  if (selectedDiscoveryDomains.length > 0) {
+   base = base.filter(m => selectedDiscoveryDomains.includes(m.discoveryDomain));
+  }
+  if (selectedDifficulties.length > 0) {
+   base = base.filter(m => selectedDifficulties.includes(m.difficultyLevel));
+  }
+  if (selectedOutputTypes.length > 0) {
+   base = base.filter(m => selectedOutputTypes.includes(m.outputType));
+  }
+  return base;
+  }, [activeDomain, search, searchIndex, selectedDiscoveryDomains, selectedDifficulties, selectedOutputTypes]);
+
+  const facetCounts = useMemo(() => {
+  const base = ALL_MODELS.filter(m => activeDomain === 'ALL' || m.domain === activeDomain);
+  const searched = searchModels(base, search, searchIndex);
+  return {
+   domains: computeFacetCounts(searched.filter(m =>
+    (selectedDifficulties.length === 0 || selectedDifficulties.includes(m.difficultyLevel)) &&
+    (selectedOutputTypes.length === 0 || selectedOutputTypes.includes(m.outputType))
+   )).domains,
+   difficulties: computeFacetCounts(searched.filter(m =>
+    (selectedDiscoveryDomains.length === 0 || selectedDiscoveryDomains.includes(m.discoveryDomain)) &&
+    (selectedOutputTypes.length === 0 || selectedOutputTypes.includes(m.outputType))
+   )).difficulties,
+   outputTypes: computeFacetCounts(searched.filter(m =>
+    (selectedDiscoveryDomains.length === 0 || selectedDiscoveryDomains.includes(m.discoveryDomain)) &&
+    (selectedDifficulties.length === 0 || selectedDifficulties.includes(m.difficultyLevel))
+   )).outputTypes,
+  };
+  }, [activeDomain, search, searchIndex, selectedDiscoveryDomains, selectedDifficulties, selectedOutputTypes]);
+
+  const { favoriteModels, regularModels } = useMemo(() => {
+  const favs = filteredModels.filter(m => favorites.includes(m.id));
+  const rest = filteredModels.filter(m => !favorites.includes(m.id));
+  return { favoriteModels: favs, regularModels: rest };
+  }, [filteredModels, favorites]);
+
+  const compareModels = useMemo(() => {
+  return compareSelection
+   .map(id => ALL_MODELS.find(m => m.id === id))
+   .filter((m): m is FinancialModel => Boolean(m));
+  }, [compareSelection]);
+
+  const recentlyUsedModels = useMemo(() => {
+  return recentlyUsed
+   .map(id => ALL_MODELS.find(m => m.id === id))
+   .filter((m): m is FinancialModel => Boolean(m));
+  }, [recentlyUsed]);
 
   interface BollingerOutput {
    error: boolean; chartData: any[]; currentZ: number; currentPrice: number;
@@ -1418,6 +1604,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   }, [vixF, vix_T, vix_r, vixNTiers, isLiveMode]);
 
   const handleLaunchEngine = (modelId: string) => {
+   recordRun(modelId);
    setSelectedModelForPanel(null);
    setWorkspaceMode(null);
    setShowBollinger(false);
@@ -1462,6 +1649,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    }
   }
   };
+
+  const renderDiscoveryCard = useCallback((model: FinancialModel) => {
+   return (
+    <ModelGridCard
+     key={model.id}
+     model={model}
+     isFavorite={favorites.includes(model.id)}
+     isCompareSelected={compareSelection.includes(model.id)}
+     onToggleFavorite={toggleFavorite}
+     onToggleCompare={toggleCompare}
+     onOpen={(m) => setSelectedModelForPanel(m)}
+     onLaunch={handleLaunchEngine}
+     onStudy={onStudyModel}
+    />
+   );
+  }, [favorites, compareSelection, toggleFavorite, toggleCompare, handleLaunchEngine, onStudyModel]);
 
  if (workspaceMode) {
   const Component = WORKSPACE_COMPONENTS[workspaceMode];
@@ -4407,11 +4610,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
     ) : (
   <div className="flex flex-1 min-h-0">
   {/* DESKTOP SIDEBAR */}
-  <aside className="hidden md:flex md:flex-col w-56 flex-shrink-0 border-r border-white/5 overflow-y-auto">
+  <aside className="hidden md:flex md:flex-col w-64 flex-shrink-0 border-r border-white/5 overflow-y-auto">
    <div className="px-4 py-3 border-b border-white/5">
    <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">SECTORS</span>
    </div>
-   <div className="flex-1 py-1">
+   <div className="py-1">
    <div
     onClick={() => setActiveDomain('ALL')}
     className="flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors"
@@ -4432,6 +4635,44 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
     </div>
    ))}
    </div>
+
+   {/* FACETED NAVIGATION — multi-select filter groups */}
+   <DiscoveryFacets
+    title="By Domain"
+    options={DISCOVERY_DOMAINS.map(d => ({ value: d, color: DISCOVERY_DOMAIN_COLORS[d] }))}
+    selected={selectedDiscoveryDomains}
+    counts={facetCounts.domains}
+    onToggle={toggleDiscoveryDomain}
+    accentColor="#06b6d4"
+   />
+   <DiscoveryFacets
+    title="By Difficulty"
+    options={DISCOVERY_DIFFICULTY_FACETS.map(d => ({ value: d, color: DIFFICULTY_COLORS[d] }))}
+    selected={selectedDifficulties}
+    counts={facetCounts.difficulties}
+    onToggle={toggleDifficulty}
+    accentColor="#fbbf24"
+   />
+   <DiscoveryFacets
+    title="By Output Mechanism"
+    options={DISCOVERY_OUTPUT_FACETS.map(t => ({ value: t, color: OUTPUT_TYPE_COLORS[t] }))}
+    selected={selectedOutputTypes}
+    counts={facetCounts.outputTypes}
+    onToggle={toggleOutputType}
+    accentColor="#38bdf8"
+   />
+
+   {(selectedDiscoveryDomains.length > 0 || selectedDifficulties.length > 0 || selectedOutputTypes.length > 0) && (
+    <div className="px-4 py-3">
+    <button
+     onClick={clearAllFacets}
+     className="w-full px-2 py-1.5 text-[9px] font-mono uppercase tracking-wider text-white/40 hover:text-rose-400 transition-colors"
+     style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+    >
+     Clear All Filters
+    </button>
+    </div>
+   )}
   </aside>
 
   {/* MAIN CATALOG */}
@@ -4452,12 +4693,93 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
      onChange={(e) => setSearch(e.target.value)}
     />
     </div>
+    <button
+     onClick={() => setShowMobileFilters((v) => !v)}
+     className="md:hidden flex items-center gap-1.5 px-2.5 py-2 text-[10px] font-mono transition-colors flex-shrink-0"
+     style={{
+      border: '1px solid rgba(255,255,255,0.08)',
+      color: showMobileFilters ? '#06b6d4' : 'rgba(255,255,255,0.4)',
+     }}
+    >
+     <SlidersHorizontal size={12} />
+     FILTERS
+     {(selectedDiscoveryDomains.length + selectedDifficulties.length + selectedOutputTypes.length) > 0 && (
+      <span className="text-[9px] font-mono px-1 text-black"
+       style={{ background: '#06b6d4' }}>
+       {selectedDiscoveryDomains.length + selectedDifficulties.length + selectedOutputTypes.length}
+      </span>
+     )}
+    </button>
     <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 flex-shrink-0">
     <span>EXEC_POOL:</span>
     <span className="text-cyan-400 font-bold">{filteredModels.length}</span>
     </div>
    </div>
+   {searchTokens.length > 0 && (
+    <div className="flex items-center gap-2 mt-2 flex-wrap">
+    <span className="text-[9px] font-mono text-white/30 uppercase tracking-wider">QUERY:</span>
+    {searchTokens.map(t => (
+     <span key={t} className="text-[9px] font-mono px-1.5 py-0.5 text-cyan-300" style={{ border: '1px solid rgba(6,182,212,0.3)', background: 'rgba(6,182,212,0.06)' }}>
+      {t}
+     </span>
+    ))}
+    <span className="text-[9px] font-mono text-white/30">→ {filteredModels.length} MATCH{filteredModels.length === 1 ? '' : 'ES'}</span>
+    </div>
+   )}
    </div>
+
+   {/* MOBILE FACET DRAWER */}
+   {showMobileFilters && (
+    <div className="md:hidden fixed inset-0 z-[60]">
+    <div className="absolute inset-0" style={{ background: 'rgba(10,11,13,0.85)' }} onClick={() => setShowMobileFilters(false)} />
+    <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] flex flex-col overflow-y-auto" style={{ background: '#0a0b0d', borderRight: '1px solid rgba(255,255,255,0.08)' }}>
+     <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 flex-shrink-0">
+     <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-2">
+      <SlidersHorizontal size={12} className="text-cyan-400" />
+      FILTERS
+     </span>
+     <button onClick={() => setShowMobileFilters(false)} className="p-1 text-white/40 hover:text-white transition-colors">
+      <X size={14} />
+     </button>
+     </div>
+     <DiscoveryFacets
+     title="By Domain"
+     options={DISCOVERY_DOMAINS.map(d => ({ value: d, color: DISCOVERY_DOMAIN_COLORS[d] }))}
+     selected={selectedDiscoveryDomains}
+     counts={facetCounts.domains}
+     onToggle={toggleDiscoveryDomain}
+     accentColor="#06b6d4"
+     />
+     <DiscoveryFacets
+     title="By Difficulty"
+     options={DISCOVERY_DIFFICULTY_FACETS.map(d => ({ value: d, color: DIFFICULTY_COLORS[d] }))}
+     selected={selectedDifficulties}
+     counts={facetCounts.difficulties}
+     onToggle={toggleDifficulty}
+     accentColor="#fbbf24"
+     />
+     <DiscoveryFacets
+     title="By Output Mechanism"
+     options={DISCOVERY_OUTPUT_FACETS.map(t => ({ value: t, color: OUTPUT_TYPE_COLORS[t] }))}
+     selected={selectedOutputTypes}
+     counts={facetCounts.outputTypes}
+     onToggle={toggleOutputType}
+     accentColor="#38bdf8"
+     />
+     {(selectedDiscoveryDomains.length > 0 || selectedDifficulties.length > 0 || selectedOutputTypes.length > 0) && (
+     <div className="px-4 py-3">
+      <button
+      onClick={() => { clearAllFacets(); setShowMobileFilters(false); }}
+      className="w-full px-2 py-1.5 text-[9px] font-mono uppercase tracking-wider text-white/40 hover:text-rose-400 transition-colors"
+      style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+      >
+      Clear All Filters
+      </button>
+     </div>
+     )}
+    </div>
+    </div>
+   )}
 
    {/* MOBILE DOMAIN SWIPER */}
    <div className="md:hidden overflow-x-auto flex-shrink-0 border-b border-white/5">
@@ -4494,87 +4816,60 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
     </div>
    </div>
 
+   {recentlyUsedModels.length > 0 && (
+    <div className="mb-6">
+    <div className="flex items-center gap-2 border-b border-white/5 pb-2 mb-2">
+     <History size={11} className="text-emerald-400" />
+     <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">Recently Used</span>
+     <span className="text-[9px] font-mono text-white/30">TOP {recentlyUsedModels.length} RUNS</span>
+    </div>
+    <div className="flex gap-2 overflow-x-auto pb-1">
+     {recentlyUsedModels.map(model => (
+     <button
+      key={model.id}
+      onClick={() => setSelectedModelForPanel(model)}
+      className="flex items-center gap-2 px-3 py-1.5 flex-shrink-0 transition-colors hover:opacity-80"
+      style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+     >
+      <Star size={10} className={favorites.includes(model.id) ? 'text-amber-400' : 'text-white/20'} fill={favorites.includes(model.id) ? '#fbbf24' : 'none'} />
+      <span className="text-[10px] font-mono text-white/60 whitespace-nowrap">{model.name}</span>
+      <span className="text-[9px] font-mono text-white/30 flex-shrink-0">{model.computeTime}</span>
+     </button>
+     ))}
+    </div>
+    </div>
+   )}
+
    {filteredModels.length > 0 ? (
     <>
-    <div className="hidden md:grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
-     {filteredModels.map(model => (
-     <div
-      key={model.id}
-      onClick={() => setSelectedModelForPanel(model)}
-      className="p-3 cursor-pointer transition-colors hover:border-emerald-400/40"
-      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
-     >
-      <div className="flex items-start justify-between mb-1.5">
-      <h3 className="text-xs font-bold text-white leading-tight pr-2">{model.name}</h3>
-      <span className="text-[10px] font-mono text-white/40 flex-shrink-0">{model.computeTime}</span>
-      </div>
-       <div className="flex items-center gap-2 mb-2">
-       <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
-        {DOMAIN_SHORT_LABELS[model.domain]}
-       </span>
-        <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
-        <ExecutionTierBadge modelId={model.id} size="xs" />
-        <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
-        </div>
-        <p className="text-[10px] text-white/50 mb-2.5 line-clamp-1">{model.description}</p>
-       <div className="flex items-center gap-2">
-       <button
-        onClick={(e) => { e.stopPropagation(); handleLaunchEngine(model.id); }}
-        className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-emerald-400"
-        style={{ border: '1px solid rgba(255,255,255,0.1)' }}
-       >
-        // LAUNCH_ENGINE //
-       </button>
-       <button
-        onClick={(e) => { e.stopPropagation(); onStudyModel?.(model.id); }}
-        className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-cyan-400"
-        style={{ border: '1px solid rgba(255,255,255,0.1)' }}
-       >
-        // OPEN_ACADEMY //
-       </button>
-       </div>
-      </div>
-      ))}
+    {favoriteModels.length > 0 && (
+     <div className="mb-6">
+     <div className="flex items-center gap-2 border-b pb-2 mb-3" style={{ borderColor: 'rgba(251,191,36,0.2)' }}>
+      <Star size={11} className="text-amber-400" fill="#fbbf24" />
+      <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>Favorites</span>
+      <span className="text-[9px] font-mono text-white/30">{favoriteModels.length}</span>
+     </div>
+     <div className="hidden md:grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+      {favoriteModels.map(renderDiscoveryCard)}
      </div>
      <div className="md:hidden space-y-2">
-     {filteredModels.map(model => (
-     <div
-      key={model.id}
-      onClick={() => setSelectedModelForPanel(model)}
-      className="p-3 cursor-pointer"
-      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
-     >
-      <div className="flex items-start justify-between mb-1">
-      <h3 className="text-xs font-bold text-white pr-2">{model.name}</h3>
-      <span className="text-[10px] font-mono text-white/40 flex-shrink-0">{model.computeTime}</span>
-      </div>
-       <div className="flex items-center gap-2 mb-1.5">
-       <span className="text-[9px] px-1.5 py-0.5 text-white/50 font-mono" style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
-        {DOMAIN_SHORT_LABELS[model.domain]}
-       </span>
-        <ExecutionGradeBadge modelId={model.id} grade={model.executionGrade} size="xs" />
-        <ExecutionTierBadge modelId={model.id} size="xs" />
-        <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
-        </div>
-       <p className="text-[10px] text-white/50 mb-2 line-clamp-1">{model.description}</p>
-      <div className="flex items-center gap-2">
-      <button
-       onClick={(e) => { e.stopPropagation(); handleLaunchEngine(model.id); }}
-       className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-emerald-400"
-       style={{ border: '1px solid rgba(255,255,255,0.1)' }}
-      >
-       // LAUNCH_ENGINE //
-      </button>
-      <button
-       onClick={(e) => { e.stopPropagation(); onStudyModel?.(model.id); }}
-       className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-cyan-400"
-       style={{ border: '1px solid rgba(255,255,255,0.1)' }}
-      >
-       // OPEN_ACADEMY //
-      </button>
-      </div>
+      {favoriteModels.map(renderDiscoveryCard)}
      </div>
-     ))}
+     </div>
+    )}
+    <div>
+     <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
+     <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">
+      {favoriteModels.length > 0 ? 'Browser' : 'All Models'}
+     </span>
+     <span className="text-[9px] font-mono text-white/30">{regularModels.length} REMAINING</span>
+     </div>
+     <div className="hidden md:grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+     {regularModels.map(renderDiscoveryCard)}
+     </div>
+     <div className="md:hidden space-y-2">
+     {regularModels.map(renderDiscoveryCard)}
+     </div>
     </div>
     </>
    ) : (
@@ -4585,7 +4880,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
     <h3 className="text-sm font-bold text-white mb-2">No models found</h3>
     <p className="text-white/50 text-xs max-w-md">No models match your search criteria. Try adjusting filters.</p>
     <button
-     onClick={() => { setSearch(''); setActiveDomain('ALL'); }}
+     onClick={() => { setSearch(''); setActiveDomain('ALL'); clearAllFacets(); }}
      className="mt-4 px-4 py-2 text-xs font-bold text-white/60 hover:text-white transition-colors"
      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
     >
@@ -4904,6 +5199,47 @@ print(data["option_price"])`}
    </div>
    </div>
   </div>
+  )}
+
+  {/* COMPARE BAR */}
+  {compareSelection.length > 0 && (
+  <div className="fixed z-40 left-1/2 -translate-x-1/2 bottom-20 md:bottom-6 flex items-center gap-3 px-3 py-2"
+   style={{ background: 'rgba(10,11,13,0.95)', border: '1px solid rgba(6,182,212,0.3)' }}>
+   <GitCompareArrows size={14} className="text-cyan-400 flex-shrink-0" />
+   <div className="hidden sm:flex items-center gap-1.5 max-w-md overflow-x-auto">
+   {compareModels.map(model => (
+    <span key={model.id} className="text-[9px] font-mono text-white/60 px-1.5 py-0.5 whitespace-nowrap"
+     style={{ border: '1px solid rgba(6,182,212,0.25)', background: 'rgba(6,182,212,0.05)' }}>
+    {model.name}
+    </span>
+   ))}
+   </div>
+   <span className="text-[10px] font-mono text-white/40 flex-shrink-0">
+   {compareSelection.length}/4
+   </span>
+   <button
+   onClick={() => setShowCompareModal(true)}
+   disabled={compareModels.length < 2}
+   className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 flex-shrink-0 transition-colors"
+   style={{
+    border: `1px solid ${compareModels.length >= 2 ? 'rgba(6,182,212,0.5)' : 'rgba(255,255,255,0.08)'}`,
+    color: compareModels.length >= 2 ? '#06b6d4' : 'rgba(255,255,255,0.25)',
+   }}
+   >
+   COMPARE
+   </button>
+   <button
+   onClick={clearCompare}
+   className="p-1.5 text-white/40 hover:text-white transition-colors flex-shrink-0"
+   aria-label="Clear comparison selection"
+   >
+   <X size={13} />
+   </button>
+  </div>
+  )}
+
+  {showCompareModal && compareModels.length >= 2 && (
+  <ModelComparisonModal models={compareModels} onClose={() => setShowCompareModal(false)} />
   )}
 
   <AnalyticsPanel

@@ -24,11 +24,10 @@ import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from 
 import { DiscoveryFacets } from './DiscoveryFacets';
 import { ModelComparisonModal } from './ModelComparisonModal';
 
-// Facet options surface exactly the primary filter values from the discovery
-// spec (By Difficulty: Beginner|Advanced, By Output Mechanism:
-// Analytical|Simulation) while the full schema enums remain in the registry.
-const DISCOVERY_DIFFICULTY_FACETS: ModelDifficultyLevel[] = ['Beginner', 'Advanced'];
-const DISCOVERY_OUTPUT_FACETS: ModelOutputType[] = ['Analytical', 'Simulation'];
+// Facet options surface all values from the discovery taxonomy enums so every
+// model can be filtered regardless of its difficulty or output classification.
+const DISCOVERY_DIFFICULTY_FACETS: ModelDifficultyLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
+const DISCOVERY_OUTPUT_FACETS: ModelOutputType[] = ['Analytical', 'Simulation', 'Optimization', 'Heuristic'];
 
 const MODEL_GUIDES = [
  { title: 'Black-Scholes (Option Pricing)', desc: 'Use for pricing European options, calculating Greeks (Delta, Gamma, Vega, Theta, Rho), and implied volatility analysis. Best for liquid equity and index options with known dividends.' },

@@ -1,10 +1,12 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceDot, ReferenceLine } from 'recharts';
 import { BlockMath } from 'react-katex';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
+import { ExportToolbar } from './ExportToolbar';
+import { MODEL_FORMULA_MAP } from '../registries/models';
 
 const BreathingDot: React.FC<{ cx?: number; cy?: number; r?: number }> = ({ cx, cy, r = 5 }) => {
   if (cx == null || cy == null) return null;
@@ -110,6 +112,7 @@ function computeCAPM(params: Record<string, number>) {
 
 export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [showScenarioOverlay, setShowScenarioOverlay] = useState(false);
+  const chartContainerRef = useRef<HTMLDivElement>(null);
 
   const { params, result, wrapParamChange, setParam } = useQuantModel({
     modelId: 'CAPM',
@@ -228,7 +231,20 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
 
   const chartSection = (
     <>
-      <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Security Market Line (SML)</span>
+        <ExportToolbar
+          modelId="CAPM"
+          modelName="Capital Asset Pricing Model"
+          params={params}
+          results={{ eriPct, riskPremiumPct, alphaDiff, treynorRatio }}
+          chartData={smlData}
+          formulaLatex={MODEL_FORMULA_MAP['CAPM']}
+          chartContainerRef={chartContainerRef}
+          compact
+        />
+      </div>
+      <div ref={chartContainerRef} className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={smlData} margin={{ top: 8, right: 12, left: 8, bottom: 8 }}>
             <CartesianGrid strokeDasharray="2 2" stroke="rgba(255,255,255,0.04)" />

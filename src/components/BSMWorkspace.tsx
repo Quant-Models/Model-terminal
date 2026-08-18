@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { BlockMath, InlineMath } from 'react-katex';
 import { Activity } from 'lucide-react';
@@ -6,6 +6,8 @@ import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
+import { ExportToolbar } from './ExportToolbar';
+import { MODEL_FORMULA_MAP } from '../registries/models';
 
 function computeBSM(params: Record<string, number>) {
   const { S, K, days, r, sigma } = params;
@@ -89,6 +91,7 @@ const LEGEND_LABEL_STYLE = { color: 'rgba(255,255,255,0.4)', fontSize: '9px' } a
 
 export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [contractTab, setContractTab] = useState<'CALL' | 'PUT'>('CALL');
+  const chartContainerRef = useRef<HTMLDivElement>(null);
 
   const { params, result, wrapParamChange } = useQuantModel({
     modelId: 'BLACK_SCHOLES',
@@ -205,19 +208,33 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
 
   const chartSection = result.chartData ? (
     <>
-      <div className="flex rounded-none overflow-hidden border border-white/5 mb-3">
-        {(['CALL', 'PUT'] as const).map((tab) => (
-          <button key={tab} onClick={() => setContractTab(tab)}
-            className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
-              contractTab === tab ? 'text-cyan-400' : 'text-white/40 hover:text-white'
-            }`}
-            style={contractTab === tab ? TAB_ACTIVE : TAB_INACTIVE}
-          >
-            Contract: {tab}
-          </button>
-        ))}
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex rounded-none overflow-hidden border border-white/5 flex-1">
+          {(['CALL', 'PUT'] as const).map((tab) => (
+            <button key={tab} onClick={() => setContractTab(tab)}
+              className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+                contractTab === tab ? 'text-cyan-400' : 'text-white/40 hover:text-white'
+              }`}
+              style={contractTab === tab ? TAB_ACTIVE : TAB_INACTIVE}
+            >
+              Contract: {tab}
+            </button>
+          ))}
+        </div>
+        <div className="ml-2 flex-shrink-0">
+          <ExportToolbar
+            modelId="BLACK_SCHOLES"
+            modelName="Black-Scholes-Merton"
+            params={params}
+            results={result}
+            chartData={result.chartData}
+            formulaLatex={MODEL_FORMULA_MAP['BLACK_SCHOLES']}
+            chartContainerRef={chartContainerRef}
+            compact
+          />
+        </div>
       </div>
-      <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-2">
+      <div ref={chartContainerRef} className="bg-[#0a0b0d] border border-white/5 rounded-none p-2">
         <p className="text-[10px] font-mono text-white/40 mb-1 text-center">
           {contractTab === 'CALL' ? 'Call' : 'Put'} Option Value — Intrinsic & Theoretical Premium
         </p>

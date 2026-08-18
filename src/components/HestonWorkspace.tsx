@@ -4,6 +4,8 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianG
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from 'react-katex';
 import { ParamSlider } from './ParamSlider';
+import { ExportToolbar } from './ExportToolbar';
+import { MODEL_FORMULA_MAP } from '../registries/models';
 
 const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
 
@@ -236,6 +238,7 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const [sigma_v, setSigmaV] = useState(0.951);
  const [rho, setRho] = useState(0.97);
 
+ const chartContainerRef = useRef<HTMLDivElement>(null);
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
 
@@ -262,10 +265,22 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
    <div className="min-h-screen" style={HESTON_BG}>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
      <div className="border border-white/5 p-4 flex items-center gap-4">
-      {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={HESTON_BACK_BTN}><ArrowLeft size={14} /> Back</button>}
-      <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><TrendingUp size={20} /></div>
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine — Semi-Analytical Fourier Inversion</h1>
-     </div>
+       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={HESTON_BACK_BTN}><ArrowLeft size={14} /> Back</button>}
+       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><TrendingUp size={20} /></div>
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine — Semi-Analytical Fourier Inversion</h1>
+       <div className="ml-auto">
+        <ExportToolbar
+         modelId="HESTON"
+         modelName="Heston Stochastic Volatility"
+         params={{ S0, K, T, r, v0, kappa, theta, sigma_v, rho }}
+         results={{ prices, greeks, fellerVal, fellerStable }}
+         chartData={chartData}
+         formulaLatex={MODEL_FORMULA_MAP['HESTON']}
+         chartContainerRef={chartContainerRef}
+         compact
+        />
+       </div>
+      </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
@@ -374,7 +389,7 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
       <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
-       <div className="border border-white/5" style={HESTON_CHART_BOX}>
+       <div ref={chartContainerRef} className="border border-white/5" style={HESTON_CHART_BOX}>
         <ResponsiveContainer width="100%" height="100%">
          <LineChart data={chartData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />

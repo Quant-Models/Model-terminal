@@ -3,6 +3,7 @@ import { Toaster } from 'react-hot-toast';
 import { Home, Cpu, BookOpen, GraduationCap, BookText } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
 import { useTriPanelStore } from './store/triPanelStore';
+import { decodeShareableHash } from './utils/exportHelpers';
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 import { LandingPage } from './components/LandingPage';
 const QuantAcademy = lazy(() => import('./components/QuantAcademy').then(m => ({ default: m.QuantAcademy })));
@@ -134,6 +135,19 @@ export default function App() {
       setIsEULAOpen(true);
     }
   }, [currentView]);
+
+  useEffect(() => {
+    const sharedState = decodeShareableHash();
+    if (sharedState && sharedState.modelId && modelWorkspaceMap[sharedState.modelId]) {
+      setSelectedModel(sharedState.modelId);
+      setCurrentView('engine');
+      useTriPanelStore.getState().setActiveModel(sharedState.modelId);
+      if (sharedState.params) {
+        useTriPanelStore.getState().setParams(sharedState.params as Record<string, number>);
+      }
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
 
   useEffect(() => {
     const handler = () => setIsPrivacyOpen(true);

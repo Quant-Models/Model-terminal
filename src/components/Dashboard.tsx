@@ -23,6 +23,7 @@ import { useDiscoveryStore } from '../store/discoveryStore';
 import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from '../shared/modelSearch';
 import { DiscoveryFacets } from './DiscoveryFacets';
 import { ModelComparisonModal } from './ModelComparisonModal';
+import { ModelComparisonEngine } from './ModelComparisonEngine';
 
 // Facet options surface all values from the discovery taxonomy enums so every
 // model can be filtered regardless of its difficulty or output classification.
@@ -391,6 +392,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([]);
   const [selectedOutputTypes, setSelectedOutputTypes] = useState<string[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
+  const [showComparisonEngine, setShowComparisonEngine] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const searchIndex = useMemo(() => getSearchIndex(ALL_MODELS), []);
@@ -5216,17 +5218,17 @@ print(data["option_price"])`}
    <span className="text-[10px] font-mono text-white/40 flex-shrink-0">
    {compareSelection.length}/4
    </span>
-   <button
-   onClick={() => setShowCompareModal(true)}
-   disabled={compareModels.length < 2}
-   className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 flex-shrink-0 transition-colors"
-   style={{
-    border: `1px solid ${compareModels.length >= 2 ? 'rgba(6,182,212,0.5)' : 'rgba(255,255,255,0.08)'}`,
-    color: compareModels.length >= 2 ? '#06b6d4' : 'rgba(255,255,255,0.25)',
-   }}
-   >
-   COMPARE
-   </button>
+    <button
+    onClick={() => setShowComparisonEngine(true)}
+    disabled={compareModels.length < 2}
+    className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 flex-shrink-0 transition-colors"
+    style={{
+     border: `1px solid ${compareModels.length >= 2 ? 'rgba(6,182,212,0.5)' : 'rgba(255,255,255,0.08)'}`,
+     color: compareModels.length >= 2 ? '#06b6d4' : 'rgba(255,255,255,0.25)',
+    }}
+    >
+    COMPARE
+    </button>
    <button
    onClick={clearCompare}
    className="p-1.5 text-white/40 hover:text-white transition-colors flex-shrink-0"
@@ -5239,6 +5241,13 @@ print(data["option_price"])`}
 
   {showCompareModal && compareModels.length >= 2 && (
   <ModelComparisonModal models={compareModels} onClose={() => setShowCompareModal(false)} />
+  )}
+
+  {showComparisonEngine && compareModels.length >= 2 && (
+  <ModelComparisonEngine
+   customModels={compareModels}
+   onClose={() => setShowComparisonEngine(false)}
+  />
   )}
 
   <AnalyticsPanel

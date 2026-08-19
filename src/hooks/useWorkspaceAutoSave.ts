@@ -1,0 +1,113 @@
+// ============================================================================
+// useWorkspaceAutoSave — Debounced Persistence + Auto-Hydration
+//
+// Activates the workspace persistence layer:
+//   1. On mount: hydrates workspace state from IndexedDB / localStorage.
+//   2. Subscribes to triPanelStore (activeModelId, params) changes.
+//   3. On any change: debounces 300ms then persists via workspaceStore.
+//   4. Also persists on workspace store changes (scenario CRUD, favorites).
+//
+// Must be called once at the top-level App component.
+// ============================================================================
+
+import { useEffect, useRef, useCallback } from 'react';
+import { useWorkspaceStore } from '../store/workspaceStore';
+import { useTriPanelStore } from '../store/triPanelStore';
+
+const DEBOUNCE_MS = 300;
+
+export function useWorkspaceAutoSave(): void {
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(false);
+
+  const triggerSave = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      useWorkspaceStore.getState().persist();
+    }, DEBOUNCE_MS);
+  }, []);
+
+  // ── Hydrate on mount ─────────────────────────────────────────────────
+  useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
+
+    const ws = useWorkspaceStore.getState();
+    ws.hydrate().then(() => {
+      const state = useWorkspaceStore.getState();
+      if (state.isHydrated && state.activeModelId) {
+        useTriPanelStore.getState().setActiveModel(state.activeModelId);
+        const scenario = state.activeScenarioId
+          ? state.scenarios[state.activeScenarioId]
+          : undefined;
+        if (scenario) {
+          useTriPanelStore
+            .getState()
+            .setParams(scenario.parameters as Record<string, number>);
+        }
+      }
+    });
+  }, []);
+
+  // ── Subscribe to triPanelStore changes ───────────────────────────────
+  useEffect(() => {
+    const unsubModel = useTriPanelStore.subscribe(
+      (s) => s.activeModelId,
+      (activeModelId) => {
+        if (activeModelId) {
+          useWorkspaceStore.getState().setActiveModel(activeModelId);
+        }
+        triggerSave();
+      },
+    );
+
+    const unsubParams = useTriPanelStore.subscribe(
+      (s) => s.params,
+      () => {
+        triggerSave();
+      },
+    );
+
+    return () => {
+      unsubModel();
+      unsubParams();
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [triggerSave]);
+
+  // ── Subscribe to workspace store data changes ────────────────────────
+  useEffect(() => {
+    const unsubScenarios = useWorkspaceStore.subscribe(
+      (s) => s.scenarios,
+      () => triggerSave(),
+    );
+
+    const unsubFavorites = useWorkspaceStore.subscribe(
+      (s) => s.favorites,
+      () => triggerSave(),
+    );
+
+    const unsubPresets = useWorkspaceStore.subscribe(
+      (s) => s.parameterPresets,
+      () => triggerSave(),
+    );
+
+    const unsubRuns = useWorkspaceStore.subscribe(
+      (s) => s.recentRuns,
+      () => triggerSave(),
+    );
+
+    const unsubActive = useWorkspaceStore.subscribe(
+      (s) => s.activeScenarioId,
+      () => triggerSave(),
+    );
+
+    return () => {
+      unsubScenarios();
+      unsubFavorites();
+      unsubPresets();
+      unsubRuns();
+      unsubActive();
+    };
+  }, [triggerSave]);
+}

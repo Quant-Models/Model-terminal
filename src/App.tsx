@@ -1,9 +1,18 @@
 import React, { useState, useEffect, Suspense, lazy, ComponentType } from 'react';
 import { Toaster } from 'react-hot-toast';
-import { Home, Cpu, BookOpen, GraduationCap, BookText } from 'lucide-react';
+import { Home, Cpu, BookOpen, GraduationCap, BookText, GitBranch, Clock, GitCompareArrows, Bookmark } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
 import { useTriPanelStore } from './store/triPanelStore';
 import { decodeShareableHash } from './utils/exportHelpers';
+import { useWorkspaceAutoSave } from './hooks/useWorkspaceAutoSave';
+import { SaveStatusIndicator } from './components/SaveStatusIndicator';
+import { ScenarioManagerPanel } from './components/ScenarioManagerPanel';
+import { RecentRunsPanel } from './components/RecentRunsPanel';
+import { ScenarioCompare } from './components/ScenarioCompare';
+import { FavoritesSidebar } from './components/FavoritesSidebar';
+import { PresetManager } from './components/PresetManager';
+import { useWorkspaceStore } from './store/workspaceStore';
+import { useDiscoveryStore } from './store/discoveryStore';
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 import { LandingPage } from './components/LandingPage';
 const QuantAcademy = lazy(() => import('./components/QuantAcademy').then(m => ({ default: m.QuantAcademy })));
@@ -128,6 +137,12 @@ export default function App() {
   const [isEULAOpen, setIsEULAOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [isDocOpen, setIsDocOpen] = useState(false);
+  const [isScenarioOpen, setIsScenarioOpen] = useState(false);
+  const [isRecentRunsOpen, setIsRecentRunsOpen] = useState(false);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [isPresetOpen, setIsPresetOpen] = useState(false);
+
+  useWorkspaceAutoSave();
 
   useEffect(() => {
     const accepted = isEULAAccepted();
@@ -153,6 +168,17 @@ export default function App() {
     const handler = () => setIsPrivacyOpen(true);
     window.addEventListener('open-privacy-settings', handler);
     return () => window.removeEventListener('open-privacy-settings', handler);
+  }, []);
+
+  // Sync workspace favorites into discovery store on hydration
+  useEffect(() => {
+    const unsub = useWorkspaceStore.subscribe(
+      (s) => s.favorites,
+      (favorites) => {
+        useDiscoveryStore.getState().syncFromWorkspace(favorites.modelIds);
+      },
+    );
+    return unsub;
   }, []);
 
   const handleSelectModel = (modelId: string) => {
@@ -242,13 +268,28 @@ export default function App() {
         {currentView === 'engine' && WorkspaceComponent && selectedModel && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
-              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10">
-                <WorkspaceTransparencyBar modelId={selectedModel} />
+              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 flex items-center gap-2">
+                <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
+                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Parameter Presets">
+                  <Bookmark size={14} />
+                </button>
+                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Compare Scenarios">
+                  <GitCompareArrows size={14} />
+                </button>
+                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Recent Runs">
+                  <Clock size={14} />
+                </button>
+                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Scenarios">
+                  <GitBranch size={14} />
+                </button>
               </div>
-              <div className="flex-1 min-h-0 overflow-hidden">
-                <Suspense fallback={<WorkspaceFallback />}>
-                  <WorkspaceComponent onBack={handleBackToDashboard} />
-                </Suspense>
+              <div className="flex flex-1 min-h-0 overflow-hidden">
+                <FavoritesSidebar onNavigateToModel={handleSelectModel} />
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  <Suspense fallback={<WorkspaceFallback />}>
+                    <WorkspaceComponent onBack={handleBackToDashboard} />
+                  </Suspense>
+                </div>
               </div>
             </div>
           </div>
@@ -256,11 +297,26 @@ export default function App() {
         {currentView === 'engine' && selectedModel && !WorkspaceComponent && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
-              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10">
-                <WorkspaceTransparencyBar modelId={selectedModel} />
+              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 flex items-center gap-2">
+                <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
+                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Parameter Presets">
+                  <Bookmark size={14} />
+                </button>
+                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Compare Scenarios">
+                  <GitCompareArrows size={14} />
+                </button>
+                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Recent Runs">
+                  <Clock size={14} />
+                </button>
+                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Scenarios">
+                  <GitBranch size={14} />
+                </button>
               </div>
-              <div className="flex-1 min-h-0 overflow-hidden">
-                <TriPanelShell onBack={handleBackToDashboard} />
+              <div className="flex flex-1 min-h-0 overflow-hidden">
+                <FavoritesSidebar onNavigateToModel={handleSelectModel} />
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  <TriPanelShell onBack={handleBackToDashboard} />
+                </div>
               </div>
             </div>
           </div>
@@ -280,6 +336,12 @@ export default function App() {
       <DocPanel modelId={selectedModel} isOpen={isDocOpen} onClose={() => setIsDocOpen(false)} />
 
       <ConsentBanner />
+
+      <SaveStatusIndicator />
+      <ScenarioManagerPanel isOpen={isScenarioOpen} onClose={() => setIsScenarioOpen(false)} />
+      <RecentRunsPanel isOpen={isRecentRunsOpen} onClose={() => setIsRecentRunsOpen(false)} />
+      <ScenarioCompare isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
+      <PresetManager isOpen={isPresetOpen} onClose={() => setIsPresetOpen(false)} />
 
       {(currentView === 'engine' || currentView === 'dashboard') && (
         <button

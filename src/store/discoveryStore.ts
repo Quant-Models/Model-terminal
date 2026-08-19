@@ -5,6 +5,10 @@
 // The terminal is a fully client-side application (zero external APIs), so
 // localStorage is the user-state storage layer: favorites and recently-used
 // survive reloads without any server dependency.
+//
+// Favorites are synced one-way from the workspace store (source of truth)
+// via the syncFromWorkspace action. This keeps the dashboard favorites
+// sidebar consistent with the persistent workspace.
 // ============================================================================
 
 import { create } from 'zustand';
@@ -26,6 +30,8 @@ interface DiscoveryState {
   setCompareSelection: (ids: string[]) => void;
   clearCompare: () => void;
   clearFavorites: () => void;
+  /** One-way sync favorites from workspace store (source of truth). */
+  syncFromWorkspace: (workspaceFavorites: string[]) => void;
 }
 
 export const useDiscoveryStore = create<DiscoveryState>()(
@@ -70,6 +76,10 @@ export const useDiscoveryStore = create<DiscoveryState>()(
       clearCompare: () => set({ compareSelection: [] }),
 
       clearFavorites: () => set({ favorites: [] }),
+
+      syncFromWorkspace: (workspaceFavorites) => {
+        set({ favorites: [...workspaceFavorites] });
+      },
     }),
     {
       name: DISCOVERY_STORE_KEY,

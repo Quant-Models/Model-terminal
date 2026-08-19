@@ -29,6 +29,12 @@ export const useTriPanelStore = create<TriPanelState>()(
   }))
 );
 
+/** Non-reactive snapshot for workspace persistence (avoids re-renders). */
+export function getTriPanelSnapshot(): { activeModelId: string | null; params: Record<string, number> } {
+  const s = useTriPanelStore.getState();
+  return { activeModelId: s.activeModelId, params: { ...s.params } };
+}
+
 /* ─── Memoized Selectors ──────────────────────────────────── */
 
 export const useTriPanelActiveModelId = () => useTriPanelStore(s => s.activeModelId);

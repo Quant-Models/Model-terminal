@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { useChartInstance } from '../hooks/useChartInstance';
 import { sabrATMVol, sabrSmileVol, computeSmileData } from '../math';
+import { useStressModeStore } from '../store/stressModeStore';
+import { applyShockToParams } from '../engine/stressEngine';
 
 function fmtNum(n: number, decimals = 2): string {
  if (Math.abs(n) < 0.01 && n !== 0) return n.toFixed(4);
@@ -125,10 +127,24 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const backboneSlope = useMemo(() => (1 - committed.beta) * atmVol / committed.F, [committed.beta, atmVol, committed.F]);
  const convexityIntensity = useMemo(() => committed.nu * committed.nu / (12 * (1 + Math.abs(committed.rho))), [committed.nu, committed.rho]);
  const smileSkew = useMemo(() => {
- const left = smileData[Math.floor(smileData.length * 0.15)]?.iv || 0;
- const right = smileData[Math.ceil(smileData.length * 0.85)]?.iv || 0;
- return right - left;
+  const left = smileData[Math.floor(smileData.length * 0.15)]?.iv || 0;
+  const right = smileData[Math.ceil(smileData.length * 0.85)]?.iv || 0;
+  return right - left;
  }, [smileData]);
+
+ const stressEnabled = useStressModeStore((s) => s.enabled);
+ const activeShock = useStressModeStore((s) => s.activeShock);
+
+ const stressedSmileData = useMemo(() => {
+  if (!stressEnabled) return null;
+  const stressed = applyShockToParams({ F, T, alpha, beta, nu, rho }, activeShock, 'SABR');
+  return computeSmileData(stressed.F, stressed.T, stressed.alpha, stressed.beta, stressed.nu, stressed.rho);
+ }, [F, T, alpha, beta, nu, rho, stressEnabled, activeShock]);
+
+ const stressedAtmVol = useMemo(() => {
+  if (!stressedSmileData) return null;
+  return stressedSmileData.length > 0 ? stressedSmileData[Math.floor(stressedSmileData.length / 2)]?.iv ?? 0 : 0;
+ }, [stressedSmileData]);
 
  const chartOption = useMemo((): any => ({
  backgroundColor: 'transparent',
@@ -199,8 +215,16 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    showSymbol: false,
    lineStyle: { color: 'rgba(255,255,255,0.2)', width: 1, type: 'dashed' },
    },
+   ...(stressEnabled && stressedSmileData ? [{
+   name: 'Stressed Smile',
+   type: 'line' as const,
+   data: stressedSmileData.map(d => [d.strike, d.iv]),
+   smooth: true,
+   showSymbol: false,
+   lineStyle: { color: '#f59e0b', width: 2, type: 'dashed' },
+   }] : []),
   ],
- }), [smileData]);
+ }), [smileData, stressEnabled, stressedSmileData]);
 
  return (
  <div className="h-full w-full bg-[#0a0b0d] text-text-primary font-mono antialiased flex flex-col overflow-hidden">
@@ -294,6 +318,12 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="w-1 h-1 rounded-none bg-emerald-400" />
      <span className="text-xs font-mono text-white/40 uppercase tracking-wider">HAGAN APPROXIMATION</span>
     </div>
+    {stressEnabled && stressedAtmVol != null && (
+     <div className="mt-3 border-t border-amber-500/20 pt-3">
+      <div className="text-[10px] font-mono text-amber-400/60 uppercase tracking-widest mb-1">Stressed σ_ATM</div>
+      <div className="text-lg font-bold font-mono" style={{ color: '#f59e0b' }}>{(stressedAtmVol * 100).toFixed(2)}%</div>
+     </div>
+    )}
     </div>
    </div>
    </div>
@@ -360,9 +390,15 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     <span className="text-xs font-mono text-white/40">SABR Smile</span>
     </div>
     <div className="flex items-center gap-1">
-    <div className="w-2 h-[1px] border-t border-dashed" style={{ borderColor: 'rgba(255,255,255,0.2)' }} />
-    <span className="text-xs font-mono text-white/40">σ_ATM</span>
+     <div className="w-2 h-[1px] border-t border-dashed" style={{ borderColor: 'rgba(255,255,255,0.2)' }} />
+     <span className="text-xs font-mono text-white/40">σ_ATM</span>
     </div>
+    {stressEnabled && (
+     <div className="flex items-center gap-1">
+      <div className="w-2 h-[1px] border-t border-dashed" style={{ borderColor: '#f59e0b' }} />
+      <span className="text-xs font-mono text-amber-400/60">Stressed</span>
+     </div>
+    )}
    </div>
    </div>
 

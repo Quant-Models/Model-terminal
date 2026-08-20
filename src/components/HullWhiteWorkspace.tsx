@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Eye, Zap, DollarSign, BarChart3, Play, Settings2 } from 'lucide-react';
 import { BlockMath, InlineMath } from 'react-katex';
+import { useStressModeStore } from '../store/stressModeStore';
+import { applyShockToParams } from '../engine/stressEngine';
 
 const { exp, log, sqrt, abs, pow, max, min, PI } = Math;
 
@@ -552,6 +554,17 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
 
  const selectedPaths = result.renderPaths.length;
 
+ const stressEnabled = useStressModeStore((s) => s.enabled);
+ const activeShock = useStressModeStore((s) => s.activeShock);
+
+ const stressedResult = useMemo(() => {
+  if (!stressEnabled) return null;
+  const stressed = applyShockToParams({ r0_pct, fwd_pct, a, sigma }, activeShock, 'HULL_WHITE');
+  const sr0 = stressed.r0_pct / 100;
+  const sfwd = stressed.fwd_pct / 100;
+  return runHWSimulation(sr0, sfwd, stressed.a, stressed.sigma, T_years, nPaths, nSteps);
+ }, [r0_pct, fwd_pct, a, sigma, T_years, nPaths, nSteps, stressEnabled, activeShock]);
+
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
@@ -718,6 +731,40 @@ B(t,T) &= \\frac{1 - e^{-a(T-t)}}{a}
        </div>
        <span className="text-xs font-mono text-white/40">{selectedPaths} / {nPaths}</span>
       </div>
+
+      {stressEnabled && stressedResult && (
+       <div className="bg-[#0a0b0d] border border-amber-500/20 rounded-none p-4" style={{ background: 'rgba(245,158,11,0.04)' }}>
+        <div className="text-[10px] font-mono font-bold text-amber-400/60 uppercase tracking-widest mb-3">
+         // STRESS COMPARISON — HULL-WHITE
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+         <div className="border border-amber-500/10 p-2">
+          <div className="text-[9px] font-mono text-white/30 uppercase">Baseline 5Y Bond</div>
+          <div className="text-sm font-mono text-cyan-400">{result.bondPrice5Y.toFixed(6)}</div>
+         </div>
+         <div className="border border-amber-500/10 p-2">
+          <div className="text-[9px] font-mono text-white/30 uppercase">Stressed 5Y Bond</div>
+          <div className="text-sm font-mono text-amber-400">{stressedResult.bondPrice5Y.toFixed(6)}</div>
+         </div>
+         <div className="border border-amber-500/10 p-2">
+          <div className="text-[9px] font-mono text-white/30 uppercase">Baseline E[r_T]</div>
+          <div className="text-sm font-mono text-cyan-400">{result.expectedTerminalRate.toFixed(2)}%</div>
+         </div>
+         <div className="border border-amber-500/10 p-2">
+          <div className="text-[9px] font-mono text-white/30 uppercase">Stressed E[r_T]</div>
+          <div className="text-sm font-mono text-amber-400">{stressedResult.expectedTerminalRate.toFixed(2)}%</div>
+         </div>
+         <div className="border border-amber-500/10 p-2">
+          <div className="text-[9px] font-mono text-white/30 uppercase">Baseline Cap</div>
+          <div className="text-sm font-mono text-cyan-400">${(result.capPrice * 100).toFixed(2)}</div>
+         </div>
+         <div className="border border-amber-500/10 p-2">
+          <div className="text-[9px] font-mono text-white/30 uppercase">Stressed Cap</div>
+          <div className="text-sm font-mono text-amber-400">${(stressedResult.capPrice * 100).toFixed(2)}</div>
+         </div>
+        </div>
+       </div>
+      )}
      </div>
 
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-4">

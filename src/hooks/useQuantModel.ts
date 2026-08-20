@@ -1,5 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useAuditedSlider } from './useAuditedSlider';
+import { useStressModeStore } from '../store/stressModeStore';
+import { applyShockToParams } from '../engine/stressEngine';
 
 export interface ModelOutput {
   label: string;
@@ -41,6 +43,19 @@ export function useQuantModel(config: UseQuantModelConfig) {
     return compute(params);
   }, [params, computeKey]);
 
+  const stressEnabled = useStressModeStore((s) => s.enabled);
+  const activeShock = useStressModeStore((s) => s.activeShock);
+
+  const stressedParams = useMemo(() => {
+    if (!stressEnabled) return params;
+    return applyShockToParams(params, activeShock, modelId);
+  }, [params, activeShock, stressEnabled, modelId]);
+
+  const stressedResult = useMemo(() => {
+    if (!stressEnabled) return null;
+    return compute(stressedParams);
+  }, [stressedParams, computeKey, stressEnabled]);
+
   const handleParamChange = useCallback((key: string, value: number) => {
     setParams(prev => ({ ...prev, [key]: value }));
   }, []);
@@ -64,6 +79,9 @@ export function useQuantModel(config: UseQuantModelConfig) {
   return {
     params,
     result,
+    stressedParams,
+    stressedResult,
+    stressEnabled,
     handleParamChange,
     wrapParamChange,
     setParam,

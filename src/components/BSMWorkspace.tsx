@@ -93,13 +93,26 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [contractTab, setContractTab] = useState<'CALL' | 'PUT'>('CALL');
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
-  const { params, result, wrapParamChange } = useQuantModel({
+  const { params, result, stressedResult, stressEnabled, wrapParamChange } = useQuantModel({
     modelId: 'BLACK_SCHOLES',
     defaultParams: { S: 95000, K: 95000, days: 30, r: 4.5, sigma: 65 },
     compute: computeBSM,
   });
 
   const { callPrice, putPrice, callDelta, putDelta, gamma, thetaCall, thetaPut, vega, isGammaWarning } = result;
+
+  const mergedChartData = useMemo(() => {
+    if (!result.chartData) return undefined;
+    const stressedData = stressEnabled && stressedResult?.chartData ? stressedResult.chartData : [];
+    const stressedMap = new Map<number, number>();
+    for (const pt of stressedData) {
+      if (typeof pt.premium === 'number') stressedMap.set(pt.price, pt.premium);
+    }
+    return result.chartData.map((pt: any) => ({
+      ...pt,
+      stressedPremium: stressedMap.get(pt.price) ?? undefined,
+    }));
+  }, [result.chartData, stressedResult, stressEnabled]);
 
   const governingEquation = (
     <div className="pillar1-classic-typeset">
@@ -203,6 +216,31 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           </span>
         </div>
       )}
+      {stressEnabled && stressedResult && stressedResult.callPrice != null && (
+        <div className="border border-amber-500/20 p-3" style={{ background: 'rgba(245,158,11,0.04)' }}>
+          <div className="text-[10px] font-mono font-bold text-amber-400/60 uppercase tracking-widest mb-2">
+            // STRESS COMPARISON
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="border border-amber-500/10 p-2">
+              <div className="text-[9px] font-mono text-white/30 uppercase">Baseline Call</div>
+              <div className="text-sm font-mono text-cyan-400">${callPrice?.toFixed(2) ?? '—'}</div>
+            </div>
+            <div className="border border-amber-500/10 p-2">
+              <div className="text-[9px] font-mono text-white/30 uppercase">Stressed Call</div>
+              <div className="text-sm font-mono text-amber-400">${stressedResult.callPrice?.toFixed(2) ?? '—'}</div>
+            </div>
+            <div className="border border-amber-500/10 p-2">
+              <div className="text-[9px] font-mono text-white/30 uppercase">Baseline Put</div>
+              <div className="text-sm font-mono text-cyan-400">${putPrice?.toFixed(2) ?? '—'}</div>
+            </div>
+            <div className="border border-amber-500/10 p-2">
+              <div className="text-[9px] font-mono text-white/30 uppercase">Stressed Put</div>
+              <div className="text-sm font-mono text-amber-400">${stressedResult.putPrice?.toFixed(2) ?? '—'}</div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -237,10 +275,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       <div ref={chartContainerRef} className="bg-[#0a0b0d] border border-white/5 rounded-none p-2">
         <p className="text-[10px] font-mono text-white/40 mb-1 text-center">
           {contractTab === 'CALL' ? 'Call' : 'Put'} Option Value — Intrinsic & Theoretical Premium
+          {stressEnabled && <span className="text-amber-400/60 ml-2">// STRESSED OVERLAY ACTIVE</span>}
         </p>
         <div style={CHART_HEIGHT_220}>
           <ResponsiveContainer width="100%" height={220}>
-            <LineChart data={result.chartData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
+            <LineChart data={mergedChartData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
               <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
               <XAxis dataKey="price" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 8 }} axisLine={false}
                 tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
@@ -250,19 +289,39 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
                 labelStyle={TOOLTIP_LABEL_STYLE}
                 labelFormatter={(label: number) => `S = $${label.toFixed(0)}`}
                 formatter={(value: number, name: string) => {
-                  const labels: Record<string, string> = { premium: 'Theoretical Premium', intrinsic: 'Intrinsic Value' };
+                  const labels: Record<string, string> = {
+                    premium: 'Baseline Premium',
+                    intrinsic: 'Intrinsic Value',
+                    stressedPremium: 'Stressed Premium',
+                  };
                   return [`$${value.toFixed(2)}`, labels[name] || name];
                 }}
               />
               <Legend wrapperStyle={LEGEND_STYLE}
                 formatter={(value: string) => {
-                  const labels: Record<string, string> = { premium: 'Theoretical Premium', intrinsic: 'Intrinsic Value' };
+                  const labels: Record<string, string> = {
+                    premium: 'Baseline Premium',
+                    intrinsic: 'Intrinsic Value',
+                    stressedPremium: 'Stressed Premium',
+                  };
                   return <span style={LEGEND_LABEL_STYLE}>{labels[value] || value}</span>;
                 }} />
               <Line type="linear" dataKey="intrinsic" name="intrinsic" stroke="rgba(255,255,255,0.3)" strokeWidth={1.5}
                 strokeDasharray="5 3" dot={false} connectNulls={true} />
               <Line type="monotone" dataKey="premium" name="premium" stroke="#06b6d4" strokeWidth={2.5}
                 dot={false} connectNulls={true} />
+              {stressEnabled && stressedResult?.chartData && (
+                <Line
+                  type="monotone"
+                  dataKey="stressedPremium"
+                  name="stressedPremium"
+                  stroke="#f59e0b"
+                  strokeWidth={2}
+                  strokeDasharray="6 3"
+                  dot={false}
+                  connectNulls={true}
+                />
+              )}
               <ReferenceLine x={params.S} stroke="#ffffff" strokeWidth={0.8} strokeDasharray="2 2"
                 label={{ value: `S=$${(params.S / 1000).toFixed(0)}k`, position: 'top', fill: '#ffffff', fontSize: 8, fontFamily: 'monospace' }} />
               <ReferenceLine x={params.K} stroke="#f59e0b" strokeWidth={0.8} strokeDasharray="3 2"
@@ -273,6 +332,9 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       </div>
       <div className="mt-2 text-xs font-mono text-white/40 bg-[#0a0b0d] p-3 rounded-none border border-white/5 leading-relaxed text-center">
         <span className="text-white/40 font-bold">Premium Dynamics:</span> The dashed line maps intrinsic payoff at expiration. The neon curve traces theoretical BSM premium across spot prices.
+        {stressEnabled && (
+          <span className="text-amber-400/60"> The amber dashed curve shows the stressed premium under the active scenario.</span>
+        )}
       </div>
     </>
   ) : null;

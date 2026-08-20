@@ -11,8 +11,13 @@ import { RecentRunsPanel } from './components/RecentRunsPanel';
 import { ScenarioCompare } from './components/ScenarioCompare';
 import { FavoritesSidebar } from './components/FavoritesSidebar';
 import { PresetManager } from './components/PresetManager';
+import { StressModeToggle } from './components/StressModeToggle';
+import { StressWarningBanner } from './components/StressWarningBanner';
+import { StressRiskPanel } from './components/StressRiskPanel';
+import { StressCustomBuilder } from './components/StressCustomBuilder';
 import { useWorkspaceStore } from './store/workspaceStore';
 import { useDiscoveryStore } from './store/discoveryStore';
+import { useStressModeStore } from './store/stressModeStore';
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 import { LandingPage } from './components/LandingPage';
 const QuantAcademy = lazy(() => import('./components/QuantAcademy').then(m => ({ default: m.QuantAcademy })));
@@ -141,6 +146,10 @@ export default function App() {
   const [isRecentRunsOpen, setIsRecentRunsOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isPresetOpen, setIsPresetOpen] = useState(false);
+
+  const showCustomBuilder = useStressModeStore((s) => s.showCustomBuilder);
+  const setShowCustomBuilder = useStressModeStore((s) => s.setShowCustomBuilder);
+  const stressEnabled = useStressModeStore((s) => s.enabled);
 
   useWorkspaceAutoSave();
 
@@ -282,7 +291,9 @@ export default function App() {
                 <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Scenarios">
                   <GitBranch size={14} />
                 </button>
+                <StressModeToggle />
               </div>
+              <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
                 <FavoritesSidebar onNavigateToModel={handleSelectModel} />
                 <div className="flex-1 min-h-0 overflow-hidden">
@@ -311,7 +322,9 @@ export default function App() {
                 <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Scenarios">
                   <GitBranch size={14} />
                 </button>
+                <StressModeToggle />
               </div>
+              <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
                 <FavoritesSidebar onNavigateToModel={handleSelectModel} />
                 <div className="flex-1 min-h-0 overflow-hidden">
@@ -342,6 +355,8 @@ export default function App() {
       <RecentRunsPanel isOpen={isRecentRunsOpen} onClose={() => setIsRecentRunsOpen(false)} />
       <ScenarioCompare isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
       <PresetManager isOpen={isPresetOpen} onClose={() => setIsPresetOpen(false)} />
+      <StressRiskPanel />
+      <StressCustomBuilder isOpen={showCustomBuilder} onClose={() => setShowCustomBuilder(false)} />
 
       {(currentView === 'engine' || currentView === 'dashboard') && (
         <button

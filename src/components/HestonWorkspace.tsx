@@ -6,6 +6,8 @@ import { BlockMath, InlineMath } from 'react-katex';
 import { ParamSlider } from './ParamSlider';
 import { ExportToolbar } from './ExportToolbar';
 import { MODEL_FORMULA_MAP } from '../registries/models';
+import { useStressModeStore } from '../store/stressModeStore';
+import { applyShockToParams } from '../engine/stressEngine';
 
 const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
 
@@ -261,6 +263,29 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
 
  const { prices, greeks, chartData, fellerVal, fellerStable } = pipeline;
 
+ const stressEnabled = useStressModeStore((s) => s.enabled);
+ const activeShock = useStressModeStore((s) => s.activeShock);
+
+ const stressedPipeline = useMemo(() => {
+  if (!stressEnabled) return null;
+  const stressed = applyShockToParams({ S0, K, T, r, v0, kappa, theta, sigma_v, rho }, activeShock, 'HESTON');
+  const prices = hestonPrices(stressed.S0, stressed.K, stressed.T, stressed.r, stressed.v0, stressed.kappa, stressed.theta, stressed.sigma_v, stressed.rho);
+  const chartData = computePayoffChartData(stressed.S0, stressed.K, stressed.T, stressed.r, stressed.v0, stressed.kappa, stressed.theta, stressed.sigma_v, stressed.rho);
+  return { prices, chartData };
+ }, [S0, K, T, r, v0, kappa, theta, sigma_v, rho, stressEnabled, activeShock]);
+
+ const mergedChartData = useMemo(() => {
+  if (!stressedPipeline) return chartData;
+  const stressedMap = new Map<number, number>();
+  for (const pt of stressedPipeline.chartData) {
+   stressedMap.set(pt.spot, pt.pnl);
+  }
+  return chartData.map((pt) => ({
+   ...pt,
+   stressedPnl: stressedMap.get(pt.spot) ?? undefined,
+  }));
+ }, [chartData, stressedPipeline]);
+
   return (
    <div className="min-h-screen" style={HESTON_BG}>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
@@ -381,40 +406,66 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
         </div>
        </div>
 
-       <div className="border border-emerald-400/20 p-3 text-center">
-        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">[ PASS // SYSTEM_VALIDATED ]</span>
-       </div>
+        <div className="border border-emerald-400/20 p-3 text-center">
+         <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">[ PASS // SYSTEM_VALIDATED ]</span>
+        </div>
+
+        {stressEnabled && stressedPipeline && (
+         <div className="border border-amber-500/20 p-3" style={{ background: 'rgba(245,158,11,0.04)' }}>
+          <div className="text-[10px] font-mono font-bold text-amber-400/60 uppercase tracking-widest mb-2">
+           // STRESS COMPARISON
+          </div>
+          <div className="divide-y divide-white/5">
+           <div className="flex justify-between items-center py-1.5">
+            <span className="font-mono text-[10px] text-white/40">Baseline Call</span>
+            <span className="font-mono text-xs text-cyan-400">${prices.call.toFixed(4)}</span>
+           </div>
+           <div className="flex justify-between items-center py-1.5">
+            <span className="font-mono text-[10px] text-white/40">Stressed Call</span>
+            <span className="font-mono text-xs text-amber-400">${stressedPipeline.prices.call.toFixed(4)}</span>
+           </div>
+           <div className="flex justify-between items-center py-1.5">
+            <span className="font-mono text-[10px] text-white/40">Delta (Call)</span>
+            <span className="font-mono text-xs text-white/60">{greeks.deltaCall.toFixed(4)}</span>
+           </div>
+          </div>
+         </div>
+        )}
       </div>
 
       <div className="lg:col-span-4 fluid-card border border-white/5 p-3 space-y-3">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
 
-       <div ref={chartContainerRef} className="border border-white/5" style={HESTON_CHART_BOX}>
-        <ResponsiveContainer width="100%" height="100%">
-         <LineChart data={chartData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-          <XAxis dataKey="spot" stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' }}
-           tickFormatter={(v: number) => `$${v.toFixed(0)}`} />
-          <YAxis stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' }} />
-          <Tooltip contentStyle={{ backgroundColor: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '10px', fontFamily: 'ui-monospace, monospace' }}
-           labelFormatter={(label: number) => `S₀ = $${label.toFixed(2)}`}
-           formatter={(value: number, name: string) => {
-            const labels: Record<string, string> = { pnl: 'Heston Premium', payoff: 'Intrinsic Payoff' };
-            return [`$${value.toFixed(4)}`, labels[name] || name];
-           }}
-          />
-          <Line type="linear" dataKey="payoff" name="payoff" stroke="#eab308" strokeWidth={2} dot={false} connectNulls={true} />
-          <Line type="monotone" dataKey="pnl" name="pnl" stroke="#06b6d4" strokeWidth={2} strokeDasharray="6 3" dot={false} connectNulls={true} />
-          <ReferenceLine x={K} stroke="#f59e0b" strokeWidth={0.8} strokeDasharray="3 2" label={{ value: `K=$${K.toFixed(0)}`, position: 'bottom', fill: '#f59e0b', fontSize: 8, fontFamily: 'monospace' }} />
-         </LineChart>
-        </ResponsiveContainer>
-       </div>
-
-       <div className="space-y-1.5 border border-white/5 p-3">
-        <div className="font-mono text-[10px] text-white/40 leading-relaxed">
-         <span className="text-white/60">Premium Dynamics:</span> The solid yellow line maps intrinsic payoff at expiration. The dashed cyan curve traces the Heston stochastic premium. Adjusting ρ toward extreme negative values skews PnL asymmetry (leverage effect); increasing σᵥ expands tail horizons.
+        <div ref={chartContainerRef} className="border border-white/5" style={HESTON_CHART_BOX}>
+         <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={mergedChartData} margin={{ top: 4, right: 6, bottom: 2, left: 0 }}>
+           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+           <XAxis dataKey="spot" stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' }}
+            tickFormatter={(v: number) => `$${v.toFixed(0)}`} />
+           <YAxis stroke="rgba(255,255,255,0.4)" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'ui-monospace, monospace' }} />
+           <Tooltip contentStyle={{ backgroundColor: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', fontSize: '10px', fontFamily: 'ui-monospace, monospace' }}
+            labelFormatter={(label: number) => `S₀ = $${label.toFixed(2)}`}
+            formatter={(value: number, name: string) => {
+             const labels: Record<string, string> = { pnl: 'Baseline Premium', payoff: 'Intrinsic Payoff', stressedPnl: 'Stressed Premium' };
+             return [`$${value.toFixed(4)}`, labels[name] || name];
+            }}
+           />
+           <Line type="linear" dataKey="payoff" name="payoff" stroke="#eab308" strokeWidth={2} dot={false} connectNulls={true} />
+           <Line type="monotone" dataKey="pnl" name="pnl" stroke="#06b6d4" strokeWidth={2} strokeDasharray="6 3" dot={false} connectNulls={true} />
+           {stressEnabled && (
+            <Line type="monotone" dataKey="stressedPnl" name="stressedPnl" stroke="#f59e0b" strokeWidth={2} strokeDasharray="4 2" dot={false} connectNulls={true} />
+           )}
+           <ReferenceLine x={K} stroke="#f59e0b" strokeWidth={0.8} strokeDasharray="3 2" label={{ value: `K=$${K.toFixed(0)}`, position: 'bottom', fill: '#f59e0b', fontSize: 8, fontFamily: 'monospace' }} />
+          </LineChart>
+         </ResponsiveContainer>
         </div>
-       </div>
+
+        <div className="space-y-1.5 border border-white/5 p-3">
+         <div className="font-mono text-[10px] text-white/40 leading-relaxed">
+          <span className="text-white/60">Premium Dynamics:</span> The solid yellow line maps intrinsic payoff at expiration. The dashed cyan curve traces the Heston stochastic premium. Adjusting ρ toward extreme negative values skews PnL asymmetry (leverage effect); increasing σᵥ expands tail horizons.
+          {stressEnabled && <span className="text-amber-400/60"> The amber dashed curve shows the stressed premium under the active scenario.</span>}
+         </div>
+        </div>
       </div>
      </div>
     </div>

@@ -1,6 +1,8 @@
 import React, { ReactNode } from 'react';
 import { ArrowLeft, TrendingUp, Zap } from 'lucide-react';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
+import { MobileModelTerminal } from './mobile/MobileModelTerminal';
 
 export interface AbstractModelLayoutProps {
   title: string;
@@ -43,6 +45,26 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
   status = 'nominal',
   latency = '0.42ms',
 }) => {
+  const isMobile = useIsMobileViewport();
+
+  if (isMobile) {
+    return (
+      <MobileModelTerminal
+        title={title}
+        description={description}
+        modelId={modelId}
+        governingEquation={governingEquation}
+        parameterControls={parameterControls}
+        outputPanel={outputPanel}
+        outputsGrid={outputsGrid}
+        chartSection={chartSection}
+        errors={errors}
+        warnings={warnings}
+        status={status}
+      />
+    );
+  }
+
   return (
     <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">

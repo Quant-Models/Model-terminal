@@ -16,12 +16,16 @@ test('mobile: landing and dashboard load with working bottom navigation', async 
 
   const nav = bottomNav(page);
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole('button', { name: /Terminal/ })).toBeVisible();
+  await expect(nav.getByRole('button', { name: /Models/ })).toBeVisible();
 
-  await nav.getByRole('button', { name: /Terminal/ }).click();
+  await nav.getByRole('button', { name: /Models/ }).click();
   await expect(page.getByPlaceholder(SEARCH_PLACEHOLDER)).toBeVisible();
 
-  await nav.getByRole('button', { name: /Academy/ }).click();
+  // Academy now lives inside the CONTROLS utility sheet.
+  await nav.getByRole('button', { name: /Terminal controls/ }).click();
+  const academyRow = page.getByRole('button', { name: 'Quant Academy' });
+  await expect(academyRow).toBeVisible();
+  await academyRow.click();
   await expect(page.getByRole('combobox')).toBeVisible();
   await expect(page.getByRole('button', { name: '[1] THEORETICAL_CONTEXT' })).toBeVisible();
   await expect(page.getByText('// INITIALIZE_ENGINE_SESSION', { exact: false })).toBeVisible();

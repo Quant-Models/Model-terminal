@@ -1,6 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy, ComponentType } from 'react';
 import { Toaster } from 'react-hot-toast';
-import { Home, Cpu, BookOpen, GraduationCap, BookText, GitBranch, Clock, GitCompareArrows, Bookmark } from 'lucide-react';
+import { Home, Cpu, Zap, Settings, BookText, GitCompareArrows, Clock, GitBranch, Bookmark } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
 import { useTriPanelStore } from './store/triPanelStore';
 import { decodeShareableHash } from './utils/exportHelpers';
@@ -28,6 +28,11 @@ import { ConsentBanner } from './compliance/ConsentBanner';
 import { DocPanel } from './docs/DocPanel';
 import { useAuditStore } from './compliance/auditStore';
 import { WorkspaceTransparencyBar } from './components/WorkspaceTransparencyBar';
+import { MobileSettingsSheet } from './components/mobile/MobileSettingsSheet';
+import {
+  MOBILE_SELECT_MODEL_EVENT,
+  OPEN_MODEL_DOCS_EVENT,
+} from './components/mobile/MobileModelTerminal';
 import type { FinancialDomain } from './shared/types/models';
 
 const lazyWorkspace = (importFn: () => Promise<{ default: ComponentType<{ onBack?: () => void }> }>) =>
@@ -146,6 +151,7 @@ export default function App() {
   const [isRecentRunsOpen, setIsRecentRunsOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isPresetOpen, setIsPresetOpen] = useState(false);
+  const [isMobileSettingsOpen, setIsMobileSettingsOpen] = useState(false);
 
   const showCustomBuilder = useStressModeStore((s) => s.showCustomBuilder);
   const setShowCustomBuilder = useStressModeStore((s) => s.setShowCustomBuilder);
@@ -177,6 +183,23 @@ export default function App() {
     const handler = () => setIsPrivacyOpen(true);
     window.addEventListener('open-privacy-settings', handler);
     return () => window.removeEventListener('open-privacy-settings', handler);
+  }, []);
+
+  // Mobile shell events — model switching & docs deep-link from the mobile terminal.
+  useEffect(() => {
+    const onSelect = (e: Event) => {
+      const modelId = (e as CustomEvent<{ modelId: string }>).detail?.modelId;
+      if (!modelId || !modelWorkspaceMap[modelId]) return;
+      useDiscoveryStore.getState().recordRun(modelId);
+      handleSelectModel(modelId);
+    };
+    const onDocs = () => setIsDocOpen(true);
+    window.addEventListener(MOBILE_SELECT_MODEL_EVENT, onSelect);
+    window.addEventListener(OPEN_MODEL_DOCS_EVENT, onDocs);
+    return () => {
+      window.removeEventListener(MOBILE_SELECT_MODEL_EVENT, onSelect);
+      window.removeEventListener(OPEN_MODEL_DOCS_EVENT, onDocs);
+    };
   }, []);
 
   // Sync workspace favorites into discovery store on hydration
@@ -217,6 +240,19 @@ export default function App() {
     setCurrentView('dashboard');
   };
 
+  // ⚡ bottom-nav action: enable global stress + surface the risk panel.
+  const handleNavStress = () => {
+    const st = useStressModeStore.getState();
+    if (!st.enabled) {
+      st.enable();
+      st.setShowRiskPanel(true);
+      setCurrentView(selectedModel ? 'engine' : 'dashboard');
+      return;
+    }
+    st.setShowRiskPanel(!st.showRiskPanel);
+    setCurrentView(selectedModel ? 'engine' : 'dashboard');
+  };
+
   const handleLaunchFromAcademy = (modelId: string) => {
     setSelectedModel(modelId);
     setCurrentView('engine');
@@ -248,7 +284,7 @@ export default function App() {
   const WorkspaceComponent = selectedModel ? modelWorkspaceMap[selectedModel] : undefined;
 
   return (
-    <div className="min-h-screen md:min-h-screen w-full max-w-[100vw] overflow-x-hidden flex flex-col font-mono md:overflow-hidden select-none pb-[4.5rem] md:pb-0" style={{ backgroundColor: '#0a0b0d', color: 'rgba(255,255,255,0.4)' }}>
+    <div className="min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden flex flex-col font-mono md:overflow-hidden select-none pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" style={{ backgroundColor: '#0a0b0d', color: 'rgba(255,255,255,0.4)' }}>
       <Toaster position="top-right" toastOptions={{ style: { background: '#0a0b0d', color: '#fff', border: '1px solid rgba(255,255,255,0.08)' } }} />
 
       <div className="flex-1 w-full min-h-0 flex flex-col relative overflow-hidden">
@@ -277,7 +313,7 @@ export default function App() {
         {currentView === 'engine' && WorkspaceComponent && selectedModel && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
-              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 flex items-center gap-2">
+              <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
                 <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
                 <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Parameter Presets">
                   <Bookmark size={14} />
@@ -295,7 +331,7 @@ export default function App() {
               </div>
               <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
-                <FavoritesSidebar onNavigateToModel={handleSelectModel} />
+                <div className="hidden md:flex h-full"><FavoritesSidebar onNavigateToModel={handleSelectModel} /></div>
                 <div className="flex-1 min-h-0 overflow-hidden">
                   <Suspense fallback={<WorkspaceFallback />}>
                     <WorkspaceComponent onBack={handleBackToDashboard} />
@@ -308,7 +344,7 @@ export default function App() {
         {currentView === 'engine' && selectedModel && !WorkspaceComponent && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
-              <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 flex items-center gap-2">
+              <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
                 <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
                 <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Parameter Presets">
                   <Bookmark size={14} />
@@ -326,7 +362,7 @@ export default function App() {
               </div>
               <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
-                <FavoritesSidebar onNavigateToModel={handleSelectModel} />
+                <div className="hidden md:flex h-full"><FavoritesSidebar onNavigateToModel={handleSelectModel} /></div>
                 <div className="flex-1 min-h-0 overflow-hidden">
                   <TriPanelShell onBack={handleBackToDashboard} />
                 </div>
@@ -362,7 +398,7 @@ export default function App() {
         <button
           key="doc-toggle"
           onClick={() => setIsDocOpen((prev) => !prev)}
-          className="fixed bottom-24 right-6 z-50 w-10 h-10 rounded-none flex items-center justify-center transition-all"
+          className="fixed bottom-24 right-6 z-50 w-10 h-10 rounded-none hidden md:flex items-center justify-center transition-all"
           style={{
             background: '#0a0b0d',
             border: '1px solid rgba(255,255,255,0.08)',
@@ -373,41 +409,64 @@ export default function App() {
         </button>
       )}
 
-      <div className="md:hidden fixed bottom-0 left-0 right-0 h-[4.5rem] orbital-hud z-50 flex justify-around items-center px-2 safe-area-bottom" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+      <div
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 orbital-hud flex items-stretch justify-around px-1 border-t"
+        style={{
+          height: 'calc(3.5rem + env(safe-area-inset-bottom))',
+          paddingBottom: 'env(safe-area-inset-bottom)',
+          borderTop: '1px solid rgba(255,255,255,0.05)',
+        }}
+      >
         <button
-          key="nav-landing"
-          onClick={() => setCurrentView('landing')}
-          className={`flex flex-col items-center justify-center w-full min-h-[44px] space-y-1 ${currentView === 'landing' ? 'text-cyan-400' : 'text-white/25'}`}
-        >
-          <BookOpen size={24} />
-          <span className="text-[10px] font-mono font-bold tracking-wider">Foundations</span>
-        </button>
-        <button
-          key="nav-dashboard"
+          key="nav-models"
           onClick={() => { setCurrentView('dashboard'); setTerminalSearch(''); setTerminalDomain('ALL'); }}
-          className={`flex flex-col items-center justify-center w-full min-h-[44px] space-y-1 ${currentView === 'dashboard' ? 'text-cyan-400' : 'text-white/25'}`}
+          className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${currentView === 'dashboard' ? 'text-cyan-400' : 'text-white/25'}`}
+          aria-label="Models"
         >
-          <Home size={24} />
-          <span className="text-[10px] font-mono font-bold tracking-wider">Terminal</span>
+          <Home size={21} />
+          <span className="text-[9px] font-mono font-bold tracking-wider">MODELS</span>
         </button>
         <button
-          key="nav-academy"
-          onClick={handleOpenAcademy}
-          className={`flex flex-col items-center justify-center w-full min-h-[44px] space-y-1 ${currentView === 'academy' ? 'text-emerald-400' : 'text-white/25'}`}
+          key="nav-workspace"
+          onClick={() => setCurrentView(selectedModel ? 'engine' : 'dashboard')}
+          className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${!selectedModel ? 'opacity-30 text-white/25' : currentView === 'engine' ? 'text-emerald-400' : 'text-white/25'}`}
+          aria-label="Workspace"
         >
-          <GraduationCap size={24} />
-          <span className="text-[10px] font-mono font-bold tracking-wider">Academy</span>
+          <Cpu size={21} />
+          <span className="text-[9px] font-mono font-bold tracking-wider">WORKSPACE</span>
         </button>
         <button
-          key="nav-engine"
-          onClick={() => selectedModel ? setCurrentView('engine') : setCurrentView('dashboard')}
-          disabled={!selectedModel}
-          className={`flex flex-col items-center justify-center w-full min-h-[44px] space-y-1 ${!selectedModel ? 'opacity-30 cursor-not-allowed text-white/25' : currentView === 'engine' ? 'text-emerald-400' : 'text-white/25'}`}
+          key="nav-stress"
+          onClick={handleNavStress}
+          className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${stressEnabled ? 'text-amber-400' : 'text-white/25'}`}
+          aria-label="Stress mode"
         >
-          <Cpu size={24} />
-          <span className="text-[10px] font-mono font-bold tracking-wider">Engine</span>
+          <Zap size={21} />
+          <span className="text-[9px] font-mono font-bold tracking-wider">STRESS</span>
+        </button>
+        <button
+          key="nav-settings"
+          onClick={() => setIsMobileSettingsOpen(true)}
+          className="flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-white/25"
+          aria-label="Terminal controls"
+        >
+          <Settings size={21} />
+          <span className="text-[9px] font-mono font-bold tracking-wider">CONTROLS</span>
         </button>
       </div>
+
+      <MobileSettingsSheet
+        isOpen={isMobileSettingsOpen}
+        onClose={() => setIsMobileSettingsOpen(false)}
+        onNavigateLanding={handleBackToLanding}
+        onNavigateAcademy={handleOpenAcademy}
+        onOpenPresets={() => setIsPresetOpen(true)}
+        onOpenCompare={() => setIsCompareOpen(true)}
+        onOpenRecentRuns={() => setIsRecentRunsOpen(true)}
+        onOpenScenarios={() => setIsScenarioOpen(true)}
+        onOpenPrivacy={() => setIsPrivacyOpen(true)}
+        onOpenRisk={() => setIsTermsOpen('risk')}
+      />
     </div>
   );
 }

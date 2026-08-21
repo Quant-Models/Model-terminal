@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import type { ParameterBound } from '../types/model-registry';
 import { InputRangeTooltip } from './InputRangeTooltip';
+import { useParamsTelemetryStore } from './mobile/paramTelemetry';
+import { hapticPulse } from '../types/mobile';
 
 export interface ParamSliderProps {
   symbol: string;
@@ -21,6 +23,13 @@ export interface ParamSliderProps {
   bound?: ParameterBound;
 }
 
+/** Snaps an arbitrary value onto the slider's step grid within [min, max]. */
+function snapToStep(v: number, min: number, max: number, step: number): number {
+  const stepsFromMin = Math.round((v - min) / step);
+  const snapped = Number((min + stepsFromMin * step).toFixed(10));
+  return Math.min(max, Math.max(min, snapped));
+}
+
 export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   symbol,
   value,
@@ -37,6 +46,39 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   bound,
 }) => {
   const displayVal = decimals === 0 ? Math.round(value).toString() : value.toFixed(decimals);
+  const reportParam = useParamsTelemetryStore((s) => s.report);
+
+  // Live telemetry for the mobile sticky summary bar (presentational only).
+  useEffect(() => {
+    if (!modelId) return;
+    reportParam({ modelId, key: symbol, symbol, value, unit });
+  }, [modelId, symbol, value, unit, reportParam]);
+
+  const presets = useMemo(() => {
+    if (!(max > min) || !(step > 0)) return [];
+    const span = max - min;
+    const candidates = [min, min + span / 3, min + (2 * span) / 3, max];
+    const seen = new Set<number>();
+    const out: number[] = [];
+    for (const c of candidates) {
+      const s = snapToStep(c, min, max, step);
+      const k = Number(s.toFixed(6));
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(s);
+      }
+    }
+    return out.slice(0, 4);
+  }, [min, max, step]);
+
+  const nudge = (dir: 1 | -1) => {
+    if (locked) return;
+    hapticPulse(4);
+    onChange(snapToStep(value + dir * step, min, max, step));
+  };
+
+  const stepperBtn =
+    'w-11 h-11 flex-shrink-0 flex items-center justify-center border border-white/8 bg-white/[0.03] text-white/60 text-lg font-mono leading-none active:bg-cyan-400/15 active:text-cyan-300 disabled:opacity-25 md:hidden';
 
   return (
     <div className="space-y-1.5">
@@ -48,21 +90,68 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
               {displayVal}{unit}
             </span>
           </div>
-          <input
-            type="range"
-            min={min}
-            max={max}
-            step={step}
-            value={value}
-            onChange={e => !locked && onChange(parseFloat(e.target.value))}
-            disabled={locked}
-            className="w-full h-1 appearance-none cursor-pointer"
-            style={{
-              background: locked ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.08)',
-              outline: 'none',
-              opacity: locked ? 0.5 : 1,
-            }}
-          />
+          {/* Mobile: tactile steppers flanking a wide-track scrubber */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => nudge(-1)}
+              disabled={locked || value <= min}
+              className={stepperBtn}
+              aria-label={`Decrease ${symbol}`}
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={value}
+              onChange={e => !locked && onChange(parseFloat(e.target.value))}
+              disabled={locked}
+              aria-label={`Scrub ${symbol}`}
+              className="param-scrubber flex-1 w-full h-1 appearance-none cursor-pointer md:h-1"
+              style={{
+                background: locked ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.08)',
+                outline: 'none',
+                opacity: locked ? 0.5 : 1,
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => nudge(1)}
+              disabled={locked || value >= max}
+              className={stepperBtn}
+              aria-label={`Increase ${symbol}`}
+            >
+              +
+            </button>
+          </div>
+          {/* Mobile: single-tap preset chips across the valid domain */}
+          {presets.length > 1 && (
+            <div className="touch-scroll no-scrollbar flex gap-1.5 md:hidden pt-0.5">
+              {presets.map(p => {
+                const selected = Math.abs(p - value) < step / 2;
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      hapticPulse(6);
+                      onChange(p);
+                    }}
+                    className={`h-9 px-2.5 flex-shrink-0 border text-[11px] font-mono whitespace-nowrap transition-colors ${
+                      selected
+                        ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-300'
+                        : 'border-white/8 bg-white/[0.02] text-white/45 active:bg-cyan-400/10'
+                    }`}
+                  >
+                    {decimals === 0 ? Math.round(p) : p}{unit}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </InputRangeTooltip>
       {subtext && (

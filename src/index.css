@@ -223,3 +223,130 @@
 .katex-display > .katex {
   white-space: nowrap;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOBILE QUANT TERMINAL SHELL (<768px)
+   100dvh anchoring · safe areas · spring sheets · touch ergonomics
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Kill pull-to-refresh / rubber-band at the base layer (scroll isolation is
+   delegated to internal panel containers). */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ── Spring bottom sheets (search palette, param drawer, controls) ── */
+.mobile-sheet-panel {
+  background: #0a0b0d;
+  will-change: transform, height;
+  transition:
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    height 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  -webkit-overflow-scrolling: touch;
+}
+.mobile-sheet-backdrop {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Fluid KaTeX: auto-scale math inside the mobile terminal ─────── */
+@media (max-width: 767px) {
+  .mobile-terminal-root .katex {
+    font-size: clamp(0.75rem, 3.5vw, 1rem);
+  }
+  /* Gradient fade cues on horizontally overflowing formulas. */
+  .mobile-terminal-root .latex-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18px,
+      #000 calc(100% - 18px),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18px,
+      #000 calc(100% - 18px),
+      transparent 100%
+    );
+  }
+}
+
+.latex-fade-x {
+  overflow-x: auto;
+}
+
+/* ── Chart touch: single-finger scrub without page scroll-hijack ─── */
+.chart-touch-frame svg {
+  touch-action: none;
+}
+.chart-touch-frame {
+  touch-action: pan-y;
+}
+
+/* ── Wide data tables: scroll container + pinned first column ────── */
+.table-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.table-pin-first th:first-child,
+.table-pin-first td:first-child {
+  position: sticky;
+  left: 0;
+  background: #0a0b0d;
+  z-index: 1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ── Touch-native scrubber: ≥44px effective target on coarse pointers ── */
+@media (pointer: coarse) {
+  .param-scrubber {
+    height: 28px;
+    touch-action: none;
+  }
+  .param-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: #06b6d4;
+    border: 3px solid #0a0b0d;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+  .param-scrubber::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #06b6d4;
+    border: 3px solid #0a0b0d;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+}
+
+/* ── Enforce 44×44px minimum targets in shared chrome on phones ──── */
+@media (max-width: 767px) {
+  .orbital-hud button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -350,3 +350,258 @@ body {
     min-height: 44px;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY LAYER — WCAG 2.1 AA
+   focus visibility · screen-reader utilities · reduced motion ·
+   forced colors · high-contrast theme
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --a11y-focus-ring: #22d3ee; /* cyan-400 — ≥7:1 against #0a0b0d */
+  --a11y-focus-offset: 2px;
+}
+
+/* ── Screen-reader-only utility (visually hidden, AT accessible) ─── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only-focusable:focus,
+.sr-only-focusable:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* ── High-visibility keyboard focus ring (mouse clicks stay clean) ── */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--a11y-focus-ring);
+  outline-offset: var(--a11y-focus-offset);
+  border-radius: 1px;
+}
+/* Inputs & sliders keep the ring on direct focus too (text caret alone is
+   not sufficient contrast for low-vision users). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[type='range']:focus-visible {
+  outline: 2px solid var(--a11y-focus-ring);
+  outline-offset: var(--a11y-focus-offset);
+}
+/* Never render the ring inside forced-colors where UA styles take over. */
+[data-forced-colors] :focus-visible {
+  outline-color: Highlight;
+}
+
+/* Skip link — first tab stop jumps past chrome to main content */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  transform: translateY(-200%);
+  background: #0a0b0d;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border: 2px solid var(--a11y-focus-ring);
+  transition: transform 120ms ease-in-out;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ── Shortcut help modal atoms ────────────────────────────────────── */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+}
+
+.a11y-switch-track {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 34px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  transition: background 150ms ease;
+}
+.a11y-switch-track.on {
+  background: #06b6d4;
+  border-color: #67e8f9;
+}
+.a11y-switch-thumb {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #ffffff;
+  transition: left 150ms ease;
+}
+.a11y-switch-track.on .a11y-switch-thumb {
+  left: 18px;
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────
+   [data-motion="reduce"] is set by A11yProvider when the user opts in OR
+   the OS reports prefers-reduced-motion: reduce (system default). All
+   transitions / animations / smooth scrolling become instant state cuts.
+   The media query below is the belt-and-braces fallback that works even
+   before React hydrates. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) *,
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduce'] {
+  scroll-behavior: auto !important;
+}
+/* Motion-safe explicit opt-in keeps smooth scrolling available otherwise */
+html[data-motion='full'],
+html[data-motion='system'] {
+  scroll-behavior: smooth;
+}
+
+/* ── Forced colors (Windows High Contrast mode) ───────────────────── */
+@media (forced-colors: active) {
+  :root {
+    --a11y-focus-ring: Highlight;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role='button'],
+  [role='switch'],
+  [role='combobox'] {
+    forced-color-adjust: auto;
+  }
+  /* Restore affordances the dark theme paints away */
+  .mobile-pagination-btn,
+  .kbd,
+  [role='switch'] {
+    border: 1px solid ButtonBorder;
+  }
+  .a11y-switch-track.on {
+    background: SelectedItem;
+  }
+  svg[aria-hidden='true'] {
+    forced-color-adjust: auto;
+  }
+}
+
+/* ── User-toggleable high-contrast theme (.hc-mode on <html>) ───────
+   Raises body/border/accent contrast to meet the 7:1 AAA ratio target
+   while preserving the terminal aesthetic. */
+.hc-mode {
+  --color-text-secondary: rgba(255, 255, 255, 0.88);
+  --color-text-muted: rgba(255, 255, 255, 0.72);
+  --hc-border: rgba(255, 255, 255, 0.45);
+  --hc-accent: #67e8f9; /* cyan-300 on near-black ≈ 12:1 */
+  --hc-accent-strong: #deff9a;
+}
+
+.hc-mode body,
+.hc-mode [style*='background-color: rgb(10, 11, 13)'],
+.hc-mode [style*='backgroundColor: #0a0b0d'] {
+  background-color: #000000 !important;
+}
+
+/* Lift the pervasive low-opacity text used across the app */
+.hc-mode span,
+.hc-mode p,
+.hc-mode h1,
+.hc-mode h2,
+.hc-mode h3,
+.hc-mode td,
+.hc-mode th,
+.hc-mode li {
+  color: inherit;
+}
+.hc-mode [class*='text-white/'],
+.hc-mode .text-white\/25,
+.hc-mode .text-white\/30,
+.hc-mode .text-white\/40,
+.hc-mode .text-white\/60 {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Borders and separators become clearly visible */
+.hc-mode [style*='border: 1px solid rgba(255, 255, 255, 0.0'] {
+  border-color: var(--hc-border) !important;
+}
+.hc-mode .border-white\/5,
+.hc-mode .border-white\/10 {
+  border-color: var(--hc-border) !important;
+}
+
+/* Accent states stay distinguishable at 7:1 */
+.hc-mode .text-cyan-400,
+.hc-mode .text-emerald-400,
+.hc-mode .text-cyan-300 {
+  color: var(--hc-accent) !important;
+}
+.hc-mode .text-emerald-400 {
+  color: #6ee7b7 !important;
+}
+.hc-mode .text-amber-400 {
+  color: #fcd34d !important;
+}
+
+/* Focus ring gets brighter under HC */
+.hc-mode {
+  --a11y-focus-ring: #deff9a;
+}

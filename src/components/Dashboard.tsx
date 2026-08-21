@@ -24,6 +24,8 @@ import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from 
 import { DiscoveryFacets } from './DiscoveryFacets';
 import { ModelComparisonModal } from './ModelComparisonModal';
 import { ModelComparisonEngine } from './ModelComparisonEngine';
+import toast from 'react-hot-toast';
+import { RESET_FILTERS_EVENT, EXPORT_DATA_EVENT } from '../a11y/appEvents';
 
 // Facet options surface all values from the discovery taxonomy enums so every
 // model can be filtered regardless of its difficulty or output classification.
@@ -450,6 +452,44 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   }
   return base;
   }, [activeDomain, search, searchIndex, selectedDiscoveryDomains, selectedDifficulties, selectedOutputTypes]);
+
+  // ── Global shortcut integration: 'R' resets filters, 'E' exports catalog ──
+  useEffect(() => {
+    const handleReset = () => {
+      setSearch('');
+      setActiveDomain('ALL');
+      clearAllFacets();
+      toast('Filters reset', { icon: '↺' });
+    };
+    const handleExport = () => {
+      try {
+        const header = 'id,name,domain,difficulty,output_type,compute_time_ms';
+        const escapeCsv = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+        const rows = filteredModels.map(m =>
+          [m.id, m.name, m.domain, m.difficultyLevel ?? '', m.outputType ?? '', m.computeTime]
+            .map(escapeCsv).join(','),
+        );
+        const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `model-catalog-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast.success(`Exported ${filteredModels.length} models to CSV`);
+      } catch {
+        toast.error('Export failed');
+      }
+    };
+    window.addEventListener(RESET_FILTERS_EVENT, handleReset);
+    window.addEventListener(EXPORT_DATA_EVENT, handleExport);
+    return () => {
+      window.removeEventListener(RESET_FILTERS_EVENT, handleReset);
+      window.removeEventListener(EXPORT_DATA_EVENT, handleExport);
+    };
+  }, [clearAllFacets, filteredModels]);
 
   const facetCounts = useMemo(() => {
   const base = ALL_MODELS.filter(m => activeDomain === 'ALL' || m.domain === activeDomain);
@@ -4616,25 +4656,29 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
    <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">SECTORS</span>
    </div>
    <div className="py-1">
-   <div
-    onClick={() => setActiveDomain('ALL')}
-    className="flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors"
-    style={{ background: activeDomain === 'ALL' ? 'rgba(6,182,212,0.08)' : 'transparent' }}
-   >
-    <span className="text-xs font-medium" style={{ color: activeDomain === 'ALL' ? '#06b6d4' : 'rgba(255,255,255,0.6)' }}>ALL MODELS</span>
-    <span className="text-[10px] font-mono px-1.5 py-0.5" style={{ border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{ALL_MODELS.length}</span>
-   </div>
-   {DOMAINS.map(domain => (
-    <div
-    key={domain}
-    onClick={() => setActiveDomain(domain)}
-    className="flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors"
-    style={{ background: activeDomain === domain ? 'rgba(6,182,212,0.08)' : 'transparent' }}
+    <button
+     type="button"
+     onClick={() => setActiveDomain('ALL')}
+     aria-pressed={activeDomain === 'ALL'}
+     className="w-full flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors text-left"
+     style={{ background: activeDomain === 'ALL' ? 'rgba(6,182,212,0.08)' : 'transparent' }}
     >
-    <span className="text-xs font-medium" style={{ color: activeDomain === domain ? '#06b6d4' : 'rgba(255,255,255,0.6)' }}>{DOMAIN_SHORT_LABELS[domain]}</span>
-    <span className="text-[10px] font-mono px-1.5 py-0.5" style={{ border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{modelCounts[domain]}</span>
-    </div>
-   ))}
+     <span className="text-xs font-medium" style={{ color: activeDomain === 'ALL' ? '#06b6d4' : 'rgba(255,255,255,0.6)' }}>ALL MODELS</span>
+     <span className="text-[10px] font-mono px-1.5 py-0.5" style={{ border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{ALL_MODELS.length}</span>
+    </button>
+    {DOMAINS.map(domain => (
+     <button
+     type="button"
+     key={domain}
+     onClick={() => setActiveDomain(domain)}
+     aria-pressed={activeDomain === domain}
+     className="w-full flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors text-left"
+     style={{ background: activeDomain === domain ? 'rgba(6,182,212,0.08)' : 'transparent' }}
+     >
+     <span className="text-xs font-medium" style={{ color: activeDomain === domain ? '#06b6d4' : 'rgba(255,255,255,0.6)' }}>{DOMAIN_SHORT_LABELS[domain]}</span>
+     <span className="text-[10px] font-mono px-1.5 py-0.5" style={{ border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{modelCounts[domain]}</span>
+     </button>
+    ))}
    </div>
 
    {/* FACETED NAVIGATION — multi-select filter groups */}
@@ -4682,27 +4726,34 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
    <div className="flex-shrink-0 border-b border-white/5 px-4 sm:px-6 py-3">
    <div className="flex items-center gap-4">
     <div className="flex-1 relative">
+    <label htmlFor="model-search" className="sr-only">Search models</label>
     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-     <Search size={14} className="text-white/40" />
+     <Search size={14} className="text-white/40" aria-hidden="true" />
     </div>
     <input
+     id="model-search"
+     data-shortcut-target="global-search"
      type="text"
      className="w-full text-white bg-transparent pl-9 pr-3 py-2 text-sm focus:outline-none placeholder-white/40 font-mono"
      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
-     placeholder="> SEARCH_MODEL_DATABASE..."
+     placeholder="> SEARCH_MODEL_DATABASE...  (press / to focus)"
+     aria-label="Search models"
      value={search}
      onChange={(e) => setSearch(e.target.value)}
     />
     </div>
     <button
      onClick={() => setShowMobileFilters((v) => !v)}
+     aria-expanded={showMobileFilters}
+     aria-controls="mobile-filter-drawer"
+     aria-label={showMobileFilters ? 'Hide filters' : 'Show filters'}
      className="md:hidden flex items-center gap-1.5 px-2.5 py-2 text-[10px] font-mono transition-colors flex-shrink-0"
      style={{
       border: '1px solid rgba(255,255,255,0.08)',
       color: showMobileFilters ? '#06b6d4' : 'rgba(255,255,255,0.4)',
      }}
     >
-     <SlidersHorizontal size={12} />
+     <SlidersHorizontal size={12} aria-hidden="true" />
      FILTERS
      {(selectedDiscoveryDomains.length + selectedDifficulties.length + selectedOutputTypes.length) > 0 && (
       <span className="text-[9px] font-mono px-1 text-black"
@@ -4733,14 +4784,21 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
    {showMobileFilters && (
     <div className="md:hidden fixed inset-0 z-[60]">
     <div className="absolute inset-0" style={{ background: 'rgba(10,11,13,0.85)' }} onClick={() => setShowMobileFilters(false)} />
-    <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] flex flex-col overflow-y-auto" style={{ background: '#0a0b0d', borderRight: '1px solid rgba(255,255,255,0.08)' }}>
+    <div
+     id="mobile-filter-drawer"
+     role="dialog"
+     aria-modal="true"
+     aria-label="Filter models"
+     className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] flex flex-col overflow-y-auto"
+     style={{ background: '#0a0b0d', borderRight: '1px solid rgba(255,255,255,0.08)' }}
+    >
      <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 flex-shrink-0">
      <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-2">
-      <SlidersHorizontal size={12} className="text-cyan-400" />
+      <SlidersHorizontal size={12} className="text-cyan-400" aria-hidden="true" />
       FILTERS
      </span>
-     <button onClick={() => setShowMobileFilters(false)} className="p-1 text-white/40 hover:text-white transition-colors">
-      <X size={14} />
+     <button onClick={() => setShowMobileFilters(false)} aria-label="Close filters" className="p-1 text-white/40 hover:text-white transition-colors">
+      <X size={14} aria-hidden="true" />
      </button>
      </div>
      <DiscoveryFacets

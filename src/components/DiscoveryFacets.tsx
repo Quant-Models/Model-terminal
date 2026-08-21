@@ -53,7 +53,9 @@ export const DiscoveryFacets: React.FC<DiscoveryFacetsProps> = ({
           return (
             <button
               key={opt.value}
+              type="button"
               onClick={() => onToggle(opt.value)}
+              aria-pressed={isOn}
               className="w-full flex items-center justify-between gap-2 px-1 py-1 text-left transition-colors hover:bg-white/[0.03] group"
             >
               <span className="flex items-center gap-2 min-w-0">

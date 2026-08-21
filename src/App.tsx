@@ -33,6 +33,14 @@ import {
   MOBILE_SELECT_MODEL_EVENT,
   OPEN_MODEL_DOCS_EVENT,
 } from './components/mobile/MobileModelTerminal';
+import { useKeyboardShortcuts } from './a11y/useKeyboardShortcuts';
+import { useA11yStore } from './a11y/a11yStore';
+import { RESET_FILTERS_EVENT, EXPORT_DATA_EVENT } from './a11y/appEvents';
+import { A11yProvider } from './components/a11y/A11yProvider';
+// Lazy: both pull the model registry (newModels/modelSearch) — keep the
+// main chunk lean by fetching them on first open.
+const ShortcutsModal = lazy(() => import('./components/a11y/ShortcutsModal').then(m => ({ default: m.ShortcutsModal })));
+const CommandPalette = lazy(() => import('./components/a11y/CommandPalette').then(m => ({ default: m.CommandPalette })));
 import type { FinancialDomain } from './shared/types/models';
 
 const lazyWorkspace = (importFn: () => Promise<{ default: ComponentType<{ onBack?: () => void }> }>) =>
@@ -135,7 +143,7 @@ const WorkspaceFallback = () => (
   </div>
 );
 
-export default function App() {
+function AppShell() {
   const [currentView, setCurrentView] = useState<'landing' | 'dashboard' | 'engine' | 'academy'>('landing');
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
 
@@ -152,6 +160,10 @@ export default function App() {
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isPresetOpen, setIsPresetOpen] = useState(false);
   const [isMobileSettingsOpen, setIsMobileSettingsOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  const announce = useA11yStore((s) => s.announce);
 
   const showCustomBuilder = useStressModeStore((s) => s.showCustomBuilder);
   const setShowCustomBuilder = useStressModeStore((s) => s.setShowCustomBuilder);
@@ -263,6 +275,112 @@ export default function App() {
     setCurrentView('academy');
   };
 
+  // ── Global keyboard shortcut engine (WCAG 2.1 AA) ─────────────────────
+  const overlayOpen = () => useA11yStore.getState().overlays.length > 0;
+
+  const focusPrimarySearch = () => {
+    const input = document.querySelector<HTMLElement>(
+      '#model-search, [data-shortcut-target="global-search"]',
+    );
+    if (input) {
+      input.scrollIntoView({ block: 'nearest' });
+      input.focus();
+      announce('Model search focused');
+    } else {
+      setCurrentView('dashboard');
+      announce('Opening dashboard — model search ready');
+    }
+  };
+
+  const navigateTo = (view: 'landing' | 'dashboard' | 'academy') => {
+    setCurrentView(view);
+    announce(`Navigated to ${view === 'landing' ? 'home' : view}`);
+  };
+
+  useKeyboardShortcuts(
+    [
+      {
+        combo: '/',
+        handler: (e) => {
+          e.preventDefault();
+          focusPrimarySearch();
+        },
+        description: 'Focus primary search',
+      },
+      {
+        combo: 'Escape',
+        handler: () => {
+          const closed = useA11yStore.getState().closeTopOverlay();
+          if (!closed) {
+            (document.activeElement as HTMLElement | null)?.blur?.();
+          }
+        },
+        allowInInputs: true,
+        description: 'Close active overlay',
+      },
+      {
+        combo: 'mod+k',
+        handler: (e) => {
+          e.preventDefault();
+          setIsCommandPaletteOpen((v) => !v);
+        },
+        description: 'Toggle command palette',
+      },
+      {
+        combo: '?',
+        handler: () => {
+          if (!overlayOpen()) setIsShortcutsOpen(true);
+        },
+        description: 'Show keyboard shortcuts',
+      },
+      {
+        combo: 'd',
+        handler: () => {
+          if (overlayOpen()) return;
+          navigateTo('dashboard');
+        },
+        description: 'Navigate to Dashboard',
+      },
+      {
+        combo: 'a',
+        handler: () => {
+          if (overlayOpen()) return;
+          setAcademyModel(undefined);
+          navigateTo('academy');
+        },
+        description: 'Navigate to Academy',
+      },
+      {
+        combo: 'r',
+        handler: () => {
+          if (overlayOpen()) return;
+          window.dispatchEvent(new CustomEvent(RESET_FILTERS_EVENT));
+          announce('Filters reset');
+        },
+        description: 'Reset active filters',
+      },
+      {
+        combo: 'e',
+        handler: () => {
+          if (overlayOpen()) return;
+          window.dispatchEvent(new CustomEvent(EXPORT_DATA_EVENT));
+        },
+        description: 'Trigger data export',
+      },
+      {
+        combo: 'shift+h',
+        handler: () => useA11yStore.getState().toggleHighContrast(),
+        description: 'Toggle high contrast',
+      },
+      {
+        combo: 'shift+m',
+        handler: () => useA11yStore.getState().cycleMotionPref(),
+        description: 'Cycle reduced motion preference',
+      },
+    ],
+    [],
+  );
+
   const handleEULAAccept = () => {
     acceptEULA();
     setIsEULAOpen(false);
@@ -285,9 +403,10 @@ export default function App() {
 
   return (
     <div className="min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden flex flex-col font-mono md:overflow-hidden select-none pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" style={{ backgroundColor: '#0a0b0d', color: 'rgba(255,255,255,0.4)' }}>
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       <Toaster position="top-right" toastOptions={{ style: { background: '#0a0b0d', color: '#fff', border: '1px solid rgba(255,255,255,0.08)' } }} />
 
-      <div className="flex-1 w-full min-h-0 flex flex-col relative overflow-hidden">
+      <div id="main-content" tabIndex={-1} className="flex-1 w-full min-h-0 flex flex-col relative overflow-hidden focus:outline-none">
         {currentView === 'landing' && (
           <LandingPage
             onLaunchEngine={() => setCurrentView('dashboard')}
@@ -315,17 +434,17 @@ export default function App() {
             <div className="flex flex-col h-full w-full overflow-hidden">
               <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
                 <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
-                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Parameter Presets">
-                  <Bookmark size={14} />
+                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
+                  <Bookmark size={14} aria-hidden="true" />
                 </button>
-                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Compare Scenarios">
-                  <GitCompareArrows size={14} />
+                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Compare scenarios">
+                  <GitCompareArrows size={14} aria-hidden="true" />
                 </button>
-                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Recent Runs">
-                  <Clock size={14} />
+                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="View recent runs">
+                  <Clock size={14} aria-hidden="true" />
                 </button>
-                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Scenarios">
-                  <GitBranch size={14} />
+                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Manage scenarios">
+                  <GitBranch size={14} aria-hidden="true" />
                 </button>
                 <StressModeToggle />
               </div>
@@ -346,17 +465,17 @@ export default function App() {
             <div className="flex flex-col h-full w-full overflow-hidden">
               <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
                 <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
-                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Parameter Presets">
-                  <Bookmark size={14} />
+                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
+                  <Bookmark size={14} aria-hidden="true" />
                 </button>
-                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Compare Scenarios">
-                  <GitCompareArrows size={14} />
+                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Compare scenarios">
+                  <GitCompareArrows size={14} aria-hidden="true" />
                 </button>
-                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Recent Runs">
-                  <Clock size={14} />
+                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="View recent runs">
+                  <Clock size={14} aria-hidden="true" />
                 </button>
-                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" title="Scenarios">
-                  <GitBranch size={14} />
+                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Manage scenarios">
+                  <GitBranch size={14} aria-hidden="true" />
                 </button>
                 <StressModeToggle />
               </div>
@@ -382,6 +501,20 @@ export default function App() {
       <EULAModal isOpen={isEULAOpen} onAccept={handleEULAAccept} onDecline={handleEULADecline} />
       <PrivacyFramework isOpen={isPrivacyOpen || isTermsOpen === 'privacy'} onClose={() => { setIsPrivacyOpen(false); setIsTermsOpen(null); }} />
 
+      <Suspense fallback={null}>
+        <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
+        <CommandPalette
+          isOpen={isCommandPaletteOpen}
+          onClose={() => setIsCommandPaletteOpen(false)}
+          onNavigate={(view) => {
+            if (view === 'academy') handleOpenAcademy();
+            else setCurrentView(view);
+          }}
+          onLaunchModel={handleSelectModel}
+          onShowShortcuts={() => setIsShortcutsOpen(true)}
+        />
+      </Suspense>
+
       <DocPanel modelId={selectedModel} isOpen={isDocOpen} onClose={() => setIsDocOpen(false)} />
 
       <ConsentBanner />
@@ -398,14 +531,15 @@ export default function App() {
         <button
           key="doc-toggle"
           onClick={() => setIsDocOpen((prev) => !prev)}
+          aria-expanded={isDocOpen}
+          aria-label={isDocOpen ? 'Close documentation panel' : 'Open documentation panel'}
           className="fixed bottom-24 right-6 z-50 w-10 h-10 rounded-none hidden md:flex items-center justify-center transition-all"
           style={{
             background: '#0a0b0d',
             border: '1px solid rgba(255,255,255,0.08)',
           }}
-          title="Toggle Documentation"
         >
-          <BookText size={16} className={isDocOpen ? 'text-emerald-400' : 'text-white/40'} />
+          <BookText size={16} aria-hidden="true" className={isDocOpen ? 'text-emerald-400' : 'text-white/40'} />
         </button>
       )}
 
@@ -422,27 +556,31 @@ export default function App() {
           onClick={() => { setCurrentView('dashboard'); setTerminalSearch(''); setTerminalDomain('ALL'); }}
           className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${currentView === 'dashboard' ? 'text-cyan-400' : 'text-white/25'}`}
           aria-label="Models"
+          aria-current={currentView === 'dashboard' ? 'page' : undefined}
         >
-          <Home size={21} />
-          <span className="text-[9px] font-mono font-bold tracking-wider">MODELS</span>
+          <Home size={21} aria-hidden="true" />
+          <span aria-hidden="true" className="text-[9px] font-mono font-bold tracking-wider">MODELS</span>
         </button>
         <button
           key="nav-workspace"
           onClick={() => setCurrentView(selectedModel ? 'engine' : 'dashboard')}
           className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${!selectedModel ? 'opacity-30 text-white/25' : currentView === 'engine' ? 'text-emerald-400' : 'text-white/25'}`}
           aria-label="Workspace"
+          aria-disabled={!selectedModel}
+          aria-current={currentView === 'engine' ? 'page' : undefined}
         >
-          <Cpu size={21} />
-          <span className="text-[9px] font-mono font-bold tracking-wider">WORKSPACE</span>
+          <Cpu size={21} aria-hidden="true" />
+          <span aria-hidden="true" className="text-[9px] font-mono font-bold tracking-wider">WORKSPACE</span>
         </button>
         <button
           key="nav-stress"
           onClick={handleNavStress}
           className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${stressEnabled ? 'text-amber-400' : 'text-white/25'}`}
-          aria-label="Stress mode"
+          aria-label={stressEnabled ? 'Disable stress mode' : 'Enable stress mode'}
+          aria-pressed={stressEnabled}
         >
-          <Zap size={21} />
-          <span className="text-[9px] font-mono font-bold tracking-wider">STRESS</span>
+          <Zap size={21} aria-hidden="true" />
+          <span aria-hidden="true" className="text-[9px] font-mono font-bold tracking-wider">STRESS</span>
         </button>
         <button
           key="nav-settings"
@@ -450,8 +588,8 @@ export default function App() {
           className="flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-white/25"
           aria-label="Terminal controls"
         >
-          <Settings size={21} />
-          <span className="text-[9px] font-mono font-bold tracking-wider">CONTROLS</span>
+          <Settings size={21} aria-hidden="true" />
+          <span aria-hidden="true" className="text-[9px] font-mono font-bold tracking-wider">CONTROLS</span>
         </button>
       </div>
 
@@ -468,5 +606,18 @@ export default function App() {
         onOpenRisk={() => setIsTermsOpen('risk')}
       />
     </div>
+  );
+}
+
+/**
+ * Root component � wraps the shell in A11yProvider which installs the
+ * system-preference listeners (reduced motion / forced colors), the
+ * high-contrast theme class, and the polite live region.
+ */
+export default function App() {
+  return (
+    <A11yProvider>
+      <AppShell />
+    </A11yProvider>
   );
 }

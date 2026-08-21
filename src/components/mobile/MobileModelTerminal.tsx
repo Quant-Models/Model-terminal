@@ -159,13 +159,19 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
         >
           <Menu size={20} />
         </button>
-        <button
-          onClick={() => openSearch()}
-          className="flex-1 min-w-0 min-h-[44px] flex items-center gap-2 text-left"
-          aria-label={`Current model: ${title}. Tap to change`}
-        >
-          <span className="text-[13px] font-bold font-mono text-white truncate">{shortTitle}</span>
-        </button>
+        {/* h1: the workspace's page heading — keeps heading order valid on
+            mobile and lets AT/E2E locate the live engine (parity with the
+            desktop AbstractModelLayout header). Button nested inside the
+            heading (valid) rather than the reverse. */}
+        <h1 className="flex-1 min-w-0">
+          <button
+            onClick={() => openSearch()}
+            className="w-full min-w-0 min-h-[44px] flex items-center gap-2 text-left"
+            aria-label={`Current model: ${title}. Tap to change`}
+          >
+            <span className="text-[13px] font-bold font-mono text-white truncate">{shortTitle}</span>
+          </button>
+        </h1>
         {modelId && (
           <button
             onClick={() => {

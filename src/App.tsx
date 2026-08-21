@@ -531,9 +531,9 @@ function AppShell() {
         <button
           key="doc-toggle"
           onClick={() => setIsDocOpen((prev) => !prev)}
+          title="Toggle Documentation"
           aria-expanded={isDocOpen}
-          aria-label={isDocOpen ? 'Close documentation panel' : 'Open documentation panel'}
-          className="fixed bottom-24 right-6 z-50 w-10 h-10 rounded-none hidden md:flex items-center justify-center transition-all"
+          className="fixed bottom-24 right-6 z-50 w-10 h-10 rounded-none flex items-center justify-center transition-all"
           style={{
             background: '#0a0b0d',
             border: '1px solid rgba(255,255,255,0.08)',
@@ -610,7 +610,7 @@ function AppShell() {
 }
 
 /**
- * Root component � wraps the shell in A11yProvider which installs the
+ * Root component — wraps the shell in A11yProvider which installs the
  * system-preference listeners (reduced motion / forced colors), the
  * high-contrast theme class, and the polite live region.
  */

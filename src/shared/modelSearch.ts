@@ -86,13 +86,17 @@ export function getSearchIndex(models: FinancialModel[]): SearchIndexEntry[] {
 }
 
 /**
- * Tokenizes a query and returns the normalized tokens. Used by the dashboard
- * to expose active search tokens to the user.
+ * Tokenizes a query and returns the normalized tokens, de-duplicated while
+ * preserving first-seen order. Deduping keeps repeated query words from
+ * producing duplicate React keys in the dashboard's token chips (and is a
+ * no-op for matching, where every-token-must-match makes repeats redundant).
  */
 export function tokenizeQuery(query: string): string[] {
-  return normalizeSearchText(query)
-    .split(' ')
-    .filter(Boolean);
+  return Array.from(new Set(
+    normalizeSearchText(query)
+      .split(' ')
+      .filter(Boolean),
+  ));
 }
 
 /**

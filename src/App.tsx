@@ -35,7 +35,13 @@ import {
 } from './components/mobile/MobileModelTerminal';
 import { useKeyboardShortcuts } from './a11y/useKeyboardShortcuts';
 import { useA11yStore } from './a11y/a11yStore';
-import { RESET_FILTERS_EVENT, EXPORT_DATA_EVENT } from './a11y/appEvents';
+import {
+  RESET_FILTERS_EVENT,
+  RESET_PARAMS_EVENT,
+  RUN_MODEL_EVENT,
+  EXPORT_DATA_EVENT,
+} from './a11y/appEvents';
+import { MODEL_DEFAULT_PARAMS } from './registries/models';
 import { A11yProvider } from './components/a11y/A11yProvider';
 // Lazy: both pull the model registry (newModels/modelSearch) — keep the
 // main chunk lean by fetching them on first open.
@@ -162,6 +168,7 @@ function AppShell() {
   const [isMobileSettingsOpen, setIsMobileSettingsOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [docModelId, setDocModelId] = useState<string | null>(null);
 
   const announce = useA11yStore((s) => s.announce);
 
@@ -273,6 +280,41 @@ function AppShell() {
   const handleOpenAcademy = () => {
     setAcademyModel(undefined);
     setCurrentView('academy');
+  };
+
+  // ── Command palette actions (⌘K registry handlers) ────────────────────
+  const handlePaletteLaunchModel = (modelId: string) => {
+    useDiscoveryStore.getState().recordRun(modelId);
+    handleSelectModel(modelId);
+  };
+
+  const handleRunCurrentModel = () => {
+    if (!selectedModel) return;
+    setCurrentView('engine');
+    window.dispatchEvent(new CustomEvent(RUN_MODEL_EVENT, { detail: { modelId: selectedModel } }));
+    announce(`Executing ${selectedModel}`);
+  };
+
+  const handleResetParameters = () => {
+    window.dispatchEvent(new CustomEvent(RESET_FILTERS_EVENT));
+    if (selectedModel) {
+      window.dispatchEvent(new CustomEvent(RESET_PARAMS_EVENT, { detail: { modelId: selectedModel } }));
+      useTriPanelStore.getState().setParams(
+        { ...(MODEL_DEFAULT_PARAMS[selectedModel] ?? {}) } as Record<string, number>,
+      );
+      announce('Workspace parameters reset to defaults');
+    } else {
+      announce('Filters reset to defaults');
+    }
+  };
+
+  const handleExportResults = () => {
+    window.dispatchEvent(new CustomEvent(EXPORT_DATA_EVENT));
+  };
+
+  const handleOpenDocsFor = (modelId?: string) => {
+    setDocModelId(modelId ?? selectedModel ?? null);
+    setIsDocOpen(true);
   };
 
   // ── Global keyboard shortcut engine (WCAG 2.1 AA) ─────────────────────
@@ -506,16 +548,24 @@ function AppShell() {
         <CommandPalette
           isOpen={isCommandPaletteOpen}
           onClose={() => setIsCommandPaletteOpen(false)}
+          currentView={currentView}
+          activeModelId={selectedModel}
           onNavigate={(view) => {
             if (view === 'academy') handleOpenAcademy();
             else setCurrentView(view);
           }}
-          onLaunchModel={handleSelectModel}
+          onLaunchModel={handlePaletteLaunchModel}
           onShowShortcuts={() => setIsShortcutsOpen(true)}
+          onOpenCompare={() => setIsCompareOpen(true)}
+          onOpenDocs={handleOpenDocsFor}
+          onOpenRiskDocs={() => setIsTermsOpen('risk')}
+          onExportResults={handleExportResults}
+          onRunCurrentModel={handleRunCurrentModel}
+          onResetParameters={handleResetParameters}
         />
       </Suspense>
 
-      <DocPanel modelId={selectedModel} isOpen={isDocOpen} onClose={() => setIsDocOpen(false)} />
+      <DocPanel modelId={docModelId ?? selectedModel} isOpen={isDocOpen} onClose={() => setIsDocOpen(false)} />
 
       <ConsentBanner />
 
@@ -530,7 +580,7 @@ function AppShell() {
       {(currentView === 'engine' || currentView === 'dashboard') && (
         <button
           key="doc-toggle"
-          onClick={() => setIsDocOpen((prev) => !prev)}
+          onClick={() => { setDocModelId(selectedModel); setIsDocOpen((prev) => !prev); }}
           title="Toggle Documentation"
           aria-expanded={isDocOpen}
           className="fixed bottom-24 right-6 z-50 w-10 h-10 rounded-none flex items-center justify-center transition-all"

@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useAuditedSlider } from './useAuditedSlider';
 import { useStressModeStore } from '../store/stressModeStore';
 import { applyShockToParams } from '../engine/stressEngine';
+import { RUN_MODEL_EVENT, RESET_PARAMS_EVENT } from '../a11y/appEvents';
 
 export interface ModelOutput {
   label: string;
@@ -75,6 +76,27 @@ export function useQuantModel(config: UseQuantModelConfig) {
   const setParam = useCallback((key: string, value: number) => {
     setParams(prev => ({ ...prev, [key]: value }));
   }, []);
+
+  // Global palette events (⌘⏎ run / reset command) — scoped to the mounted
+  // workspace instance and ignored when targeted at a different model.
+  useEffect(() => {
+    const targetsModel = (e: Event) => {
+      const detailModel = (e as CustomEvent<{ modelId?: string }>).detail?.modelId;
+      return !detailModel || detailModel === modelId;
+    };
+    const onRun = (e: Event) => {
+      if (targetsModel(e)) recompute();
+    };
+    const onReset = (e: Event) => {
+      if (targetsModel(e)) setParams(defaultParams);
+    };
+    window.addEventListener(RUN_MODEL_EVENT, onRun);
+    window.addEventListener(RESET_PARAMS_EVENT, onReset);
+    return () => {
+      window.removeEventListener(RUN_MODEL_EVENT, onRun);
+      window.removeEventListener(RESET_PARAMS_EVENT, onReset);
+    };
+  }, [modelId, defaultParams, recompute]);
 
   return {
     params,

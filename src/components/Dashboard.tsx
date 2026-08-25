@@ -15,17 +15,35 @@ import type { ModelDifficultyLevel, ModelOutputType } from '../shared/types/newM
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
-import { AnalyticsPanel } from './AnalyticsPanel';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
 import { MODEL_WORKSPACE_MAP } from '../shared/models';
 import type { WorkspaceRoute } from '../shared/models';
 import { useDiscoveryStore } from '../store/discoveryStore';
 import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from '../shared/modelSearch';
 import { DiscoveryFacets } from './DiscoveryFacets';
-import { ModelComparisonModal } from './ModelComparisonModal';
-import { ModelComparisonEngine } from './ModelComparisonEngine';
+import { ErrorBoundary } from './ErrorBoundary';
 import toast from 'react-hot-toast';
 import { RESET_FILTERS_EVENT, EXPORT_DATA_EVENT } from '../a11y/appEvents';
+
+// Lazy overlays: analytics/comparison surfaces are rarely opened, so they ship
+// as their own async chunks instead of inflating the Dashboard chunk past the
+// 300 kB budget gate. Each mount is guarded by ErrorBoundary so a failed chunk
+// fetch degrades gracefully.
+const LazyAnalyticsPanel = lazy(() =>
+  import('./AnalyticsPanel').then(m => ({ default: m.AnalyticsPanel }))
+);
+const LazyModelComparisonModal = lazy(() =>
+  import('./ModelComparisonModal').then(m => ({ default: m.ModelComparisonModal }))
+);
+const LazyModelComparisonEngine = lazy(() =>
+  import('./ModelComparisonEngine').then(m => ({ default: m.ModelComparisonEngine }))
+);
+
+const OverlayMount = ({ children }: { children: React.ReactNode }) => (
+  <ErrorBoundary>
+    <Suspense fallback={null}>{children}</Suspense>
+  </ErrorBoundary>
+);
 
 // Facet options surface all values from the discovery taxonomy enums so every
 // model can be filtered regardless of its difficulty or output classification.
@@ -5298,21 +5316,29 @@ print(data["option_price"])`}
   )}
 
   {showCompareModal && compareModels.length >= 2 && (
-  <ModelComparisonModal models={compareModels} onClose={() => setShowCompareModal(false)} />
+  <OverlayMount>
+   <LazyModelComparisonModal models={compareModels} onClose={() => setShowCompareModal(false)} />
+  </OverlayMount>
   )}
 
   {showComparisonEngine && compareModels.length >= 2 && (
-  <ModelComparisonEngine
-   customModels={compareModels}
-   onClose={() => setShowComparisonEngine(false)}
-  />
+  <OverlayMount>
+   <LazyModelComparisonEngine
+    customModels={compareModels}
+    onClose={() => setShowComparisonEngine(false)}
+   />
+  </OverlayMount>
   )}
 
-  <AnalyticsPanel
-  model={selectedModelForPanel}
-  onClose={() => setSelectedModelForPanel(null)}
-  onLaunchEngine={handleLaunchEngine}
-  />
+  {selectedModelForPanel && (
+  <OverlayMount>
+   <LazyAnalyticsPanel
+    model={selectedModelForPanel}
+    onClose={() => setSelectedModelForPanel(null)}
+    onLaunchEngine={handleLaunchEngine}
+   />
+  </OverlayMount>
+  )}
  </div>
  );
 };

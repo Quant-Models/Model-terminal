@@ -1,13 +1,54 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import {visualizer} from 'rollup-plugin-visualizer';
+
+// Vendor buckets that are intentionally large but always fetched lazily.
+// They are exempt from the raw-size warning because the real budget is
+// gzip-enforced by scripts/verify-build.mjs (largest dynamic ≤ 300 kB gz).
+const SANCTIONED_LARGE_VENDORS = ['vendor-echarts', 'vendor-recharts'];
+const PERF_BUDGET_RAW_KB = 300;
+
+/**
+ * Raw-size budget gate: warns for any chunk over PERF_BUDGET_RAW_KB unless it
+ * is an explicitly sanctioned lazy vendor bucket. Replaces Rollup's built-in
+ * chunkSizeWarningLimit so sanctioned vendors cannot normalize oversized
+ * *application* chunks — those still (and only they) trigger a warning.
+ */
+function perfBudget(): Plugin {
+  return {
+    name: 'perf-budget',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const offenders: string[] = [];
+      const sanctioned: string[] = [];
+      for (const [file, chunk] of Object.entries(bundle)) {
+        if (chunk.type !== 'chunk') continue;
+        const kb = chunk.code.length / 1024;
+        if (kb <= PERF_BUDGET_RAW_KB) continue;
+        const bucket = SANCTIONED_LARGE_VENDORS.find((v) => file.includes(v));
+        if (bucket) sanctioned.push(`${bucket} (${kb.toFixed(0)} kB)`);
+        else offenders.push(`${file} (${kb.toFixed(0)} kB)`);
+      }
+      if (sanctioned.length) {
+        console.log(`[perf-budget] sanctioned lazy vendor chunks > ${PERF_BUDGET_RAW_KB} kB raw: ${sanctioned.join(', ')}`);
+      }
+      if (offenders.length) {
+        this.warn(
+          `[perf-budget] chunk(s) over ${PERF_BUDGET_RAW_KB} kB raw — code-split them or extend SANCTIONED_LARGE_VENDORS deliberately:\n  `
+          + offenders.join('\n  '),
+        );
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      perfBudget(),
       // Interactive bundle report: run with ANALYZE=1 (`npm run analyze`).
       ...(process.env.ANALYZE
         ? [
@@ -34,8 +75,10 @@ export default defineConfig(() => {
       host: '0.0.0.0',
     },
     build: {
-      // Performance budget: any single chunk over 300 kB (raw) fails the build warning gate.
-      chunkSizeWarningLimit: 300,
+      // Built-in warning disabled in favour of the perf-budget plugin above,
+      // which applies the same 300 kB raw limit but exempts sanctioned lazy
+      // vendor buckets instead of spamming every build.
+      chunkSizeWarningLimit: 100_000,
       rollupOptions: {
         output: {
           manualChunks(id) {

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, DollarSign, Layers, Target } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, BarChart, Bar, Legend, ReferenceLine, Scatter } from 'recharts';
-import { BlockMath } from 'react-katex';
+import { BlockMath } from './math/MathRenderer';
 
 type BenchmarkType = 'VWAP' | 'TWAP' | 'Arrival';
 type RiskBucket = 'Large Cap' | 'Mid Cap' | 'Small Cap' | 'Illiquid';

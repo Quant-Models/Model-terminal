@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath, InlineMath } from './math/MathRenderer';
 
 const SliderInput: React.FC<{
  symbol: string; value: number; min: number; max: number; step: number;

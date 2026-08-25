@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Percent, Flame, Gauge, Waves } from 'lucide-react';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath, InlineMath } from './math/MathRenderer';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn, cos: cFn, random: rng } = Math;
 

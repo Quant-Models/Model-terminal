@@ -7,7 +7,7 @@
 // ============================================================================
 
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import {
   X,
   Plus,

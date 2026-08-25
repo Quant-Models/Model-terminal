@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, MessageSquare, Sigma, Activity, Thermometer, Eye, Type } from 'lucide-react';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath, InlineMath } from './math/MathRenderer';
 import { computeGlobalMetrics, extractTopSalientTokens, FINANCIAL_CORPUS } from '../engine/models/finbert';
 import type { SentimentResult } from '../engine/models/finbert';
 import { useAsyncModel } from '../hooks/useAsyncModel';

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, ToggleLeft, Minimize2 } from 'lucide-react';
-import { BlockMath } from 'react-katex';
+import { BlockMath } from './math/MathRenderer';
 import { type LassoResult } from '../engine/models/lasso-regression';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';

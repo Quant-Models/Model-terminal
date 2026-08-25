@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { X, Plus, Copy, Trash2, RotateCcw, Tag, Search, FolderOpen, Check } from 'lucide-react';
 import { useWorkspaceStore } from '../store/workspaceStore';
 import { useTriPanelStore } from '../store/triPanelStore';

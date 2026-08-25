@@ -1,6 +1,10 @@
 // ============================================================================
 // Compatibility shim — canonical academy registry lives in src/registries/academy.
-// Re-exports ACADEMY_DATA, AcademyDossier & related types for legacy importers.
+// Types-only: dossier DATA must be fetched per domain via
+// src/registries/academy/loaders.ts (dynamic import), never statically.
 // ============================================================================
-export * from '../../registries/academy';
-export { default } from '../../registries/academy';
+export type {
+  AcademyDossier,
+  DossierFailureMode,
+  InputOutputSpec,
+} from '../../registries/academy';

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Shuffle, ToggleLeft } from 'lucide-react';
-import { BlockMath } from 'react-katex';
+import { BlockMath } from './math/MathRenderer';
 import { type RidgeResult } from '../engine/models/ridge-regression';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';

@@ -34,8 +34,13 @@ function requireRepoDir(dir) {
 }
 
 export const GATES = {
-  FIRST_LOAD_GZIP_KB: 650,
-  ENTRY_GZIP_KB: 350,
+  // Performance budget (gzip): landing page initial JS < 150 kB — hard gate at
+  // the target, no headroom. Breach means real optimization work, not tuning.
+  FIRST_LOAD_GZIP_KB: 150,
+  ENTRY_GZIP_KB: 120,
+  // Dashboard view budget: first-load + Dashboard async chunk < 250 kB — hard
+  // gate at the target.
+  DASHBOARD_VIEW_GZIP_KB: 250,
   LARGEST_DYNAMIC_GZIP_KB: 300,
   MIN_DYNAMIC_CHUNKS: 60,
 };
@@ -89,7 +94,24 @@ export function analyzeBuild() {
   const largestDynamic = dynamic.length ? dynamic[0].gzip : 0;
   const totalRaw = firstLoad.reduce((s, f) => s + f.raw, 0) + dynamic.reduce((s, f) => s + f.raw, 0);
 
-  return { html, refs, failures, firstLoad, dynamic, firstLoadGzip, entry, largestDynamic, totalRaw };
+  // Dashboard view = everything fetched when navigating landing -> dashboard:
+  // the first-load set plus the Dashboard async chunk itself.
+  const dashboardChunk = dynamic.find((f) => /\/Dashboard-[^/]*\.js$/.test(f.ref));
+  const dashboardViewGzip = firstLoadGzip + (dashboardChunk ? dashboardChunk.gzip : 0);
+
+  return {
+    html,
+    refs,
+    failures,
+    firstLoad,
+    dynamic,
+    firstLoadGzip,
+    entry,
+    largestDynamic,
+    totalRaw,
+    dashboardChunk,
+    dashboardViewGzip,
+  };
 }
 
 export function renderReport(a) {
@@ -99,6 +121,9 @@ export function renderReport(a) {
     console.log(`  ${f.ref.padEnd(52)} ${kb(f.raw).padStart(8)} kB  gzip ${kb(f.gzip).padStart(8)} kB`);
   }
   console.log(`\n  TOTAL first-load JS: ${kb(a.firstLoadGzip)} kB gzip`);
+  if (a.dashboardChunk) {
+    console.log(`  TOTAL dashboard-view JS (first-load + ${a.dashboardChunk.ref.split('/').pop()}): ${kb(a.dashboardViewGzip)} kB gzip`);
+  }
   console.log(`  TOTAL bundled JS (all chunks): ${kb(a.totalRaw)} kB raw`);
 
   console.log(`\nLargest code-split (lazy) chunks (${a.dynamic.length} total):`);
@@ -112,6 +137,7 @@ export function runChecks(a) {
   const checks = [
     ['first-load gzip ≤ ' + GATES.FIRST_LOAD_GZIP_KB + ' kB', a.firstLoadGzip / 1024 <= GATES.FIRST_LOAD_GZIP_KB],
     ['entry chunk gzip ≤ ' + GATES.ENTRY_GZIP_KB + ' kB', a.entry.gzip / 1024 <= GATES.ENTRY_GZIP_KB],
+    ['dashboard view gzip ≤ ' + GATES.DASHBOARD_VIEW_GZIP_KB + ' kB', a.dashboardViewGzip / 1024 <= GATES.DASHBOARD_VIEW_GZIP_KB],
     ['largest dynamic chunk gzip ≤ ' + GATES.LARGEST_DYNAMIC_GZIP_KB + ' kB', a.largestDynamic / 1024 <= GATES.LARGEST_DYNAMIC_GZIP_KB],
     [`code-split chunks ≥ ${GATES.MIN_DYNAMIC_CHUNKS}`, a.dynamic.length >= GATES.MIN_DYNAMIC_CHUNKS],
     ['no missing assets referenced by index.html', a.failures.length === 0],

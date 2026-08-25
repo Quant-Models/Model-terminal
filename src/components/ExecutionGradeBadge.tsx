@@ -1,6 +1,8 @@
 import React from 'react';
-import { MODEL_GRADE_META, getModelGrade } from '../shared/types/models';
-import type { ModelExecutionGrade } from '../shared/types/models';
+// Direct gradeMeta import: keeps the transparency/metadata corpus out of any
+// chunk that includes this badge (it renders on the landing page).
+import { MODEL_GRADE_META, getModelGrade } from '../shared/gradeMeta';
+import type { ModelExecutionGrade } from '../shared/gradeMeta';
 
 interface ExecutionGradeBadgeProps {
   modelId: string;

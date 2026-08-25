@@ -15,7 +15,7 @@ import {
   type CommandDefinition,
 } from '../registries/commandRegistry';
 import { ALL_MODELS } from '../shared/types/newModels';
-import { DOC_REGISTRY } from '../registries/docs';
+  import { DOC_REGISTRY } from '../registries/docs/aggregate';
 
 function makeActions() {
   const calls: Record<string, unknown[]> = {

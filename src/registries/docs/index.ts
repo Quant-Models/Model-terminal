@@ -1,7 +1,14 @@
 // ============================================================================
-// Model Documentation Registry (canonical barrel)
-// Composes per-domain doc slices (src/registries/docs/*) and exposes the
-// aggregate DOC_REGISTRY plus lookup accessors.
+// Model Documentation Registry (canonical barrel — TYPES only)
+//
+// This barrel intentionally exports ONLY the doc type contracts and the tiny
+// grouped-domain view shims. The full corpus is NOT aggregated here: it is
+// split into per-domain slices fetched on demand via ./loaders.ts (dynamic
+// import()), so no application chunk ever ships all documentation statically.
+//
+//  - Identity metadata for command palettes/search: ./docIndex.ts (small,
+//    static, drift-guarded by tests).
+//  - Full-corpus sync access (tests/tooling only): ./aggregate.ts.
 //
 // Backward compatibility is preserved via the barrel shims at
 // src/docs/docRegistry.ts and src/docs/registry/index.ts.
@@ -38,51 +45,9 @@ export interface CodeSnippet {
   code: string;
 }
 
-import { BLEEDING_EDGE_DOCS } from './bleedingEdge';
-import { COMMODITIES_DOCS } from './commodities';
-import { DEFI_DOCS } from './defi';
-import { DERIVATIVES_DOCS } from './derivatives';
-import { ECONOMETRICS_DOCS } from './econometrics';
-import { FACTOR_DOCS } from './factor';
-import { FIXED_INCOME_DOCS } from './fixedIncome';
-import { MACHINE_LEARNING_DOCS } from './machineLearning';
-import { MICROSTRUCTURE_DOCS } from './microstructure';
-import { PORTFOLIO_DOCS } from './portfolio';
-import { SYSTEMIC_RISK_DOCS } from './systemicRisk';
-
-/**
- * Aggregate documentation registry keyed by canonical model id.
- */
-export const DOC_REGISTRY: Record<string, ModelDoc> = {
-  ...BLEEDING_EDGE_DOCS,
-  ...COMMODITIES_DOCS,
-  ...DEFI_DOCS,
-  ...DERIVATIVES_DOCS,
-  ...ECONOMETRICS_DOCS,
-  ...FACTOR_DOCS,
-  ...FIXED_INCOME_DOCS,
-  ...MACHINE_LEARNING_DOCS,
-  ...MICROSTRUCTURE_DOCS,
-  ...PORTFOLIO_DOCS,
-  ...SYSTEMIC_RISK_DOCS,
-};
-
-/**
- * Returns the documentation entry for a model ID, or null if none exists.
- */
-export function getDocForModel(modelId: string): ModelDoc | null {
-  return DOC_REGISTRY[modelId] || null;
-}
-
-/**
- * Returns all model IDs that have a documentation entry.
- */
-export function getAllDocModelIds(): string[] {
-  return Object.keys(DOC_REGISTRY);
-}
-
 // ============================================================================
-// Grouped domain views (re-exported for discoverability)
+// Grouped domain views (re-exported for discoverability; tree-shaken unless
+// explicitly imported — they are NOT part of any runtime chunk by default)
 // ============================================================================
 
 export { OPTIONS_DOCS } from './options-docs';

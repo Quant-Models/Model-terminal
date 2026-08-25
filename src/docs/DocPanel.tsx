@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { getDocForModel, type ModelDoc, type CodeSnippet } from './registry';
+import React, { useEffect, useState } from 'react';
+import type { ModelDoc } from './registry';
+import { getDocForModelAsync } from '../registries/docs/loaders';
 import { Book, FileText, Code, ChevronDown, ExternalLink, Copy, Check, Terminal } from 'lucide-react';
 
 interface DocPanelProps {
@@ -13,9 +14,28 @@ export const DocPanel: React.FC<DocPanelProps> = ({ modelId, isOpen, onClose }) 
  const [expandedCode, setExpandedCode] = useState<string | null>(null);
  const [copiedId, setCopiedId] = useState<string | null>(null);
 
- const doc: ModelDoc | null = useMemo(() => {
- if (!modelId) return null;
- return getDocForModel(modelId);
+ // Docs load per-domain via dynamic import; keep the panel responsive with a
+ // loading state instead of flashing the empty view while chunks resolve.
+ const [doc, setDoc] = useState<ModelDoc | null>(null);
+ const [loading, setLoading] = useState(false);
+
+ useEffect(() => {
+  let active = true;
+  setDoc(null);
+  if (!modelId) {
+   setLoading(false);
+   return;
+  }
+  setLoading(true);
+  getDocForModelAsync(modelId).then((entry) => {
+   if (active) {
+    setDoc(entry);
+    setLoading(false);
+   }
+  });
+  return () => {
+   active = false;
+  };
  }, [modelId]);
 
  if (!isOpen) return null;
@@ -54,11 +74,18 @@ export const DocPanel: React.FC<DocPanelProps> = ({ modelId, isOpen, onClose }) 
 
   <div className="flex-1 overflow-y-auto custom-scrollbar px-6 py-5 space-y-6">
   {!doc ? (
-   <div className="flex flex-col items-center justify-center h-full text-center">
-    <FileText size={28} className="text-white/20 mb-3" />
-    <p className="text-xs font-bold text-white/40 uppercase tracking-wider">No Documentation</p>
-    <p className="text-[10px] text-white/40 mt-1 font-mono">Select a model to view its documentation</p>
-   </div>
+   loading ? (
+    <div className="flex flex-col items-center justify-center h-full text-center">
+     <div className="w-5 h-5 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin mb-3" />
+     <p className="text-[10px] font-mono text-white/40 tracking-widest">LOADING DOCUMENTATION…</p>
+    </div>
+   ) : (
+    <div className="flex flex-col items-center justify-center h-full text-center">
+     <FileText size={28} className="text-white/20 mb-3" />
+     <p className="text-xs font-bold text-white/40 uppercase tracking-wider">No Documentation</p>
+     <p className="text-[10px] text-white/40 mt-1 font-mono">Select a model to view its documentation</p>
+    </div>
+   )
   ) : (
    <>
    <div>

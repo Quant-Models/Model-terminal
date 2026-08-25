@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Cpu, Sigma, Activity, Brain, Zap, Eye } from 'lucide-react';
-import { BlockMath } from 'react-katex';
+import { BlockMath } from './math/MathRenderer';
 import {
   type TrainResult,
   type GateRecord,

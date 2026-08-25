@@ -20,13 +20,16 @@ export {
 
 export {
   type ModelExecutionGrade,
-  type ModelTransparency,
   MODEL_GRADE_META,
   MODEL_GRADE_ORDER,
   getGradeLabel,
   getGradeColor,
   MODEL_GRADES,
   getModelGrade,
+} from '../gradeMeta';
+
+export {
+  type ModelTransparency,
   MODEL_TRANSPARENCY,
   getModelTransparency,
   hasRegisteredTransparency,

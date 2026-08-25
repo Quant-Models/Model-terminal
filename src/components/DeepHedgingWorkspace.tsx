@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, Waves, DollarSign } from 'lucide-react';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath, InlineMath } from './math/MathRenderer';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;

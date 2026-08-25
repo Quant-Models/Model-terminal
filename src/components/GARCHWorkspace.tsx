@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useTransition, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ParamSlider } from './ParamSlider';
 
 type ModelType = 'GARCH' | 'EGARCH' | 'TGARCH';

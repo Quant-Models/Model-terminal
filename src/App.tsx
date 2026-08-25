@@ -6,33 +6,17 @@ import { useTriPanelStore } from './store/triPanelStore';
 import { decodeShareableHash } from './utils/exportHelpers';
 import { useWorkspaceAutoSave } from './hooks/useWorkspaceAutoSave';
 import { SaveStatusIndicator } from './components/SaveStatusIndicator';
-import { ScenarioManagerPanel } from './components/ScenarioManagerPanel';
-import { RecentRunsPanel } from './components/RecentRunsPanel';
-import { ScenarioCompare } from './components/ScenarioCompare';
-import { FavoritesSidebar } from './components/FavoritesSidebar';
-import { PresetManager } from './components/PresetManager';
 import { StressModeToggle } from './components/StressModeToggle';
 import { StressWarningBanner } from './components/StressWarningBanner';
-import { StressRiskPanel } from './components/StressRiskPanel';
-import { StressCustomBuilder } from './components/StressCustomBuilder';
-import { useWorkspaceStore } from './store/workspaceStore';
-import { useDiscoveryStore } from './store/discoveryStore';
-import { useStressModeStore } from './store/stressModeStore';
-const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
-import { LandingPage } from './components/LandingPage';
-const QuantAcademy = lazy(() => import('./components/QuantAcademy').then(m => ({ default: m.QuantAcademy })));
 import { RiskDisclaimerModal } from './components/RiskDisclaimerModal';
 import { EULAModal, isEULAAccepted, acceptEULA, declineEULA } from './compliance/EULAModal';
 import { PrivacyFramework } from './compliance/PrivacyFramework';
 import { ConsentBanner } from './compliance/ConsentBanner';
-import { DocPanel } from './docs/DocPanel';
 import { useAuditStore } from './compliance/auditStore';
-import { WorkspaceTransparencyBar } from './components/WorkspaceTransparencyBar';
-import { MobileSettingsSheet } from './components/mobile/MobileSettingsSheet';
 import {
   MOBILE_SELECT_MODEL_EVENT,
   OPEN_MODEL_DOCS_EVENT,
-} from './components/mobile/MobileModelTerminal';
+} from './components/mobile/mobileEvents';
 import { useKeyboardShortcuts } from './a11y/useKeyboardShortcuts';
 import { useA11yStore } from './a11y/a11yStore';
 import {
@@ -41,12 +25,54 @@ import {
   RUN_MODEL_EVENT,
   EXPORT_DATA_EVENT,
 } from './a11y/appEvents';
-import { MODEL_DEFAULT_PARAMS } from './registries/models';
+import { useWorkspaceStore } from './store/workspaceStore';
+import { useDiscoveryStore } from './store/discoveryStore';
+import { useStressModeStore } from './store/stressModeStore';
+import { LandingPage } from './components/LandingPage';
 import { A11yProvider } from './components/a11y/A11yProvider';
-// Lazy: both pull the model registry (newModels/modelSearch) — keep the
-// main chunk lean by fetching them on first open.
+import { ErrorBoundary } from './components/ErrorBoundary';
+// Lazy: pulls the model registry (newModels/modelSearch) — keep the
+// main chunk lean by fetching it on first open.
 const ShortcutsModal = lazy(() => import('./components/a11y/ShortcutsModal').then(m => ({ default: m.ShortcutsModal })));
 const CommandPalette = lazy(() => import('./components/a11y/CommandPalette').then(m => ({ default: m.CommandPalette })));
+
+// ── Lazy overlays ──────────────────────────────────────────────────────────
+// Each panel is only fetched the first time it is opened, keeping the docs
+// registry, comparison datasets and their vendor code out of the entry chunk.
+const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
+const QuantAcademy = lazy(() => import('./components/QuantAcademy').then(m => ({ default: m.QuantAcademy })));
+const DocPanel = lazy(() => import('./docs/DocPanel').then(m => ({ default: m.DocPanel })));
+const ScenarioManagerPanel = lazy(() => import('./components/ScenarioManagerPanel').then(m => ({ default: m.ScenarioManagerPanel })));
+const RecentRunsPanel = lazy(() => import('./components/RecentRunsPanel').then(m => ({ default: m.RecentRunsPanel })));
+const ScenarioCompare = lazy(() => import('./components/ScenarioCompare').then(m => ({ default: m.ScenarioCompare })));
+const PresetManager = lazy(() => import('./components/PresetManager').then(m => ({ default: m.PresetManager })));
+const StressRiskPanel = lazy(() => import('./components/StressRiskPanel').then(m => ({ default: m.StressRiskPanel })));
+const StressCustomBuilder = lazy(() => import('./components/StressCustomBuilder').then(m => ({ default: m.StressCustomBuilder })));
+const MobileSettingsSheet = lazy(() => import('./components/mobile/MobileSettingsSheet').then(m => ({ default: m.MobileSettingsSheet })));
+// Lazy: both pull the grading/metadata registries (data-model-metadata corpus)
+// — keep them out of the entry chunk; they render only inside engine view.
+const FavoritesSidebar = lazy(() => import('./components/FavoritesSidebar').then(m => ({ default: m.FavoritesSidebar })));
+const WorkspaceTransparencyBar = lazy(() => import('./components/WorkspaceTransparencyBar').then(m => ({ default: m.WorkspaceTransparencyBar })));
+
+/** Latches to true the first time `v` becomes true — used to keep lazily
+ *  mounted overlays alive after their first open (preserves internal state). */
+function useEverTrue(v: boolean): boolean {
+  const [ever, setEver] = useState(v);
+  useEffect(() => {
+    if (v) setEver(true);
+  }, [v]);
+  return ever;
+}
+
+/** ErrorBoundary + Suspense wrapper for every lazily-mounted subtree: a
+ *  failed chunk fetch degrades to an inline retry panel, never a white screen. */
+function LazyMount({ children, fallback = null }: { children: React.ReactNode; fallback?: React.ReactNode }) {
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={fallback}>{children}</Suspense>
+    </ErrorBoundary>
+  );
+}
 import type { FinancialDomain } from './shared/types/models';
 
 const lazyWorkspace = (importFn: () => Promise<{ default: ComponentType<{ onBack?: () => void }> }>) =>
@@ -175,6 +201,17 @@ function AppShell() {
   const showCustomBuilder = useStressModeStore((s) => s.showCustomBuilder);
   const setShowCustomBuilder = useStressModeStore((s) => s.setShowCustomBuilder);
   const stressEnabled = useStressModeStore((s) => s.enabled);
+  const showRiskPanel = useStressModeStore((s) => s.showRiskPanel);
+
+  // Overlays mount lazily on first open, then stay mounted.
+  const docEverOpened = useEverTrue(isDocOpen);
+  const scenarioEverOpened = useEverTrue(isScenarioOpen);
+  const recentRunsEverOpened = useEverTrue(isRecentRunsOpen);
+  const compareEverOpened = useEverTrue(isCompareOpen);
+  const presetEverOpened = useEverTrue(isPresetOpen);
+  const mobileSettingsEverOpened = useEverTrue(isMobileSettingsOpen);
+  const stressRiskEverShown = useEverTrue(showRiskPanel);
+  const customBuilderEverShown = useEverTrue(showCustomBuilder);
 
   useWorkspaceAutoSave();
 
@@ -299,9 +336,12 @@ function AppShell() {
     window.dispatchEvent(new CustomEvent(RESET_FILTERS_EVENT));
     if (selectedModel) {
       window.dispatchEvent(new CustomEvent(RESET_PARAMS_EVENT, { detail: { modelId: selectedModel } }));
-      useTriPanelStore.getState().setParams(
-        { ...(MODEL_DEFAULT_PARAMS[selectedModel] ?? {}) } as Record<string, number>,
-      );
+      // Registry is fetched on demand — it must not ship in the entry chunk.
+      void import('./registries/models').then(({ MODEL_DEFAULT_PARAMS }) => {
+        useTriPanelStore.getState().setParams(
+          { ...(MODEL_DEFAULT_PARAMS[selectedModel] ?? {}) } as Record<string, number>,
+        );
+      });
       announce('Workspace parameters reset to defaults');
     } else {
       announce('Filters reset to defaults');
@@ -460,7 +500,7 @@ function AppShell() {
           />
         )}
         {currentView === 'dashboard' && (
-          <Suspense fallback={<WorkspaceFallback />}>
+          <LazyMount fallback={<WorkspaceFallback />}>
             <Dashboard
               onSelectModel={handleSelectModel}
               onStudyModel={handleStudyModel}
@@ -469,13 +509,13 @@ function AppShell() {
               onQuickDeploy={handleQuickDeploy}
               onBackToLanding={handleBackToLanding}
             />
-          </Suspense>
+          </LazyMount>
         )}
         {currentView === 'engine' && WorkspaceComponent && selectedModel && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
               <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
-                <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
+                <div className="flex-1"><LazyMount fallback={null}><WorkspaceTransparencyBar modelId={selectedModel} /></LazyMount></div>
                 <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
                   <Bookmark size={14} aria-hidden="true" />
                 </button>
@@ -492,11 +532,11 @@ function AppShell() {
               </div>
               <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
-                <div className="hidden md:flex h-full"><FavoritesSidebar onNavigateToModel={handleSelectModel} /></div>
+                <div className="hidden md:flex h-full"><LazyMount fallback={null}><FavoritesSidebar onNavigateToModel={handleSelectModel} /></LazyMount></div>
                 <div className="flex-1 min-h-0 overflow-hidden">
-                  <Suspense fallback={<WorkspaceFallback />}>
+                  <LazyMount fallback={<WorkspaceFallback />}>
                     <WorkspaceComponent onBack={handleBackToDashboard} />
-                  </Suspense>
+                  </LazyMount>
                 </div>
               </div>
             </div>
@@ -506,7 +546,7 @@ function AppShell() {
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
               <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
-                <div className="flex-1"><WorkspaceTransparencyBar modelId={selectedModel} /></div>
+                <div className="flex-1"><LazyMount fallback={null}><WorkspaceTransparencyBar modelId={selectedModel} /></LazyMount></div>
                 <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
                   <Bookmark size={14} aria-hidden="true" />
                 </button>
@@ -523,7 +563,7 @@ function AppShell() {
               </div>
               <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
-                <div className="hidden md:flex h-full"><FavoritesSidebar onNavigateToModel={handleSelectModel} /></div>
+                <div className="hidden md:flex h-full"><LazyMount fallback={null}><FavoritesSidebar onNavigateToModel={handleSelectModel} /></LazyMount></div>
                 <div className="flex-1 min-h-0 overflow-hidden">
                   <TriPanelShell onBack={handleBackToDashboard} />
                 </div>
@@ -532,9 +572,9 @@ function AppShell() {
           </div>
         )}
         {currentView === 'academy' && (
-          <Suspense fallback={<WorkspaceFallback />}>
+          <LazyMount fallback={<WorkspaceFallback />}>
             <QuantAcademy onLaunchEngine={handleLaunchFromAcademy} initialModel={academyModel} />
-          </Suspense>
+          </LazyMount>
         )}
       </div>
 
@@ -543,7 +583,7 @@ function AppShell() {
       <EULAModal isOpen={isEULAOpen} onAccept={handleEULAAccept} onDecline={handleEULADecline} />
       <PrivacyFramework isOpen={isPrivacyOpen || isTermsOpen === 'privacy'} onClose={() => { setIsPrivacyOpen(false); setIsTermsOpen(null); }} />
 
-      <Suspense fallback={null}>
+      <LazyMount>
         <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
         <CommandPalette
           isOpen={isCommandPaletteOpen}
@@ -563,19 +603,47 @@ function AppShell() {
           onRunCurrentModel={handleRunCurrentModel}
           onResetParameters={handleResetParameters}
         />
-      </Suspense>
+      </LazyMount>
 
-      <DocPanel modelId={docModelId ?? selectedModel} isOpen={isDocOpen} onClose={() => setIsDocOpen(false)} />
+      {docEverOpened && (
+        <LazyMount>
+          <DocPanel modelId={docModelId ?? selectedModel} isOpen={isDocOpen} onClose={() => setIsDocOpen(false)} />
+        </LazyMount>
+      )}
 
       <ConsentBanner />
 
       <SaveStatusIndicator />
-      <ScenarioManagerPanel isOpen={isScenarioOpen} onClose={() => setIsScenarioOpen(false)} />
-      <RecentRunsPanel isOpen={isRecentRunsOpen} onClose={() => setIsRecentRunsOpen(false)} />
-      <ScenarioCompare isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
-      <PresetManager isOpen={isPresetOpen} onClose={() => setIsPresetOpen(false)} />
-      <StressRiskPanel />
-      <StressCustomBuilder isOpen={showCustomBuilder} onClose={() => setShowCustomBuilder(false)} />
+      {scenarioEverOpened && (
+        <LazyMount>
+          <ScenarioManagerPanel isOpen={isScenarioOpen} onClose={() => setIsScenarioOpen(false)} />
+        </LazyMount>
+      )}
+      {recentRunsEverOpened && (
+        <LazyMount>
+          <RecentRunsPanel isOpen={isRecentRunsOpen} onClose={() => setIsRecentRunsOpen(false)} />
+        </LazyMount>
+      )}
+      {compareEverOpened && (
+        <LazyMount>
+          <ScenarioCompare isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
+        </LazyMount>
+      )}
+      {presetEverOpened && (
+        <LazyMount>
+          <PresetManager isOpen={isPresetOpen} onClose={() => setIsPresetOpen(false)} />
+        </LazyMount>
+      )}
+      {stressRiskEverShown && (
+        <LazyMount>
+          <StressRiskPanel />
+        </LazyMount>
+      )}
+      {customBuilderEverShown && (
+        <LazyMount>
+          <StressCustomBuilder isOpen={showCustomBuilder} onClose={() => setShowCustomBuilder(false)} />
+        </LazyMount>
+      )}
 
       {(currentView === 'engine' || currentView === 'dashboard') && (
         <button
@@ -643,18 +711,22 @@ function AppShell() {
         </button>
       </div>
 
-      <MobileSettingsSheet
-        isOpen={isMobileSettingsOpen}
-        onClose={() => setIsMobileSettingsOpen(false)}
-        onNavigateLanding={handleBackToLanding}
-        onNavigateAcademy={handleOpenAcademy}
-        onOpenPresets={() => setIsPresetOpen(true)}
-        onOpenCompare={() => setIsCompareOpen(true)}
-        onOpenRecentRuns={() => setIsRecentRunsOpen(true)}
-        onOpenScenarios={() => setIsScenarioOpen(true)}
-        onOpenPrivacy={() => setIsPrivacyOpen(true)}
-        onOpenRisk={() => setIsTermsOpen('risk')}
-      />
+      {mobileSettingsEverOpened && (
+        <LazyMount>
+          <MobileSettingsSheet
+            isOpen={isMobileSettingsOpen}
+            onClose={() => setIsMobileSettingsOpen(false)}
+            onNavigateLanding={handleBackToLanding}
+            onNavigateAcademy={handleOpenAcademy}
+            onOpenPresets={() => setIsPresetOpen(true)}
+            onOpenCompare={() => setIsCompareOpen(true)}
+            onOpenRecentRuns={() => setIsRecentRunsOpen(true)}
+            onOpenScenarios={() => setIsScenarioOpen(true)}
+            onOpenPrivacy={() => setIsPrivacyOpen(true)}
+            onOpenRisk={() => setIsTermsOpen('risk')}
+          />
+        </LazyMount>
+      )}
     </div>
   );
 }

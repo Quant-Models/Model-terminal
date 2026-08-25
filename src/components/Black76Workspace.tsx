@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath, InlineMath } from './math/MathRenderer';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sinFn } = Math;
 

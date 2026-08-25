@@ -30,7 +30,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { ALL_MODELS } from '../shared/types/newModels';
-import { DOC_REGISTRY } from './docs';
+import { DOC_INDEX } from './docs/docIndex';
 import { useA11yStore } from '../a11y/a11yStore';
 
 export type AppView = 'landing' | 'dashboard' | 'engine' | 'academy';
@@ -209,15 +209,17 @@ function buildModelTier(handlers: CommandActionHandlers): CommandDefinition[] {
 }
 
 function buildDocsTier(handlers: CommandActionHandlers): CommandDefinition[] {
-  return Object.values(DOC_REGISTRY).map((doc) => ({
-    id: `doc:${doc.modelId}`,
-    title: doc.title,
-    subtitle: doc.domain,
+  // Uses the lightweight identity index — the full doc corpus loads on demand
+  // via registries/docs/loaders.ts when a doc is actually opened.
+  return DOC_INDEX.map(({ modelId, title, domain }) => ({
+    id: `doc:${modelId}`,
+    title,
+    subtitle: domain,
     group: 'docs' as const,
-    aliases: [doc.modelId.toLowerCase()],
+    aliases: [modelId.toLowerCase()],
     keywords: ['documentation', 'whitepaper', 'proof'],
     icon: Search,
-    run: () => handlers.openDocs(doc.modelId),
+    run: () => handlers.openDocs(modelId),
   }));
 }
 

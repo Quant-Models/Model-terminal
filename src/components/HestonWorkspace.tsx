@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, GripVertical } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ParamSlider } from './ParamSlider';
 import { ExportToolbar } from './ExportToolbar';
 import { MODEL_FORMULA_MAP } from '../registries/models';

@@ -6,7 +6,7 @@
 // ============================================================================
 
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { Cloud, CloudOff, Check, Loader2 } from 'lucide-react';
 import { useWorkspaceStore } from '../store/workspaceStore';
 import type { SaveStatus } from '../types/workspace';

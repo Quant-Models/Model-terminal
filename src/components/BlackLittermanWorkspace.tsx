@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
-import { BlockMath } from 'react-katex';
+import { BlockMath } from './math/MathRenderer';
 import { matMul, matVecMul, vecMul, matScale, matAdd, matInv, generateBLUniverse } from '../math';
 
 const SliderInput: React.FC<{

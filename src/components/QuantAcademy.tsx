@@ -1,11 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { BookOpen, Cpu, ShieldAlert, Sigma, Code2, Search } from 'lucide-react';
-import 'katex/dist/katex.min.css';
-import { BlockMath } from 'react-katex';
+import { BlockMath } from './math/MathRenderer';
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS, getModelById } from '../shared/types/models';
 import type { FinancialModel } from '../shared/types/models';
-import ACADEMY_DATA from '../shared/academy';
-import type { AcademyDossier } from '../shared/academy';
+import type { AcademyDossier } from '../registries/academy';
+import { resolveAcademyDossier } from '../registries/academy/loaders';
 import { generateDossier } from '../utils/generateDossier';
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 import { ModelTransparencyPanel } from './ModelTransparencyPanel';
@@ -33,8 +32,25 @@ const DOMAIN_SEARCH_TAGS: Record<string, string[]> = {
  'Climate': ['systemic', 'contagion', 'climate', 'esg'],
 };
 
-function getDossier(model: FinancialModel): AcademyDossier {
- return ACADEMY_DATA[model.id] || generateDossier(model);
+/**
+ * Loads the authored dossier for a model from its per-domain async chunk.
+ * The generated fallback dossier renders immediately while the domain slice
+ * is fetched, then the authored content swaps in.
+ */
+function useAcademyDossier(model: FinancialModel): AcademyDossier {
+  const [dossier, setDossier] = useState<{ id: string; dossier: AcademyDossier } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    resolveAcademyDossier(model).then((authored) => {
+      if (active && authored) setDossier({ id: model.id, dossier: authored });
+    });
+    return () => {
+      active = false;
+    };
+  }, [model.id, model.domain]);
+
+  return dossier && dossier.id === model.id ? dossier.dossier : generateDossier(model);
 }
 
 function searchTagsForDomain(domain: string): string[] {
@@ -51,7 +67,7 @@ export const QuantAcademy: React.FC<{
  const [activeTab, setActiveTab] = useState<TabId>('theory');
 
  const activeModel = getModelById(activeId) || ALL_MODELS[0];
- const activeDossier = getDossier(activeModel);
+ const activeDossier = useAcademyDossier(activeModel);
 
  const filteredDomains = useMemo(() => {
  if (!search) return DOMAINS.map(d => ({ domain: d, models: ALL_MODELS.filter(m => m.domain === d) }));

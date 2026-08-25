@@ -20,8 +20,8 @@ import {
 import { ALL_MODELS } from '../registries/models';
 
 describe('model registry integrity', () => {
-  it('validates every model against all identity/metadata/academy/availability rules in a single run', () => {
-    const failures = validateModelRegistry();
+  it('validates every model against all identity/metadata/academy/availability rules in a single run', async () => {
+    const failures = await validateModelRegistry();
     expect(failures, formatRegistryFailures(failures)).toEqual([]);
   });
 
@@ -34,8 +34,8 @@ describe('model registry integrity', () => {
     expect(line).toBe("[gpt-4o-custom] -> metadata.title -> Missing required field: 'title'");
   });
 
-  it('returns a clean report when the registry is healthy', () => {
-    const failures = validateModelRegistry();
+  it('returns a clean report when the registry is healthy', async () => {
+    const failures = await validateModelRegistry();
     if (failures.length === 0) {
       expect(formatRegistryFailures(failures)).toMatch(/^model registry integrity: OK /);
     }

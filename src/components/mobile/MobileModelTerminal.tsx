@@ -25,9 +25,9 @@ import { MobileSearchSheet } from './MobileSearchSheet';
 import { StickyParamBar } from './StickyParamBar';
 import { ParamDrawer } from './ParamDrawer';
 import { WorkspaceTransparencyBar } from '../WorkspaceTransparencyBar';
+import { MOBILE_SELECT_MODEL_EVENT, OPEN_MODEL_DOCS_EVENT } from './mobileEvents';
 
-export const MOBILE_SELECT_MODEL_EVENT = 'mobile-select-model';
-export const OPEN_MODEL_DOCS_EVENT = 'open-model-docs';
+export { MOBILE_SELECT_MODEL_EVENT, OPEN_MODEL_DOCS_EVENT };
 
 const TAB_ORDER: MobileViewTab[] = ['inputs', 'chart', 'output', 'docs'];
 

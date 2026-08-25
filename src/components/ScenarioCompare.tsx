@@ -7,7 +7,7 @@
 // ============================================================================
 
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { X, ArrowRight, Minus, Plus, Equal, GitCompareArrows } from 'lucide-react';
 import { useWorkspaceStore } from '../store/workspaceStore';
 import type { ScenarioConfig } from '../types/workspace';

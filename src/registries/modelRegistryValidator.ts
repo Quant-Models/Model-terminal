@@ -33,8 +33,9 @@ import {
   WORKSPACE_ROUTES,
   type ModelConfigEntry,
 } from './models';
-import { DOC_REGISTRY } from './docs';
-import { ACADEMY_DATA, type AcademyDossier, type DossierFailureMode, type InputOutputSpec } from './academy';
+import { DOC_REGISTRY } from './docs/aggregate';
+import type { AcademyDossier, DossierFailureMode, InputOutputSpec } from './academy';
+import { loadAllAcademyDossiers } from './academy/loaders';
 import { WORKSPACE_COMPONENT_MAP } from '../App';
 
 export type RegistryRule =
@@ -254,11 +255,11 @@ function validateMetadata(failures: RegistryFailure[]): void {
   }
 }
 
-function validateAcademy(failures: RegistryFailure[]): void {
+function validateAcademy(failures: RegistryFailure[], academyData: Record<string, AcademyDossier>): void {
   for (const model of ALL_MODELS) {
     const id = model.id;
 
-    if (isValidAcademyDossier(ACADEMY_DATA[id])) continue;
+    if (isValidAcademyDossier(academyData[id])) continue;
 
     let fallback: AcademyDossier | null;
     try {
@@ -361,12 +362,16 @@ function validateAvailability(failures: RegistryFailure[]): void {
  * Validates every model in ALL_MODELS against every rule. Never throws —
  * failures are collected and returned so a single CI run surfaces the entire
  * broken configuration surface.
+ *
+ * Academy dossiers are loaded asynchronously across all domain chunks (see
+ * registries/academy/loaders.ts), so this entry point is async.
  */
-export function validateModelRegistry(): RegistryFailure[] {
+export async function validateModelRegistry(): Promise<RegistryFailure[]> {
   const failures: RegistryFailure[] = [];
   validateIdentity(failures);
   validateMetadata(failures);
-  validateAcademy(failures);
+  const academyData = await loadAllAcademyDossiers();
+  validateAcademy(failures, academyData);
   validateAvailability(failures);
   return failures;
 }

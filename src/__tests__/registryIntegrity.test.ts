@@ -1,11 +1,18 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_FORMULA_MAP, MODEL_PARAM_FIELDS, MODEL_ALIAS_MAP, MODEL_WORKSPACE_MAP, WORKSPACE_ROUTES, NON_MODEL_WORKSPACE_IDS } from '../shared/models';
-import { ACADEMY_DATA } from '../shared/academy';
+import { loadAllAcademyDossiers, type AcademyDossiers } from '../registries/academy/loaders';
 import { getDocForModel, getAllDocModelIds } from '../docs/registry';
 import { ALL_MODELS } from '../shared/types/newModels';
 
 const allModelIds = ALL_MODELS.map((m) => m.id);
 const uniqueModelIds = [...new Set(allModelIds)];
+
+let ACADEMY_DATA: AcademyDossiers;
+beforeAll(async () => {
+  // Academy dossiers load per-domain via dynamic import; tests fan out across
+  // every domain chunk to validate the full corpus.
+  ACADEMY_DATA = await loadAllAcademyDossiers();
+});
 
 describe('registry integrity: engineModelConfig', () => {
   it('provides a desk, default params, formula and param fields for every ALL_MODELS id', () => {

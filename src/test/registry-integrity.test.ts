@@ -1,10 +1,16 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { ALL_MODELS, MODEL_MAP } from '../registries/models';
-import { DOC_REGISTRY } from '../registries/docs';
-import { ACADEMY_DATA } from '../registries/academy';
+import { DOC_REGISTRY } from '../registries/docs/aggregate';
+import { loadAllAcademyDossiers, type AcademyDossiers } from '../registries/academy/loaders';
 import { WORKSPACE_COMPONENT_MAP } from '../App';
 
 const allModelIds = ALL_MODELS.map((m) => m.id);
+
+let ACADEMY_DATA: AcademyDossiers;
+beforeAll(async () => {
+  // Dossiers live in per-domain async chunks; tests fan out across all of them.
+  ACADEMY_DATA = await loadAllAcademyDossiers();
+});
 
 describe('registry integrity: doc coverage', () => {
   it('provides a DOC_REGISTRY entry for every ALL_MODELS id', () => {

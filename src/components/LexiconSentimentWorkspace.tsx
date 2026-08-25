@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, BookOpen, Sigma, Activity, Filter, Eye, ToggleLeft, Type } from 'lucide-react';
-import { BlockMath } from 'react-katex';
+import { BlockMath } from './math/MathRenderer';
 import { computeGlobalMetrics, getLexicon, DEFAULT_CORPUS } from '../engine/models/lexicon-sentiment';
 import type { SentenceResult } from '../engine/models/lexicon-sentiment';
 import { useAsyncModel } from '../hooks/useAsyncModel';

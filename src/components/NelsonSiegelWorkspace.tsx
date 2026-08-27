@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, DollarSign } from 'lucide-react';
+import { useDatasetFeed } from '../hooks/useDatasetFeed';
 
 // ============================================================
 // Nelson-Siegel Mathematical Core
@@ -529,8 +530,12 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
   return () => clearInterval(interval);
  }, []);
 
+ const feed = useDatasetFeed('NELSON_SIEGEL');
+
  const computeResult = useCallback(() => {
-  const { taus, yields } = generateMarketYields(seed);
+  const { taus, yields } = feed?.yieldTenors && feed?.yieldRates
+   ? { taus: feed.yieldTenors, yields: feed.yieldRates }
+   : generateMarketYields(seed);
   let adjustedYields = [...yields];
 
   if (marketPreset === 'Steep') {
@@ -547,7 +552,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
   const fixedLambda = method === 'OLS (Fixed λ)' ? lambda : null;
   const res = runNelsonSiegel(taus, adjustedYields, fixedLambda, method, ridge);
   setResult(res);
- }, [lambda, method, ridge, marketPreset, seed]);
+ }, [lambda, method, ridge, marketPreset, seed, feed?.yieldTenors, feed?.yieldRates]);
 
  useEffect(() => {
   if (liveUpdate) computeResult();

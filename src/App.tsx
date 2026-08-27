@@ -1,6 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy, ComponentType } from 'react';
 import { Toaster } from 'react-hot-toast';
-import { Home, Cpu, Zap, Settings, BookText, GitCompareArrows, Clock, GitBranch, Bookmark } from 'lucide-react';
+import { Home, Cpu, Zap, Settings, BookText, GitCompareArrows, Clock, GitBranch, Bookmark, Database } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
 import { useTriPanelStore } from './store/triPanelStore';
 import { decodeShareableHash } from './utils/exportHelpers';
@@ -28,6 +28,7 @@ import {
 import { useWorkspaceStore } from './store/workspaceStore';
 import { useDiscoveryStore } from './store/discoveryStore';
 import { useStressModeStore } from './store/stressModeStore';
+import { useDatasetStore } from './store/datasetStore';
 import { LandingPage } from './components/LandingPage';
 import { A11yProvider } from './components/a11y/A11yProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -49,6 +50,7 @@ const PresetManager = lazy(() => import('./components/PresetManager').then(m => 
 const StressRiskPanel = lazy(() => import('./components/StressRiskPanel').then(m => ({ default: m.StressRiskPanel })));
 const StressCustomBuilder = lazy(() => import('./components/StressCustomBuilder').then(m => ({ default: m.StressCustomBuilder })));
 const MobileSettingsSheet = lazy(() => import('./components/mobile/MobileSettingsSheet').then(m => ({ default: m.MobileSettingsSheet })));
+const FileImportModal = lazy(() => import('./components/FileImportModal').then(m => ({ default: m.FileImportModal })));
 // Lazy: both pull the grading/metadata registries (data-model-metadata corpus)
 // — keep them out of the entry chunk; they render only inside engine view.
 const FavoritesSidebar = lazy(() => import('./components/FavoritesSidebar').then(m => ({ default: m.FavoritesSidebar })));
@@ -194,6 +196,7 @@ function AppShell() {
   const [isMobileSettingsOpen, setIsMobileSettingsOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isDataImportOpen, setIsDataImportOpen] = useState(false);
   const [docModelId, setDocModelId] = useState<string | null>(null);
 
   const announce = useA11yStore((s) => s.announce);
@@ -212,8 +215,13 @@ function AppShell() {
   const mobileSettingsEverOpened = useEverTrue(isMobileSettingsOpen);
   const stressRiskEverShown = useEverTrue(showRiskPanel);
   const customBuilderEverShown = useEverTrue(showCustomBuilder);
+  const dataImportEverOpened = useEverTrue(isDataImportOpen);
 
   useWorkspaceAutoSave();
+
+  useEffect(() => {
+    useDatasetStore.getState().hydrate();
+  }, []);
 
   useEffect(() => {
     const accepted = isEULAAccepted();
@@ -528,6 +536,9 @@ function AppShell() {
                 <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Manage scenarios">
                   <GitBranch size={14} aria-hidden="true" />
                 </button>
+                <button onClick={() => setIsDataImportOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Import data">
+                  <Database size={14} aria-hidden="true" />
+                </button>
                 <StressModeToggle />
               </div>
               <StressWarningBanner />
@@ -558,6 +569,9 @@ function AppShell() {
                 </button>
                 <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Manage scenarios">
                   <GitBranch size={14} aria-hidden="true" />
+                </button>
+                <button onClick={() => setIsDataImportOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Import data">
+                  <Database size={14} aria-hidden="true" />
                 </button>
                 <StressModeToggle />
               </div>
@@ -642,6 +656,11 @@ function AppShell() {
       {customBuilderEverShown && (
         <LazyMount>
           <StressCustomBuilder isOpen={showCustomBuilder} onClose={() => setShowCustomBuilder(false)} />
+        </LazyMount>
+      )}
+      {dataImportEverOpened && (
+        <LazyMount>
+          <FileImportModal isOpen={isDataImportOpen} onClose={() => setIsDataImportOpen(false)} />
         </LazyMount>
       )}
 

@@ -3,6 +3,7 @@ import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, PieChart, Zap } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { generateAssetUniverse, projectWeights, optimizePortfolio, generateFrontier } from '../math';
+import { useDatasetFeed } from '../hooks/useDatasetFeed';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -66,7 +67,16 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const [targetReturn, setTargetReturn] = useState(0.08);
  const [chartView, setChartView] = useState<'donut' | 'frontier'>('donut');
 
- const { mu, sigma } = useMemo(() => generateAssetUniverse(nAssets), [nAssets]);
+ const feed = useDatasetFeed('MVO');
+ const datasetLabels = feed?.assetLabels;
+
+ const { mu, sigma } = useMemo(() => {
+  if (feed?.covariance && feed?.expectedReturns) {
+   const n = feed.expectedReturns.length;
+   return { mu: feed.expectedReturns, sigma: feed.covariance };
+  }
+  return generateAssetUniverse(nAssets);
+ }, [feed?.covariance?.toString(), feed?.expectedReturns?.toString(), nAssets]);
 
  const result = useMemo(() => optimizePortfolio(mu, sigma, riskAversion, targetReturn), [mu, sigma, riskAversion, targetReturn]);
 
@@ -103,11 +113,11 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
     fontFamily: 'JetBrains Mono, monospace',
    },
    labelLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
-   data: result.weights.map((w, i) => ({
-    value: Math.round(w * 10000) / 100,
-    name: ASSET_NAMES[i % ASSET_NAMES.length],
-    itemStyle: { color: COLORS[i % COLORS.length] },
-   })),
+    data: result.weights.map((w, i) => ({
+     value: Math.round(w * 10000) / 100,
+     name: datasetLabels?.[i] ?? ASSET_NAMES[i % ASSET_NAMES.length],
+     itemStyle: { color: COLORS[i % COLORS.length] },
+    })),
   }],
  }), [result.weights]);
 

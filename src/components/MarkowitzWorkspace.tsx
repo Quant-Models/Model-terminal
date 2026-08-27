@@ -1,9 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useCallback, Suspense } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
-import { ArrowLeft, TrendingUp, Sigma, PieChart, Zap } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Sigma, PieChart, Zap, Brain } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { generateAssetUniverse, projectWeights, optimizePortfolio, generateFrontier } from '../math';
 import { useDatasetFeed } from '../hooks/useDatasetFeed';
+import { explainResult, type ExplainResult } from '../math/explainResultEngine';
+import { MARKOWITZ_CONFIG, explainMarkowitz, MARKOWITZ_INSIGHT } from '../math/modelExplanations';
+
+const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -69,6 +73,35 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
 
  const feed = useDatasetFeed('MVO');
  const datasetLabels = feed?.assetLabels;
+
+ const prevParamsRef = useRef({ riskAversion, targetReturn });
+ const [explainOpen, setExplainOpen] = useState(false);
+ const [explainResultData, setExplainResultData] = useState<ExplainResult | null>(null);
+
+ const handleExplain = useCallback(() => {
+  const modelFn = (p: Record<string, number>) => {
+   const n = nAssets;
+   const { mu: muV, sigma: sigmaV } = generateAssetUniverse(n);
+   const res = optimizePortfolio(muV, sigmaV, p.riskAversion, p.targetReturn);
+   const sharpe = res.portfolioVol > 0 ? (res.portfolioReturn - 0.02) / res.portfolioVol : 0;
+   return { portfolioReturn: res.portfolioReturn, portfolioVol: res.portfolioVol, sharpeRatio: sharpe };
+  };
+
+  const r = explainResult({
+   modelId: 'PORTFOLIO_OPTIMIZATION',
+   domain: 'Portfolio Optimization',
+   previousParams: prevParamsRef.current,
+   currentParams: { riskAversion, targetReturn },
+   modelFn,
+   outputKeys: ['sharpeRatio'],
+   outputLabels: { sharpeRatio: 'Sharpe Ratio' },
+   paramLabels: MARKOWITZ_CONFIG.paramLabels,
+  }, explainMarkowitz, () => MARKOWITZ_INSIGHT);
+
+  setExplainResultData(r);
+  setExplainOpen(true);
+  prevParamsRef.current = { riskAversion, targetReturn };
+ }, [riskAversion, targetReturn, nAssets]);
 
  const { mu, sigma } = useMemo(() => {
   if (feed?.covariance && feed?.expectedReturns) {
@@ -177,6 +210,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  }), [frontierPoints, result]);
 
  return (
+  <>
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
@@ -256,7 +290,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
         onChange={setTargetReturn} accentColor="#a855f7" />
       </div>
 
-      <div className="pt-4 border-t border-white/5/60">
+       <div className="pt-4 border-t border-white/5/60">
        <div className="text-xs text-white/40 font-mono space-y-1">
         <div className="flex justify-between">
          <span>Universe Size</span>
@@ -274,6 +308,12 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
         </div>
        </div>
       </div>
+
+      <button onClick={handleExplain}
+       className="w-full flex items-center justify-center gap-2 py-2.5 px-3 text-[10px] font-mono font-bold uppercase tracking-widest transition-all duration-200 mt-3"
+       style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.2)', color: '#8b5cf6' }}>
+       <Brain size={13} /> Explain This Result
+      </button>
      </div>
 
 
@@ -326,5 +366,9 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
     </div>
    </div>
   </div>
+  <Suspense>
+  <ExplainResultModal isOpen={explainOpen} onClose={() => setExplainOpen(false)} result={explainResultData} />
+  </Suspense>
+  </>
  );
 };

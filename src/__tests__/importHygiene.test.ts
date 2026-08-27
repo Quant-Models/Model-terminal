@@ -32,6 +32,7 @@ function allowedLibs(relPath: string): Set<string> {
   if (base === 'EChartsLite.tsx') allowed.add('echarts/zrender');
   if (base === 'Dashboard.tsx' || base === 'LandingHeroCharts.tsx') allowed.add('recharts');
   if (/Workspace\.tsx$/.test(base)) allowed.add('recharts');
+  if (base === 'WaterfallChart.tsx') allowed.add('recharts');
   return allowed;
 }
 

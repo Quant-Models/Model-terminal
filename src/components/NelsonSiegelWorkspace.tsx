@@ -1,7 +1,11 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, DollarSign } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, DollarSign, Brain } from 'lucide-react';
 import { useDatasetFeed } from '../hooks/useDatasetFeed';
+import { explainResult, type ExplainResult } from '../math/explainResultEngine';
+import { NELSON_SIEGEL_CONFIG, explainNelsonSiegel, NELSON_SIEGEL_INSIGHT } from '../math/modelExplanations';
+
+const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
 // ============================================================
 // Nelson-Siegel Mathematical Core
@@ -532,6 +536,35 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
 
  const feed = useDatasetFeed('NELSON_SIEGEL');
 
+ const prevParamsRef = useRef({ lambda, ridge });
+ const [explainOpen, setExplainOpen] = useState(false);
+ const [explainResultData, setExplainResultData] = useState<ExplainResult | null>(null);
+
+ const handleExplain = useCallback(() => {
+  const modelFn = (p: Record<string, number>) => {
+   const { taus, yields } = feed?.yieldTenors && feed?.yieldRates
+    ? { taus: feed.yieldTenors, yields: feed.yieldRates }
+    : generateMarketYields(seed);
+   const res = runNelsonSiegel(taus, yields, p.lambda, method, p.ridge);
+   return { rmse: res.rmse, beta0: res.beta0, beta1: res.beta1, beta2: res.beta2 };
+  };
+
+  const r = explainResult({
+   modelId: 'NELSON_SIEGEL',
+   domain: 'Yield Curve',
+   previousParams: prevParamsRef.current,
+   currentParams: { lambda, ridge },
+   modelFn,
+   outputKeys: ['rmse'],
+   outputLabels: { rmse: 'RMSE', beta0: 'Level (β₀)', beta1: 'Slope (β₁)', beta2: 'Curvature (β₂)' },
+   paramLabels: NELSON_SIEGEL_CONFIG.paramLabels,
+  }, explainNelsonSiegel, () => NELSON_SIEGEL_INSIGHT);
+
+  setExplainResultData(r);
+  setExplainOpen(true);
+  prevParamsRef.current = { lambda, ridge };
+ }, [lambda, ridge, method, seed, feed?.yieldTenors, feed?.yieldRates]);
+
  const computeResult = useCallback(() => {
   const { taus, yields } = feed?.yieldTenors && feed?.yieldRates
    ? { taus: feed.yieldTenors, yields: feed.yieldRates }
@@ -562,8 +595,9 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
   computeResult();
  }, [computeResult]);
 
- return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
+  return (
+  <>
+   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
      <div className="border border-white/5 p-4 flex items-center gap-4">
      {onBack && (
@@ -679,6 +713,12 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
        >
         <Zap size={12} /> Run Calibration
        </button>
+       <button
+        onClick={handleExplain}
+        className="w-full flex items-center justify-center gap-2 py-2.5 px-3 text-[10px] font-mono font-bold uppercase tracking-widest transition-all duration-200"
+        style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.2)', color: '#8b5cf6' }}>
+        <Brain size={13} /> Explain This Result
+       </button>
       </div>
      </div>
 
@@ -790,7 +830,11 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       )}
      </div>
     </div>
-   </div>
+    </div>
   </div>
+  <Suspense>
+  <ExplainResultModal isOpen={explainOpen} onClose={() => setExplainOpen(false)} result={explainResultData} />
+  </Suspense>
+  </>
  );
 };

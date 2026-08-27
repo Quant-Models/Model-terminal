@@ -1,13 +1,19 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useCallback, Suspense } from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { Activity } from 'lucide-react';
+import { Activity, Brain } from 'lucide-react';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
 import { ExportToolbar } from './ExportToolbar';
 import { MODEL_FORMULA_MAP } from '../registries/models';
+import { explainResult, type ExplainResult } from '../math/explainResultEngine';
+import { BSM_CONFIG, explainBSM, BSM_INSIGHT } from '../math/modelExplanations';
+import { bsmGreeks } from '../math/bsm';
+import { normCdf } from '../math/normal';
+
+const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
 function computeBSM(params: Record<string, number>) {
   const { S, K, days, r, sigma } = params;
@@ -98,6 +104,50 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     defaultParams: { S: 95000, K: 95000, days: 30, r: 4.5, sigma: 65 },
     compute: computeBSM,
   });
+
+  const prevParamsRef = useRef(params);
+  const [explainOpen, setExplainOpen] = useState(false);
+  const [explainResultData, setExplainResultData] = useState<ExplainResult | null>(null);
+
+  const handleExplain = useCallback(() => {
+    const bsmModelFn = (p: Record<string, number>) => {
+      const T = p.days / 365;
+      if (T <= 0 || p.sigma <= 0) return { callPrice: 0, putPrice: 0, vega: 0, gamma: 0 };
+      const g = bsmGreeks(p.S, p.K, T, p.r / 100, p.sigma / 100);
+      return { callPrice: g.call, putPrice: g.put, vega: g.vega, gamma: g.gamma };
+    };
+
+    const analyticalGreeks = {
+      callPrice: (p: Record<string, number>) => {
+        const T = p.days / 365;
+        if (T <= 0 || p.sigma <= 0) return { S: 0, K: 0, days: 0, r: 0, sigma: 0 };
+        const g = bsmGreeks(p.S, p.K, T, p.r / 100, p.sigma / 100);
+        return {
+          S: g.deltaCall,
+          K: -Math.exp(-p.r / 100 * T) * (1 - normCdf(g.d2)),
+          days: g.thetaCall * 365,
+          r: g.rhoCall / 100,
+          sigma: g.vega / 100,
+        };
+      },
+    };
+
+    const r = explainResult({
+      modelId: 'BLACK_SCHOLES',
+      domain: 'Options Pricing',
+      previousParams: prevParamsRef.current,
+      currentParams: params,
+      modelFn: bsmModelFn,
+      outputKeys: ['callPrice'],
+      outputLabels: { callPrice: 'Call Price' },
+      paramLabels: BSM_CONFIG.paramLabels,
+      analyticalGreeks,
+    }, explainBSM, () => BSM_INSIGHT);
+
+    setExplainResultData(r);
+    setExplainOpen(true);
+    prevParamsRef.current = { ...params };
+  }, [params]);
 
   const { callPrice, putPrice, callDelta, putDelta, gamma, thetaCall, thetaPut, vega, isGammaWarning } = result;
 
@@ -216,6 +266,11 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
           </span>
         </div>
       )}
+      <button onClick={handleExplain}
+        className="w-full flex items-center justify-center gap-2 py-2.5 px-3 text-[10px] font-mono font-bold uppercase tracking-widest transition-all duration-200 mb-4"
+        style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.2)', color: '#8b5cf6' }}>
+        <Brain size={13} /> Explain This Result
+      </button>
       {stressEnabled && stressedResult && stressedResult.callPrice != null && (
         <div className="border border-amber-500/20 p-3" style={{ background: 'rgba(245,158,11,0.04)' }}>
           <div className="text-[10px] font-mono font-bold text-amber-400/60 uppercase tracking-widest mb-2">
@@ -340,6 +395,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
   ) : null;
 
   return (
+    <>
     <AbstractModelLayout
       title="Black-Scholes-Merton (BSM) Derivatives Pricing & Risk Analytics Engine"
       description="Closed-form European option pricing under log-normal assumptions with continuous-time hedging framework."
@@ -354,5 +410,9 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       status={result.status}
       errors={result.errors}
     />
+    <Suspense>
+    <ExplainResultModal isOpen={explainOpen} onClose={() => setExplainOpen(false)} result={explainResultData} />
+    </Suspense>
+    </>
   );
 };

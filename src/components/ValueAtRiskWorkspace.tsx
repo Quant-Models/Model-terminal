@@ -1,7 +1,11 @@
-import React, { useState, useMemo } from 'react';
-import { ArrowLeft, TrendingUp, Sigma, ShieldAlert } from 'lucide-react';
+import React, { useState, useMemo, useRef, useCallback, Suspense } from 'react';
+import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, Brain } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { explainResult, type ExplainResult } from '../math/explainResultEngine';
+import { VAR_CONFIG, explainVaR, VAR_INSIGHT } from '../math/modelExplanations';
+
+const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -83,6 +87,38 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [mu, setMu] = useState(0.08);
  const [mode, setMode] = useState<'parametric' | 'historical'>('parametric');
 
+ const prevParamsRef = useRef({ v0, alpha, horizon, sigma, mu });
+ const [explainOpen, setExplainOpen] = useState(false);
+ const [explainResultData, setExplainResultData] = useState<ExplainResult | null>(null);
+
+ const handleExplain = useCallback(() => {
+  const modelFn = (p: Record<string, number>) => {
+   const dt = p.horizon / 252;
+   const z = zScore(p.alpha);
+   const pReturn = p.mu * dt;
+   const pVol = p.sigma * Math.sqrt(dt);
+   const varP = -(pReturn + z * pVol) * p.v0;
+   const phiZ = normalPDFValue(z);
+   const cvarP = p.v0 * (-pReturn + pVol * (phiZ / (1 - p.alpha)));
+   return { varFinal: varP, cvarFinal: cvarP };
+  };
+
+  const r = explainResult({
+   modelId: 'VALUE_AT_RISK',
+   domain: 'Risk Management',
+   previousParams: prevParamsRef.current,
+   currentParams: { v0, alpha, horizon, sigma, mu },
+   modelFn,
+   outputKeys: ['varFinal'],
+   outputLabels: { varFinal: 'Value-at-Risk', cvarFinal: 'Expected Shortfall (CVaR)' },
+   paramLabels: VAR_CONFIG.paramLabels,
+  }, explainVaR, () => VAR_INSIGHT);
+
+  setExplainResultData(r);
+  setExplainOpen(true);
+  prevParamsRef.current = { v0, alpha, horizon, sigma, mu };
+ }, [v0, alpha, horizon, sigma, mu]);
+
  const result = useMemo(() => {
   const dt = horizon / 252;
   const zAlpha = zScore(alpha);
@@ -140,8 +176,9 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
   return points;
  }, [mu, sigma, horizon, result.zAlpha]);
 
- return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
+  return (
+  <>
+   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     {/* HEADER */}
      <div className="border border-white/5 p-4 flex items-center gap-4">
@@ -248,7 +285,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
        </div>
       </div>
 
-      <div className="pt-4 border-t border-white/5/60">
+       <div className="pt-4 border-t border-white/5/60">
        <div className="text-xs text-white/40 font-mono space-y-1">
         <div className="flex justify-between">
          <span>Z-Score (α={alpha})</span>
@@ -260,6 +297,12 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
         </div>
        </div>
       </div>
+
+      <button onClick={handleExplain}
+       className="w-full flex items-center justify-center gap-2 py-2.5 px-3 text-[10px] font-mono font-bold uppercase tracking-widest transition-all duration-200 mt-3"
+       style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.2)', color: '#8b5cf6' }}>
+       <Brain size={13} /> Explain This Result
+      </button>
      </div>
 
      {/* ─── PILLAR 3: DETAILED OUTPUT MATRIX (CENTER) ─── */}
@@ -410,7 +453,11 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
      </div>
     </div>
-   </div>
+    </div>
   </div>
+  <Suspense>
+  <ExplainResultModal isOpen={explainOpen} onClose={() => setExplainOpen(false)} result={explainResultData} />
+  </Suspense>
+  </>
  );
 };

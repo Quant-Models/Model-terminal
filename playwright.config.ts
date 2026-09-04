@@ -17,7 +17,6 @@ export default defineConfig({
       caret: 'hide',
       maxDiffPixelRatio: 0.02,
       threshold: 0.15,
-      updateSnapshots: 'missing',
     },
   },
   snapshotPathTemplate: '{snapshotDir}/{testFileName}-snapshots/{arg}{-projectName}{ext}',

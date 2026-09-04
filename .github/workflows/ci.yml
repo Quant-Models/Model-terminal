@@ -65,7 +65,7 @@ jobs:
       - name: Build production bundle
         run: npm run build
       - name: Run E2E tests
-        run: npm run test:e2e
+        run: npx playwright test --update-snapshots=missing
       - uses: actions/upload-artifact@v5
         if: failure()
         with:

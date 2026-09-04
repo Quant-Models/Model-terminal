@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 
 const hits = new Map<string, number[]>();
 const WINDOW_MS = 60_000;
-const LIMIT = 60;
+const LIMIT = 50;
 
 export function rateLimiter(req: Request, res: Response, next: NextFunction) {
   const ip = (req.headers['x-forwarded-for'] as string) || req.headers['x-real-ip'] as string || 'unknown';

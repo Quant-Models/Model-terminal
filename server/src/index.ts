@@ -14,6 +14,7 @@ import lseRoutes from './routes/lse.js';
 import authRoutes from './routes/auth.js';
 import workspaceRoutes from './routes/workspaces.js';
 import modelRoutes from './routes/models.js';
+import cryptoRoutes from './routes/crypto.js';
 
 import { initClientHub } from './ws/clientHub.js';
 
@@ -32,6 +33,7 @@ app.use('/lse', lseRoutes);
 app.use('/auth', authRoutes);
 app.use('/workspaces', workspaceRoutes);
 app.use('/models', modelRoutes);
+app.use('/crypto', cryptoRoutes);
 
 // 404
 app.use((_req, res) => {

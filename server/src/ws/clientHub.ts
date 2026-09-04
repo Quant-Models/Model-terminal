@@ -14,7 +14,7 @@ export function initClientHub(io: Server) {
     clientSubscriptions.set(socket.id, new Set());
 
     socket.on('subscribe', (symbols: string[]) => {
-      const valid = symbols.filter((s) => typeof s === 'string' && s.length > 0).slice(0, 16);
+      const valid = symbols.filter((s) => typeof s === 'string' && s.length > 0).slice(0, 10);
       const clientSubs = clientSubscriptions.get(socket.id)!;
 
       for (const s of valid) clientSubs.add(s);

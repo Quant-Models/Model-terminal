@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 function seededRandom(seed: number): number {
  const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -838,6 +842,9 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [seed, setSeed] = useState(42);
  const [animFrame, setAnimFrame] = useState(0);
  const [progress, setProgress] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  useEffect(() => {
   if (!running && !done) return;
@@ -876,9 +883,12 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <BarChart3 size={20} />
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Proximal Policy Optimization (PPO)</h1>
-      <p className="text-sm text-white/40">Trust-region policy gradient with clipped surrogate for stable financial agent training</p>
-     </div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Proximal Policy Optimization (PPO)</h1>
+       <p className="text-sm text-white/40">Trust-region policy gradient with clipped surrogate for stable financial agent training</p>
+      </div>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
      <div className="ml-auto hidden sm:block">
       <span className={'text-xs px-3 py-1 rounded-none uppercase tracking-wider font-mono ' + (done ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20' : running ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20' : 'text-white/40 bg-transparent border border-slate-500/20')}>
        {running ? `\u25cf Training... ${progress.toFixed(0)}%` : done ? '\u25cf Converged' : '\u25cf Idle'}

@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, GitFork, Gauge, Target } from 'lucide-react';
 import { Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, Scatter, ComposedChart, Line } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
   label: string; value: number; min: number; max: number; step: number;
@@ -163,15 +167,19 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
   const [vBase, setVBase] = useState(0.10);
   const [vMax, setVMax] = useState(0.30);
   const [kappa, setKappa] = useState(1.0);
-  const [latencyMs, setLatencyMs] = useState(0);
+   const [latencyMs, setLatencyMs] = useState(0);
+   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+   const [symbol, setSymbol] = useState('SPY');
 
-  const engineResult = useMemo(() => {
-    const t0 = performance.now();
-    const result = computeISEngine(orderQty, horizon, arrivalPrice, volatility, impact, vBase, vMax, kappa);
-    const t1 = performance.now();
-    setLatencyMs(Math.round((t1 - t0) * 10) / 10);
-    return result;
-  }, [orderQty, horizon, arrivalPrice, volatility, impact, vBase, vMax, kappa]);
+   const engineResult = useMemo(() => {
+     const t0 = performance.now();
+     const result = computeISEngine(orderQty, horizon, arrivalPrice, volatility, impact, vBase, vMax, kappa);
+     const t1 = performance.now();
+     setLatencyMs(Math.round((t1 - t0) * 10) / 10);
+     return result;
+   }, [orderQty, horizon, arrivalPrice, volatility, impact, vBase, vMax, kappa]);
+
+   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
   const chartData = useMemo(() => {
     return engineResult.intervals.map(pt => ({
@@ -215,6 +223,9 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
        <div>
         <h1 className="text-xl font-bold text-white tracking-tight">Implementation Shortfall</h1>
         <p className="text-sm text-white/40">Adaptive benchmark-cost execution — tracking error driven participation</p>
+       </div>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
        </div>
        <div className="ml-auto hidden sm:flex items-center gap-3">
         <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">

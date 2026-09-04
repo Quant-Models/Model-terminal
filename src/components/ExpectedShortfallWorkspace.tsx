@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -68,6 +72,8 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
  const [horizon, setHorizon] = useState(1);
  const [mu, setMu] = useState(0.06);
  const [mode, setMode] = useState<'parametric' | 'empirical'>('parametric');
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const result = useMemo(() => {
   const dt = horizon / 252;
@@ -99,6 +105,8 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
 
   return { varFinal, esFinal, tailRatio, isFatTail, divAlpha, zAlpha, periodVol };
  }, [v0, alpha, sigma, horizon, mu, mode]);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const chartData = useMemo(() => {
   const dt = horizon / 252;
@@ -140,7 +148,14 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-amber-400">ES</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Expected Shortfall (ES / CVaR)</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Expected Shortfall (ES / CVaR)</h1>
+      <div className="ml-auto">
+        <DataSourceSelector
+          mode={dataMode} onModeChange={setDataMode}
+          symbol={symbol} onSymbolChange={setSymbol}
+          loading={candlesLoading}
+        />
+      </div>
     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

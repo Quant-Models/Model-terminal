@@ -2,6 +2,10 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle, Cpu, GitFork, Gauge, BarChart3 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ScatterChart, Scatter, Line, ComposedChart, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -216,6 +220,9 @@ export const EVTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [frequency, setFrequency] = useState<'Daily' | 'Weekly'>('Daily');
  const [latencyMs, setLatencyMs] = useState(0);
  const [engineKey, setEngineKey] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const forceRecompute = useCallback(() => setEngineKey(k => k + 1), []);
 
@@ -250,8 +257,11 @@ export const EVTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">EVT</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Extreme Value Theory — Peaks Over Threshold</h1>
-    </div>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Extreme Value Theory — Peaks Over Threshold</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">

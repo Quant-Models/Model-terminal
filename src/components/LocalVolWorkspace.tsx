@@ -3,6 +3,10 @@ import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Area, ComposedChart } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, PI, max, min, pow } = Math;
 
@@ -186,6 +190,10 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
 
  const startTimeRef = useRef(0);
  const [latencyMs, setLatencyMs] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const r = rPct / 100;
  const q = qPct / 100;
@@ -247,12 +255,13 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
      <div className="border border-white/5 p-4 flex items-center gap-4 flex-1">
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Local Volatility Surface Model</h1>
-      <div className="ml-auto flex items-center gap-3">
-       <span className="text-[10px] font-mono text-white/40">LATENCY:</span>
-       <span className="text-[10px] font-mono text-cyan-400">{latencyMs.toFixed(2)}ms</span>
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Local Volatility Surface Model</h1>
+       <div className="ml-auto flex items-center gap-3">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <span className="text-[10px] font-mono text-white/40">LATENCY:</span>
+        <span className="text-[10px] font-mono text-cyan-400">{latencyMs.toFixed(2)}ms</span>
+       </div>
       </div>
-     </div>
     </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

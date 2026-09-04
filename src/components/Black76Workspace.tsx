@@ -2,6 +2,10 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { ArrowLeft } from 'lucide-react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sinFn } = Math;
 
@@ -410,10 +414,14 @@ export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [expiry, setExpiry] = useState(1.0);
  const [tenor, setTenor] = useState(5.0);
  const [forwardRate, setForwardRate] = useState(0.04);
- const [animFrame, setAnimFrame] = useState(0);
- const [running, setRunning] = useState(false);
+  const [animFrame, setAnimFrame] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('SPY');
 
- const strikeRate = forwardRate + strikeOffset;
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
+  const strikeRate = forwardRate + strikeOffset;
 
  const result = useMemo(() => {
   setRunning(true);
@@ -454,10 +462,11 @@ export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <span className="font-mono text-sm text-cyan-400">B76</span>
      </div>
      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Black's Cap / Floor / Swaption Model</h1>
-     <div className="ml-auto flex items-center gap-2">
-      <span className="font-mono text-[10px] text-white/40">LATENCY:</span>
-      <span className="font-mono text-xs text-cyan-400">{result.latencyMs.toFixed(1)}ms</span>
-     </div>
+      <div className="ml-auto flex items-center gap-2">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <span className="font-mono text-[10px] text-white/40">LATENCY:</span>
+       <span className="font-mono text-xs text-cyan-400">{result.latencyMs.toFixed(1)}ms</span>
+      </div>
     </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

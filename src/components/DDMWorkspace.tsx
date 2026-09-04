@@ -2,6 +2,10 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceDot, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  symbol: string; value: number; min: number; max: number; step: number;
@@ -65,6 +69,11 @@ const HISTORIC_PRESETS: { label: string; d0: number; r: number; g: number; pMark
 ];
 
 export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
  const [d0, setD0] = useState(2.5);
  const [r, setR] = useState(9.5);
  const [g, setG] = useState(4.0);
@@ -141,7 +150,10 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">D</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Dividend Discount Model (Gordon Growth)</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Dividend Discount Model (Gordon Growth)</h1>
+    </div>
+    <div className="ml-auto">
+     <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

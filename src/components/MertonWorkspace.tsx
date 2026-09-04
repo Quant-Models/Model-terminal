@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Eye, Zap, DollarSign, BarChart3, Play, Settings2, AlertTriangle } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow } = Math;
 
@@ -570,6 +574,9 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const [r_pct, setR] = useState(5.0);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const mu = mu_pct / 100;
  const r = r_pct / 100;
@@ -629,15 +636,18 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       MC
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
-       Merton's Structural Credit Model
-       <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#10b981', borderColor: 'rgba(16,185,129,0.15)' }}>
-        FIRM-VALUE DEFAULT FRAMEWORK
-       </span>
-      </h1>
-      <p className="text-sm text-white/40">Equity as a call option on firm assets &mdash; structural distance-to-default and credit spread analytics</p>
-     </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
+       <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
+        Merton's Structural Credit Model
+        <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#10b981', borderColor: 'rgba(16,185,129,0.15)' }}>
+         FIRM-VALUE DEFAULT FRAMEWORK
+        </span>
+       </h1>
+       <p className="text-sm text-white/40">Equity as a call option on firm assets &mdash; structural distance-to-default and credit spread analytics</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className={`w-1.5 h-1.5 rounded-none ${running ? 'bg-yellow-400 animate-pulse' : 'bg-[#10b981]'}`}
        style={{ boxShadow: "none" }} />
       <span className="text-[10px] font-mono text-white/40">LATENCY:</span>

@@ -6,6 +6,10 @@ import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const DEFAULTS = {
   fcf0: 500, gForecast: 8, n: 5, wacc: 8.5, gTerminal: 2.5,
@@ -127,6 +131,11 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('SPY');
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
   const { params, result, wrapParamChange } = useQuantModel({
     modelId: 'DCF',
     defaultParams: DEFAULTS,
@@ -345,6 +354,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       status={result.status}
       errors={result.errors}
       warnings={result.warnings}
+      headerExtra={<DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />}
     />
   );
 };

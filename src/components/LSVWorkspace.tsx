@@ -2,6 +2,10 @@ import React, { useState, useMemo, useRef } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -159,6 +163,9 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [theta_pct, setTheta] = useState(4.0);
  const [xi, setXi] = useState(0.30);
  const [rho, setRho] = useState(-0.70);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
@@ -202,8 +209,11 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="border border-white/10 p-2 text-cyan-400">
       <ArrowLeft size={18} />
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Local Stochastic Volatility (LSV)</h1>
-    </div>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Local Stochastic Volatility (LSV)</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">

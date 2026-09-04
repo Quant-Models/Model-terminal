@@ -2,6 +2,10 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft, Repeat, Save } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
   label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -52,6 +56,11 @@ const MID_CAP_PRESET = {
 };
 
 export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('SPY');
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
   const [fcff0, setFcff0] = useState(DEFAULTS.fcff0);
   const [gForecast, setGForecast] = useState(DEFAULTS.gForecast);
   const [n, setN] = useState(DEFAULTS.n);
@@ -181,7 +190,10 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        <div className="border border-white/10 p-2">
         <span className="font-mono text-sm text-cyan-400">F</span>
        </div>
-       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Free Cash Flow to Firm (FCFF)</h1>
+        <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Free Cash Flow to Firm (FCFF)</h1>
+      </div>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
       </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

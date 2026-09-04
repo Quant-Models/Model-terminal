@@ -7,6 +7,10 @@ import {
 } from '../engine/models/lstm-gru';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const GateBar: React.FC<{
  label: string; values: number[]; colors: number[];
@@ -269,6 +273,9 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<TrainResult>();
  const training = status === 'RUNNING';
  const trained = status === 'COMPLETED' && !!result;
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const handleTrain = useCallback(() => {
   execute('lstm-gru', { seriesLength: 200, seed: 42, lookback, hiddenDim, learningRate, dropout, epochs, modelType });
@@ -341,7 +348,10 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
      <div className="border border-white/5 p-4 flex items-center gap-4 flex-1">
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">LSTM &amp; Gated Recurrent Units (GRU)</h1>
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">LSTM &amp; Gated Recurrent Units (GRU)</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <div className="ml-auto">
        <span className={`text-[10px] px-2 py-1 font-mono uppercase tracking-widest ${trained ? 'text-emerald-400 border border-emerald-400/20' : training ? 'text-amber-400 border border-amber-400/20' : 'text-white/40 border border-white/10'}`}>
         {training ? 'TRAINING...' : trained ? 'TRAINED' : 'IDLE'}

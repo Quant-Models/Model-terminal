@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Shuffle, AlertTriangle, GanttChartSquare } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -344,6 +348,9 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const [slippage, setSlippage] = useState(0.0005);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   setRunning(true);
@@ -376,8 +383,11 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">FR</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Perpetual Funding Rate Arbitrage Engine</h1>
-    </div>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Perpetual Funding Rate Arbitrage Engine</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">

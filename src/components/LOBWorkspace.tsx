@@ -2,6 +2,10 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, Play, Pause, RefreshCw, Crosshair, ShieldAlert } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, BarChart, Bar, Legend, Line, ComposedChart } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -228,6 +232,8 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [running, setRunning] = useState(false);
  const [latencyMs, setLatencyMs] = useState(0);
  const [simKey, setSimKey] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const engineResult = useMemo(() => {
   const t0 = performance.now();
@@ -236,6 +242,8 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   setLatencyMs(Math.round((t1 - t0) * 10) / 10);
   return result;
  }, [simKey, alpha, theta, marketRatio, tickSize, lotSize, simSteps, seedMid]);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  useEffect(() => {
   if (!running) return;
@@ -265,8 +273,11 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
      <div className="flex items-center gap-4 flex-1">
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Limit Order Book Simulation</h1>
-      <div className="ml-auto flex items-center gap-3">
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Limit Order Book Simulation</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
+       <div className="ml-auto flex items-center gap-3">
        <span className="text-[10px] font-mono text-white/40">{simSteps} steps</span>
        <span className="text-[10px] font-mono text-cyan-400">{latencyMs}ms</span>
       </div>

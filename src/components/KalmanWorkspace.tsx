@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type Kinematics = 'constant' | 'velocity';
 
@@ -42,7 +46,9 @@ function normalRandom(seed: number): number {
  return Math.sqrt(-2 * Math.log(Math.max(u1, 1e-10))) * Math.cos(2 * Math.PI * u2);
 }
 
-export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
  const [kinematics, setKinematics] = useState<Kinematics>('constant');
  const [Q, setQ] = useState(0.000100);
  const [R, setR] = useState(0.0100);
@@ -50,6 +56,8 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const [lookback, setLookback] = useState(200);
  const [computing, setComputing] = useState(false);
  const [computeKey, setComputeKey] = useState(0);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const F = kinematics === 'velocity' ? 1.008 : 1.0;
 
@@ -151,17 +159,15 @@ export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       K
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Kalman Filter / Adaptive Recursive State-Space Engine</h1>
+       <h1 className="text-xl font-bold text-white tracking-tight">Kalman Filter / Adaptive Recursive State-Space Engine</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <p className="text-sm text-white/40">Optimal recursive Bayesian estimation — Dynamically tracks latent hedge ratios, factor loadings, and time-varying parameter drift</p>
+      </div>
      </div>
-     <div className="ml-auto hidden sm:block">
-      <span className="text-xs text-cyan-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       ● Recursive Loop Engaged
-      </span>
-     </div>
-    </div>
 
-    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core

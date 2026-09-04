@@ -4,6 +4,10 @@ import { BlockMath } from './math/MathRenderer';
 import { type RidgeResult } from '../engine/models/ridge-regression';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const TracePathChart: React.FC<{
  tracePath: { alpha: number; betas: number[] }[];
@@ -189,6 +193,9 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<RidgeResult>();
  const running = status === 'RUNNING';
  const done = status === 'COMPLETED' && !!result;
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const hasRunRef = useRef(false);
 
@@ -218,6 +225,9 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Shuffle size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Ridge Regression (L2 Regularization)</h1>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
      </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, Eye, DollarSign, Layers } from 'lucide-react';
 import { ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Legend, Bar, Scatter, ScatterChart, ReferenceLine, Cell } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; value: number; min: number; max: number; step: number;
@@ -129,6 +133,9 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [p0, setP0] = useState(100);
  const [nTrades, setNTrades] = useState(100);
  const [simKey, setSimKey] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => simulateMRR(theta, phi, gamma, rho, p0, nTrades), [simKey, theta, phi, gamma, rho, p0, nTrades]);
  const { trades, totalSpread, adverseSelectionPct, inventoryPct, processingPct, adverseSelectionVal, inventoryVal, processingVal } = result;
@@ -157,10 +164,13 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       MR
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Madhavan-Richardson-Roomans (MRR) Model</h1>
-      <p className="text-sm text-white/40">Structural trade-by-trade spread decomposition — adverse selection, inventory, and processing costs</p>
-     </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
+       <h1 className="text-xl font-bold text-white tracking-tight">Madhavan-Richardson-Roomans (MRR) Model</h1>
+       <p className="text-sm text-white/40">Structural trade-by-trade spread decomposition — adverse selection, inventory, and processing costs</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
        <Cpu size={12} className="text-[#06b6d4]" />
        <span className="text-cyan-400">MRR ENGINE</span>

@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle, Network, DollarSign } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -383,6 +387,9 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const [fireSaleDiscount, setFireSaleDiscount] = useState(0.05);
  const [triggerBank, setTriggerBank] = useState(0);
  const [animFrame, setAnimFrame] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   return computeContagion(nBanks, shockMagnitude, interbankRatio, lossGivenDefault, capitalRatio, fireSaleDiscount, triggerBank);
@@ -411,8 +418,11 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">NC</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Network Topology Financial Contagion Model</h1>
-    </div>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Network Topology Financial Contagion Model</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">

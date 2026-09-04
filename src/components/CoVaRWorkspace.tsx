@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Network } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -586,6 +590,9 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [tedSpread, setTedSpread] = useState(0.5);
  const [animFrame, setAnimFrame] = useState(0);
  const [activeScenario, setActiveScenario] = useState<number | null>(null);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   return computeCoVaR(quantile, lookback, threshold, gamma, nFirms, vix, tedSpread);
@@ -636,8 +643,11 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">CV</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">CoVaR Systemic Interdependence Model</h1>
-    </div>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">CoVaR Systemic Interdependence Model</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+     </div>
 
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
      <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">

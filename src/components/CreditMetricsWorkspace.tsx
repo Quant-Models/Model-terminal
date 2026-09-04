@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, Play, AlertTriangle, BarChart3, DollarSign, Sigma, ShieldAlert, TrendingUp, Zap, Grid3x3 } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, cos, sin } = Math;
 
@@ -564,6 +568,9 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
  const [recovScale, setRecovScale] = useState(1.0);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const obligors = useMemo(() => {
   const preset = ObligorPresets[portfolioPreset % ObligorPresets.length];
@@ -622,15 +629,18 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       CM
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
-       CreditMetrics Portfolio Risk Framework
-       <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#f59e0b', borderColor: 'rgba(245,158,11,0.15)' }}>
-        MULTI-OBLIGOR CREDIT VAR
-       </span>
-      </h1>
-      <p className="text-sm text-white/40">Non-linear credit VaR via joint migration probabilities &mdash; Cholesky-correlated Monte Carlo simulation</p>
-     </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
+       <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
+        CreditMetrics Portfolio Risk Framework
+        <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#f59e0b', borderColor: 'rgba(245,158,11,0.15)' }}>
+         MULTI-OBLIGOR CREDIT VAR
+        </span>
+       </h1>
+       <p className="text-sm text-white/40">Non-linear credit VaR via joint migration probabilities &mdash; Cholesky-correlated Monte Carlo simulation</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className={`w-1.5 h-1.5 rounded-none ${running ? 'bg-yellow-400 animate-pulse' : 'bg-[#f59e0b]'}`}
        style={{ boxShadow: "none" }} />
       <span className="text-[10px] font-mono text-white/40">LATENCY:</span>

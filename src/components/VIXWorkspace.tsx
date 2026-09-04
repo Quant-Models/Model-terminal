@@ -1,8 +1,13 @@
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle, WifiOff } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ComposedChart, Line } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { loadLiveOptionChain } from '../lib/liveData';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, PI, pow } = Math;
 
@@ -71,9 +76,7 @@ function generateSyntheticChain(F: number, T: number, r: number, _nTiers: number
  return chain;
 }
 
-function fetchLiveChain(_F: number, _T: number, _r: number): OptionNode[] {
- return []; // TODO: Integrate WebSocket/API endpoint here
-}
+
 
 function sanitizeChain(raw: OptionNode[]): OptionNode[] {
  const cleaned = raw
@@ -212,6 +215,25 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const startTimeRef = useRef(0);
  const [latencyMs, setLatencyMs] = useState(0);
 
+ const [liveChain, setLiveChain] = useState<OptionNode[]>([]);
+ const [liveLoading, setLiveLoading] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
+ useEffect(() => {
+  if (mode !== 'LIVE') return;
+  let cancelled = false;
+  setLiveLoading(true);
+  setLiveChain([]);
+  loadLiveOptionChain('SPX').then((chain) => {
+   if (cancelled) return;
+   setLiveChain(chain);
+   setLiveLoading(false);
+  });
+  return () => { cancelled = true; };
+ }, [mode]);
+
  const T = T_days / 365;
  const r = rPct / 100;
 
@@ -222,7 +244,7 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   if (mode === 'SIMULATED') {
    rawChain = generateSyntheticChain(F, T, r, nTiers);
   } else {
-   rawChain = fetchLiveChain(F, T, r);
+   rawChain = liveChain;
   }
 
   const chain = sanitizeChain(rawChain);
@@ -250,10 +272,10 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   setLatencyMs(Math.round(elapsed * 100) / 100);
 
   return { chain, flight, insufficientData, totalVariance, vixPct, activeStrips, tailTruncated, boundaryBreach, contributions };
- }, [mode, F, T, r, nTiers]);
+ }, [mode, F, T, r, nTiers, liveChain]);
 
  const { chain, flight, insufficientData, totalVariance, vixPct, activeStrips, tailTruncated, boundaryBreach, contributions } = pipeline;
- const waiting = mode === 'LIVE' && chain.length === 0;
+ const waiting = mode === 'LIVE' && liveLoading;
 
  const chartData = contributions.map(c => ({
   strike: c.strike,
@@ -273,6 +295,9 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Activity size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">VIX Style Expected Variance Model — Cboe Replication</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
      </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

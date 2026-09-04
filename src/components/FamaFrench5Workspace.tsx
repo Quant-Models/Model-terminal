@@ -2,6 +2,10 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -38,6 +42,11 @@ const PILLAR_COLORS = {
 };
 
 export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
  const [rf, setRf] = useState(4.5);
  const [mktRf, setMktRf] = useState(5.5);
  const [smb, setSmb] = useState(2.1);
@@ -104,7 +113,10 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">α</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Fama-French 5-Factor Model</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Fama-French 5-Factor Model</h1>
+    </div>
+    <div className="ml-auto">
+     <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

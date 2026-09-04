@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Droplet, Shuffle, GanttChartSquare } from 'lucide-react';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -352,6 +356,9 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
  const [fee, setFee] = useState(0.003);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   setRunning(true);
@@ -388,12 +395,15 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
       CL
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
-       Concentrated Liquidity Density Model
-       <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#8b5cf6', borderColor: 'rgba(139,92,246,0.15)' }}>
-        UNISWAP v3 CAPITAL EFFICIENCY
-       </span>
-      </h1>
+       <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
+        Concentrated Liquidity Density Model
+        <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#8b5cf6', borderColor: 'rgba(139,92,246,0.15)' }}>
+         UNISWAP v3 CAPITAL EFFICIENCY
+        </span>
+       </h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <p className="text-sm text-white/40">Non-uniform liquidity deployment bounded by custom price ranges with virtual reserve optimization</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">

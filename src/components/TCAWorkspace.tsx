@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, DollarSign, Layers, Target } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, BarChart, Bar, Legend, ReferenceLine, Scatter } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type BenchmarkType = 'VWAP' | 'TWAP' | 'Arrival';
 type RiskBucket = 'Large Cap' | 'Mid Cap' | 'Small Cap' | 'Illiquid';
@@ -290,6 +294,8 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [orderSize, setOrderSize] = useState(250000);
  const [isBuy, setIsBuy] = useState(true);
  const [latencyMs, setLatencyMs] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const seed = 42;
 
@@ -300,6 +306,8 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   setLatencyMs(Math.round((t1 - t0) * 10) / 10);
   return result;
  }, [benchmarkType, participationRate, riskBucket, volatility, adv, spread, orderSize, isBuy, seed]);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const venueShareData = useMemo(() => {
   const counts: Record<string, number> = {};
@@ -325,11 +333,14 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>
       TCA
      </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Transaction Cost Analysis</h1>
-      <p className="text-sm text-white/40">Multi-benchmark post-trade TCA with pre-trade impact estimation</p>
-     </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Transaction Cost Analysis</h1>
+       <p className="text-sm text-white/40">Multi-benchmark post-trade TCA with pre-trade impact estimation</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">
        <Cpu size={12} className="text-cyan-400" />
        <span className="text-emerald-400">TCA ENGINE ACTIVE</span>

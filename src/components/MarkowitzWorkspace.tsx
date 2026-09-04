@@ -6,6 +6,10 @@ import { generateAssetUniverse, projectWeights, optimizePortfolio, generateFront
 import { useDatasetFeed } from '../hooks/useDatasetFeed';
 import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { MARKOWITZ_CONFIG, explainMarkowitz, MARKOWITZ_INSIGHT } from '../math/modelExplanations';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
@@ -66,6 +70,11 @@ const ASSET_NAMES = ['Equity', 'Bonds', 'Gold', 'Real Estate', 'Commodities', 'E
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316', '#ec4899', '#64748b'];
 
 export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
  const [nAssets, setNAssets] = useState(5);
  const [riskAversion, setRiskAversion] = useState(2.5);
  const [targetReturn, setTargetReturn] = useState(0.08);
@@ -226,15 +235,18 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', color: '#22d3ee' }}>
       μσ
      </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Markowitz Mean-Variance Optimization</h1>
-      <p className="text-sm text-white/40">Quadratic optimization of portfolio weights along the efficient frontier</p>
-     </div>
-     <div className="ml-auto hidden sm:block">
-      <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       ● Computational Kernel Active
-      </span>
-     </div>
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Markowitz Mean-Variance Optimization</h1>
+       <p className="text-sm text-white/40">Quadratic optimization of portfolio weights along the efficient frontier</p>
+      </div>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:block">
+       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
+        ● Computational Kernel Active
+       </span>
+      </div>
     </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

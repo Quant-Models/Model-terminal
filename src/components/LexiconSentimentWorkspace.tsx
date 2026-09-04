@@ -5,6 +5,11 @@ import { computeGlobalMetrics, getLexicon, DEFAULT_CORPUS } from '../engine/mode
 import type { SentenceResult } from '../engine/models/lexicon-sentiment';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { useFinnhubNews } from '../hooks/useFinnhubNews';
 
 const WordStreamCanvas: React.FC<{
  results: SentenceResult[];
@@ -317,6 +322,10 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const analyzing = status === 'RUNNING';
  const analyzed = status === 'COMPLETED' && !!result;
  const results = result ?? [];
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { headlines: finnhubHeadlines } = useFinnhubNews(symbol);
 
  const activeCorpus = useMemo(() => {
   if (customText.trim()) {
@@ -382,7 +391,10 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
      <div className="border border-white/5 p-4 flex items-center gap-4 flex-1">
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Lexicon-Based Sentiment Analysis</h1>
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Lexicon-Based Sentiment Analysis — LIVE WHEN LOGGED IN</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <div className="ml-auto">
        <span className={`text-[10px] px-2 py-1 font-mono uppercase tracking-widest ${analyzed ? 'text-emerald-400 border border-emerald-400/20' : analyzing ? 'text-amber-400 border border-amber-400/20' : 'text-white/40 border border-white/10'}`}>
         {analyzing ? 'PROCESSING...' : analyzed ? 'ACTIVE' : 'IDLE'}
@@ -580,13 +592,23 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
         <div className="border border-white/5" style={{ aspectRatio: '16/9', maxHeight: '260px' }}>
          <SentimentOscillator results={results} neutralityEnvelope={neutralityEnvelope} />
         </div>
+         <div className="space-y-1.5 border border-white/5 p-3">
+          <p className="font-mono text-[10px] text-white/40">Word Stream: Tokens flash color-coded. Green=positive, Red=negative, Grey=boosters/negations. Saturation maps adjusted valence intensity.</p>
+          <p className="font-mono text-[10px] text-white/40">Oscillator: Tracks rolling Compound Score S &isin; [&minus;1, +1]. Dashed envelope marks neutrality band. Bars show per-sentence magnitude.</p>
+         </div>
+        </>
+       )}
+       {finnhubHeadlines.length > 0 && (
         <div className="space-y-1.5 border border-white/5 p-3">
-         <p className="font-mono text-[10px] text-white/40">Word Stream: Tokens flash color-coded. Green=positive, Red=negative, Grey=boosters/negations. Saturation maps adjusted valence intensity.</p>
-         <p className="font-mono text-[10px] text-white/40">Oscillator: Tracks rolling Compound Score S &isin; [&minus;1, +1]. Dashed envelope marks neutrality band. Bars show per-sentence magnitude.</p>
+         <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Live News Headlines</div>
+         <div className="max-h-32 overflow-y-auto space-y-1">
+          {finnhubHeadlines.slice(0, 5).map((h, i) => (
+           <div key={i} className="font-mono text-[10px] text-white/60 truncate">{h}</div>
+          ))}
+         </div>
         </div>
-       </>
-      )}
-     </div>
+       )}
+      </div>
     </div>
    </div>
   </div>

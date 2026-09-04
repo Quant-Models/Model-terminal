@@ -2,6 +2,10 @@ import React, { useState, useMemo, useRef } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -99,6 +103,9 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const [H, setH] = useState(0.10);
  const [eta, setEta] = useState(1.50);
  const [rho, setRho] = useState(-0.85);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
@@ -121,6 +128,9 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Sigma size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Rough Bergomi Volatility Model</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
      </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

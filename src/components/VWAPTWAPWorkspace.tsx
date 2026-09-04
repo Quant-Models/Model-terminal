@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; value: number; min: number; max: number; step: number;
@@ -183,6 +187,8 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
  const [participationCap, setParticipationCap] = useState(20);
  const [dynamicMode, setDynamicMode] = useState(true);
  const [latencyMs, setLatencyMs] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const engineResult = useMemo(() => {
   const t0 = performance.now();
@@ -191,6 +197,8 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
   setLatencyMs(Math.round((t1 - t0) * 10) / 10);
   return result;
  }, [algoMode, orderSize, horizon, volatility, tempImpact, benchmark, binSize, participationCap, dynamicMode]);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const refLineData = useMemo(() => {
   const steps = 100;
@@ -229,11 +237,14 @@ export const VWAPTWAPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}>
       VT
      </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">VWAP & TWAP Execution</h1>
-      <p className="text-sm text-white/40">Volume-weighted &amp; time-weighted average price benchmark slicing</p>
-     </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight">VWAP & TWAP Execution</h1>
+       <p className="text-sm text-white/40">Volume-weighted &amp; time-weighted average price benchmark slicing</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className={`flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-none border bg-[#0a0b0d]/60 border-white/5 ${
        algoMode === 'vwap' ? 'text-amber-400' : 'text-purple-400'
       }`}>

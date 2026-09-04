@@ -4,6 +4,10 @@ import { BlockMath } from './math/MathRenderer';
 import { type LassoResult } from '../engine/models/lasso-regression';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ShrinkagePathChart: React.FC<{
  tracePath: { alpha: number; betas: number[] }[];
@@ -267,6 +271,9 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<LassoResult>();
  const running = status === 'RUNNING';
  const done = status === 'COMPLETED' && !!result;
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const hasRunRef = useRef(false);
 
@@ -298,7 +305,10 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
      <div className="border border-white/5 p-4 flex items-center gap-4 flex-1">
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Lasso Regression (L1 Regularization)</h1>
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Lasso Regression (L1 Regularization)</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <div className="ml-auto">
        <span className={`text-[10px] px-2 py-1 font-mono uppercase tracking-widest ${done ? 'text-emerald-400 border border-emerald-400/20' : running ? 'text-amber-400 border border-amber-400/20' : 'text-white/40 border border-white/10'}`}>
         {running ? 'SOLVING...' : done ? 'CONVERGED' : 'IDLE'}

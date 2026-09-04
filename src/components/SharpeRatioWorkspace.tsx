@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle, Cpu, GitFork } from 'lucide-react';
 import { LineChart, Line, ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, BarChart, Bar, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -195,11 +199,15 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [rhoAdj, setRhoAdj] = useState(0.30);
  const [nAssets, setNAssets] = useState(5);
  const [longOnly, setLongOnly] = useState(true);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const { optimalWeights, portReturn, portVol, sharpe, randPortfolios, frontierPoints, calPoints, concentration } = useMemo(
   () => computeSharpeOptimization(nAssets, 0.12, 0.18, 0.30, rf, maxWeight, sigmaAdj, rhoAdj, longOnly),
   [nAssets, rf, maxWeight, sigmaAdj, rhoAdj, longOnly]
- );
+  );
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const isDegenerate = sharpe < 0.5 || concentration > 0.80;
 
@@ -226,6 +234,13 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Sigma size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Sharpe Ratio Optimization — Tangency Portfolio Solver</h1>
+      <div className="ml-auto">
+        <DataSourceSelector
+          mode={dataMode} onModeChange={setDataMode}
+          symbol={symbol} onSymbolChange={setSymbol}
+          loading={candlesLoading}
+        />
+      </div>
      </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

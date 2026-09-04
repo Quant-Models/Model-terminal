@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
   label: string; value: number; min: number; max: number; step: number;
@@ -55,7 +59,9 @@ function normalRandom(seed: number): number {
  return Math.sqrt(-2 * Math.log(Math.max(u1, 1e-10))) * Math.cos(2 * Math.PI * u2);
 }
 
-export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
  const [x0, setX0] = useState(1.50);
  const [mu, setMu] = useState(0.00);
  const [theta, setTheta] = useState(1.20);
@@ -68,6 +74,8 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [animIndex, setAnimIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [hoverStep, setHoverStep] = useState<number | null>(null);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
   const isErgodic = theta > 0;
 
@@ -212,15 +220,13 @@ export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       𝒪𝒰
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Ornstein-Uhlenbeck Process (Mean-Reverting Stochastic Engine)</h1>
+       <h1 className="text-xl font-bold text-white tracking-tight">Ornstein-Uhlenbeck Process (Mean-Reverting Stochastic Engine)</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <p className="text-sm text-white/40">Continuous-time stochastic drift-diffusion — Models the elastic tug-of-war between equilibrium gravity and random market innovations</p>
+      </div>
      </div>
-     <div className="ml-auto hidden sm:block">
-      <span className="text-xs text-cyan-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       ● OU Diffusion Kernel Active
-      </span>
-     </div>
-    </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">

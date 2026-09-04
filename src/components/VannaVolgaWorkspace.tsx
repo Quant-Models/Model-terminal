@@ -2,6 +2,10 @@ import React, { useState, useMemo, useRef } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -219,6 +223,10 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
 
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const pipeline = useMemo(() => {
   startTimeRef.current = performance.now();
@@ -256,8 +264,9 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <p className="text-sm text-white/40">Second-order Greek correction engine adjusting BS prices via market smile quotes (ATM / RR / BF)</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
-      <div className="w-1.5 h-1.5 rounded-none bg-emerald-400" style={{}} />
-      <span className="text-[10px] font-mono text-white/40">ENGINE LATENCY:</span>
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <div className="w-1.5 h-1.5 rounded-none bg-emerald-400" style={{}} />
+       <span className="text-[10px] font-mono text-white/40">ENGINE LATENCY:</span>
       <span className="text-xs font-mono font-bold text-cyan-400">{latencyMs.toFixed(2)}ms</span>
      </div>
     </div>

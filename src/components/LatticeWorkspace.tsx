@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Activity, ShieldAlert, Zap, Binary, GitBranch } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, AreaChart, Area } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 // --- HIGH-PRECISION STATISTICAL ENGINE ---
 function normCDF(x: number): number {
@@ -202,6 +206,10 @@ export const LatticeWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [r, setR] = useState(4.5);
  const [sigma, setSigma] = useState(65.0);
  const [N, setN] = useState(50);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const T = useMemo(() => days / 365, [days]);
  const rDec = useMemo(() => r / 100, [r]);
@@ -258,12 +266,13 @@ export const LatticeWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      <div className="border border-white/10 p-2">
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
-     <div className="flex items-center gap-4 flex-1">
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Binomial &amp; Multinomial Lattice Models — Discrete-Time Backward Induction Engine</h1>
-      <div className="ml-auto">
-       <span className="text-[10px] px-2 py-1 font-mono uppercase tracking-widest text-emerald-400 border border-emerald-400/20">LATENCY: 0.84ms</span>
+      <div className="flex items-center gap-4 flex-1">
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Binomial &amp; Multinomial Lattice Models — Discrete-Time Backward Induction Engine</h1>
+       <div className="ml-auto flex items-center gap-3">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <span className="text-[10px] px-2 py-1 font-mono uppercase tracking-widest text-emerald-400 border border-emerald-400/20">LATENCY: 0.84ms</span>
+       </div>
       </div>
-     </div>
     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

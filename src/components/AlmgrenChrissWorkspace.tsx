@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, GitFork, Gauge } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; value: number; min: number; max: number; step: number;
@@ -199,6 +203,10 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
  const [permImpact, setPermImpact] = useState(0.00001);
  const [benchmark, setBenchmark] = useState(100.00);
  const [latencyMs, setLatencyMs] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const engineResult = useMemo(() => {
   const t0 = performance.now();
@@ -234,14 +242,15 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
       <h1 className="text-xl font-bold text-white tracking-tight">Almgren-Chriss Framework</h1>
       <p className="text-sm text-white/40">Optimal execution — expected cost + variance penalty minimization</p>
      </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
-      <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">
-       <Cpu size={12} className="text-cyan-400" />
-       <span className="text-emerald-400">AC SOLVER ACTIVE</span>
-       <span className="text-white/40 mx-1">|</span>
-       <span className="text-white/40">k={engineResult.k}</span>
-      </div>
-      <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">
+      <div className="ml-auto hidden sm:flex items-center gap-3">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">
+        <Cpu size={12} className="text-cyan-400" />
+        <span className="text-emerald-400">AC SOLVER ACTIVE</span>
+        <span className="text-white/40 mx-1">|</span>
+        <span className="text-white/40">k={engineResult.k}</span>
+       </div>
+       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5">
        <Gauge size={12} className="text-cyan-400" />
        <span className="text-cyan-400">{latencyMs}ms</span>
       </div>

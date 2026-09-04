@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type AssetPair = 'btc-eth' | 'oil-gold' | 'tech-chips';
 type SigLevel = '1%' | '5%' | '10%';
@@ -42,7 +46,9 @@ const SliderInput: React.FC<{
  );
 };
 
-export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
  const [assetPair, setAssetPair] = useState<AssetPair>('btc-eth');
  const [T, setT] = useState(250);
  const [p, setP] = useState(3);
@@ -50,6 +56,8 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [optCriterion, setOptCriterion] = useState<OptCriterion>('AIC');
  const [computing, setComputing] = useState(false);
  const [computeKey, setComputeKey] = useState(0);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const labels = useMemo(() => pairLabels[assetPair], [assetPair]);
 
@@ -158,17 +166,15 @@ export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       G
      </div>
      <div>
-      <h1 className="text-xl font-bold text-slate-100 tracking-tight">Granger Causality Test (Directional Predictive Precedence Engine)</h1>
+       <h1 className="text-xl font-bold text-slate-100 tracking-tight">Granger Causality Test (Directional Predictive Precedence Engine)</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <p className="text-sm text-white/40">Temporal lead-lag detection — Tests whether one economic variable systematically precedes and predicts another via nested OLS regression comparison</p>
+      </div>
      </div>
-     <div className="ml-auto hidden sm:block">
-      <span className="text-xs text-cyan-400 bg-transparent border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       ● Causality Scan Ready
-      </span>
-     </div>
-    </div>
 
-    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
+     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
     <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
       <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
         Governing Equation — Framework Core

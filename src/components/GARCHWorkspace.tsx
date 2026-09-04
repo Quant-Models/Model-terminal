@@ -3,6 +3,10 @@ import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ParamSlider } from './ParamSlider';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type ModelType = 'GARCH' | 'EGARCH' | 'TGARCH';
 
@@ -60,8 +64,11 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const [locked, setLocked] = useState(false);
   const [animIndex, setAnimIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('SPY');
 
   const [isPending, startTransition] = useTransition();
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
   const setModelTypeDeferred = useCallback((v: ModelType) => startTransition(() => setModelType(v)), []);
   const setSigmaDeferred = useCallback((v: number) => startTransition(() => setSigma(v)), []);
@@ -340,7 +347,14 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">σ²</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">GARCH / EGARCH / TGARCH Volatility Surface</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">GARCH / EGARCH / TGARCH Volatility Surface</h1>
+      <div className="ml-auto">
+        <DataSourceSelector
+          mode={dataMode} onModeChange={setDataMode}
+          symbol={symbol} onSymbolChange={setSymbol}
+          loading={candlesLoading}
+        />
+      </div>
     </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

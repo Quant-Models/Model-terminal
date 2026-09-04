@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Percent, Flame, Gauge, Waves } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn, cos: cFn, random: rng } = Math;
 
@@ -340,6 +344,8 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [T, setT] = useState(12);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const result = useMemo(() => {
   setRunning(true);
@@ -347,6 +353,8 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
   setRunning(false);
   return res;
  }, [crudePrice, gasolinePrice, heatingOilPrice, crackRatio, opex, yieldEff, qualityAdj, T]);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  useEffect(() => {
   let id: number;
@@ -375,16 +383,19 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       }}>
       CS
      </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
-       Crack Spread Valuation Engine
-       <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#10b981', borderColor: 'rgba(16,185,129,0.15)' }}>
-        {result.cRatioLabel}
-       </span>
-      </h1>
-      <p className="text-sm text-white/40">3:2:1, 5:3:2 &amp; 2:1:1 crack spread margin analytics with forward curve basis and historical distribution</p>
-     </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
+        Crack Spread Valuation Engine
+        <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#10b981', borderColor: 'rgba(16,185,129,0.15)' }}>
+         {result.cRatioLabel}
+        </span>
+       </h1>
+       <p className="text-sm text-white/40">3:2:1, 5:3:2 &amp; 2:1:1 crack spread margin analytics with forward curve basis and historical distribution</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className={`w-1.5 h-1.5 rounded-none ${running ? 'bg-yellow-400 animate-pulse' : 'bg-[#10b981]'}`}
        style={{ boxShadow: "none" }} />
       <span className="text-[10px] font-mono text-white/40">LATENCY:</span>

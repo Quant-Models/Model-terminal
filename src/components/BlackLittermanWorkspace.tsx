@@ -3,6 +3,10 @@ import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { matMul, matVecMul, vecMul, matScale, matAdd, matInv, generateBLUniverse } from '../math';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  symbol: string; value: number; min: number; max: number; step: number;
@@ -40,6 +44,9 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [confidence, setConfidence] = useState(50);
  const [nAssets, setNAssets] = useState(5);
  const [frequency, setFrequency] = useState<'Daily' | 'Weekly' | 'Monthly'>('Monthly');
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const { wMkt, sigma } = useMemo(() => generateBLUniverse(nAssets), [nAssets]);
 
@@ -196,11 +203,14 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', color: '#22d3ee' }}>
       BL
      </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Black-Litterman Model</h1>
-      <p className="text-sm text-white/40">Bayesian framework blending CAPM equilibrium priors with subjective investor views</p>
-     </div>
-     <div className="ml-auto hidden sm:block">
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Black-Litterman Model</h1>
+       <p className="text-sm text-white/40">Bayesian framework blending CAPM equilibrium priors with subjective investor views</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
        ● Bayesian Kernel Active
       </span>

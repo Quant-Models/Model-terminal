@@ -4,6 +4,10 @@ import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, Do
 import { useDatasetFeed } from '../hooks/useDatasetFeed';
 import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { NELSON_SIEGEL_CONFIG, explainNelsonSiegel, NELSON_SIEGEL_INSIGHT } from '../math/modelExplanations';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
@@ -520,6 +524,8 @@ const METHODS = ['OLS (Fixed λ)', 'Grid Search', 'Nelder-Mead'];
 const MARKET_PRESETS = ['Normal', 'Steep', 'Flat', 'Inverted', 'Humped'];
 
 export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
  const [lambda, setLambda] = useState(0.8);
  const [method, setMethod] = useState('Grid Search');
  const [ridge, setRidge] = useState(0.001);
@@ -528,6 +534,8 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const [animFrame, setAnimFrame] = useState(0);
  const [result, setResult] = useState<NSResult | null>(null);
  const [liveUpdate, setLiveUpdate] = useState(true);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  useEffect(() => {
   const interval = setInterval(() => setAnimFrame(f => f + 1), 60);
@@ -612,16 +620,19 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
       <TrendingUp size={20} />
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Nelson-Siegel Yield Curve Fitting</h1>
-      <p className="text-sm text-white/40">Parsimonious term structure model — Level, Slope, and Curvature factor decomposition</p>
-     </div>
-     <div className="ml-auto hidden sm:block">
-      <label className="flex items-center gap-2 text-xs text-white/40 cursor-pointer">
-       <input type="checkbox" checked={liveUpdate} onChange={e => setLiveUpdate(e.target.checked)}
-        className="rounded bg-[#0a0b0d] border-slate-600" />
-       Live
-      </label>
-     </div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Nelson-Siegel Yield Curve Fitting</h1>
+       <p className="text-sm text-white/40">Parsimonious term structure model — Level, Slope, and Curvature factor decomposition</p>
+      </div>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:block">
+       <label className="flex items-center gap-2 text-xs text-white/40 cursor-pointer">
+        <input type="checkbox" checked={liveUpdate} onChange={e => setLiveUpdate(e.target.checked)}
+         className="rounded bg-[#0a0b0d] border-slate-600" />
+        Live
+       </label>
+      </div>
     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

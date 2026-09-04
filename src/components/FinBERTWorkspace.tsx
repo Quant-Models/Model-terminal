@@ -5,6 +5,11 @@ import { computeGlobalMetrics, extractTopSalientTokens, FINANCIAL_CORPUS } from 
 import type { SentimentResult } from '../engine/models/finbert';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { useFinnhubNews } from '../hooks/useFinnhubNews';
 
 const LinguisticSaliencyMap: React.FC<{
  results: SentimentResult[];
@@ -286,6 +291,10 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const analyzing = status === 'RUNNING';
  const analyzed = status === 'COMPLETED' && !!result;
  const results = result ?? [];
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { headlines: finnhubHeadlines } = useFinnhubNews(symbol);
 
  const activeCorpus = useMemo(() => {
   if (customText.trim()) {
@@ -337,7 +346,10 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <div className="border border-white/10 p-2">
        <span className="font-mono text-sm text-cyan-400">BERT</span>
       </div>
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">FinBERT Financial Sentiment Analysis</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">FinBERT Financial Sentiment Analysis — LIVE WHEN LOGGED IN</h1>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
      </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
@@ -529,9 +541,19 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
           <span className="font-mono text-[10px] text-white/40">Documents</span>
           <span className="font-mono text-xs text-white">{results.length}</span>
          </div>
-        </div>
-       )}
-      </div>
+         </div>
+        )}
+        {finnhubHeadlines.length > 0 && (
+         <div className="space-y-1.5 border border-white/5 p-3">
+          <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Live News Headlines</div>
+          <div className="max-h-32 overflow-y-auto space-y-1">
+           {finnhubHeadlines.slice(0, 5).map((h, i) => (
+            <div key={i} className="font-mono text-[10px] text-white/60 truncate">{h}</div>
+           ))}
+          </div>
+         </div>
+        )}
+       </div>
 
      </div>
     </div>

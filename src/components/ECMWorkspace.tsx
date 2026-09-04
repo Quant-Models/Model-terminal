@@ -1,6 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 
 type TestMethod = 'engle-granger' | 'johansen';
@@ -61,6 +65,10 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [animIndex, setAnimIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [hoverStep, setHoverStep] = useState<number | null>(null);
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('SPY');
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
   const critP = method === 'engle-granger'
     ? critValues[sigLevel].engleGranger
@@ -230,6 +238,9 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           <div>
             <h1 className="text-xl font-bold text-white tracking-tight">Cointegration & Error Correction (ECM) — Dual-Horizon Equilibrium Engine</h1>
             <p className="text-sm text-white/40">Pairs-trading and basket-arbitrage econometric framework — Separates structural long-run parity from transient mean-reversion dynamics</p>
+          </div>
+          <div className="ml-auto">
+            <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
           </div>
           <div className="ml-auto hidden sm:block">
             <span className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-none uppercase tracking-wider font-mono">

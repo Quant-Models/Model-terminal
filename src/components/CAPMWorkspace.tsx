@@ -7,6 +7,10 @@ import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
 import { ExportToolbar } from './ExportToolbar';
 import { MODEL_FORMULA_MAP } from '../registries/models';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const BreathingDot: React.FC<{ cx?: number; cy?: number; r?: number }> = ({ cx, cy, r = 5 }) => {
   if (cx == null || cy == null) return null;
@@ -111,6 +115,11 @@ function computeCAPM(params: Record<string, number>) {
 }
 
 export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('SPY');
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
   const [showScenarioOverlay, setShowScenarioOverlay] = useState(false);
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
@@ -298,6 +307,7 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       chartSection={chartSection}
       status={result.status}
       warnings={result.warnings}
+      headerExtra={<DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />}
     />
   );
 };

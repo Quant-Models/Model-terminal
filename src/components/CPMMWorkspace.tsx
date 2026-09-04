@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Droplet, Shuffle } from 'lucide-react';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin } = Math;
 
@@ -382,6 +386,9 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
  const [priceShock, setPriceShock] = useState(1.5);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   setRunning(true);
@@ -418,12 +425,15 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       CP
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
-       Constant Product Market Maker (CPMM)
-       <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#06b6d4', borderColor: 'rgba(0,240,255,0.15)' }}>
-        x &middot; y = k
-       </span>
-      </h1>
+       <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
+        Constant Product Market Maker (CPMM)
+        <span className="text-xs bg-[#0a0b0d] border border-white/5 text-white/40 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono" style={{ color: '#06b6d4', borderColor: 'rgba(0,240,255,0.15)' }}>
+         x &middot; y = k
+        </span>
+       </h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <p className="text-sm text-white/40">Uniswap v2-style automated market maker with hyperbolic bonding curve &amp; deterministic price discovery</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">

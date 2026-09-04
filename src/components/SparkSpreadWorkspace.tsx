@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -340,6 +344,8 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [carbonScenario, setCarbonScenario] = useState(0);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const result = useMemo(() => {
   setRunning(true);
@@ -347,6 +353,8 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
   setRunning(false);
   return res;
  }, [gasPrice, powerPrice, heatRate, emissionCost, emissionFactor, OMCost, T, carbonScenario]);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  useEffect(() => {
   let id: number;
@@ -372,8 +380,11 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-emerald-400">SS</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Spark Spread Valuation Engine</h1>
-     <div className="ml-auto flex items-center gap-2">
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Spark Spread Valuation Engine</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto flex items-center gap-2">
       <div className={`w-1.5 h-1.5 ${running ? 'animate-pulse' : ''}`} style={{ backgroundColor: running ? '#fbbf24' : '#10b981' }} />
       <span className="font-mono text-[10px] text-white/40">LATENCY:</span>
       <span className="font-mono text-xs font-bold" style={{ color: '#10b981' }}>{result.latencyMs.toFixed(1)}ms</span>

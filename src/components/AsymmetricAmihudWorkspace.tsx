@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, Gauge, Activity, Sigma, ShieldAlert, GitBranch, RefreshCw, DollarSign } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Bar, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -114,7 +118,9 @@ function simulateAsymmetricAmihud(
  return { iPlus, iMinus, divergenceSpread, nonLinearThreshold, convexityRisk, tailDrainPenalty, priceHistory };
 }
 
-export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
  const [p0, setP0] = useState(100);
  const [sigma, setSigma] = useState(0.02);
  const [xi, setXi] = useState(0.0);
@@ -122,6 +128,8 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const [replenishRate, setReplenishRate] = useState(0.3);
  const [nSteps, setNSteps] = useState(100);
  const [simKey, setSimKey] = useState(0);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   return simulateAsymmetricAmihud(p0, sigma, xi, gammaRatio, replenishRate, nSteps);
@@ -145,22 +153,13 @@ export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ o
        A²
      </div>
      <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Asymmetric Amihud Illiquidity Ratio</h1>
+       <h1 className="text-xl font-bold text-white tracking-tight">Asymmetric Amihud Illiquidity Ratio</h1>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       </div>
       <p className="text-sm text-white/40">Directional volume decomposition — non-linear price impact under structural skew</p>
+      </div>
      </div>
-      <div className="ml-auto hidden sm:flex items-center gap-3">
-       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
-        <Cpu size={12} className="text-cyan-400" />
-        <span className="text-emerald-400">A² ENGINE</span>
-        <span className="text-white/40 mx-1">|</span>
-        <span className="text-white/40">ξ = {xi.toFixed(2)}</span>
-       </div>
-       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
-        <Gauge size={12} className="text-cyan-400" />
-        <span className="text-cyan-400">ΔĪ = {divergenceSpread.toFixed(4)}</span>
-       </div>
-     </div>
-    </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
      <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">

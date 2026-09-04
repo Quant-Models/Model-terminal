@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, TrendingUp, Zap, Sigma, Percent, Shuffle, BarChart3, Gauge } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -393,6 +397,10 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [T, setT] = useState(2);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   setRunning(true);
@@ -425,7 +433,10 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">GS</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Gibson-Schwartz Two-Factor Commodity Model</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Gibson-Schwartz Two-Factor Commodity Model</h1>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
     </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

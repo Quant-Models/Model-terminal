@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, Network } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -233,6 +237,11 @@ function computeConditionNumber(corr: number[][]): number {
 const LINKAGE_NAMES = ['Single', 'Complete', 'Average', 'Ward'];
 
 export const HRPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+
  const [nAssets, setNAssets] = useState(6);
  const [corrDrift, setCorrDrift] = useState(0.40);
  const [linkageIdx, setLinkageIdx] = useState(3);
@@ -312,15 +321,18 @@ export const HRPWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)', color: '#34d399' }}>
       HRP
      </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Hierarchical Risk Parity (HRP)</h1>
-      <p className="text-sm text-white/40">Inversion-free machine learning asset clustering &amp; recursive bisection allocation</p>
-     </div>
-     <div className="ml-auto hidden sm:block">
-      <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
-       ● ML Clustering Kernel Active
-      </span>
-     </div>
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Hierarchical Risk Parity (HRP)</h1>
+       <p className="text-sm text-white/40">Inversion-free machine learning asset clustering &amp; recursive bisection allocation</p>
+      </div>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:block">
+       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">
+        ● ML Clustering Kernel Active
+       </span>
+      </div>
     </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

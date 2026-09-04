@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, LineChart, Line, ReferenceLine, ReferenceDot } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -82,6 +86,10 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [g, setG] = useState(0.50);
  const [nAssets, setNAssets] = useState(4);
  const [leverageCap, setLeverageCap] = useState(2.0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const { mu, sigma: covMat } = useMemo(() => generateKellyUniverse(nAssets, targetMu, sigma), [nAssets, targetMu, sigma]);
 
@@ -148,6 +156,9 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <div>
       <h1 className="text-xl font-bold text-white tracking-tight">Kelly Criterion</h1>
       <p className="text-sm text-white/40">Matrix-optimal geometric capital sizing — maximizing long-term wealth compounding</p>
+     </div>
+     <div className="ml-auto">
+      <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">

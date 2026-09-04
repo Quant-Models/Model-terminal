@@ -12,6 +12,10 @@ import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { BSM_CONFIG, explainBSM, BSM_INSIGHT } from '../math/modelExplanations';
 import { bsmGreeks } from '../math/bsm';
 import { normCdf } from '../math/normal';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
@@ -97,6 +101,8 @@ const LEGEND_LABEL_STYLE = { color: 'rgba(255,255,255,0.4)', fontSize: '9px' } a
 
 export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [contractTab, setContractTab] = useState<'CALL' | 'PUT'>('CALL');
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('SPY');
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
   const { params, result, stressedResult, stressEnabled, wrapParamChange } = useQuantModel({
@@ -104,6 +110,8 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     defaultParams: { S: 95000, K: 95000, days: 30, r: 4.5, sigma: 65 },
     compute: computeBSM,
   });
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
   const prevParamsRef = useRef(params);
   const [explainOpen, setExplainOpen] = useState(false);
@@ -409,6 +417,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       chartHeader={<Activity size={14} className="text-cyan-400" />}
       status={result.status}
       errors={result.errors}
+      headerExtra={<DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />}
     />
     <Suspense>
     <ExplainResultModal isOpen={explainOpen} onClose={() => setExplainOpen(false)} result={explainResultData} />

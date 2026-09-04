@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Shuffle, AlertTriangle } from 'lucide-react';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin } = Math;
 
@@ -392,6 +396,9 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const [feeYield, setFeeYield] = useState(0.05);
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const nSteps = max(floor(T * 52), 12);
 
@@ -426,7 +433,10 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">IL</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Stochastic Impermanent Loss Model</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Stochastic Impermanent Loss Model</h1>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

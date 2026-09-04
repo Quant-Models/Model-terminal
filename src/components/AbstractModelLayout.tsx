@@ -25,6 +25,8 @@ export interface AbstractModelLayoutProps {
   status?: 'nominal' | 'warning' | 'error';
 
   latency?: string;
+
+  headerExtra?: ReactNode;
 }
 
 export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
@@ -44,6 +46,7 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
   warnings = [],
   status = 'nominal',
   latency = '0.42ms',
+  headerExtra,
 }) => {
   const isMobile = useIsMobileViewport();
 
@@ -91,6 +94,7 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
             <p className="text-sm text-white/40">{description}</p>
           </div>
           <div className="ml-auto hidden sm:flex items-center gap-3">
+            {headerExtra}
             <span className="text-[10px] font-mono text-white/40">ENGINE LATENCY:</span>
             <span className="text-xs font-mono font-bold text-emerald-400">{latency}</span>
           </div>

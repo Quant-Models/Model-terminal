@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, PieChart, Eye } from 'lucide-react';
 import { ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Customized, BarChart, Bar, Cell, PieChart as RePie, Pie, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; value: number; min: number; max: number; step: number;
@@ -190,9 +194,13 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [eps, setEps] = useState(400);
  const [nDays, setNDays] = useState(252);
  const [simKey, setSimKey] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const result = useMemo(() => simulatePIN(alpha, delta, mu, eps, nDays), [simKey, alpha, delta, mu, eps, nDays]);
  const { pin, totalVolume, informedVolume, uninformedVolume, regimeProbs, adverseSelectionSpread, dailyData } = result;
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const scatterData = useMemo(() => dailyData.map(d => ({ ...d, fill: REGIME_COLORS[d.regime] || 'rgba(255,255,255,0.4)' })), [dailyData]);
 
@@ -223,11 +231,14 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       style={{ background: 'linear-gradient(135deg, rgba(147,51,234,0.15), rgba(236,72,153,0.1))', border: '1px solid rgba(147,51,234,0.2)', color: '#a855f7' }}>
       PIN
      </div>
-     <div>
-      <h1 className="text-xl font-bold text-white tracking-tight">Probability of Informed Trading</h1>
-      <p className="text-sm text-white/40">EKOP structural model — information asymmetry detection via order flow decomposition</p>
-     </div>
-     <div className="ml-auto hidden sm:flex items-center gap-3">
+      <div>
+       <h1 className="text-xl font-bold text-white tracking-tight">Probability of Informed Trading</h1>
+       <p className="text-sm text-white/40">EKOP structural model — information asymmetry detection via order flow decomposition</p>
+      </div>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
+      <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
        <Cpu size={12} className="text-[#a855f7]" />
        <span className="text-purple-400">PIN ENGINE</span>

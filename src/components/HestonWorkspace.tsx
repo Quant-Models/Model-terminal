@@ -8,6 +8,10 @@ import { ExportToolbar } from './ExportToolbar';
 import { MODEL_FORMULA_MAP } from '../registries/models';
 import { useStressModeStore } from '../store/stressModeStore';
 import { applyShockToParams } from '../engine/stressEngine';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
 
@@ -243,6 +247,10 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const chartContainerRef = useRef<HTMLDivElement>(null);
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const pipeline = useMemo(() => {
   startTimeRef.current = performance.now();
@@ -293,8 +301,9 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={HESTON_BACK_BTN}><ArrowLeft size={14} /> Back</button>}
        <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><TrendingUp size={20} /></div>
        <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine — Semi-Analytical Fourier Inversion</h1>
-       <div className="ml-auto">
-        <ExportToolbar
+        <div className="ml-auto flex items-center gap-3">
+         <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+         <ExportToolbar
          modelId="HESTON"
          modelName="Heston Stochastic Volatility"
          params={{ S0, K, T, r, v0, kappa, theta, sigma_v, rho }}

@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, Gauge, Activity, Sigma, ShieldAlert, GitBranch, RefreshCw, DollarSign } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Bar, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -99,13 +103,17 @@ function simulateAmihud(
  return { illiqCoeff, marketDepthProxy, shockSlippage, shockSlippageBps, liquidityElasticity: +elasticity.toFixed(4), priceHistory };
 }
 
-export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
  const [p0, setP0] = useState(100);
  const [sigma, setSigma] = useState(0.02);
  const [adv, setAdv] = useState(1000000);
  const [nSteps, setNSteps] = useState(100);
  const [shockX, setShockX] = useState(0);
  const [simKey, setSimKey] = useState(0);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => {
   return simulateAmihud(p0, sigma, adv, nSteps, shockX);
@@ -157,21 +165,12 @@ export const AmihudIlliquidityWorkspace: React.FC<{ onBack?: () => void }> = ({ 
        </div>
       <div>
        <h1 className="text-xl font-bold text-white tracking-tight">Amihud Illiquidity Ratio</h1>
-       <p className="text-sm text-white/40">Empirical price impact per unit of dollar trading volume — market depth proxy</p>
-      </div>
-       <div className="ml-auto hidden sm:flex items-center gap-3">
-        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
-         <Cpu size={12} className="text-cyan-400" />
-         <span className="text-emerald-400">AMIHUD ENGINE</span>
-         <span className="text-white/40 mx-1">|</span>
-         <span className="text-white/40">{nSteps} steps</span>
-        </div>
-        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 border border-white/10">
-         <Gauge size={12} className="text-cyan-400" />
-         <span className="text-cyan-400">I = {illiqCoeff.toFixed(4)}</span>
-        </div>
+       <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
        </div>
-     </div>
+       <p className="text-sm text-white/40">Empirical price impact per unit of dollar trading volume — market depth proxy</p>
+       </div>
+      </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
       <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">

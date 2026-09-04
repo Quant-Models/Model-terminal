@@ -2,6 +2,10 @@ import React, { useState, useMemo, useRef } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -197,6 +201,10 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const timeHorizon = 5.0;
 
@@ -243,12 +251,13 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <ArrowLeft size={18} className="text-cyan-400" />
      </div>
      <div className="border border-white/5 p-4 flex items-center gap-4 flex-1">
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">LIBOR Market Model (BGM)</h1>
-      <div className="ml-auto flex items-center gap-3">
-       <span className="text-[10px] font-mono text-white/40">LATENCY:</span>
-       <span className="text-[10px] font-mono text-cyan-400">{latencyMs.toFixed(2)}ms</span>
+       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">LIBOR Market Model (BGM)</h1>
+       <div className="ml-auto flex items-center gap-3">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <span className="text-[10px] font-mono text-white/40">LATENCY:</span>
+        <span className="text-[10px] font-mono text-cyan-400">{latencyMs.toFixed(2)}ms</span>
+       </div>
       </div>
-     </div>
     </div>
 
     {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

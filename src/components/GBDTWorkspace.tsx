@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, BarChart3, GitBranch, Network, Layers, Shield, Zap } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Legend, BarChart, Bar, Cell } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -234,6 +238,9 @@ export const GBDTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
  const [alphaReg, setAlphaReg] = useState(0.0);
  const [subsample, setSubsample] = useState(0.8);
  const [simKey, setSimKey] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const result = useMemo(() => simulateGBDT(framework, learningRate, nEstimators, maxDepth, lambdaReg, alphaReg, subsample, 42 + simKey), [framework, learningRate, nEstimators, maxDepth, lambdaReg, alphaReg, subsample, simKey]);
  const { lossCurve, featureImportance, finalTrainLoss, finalValLoss, rmse, rsquared, aucApprox, f1Approx, precisionApprox, recallApprox, totalTrees, avgDepth, treeLayout } = result;
@@ -256,7 +263,10 @@ export const GBDTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">GB</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Unified GBDT Interactive Simulator</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Unified GBDT Interactive Simulator</h1>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
     </div>
 
      {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, AreaChart, Area, ComposedChart, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -184,10 +188,14 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [baseSpread, setBaseSpread] = useState(0.005);
  const [trueValue, setTrueValue] = useState(100);
  const [simKey, setSimKey] = useState(0);
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
 
  const engineResult = useMemo(() => {
   return simulateGlostenMilgrom(nSteps, alpha, sigma, informedPct, baseSpread, trueValue);
  }, [simKey, nSteps, alpha, sigma, informedPct, baseSpread, trueValue]);
+
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const { summary, priceHistory, tickerTape } = engineResult;
 
@@ -206,7 +214,10 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      <div className="border border-white/10 p-2">
       <span className="font-mono text-sm text-cyan-400">GM</span>
      </div>
-     <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Glosten-Milgrom Model</h1>
+      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Glosten-Milgrom Model</h1>
+      <div className="ml-auto">
+        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
     </div>
 
     {/* PILLAR 1: GOVERNING EQUATION */}

@@ -7,6 +7,10 @@ import {
 } from '../engine/models/elastic-net';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
+import { DataSourceSelector } from './DataSourceSelector';
+import type { DataMode } from '../types/marketData';
+import { useCandleData } from '../hooks/useCandleData';
+import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const colors = [
  '#22d3ee', '#a855f7', '#f59e0b', '#ef4444', '#10b981',
@@ -244,6 +248,9 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<ElasticNetResult>();
  const running = status === 'RUNNING';
  const done = status === 'COMPLETED' && !!result;
+ const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+ const [symbol, setSymbol] = useState('SPY');
+ const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
  const hasRunRef = useRef(false);
 
@@ -276,6 +283,9 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
        <span className="font-mono text-sm text-cyan-400">α</span>
       </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Elastic Net Regression (L1 + L2 Regularization)</h1>
+      <div className="ml-auto">
+       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      </div>
      </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

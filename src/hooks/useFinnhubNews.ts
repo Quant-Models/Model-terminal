@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { fetchCompanyNews } from '../lib/finnhub';
 
+const KEY = import.meta.env.VITE_FINNHUB_KEY || '';
+
 interface UseFinnhubNewsResult {
   headlines: string[];
   loading: boolean;
@@ -22,7 +24,7 @@ export function useFinnhubNews(
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!enabled || !symbol) {
+    if (!enabled || !symbol || !KEY) {
       setHeadlines([]);
       return;
     }

@@ -1,4 +1,4 @@
 {
-  "name": "Financial Model Terminal",
-  "description": "A quantitative financial model terminal with plain input/output computation."
+  "name": "Model Terminal",
+  "description": "A transparent, client-side quantitative finance platform for options pricing, risk analysis, portfolio optimization, and financial model execution. Built as a self-contained, browser-based computational kernel with 81 stochastic, algebraic, and machine learning models — zero external API dependencies."
 }

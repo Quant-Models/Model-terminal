@@ -5,6 +5,7 @@ import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -177,6 +178,16 @@ export const MonteCarloWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('MONTE_CARLO_PORTFOLIO', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode !== 'live' || !liveParams.returns?.length) return;
+  const rets = liveParams.returns as number[];
+  const mean = rets.reduce((s, r) => s + r, 0) / rets.length;
+  const variance = rets.reduce((s, r) => s + (r - mean) ** 2, 0) / (rets.length - 1);
+  setMu(mean * 252);
+  setSigmaVal(Math.sqrt(variance) * Math.sqrt(252));
+ }, [dataMode, liveParams]);
 
  const memoKey = `${nPaths}-${horizon}-${mu}-${sigma}-${rho}-${rebalance}`;
 

@@ -7,6 +7,7 @@ import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ShrinkagePathChart: React.FC<{
@@ -274,19 +275,20 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('LASSO_REGRESSION', symbol, dataMode === 'live');
 
  const hasRunRef = useRef(false);
 
  const handleRun = useCallback(() => {
   hasRunRef.current = true;
-  execute('lasso-regression', { nSamples, nFeatures, seed, alpha, maxIter, tol, standardize });
- }, [execute, nSamples, nFeatures, seed, alpha, maxIter, tol, standardize]);
+   execute('lasso-regression', { nSamples, nFeatures, seed, alpha, maxIter, tol, standardize, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [execute, nSamples, nFeatures, seed, alpha, maxIter, tol, standardize, liveParams, dataMode]);
 
- // Live re-run when solver params change after the first execution.
- useEffect(() => {
-  if (!hasRunRef.current) return;
-  execute('lasso-regression', { nSamples, nFeatures, seed, alpha, maxIter, tol, standardize });
- }, [execute, alpha, maxIter, tol, standardize]);
+  // Live re-run when solver params change after the first execution.
+  useEffect(() => {
+   if (!hasRunRef.current) return;
+   execute('lasso-regression', { nSamples, nFeatures, seed, alpha, maxIter, tol, standardize, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [execute, alpha, maxIter, tol, standardize, liveParams, dataMode]);
 
  return (
   <div className="min-h-screen" style={{ backgroundColor: '#0a0b0d' }}>

@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -107,6 +108,19 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
  }, [v0, alpha, sigma, horizon, mu, mode]);
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('CVAR', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode !== 'live' || !liveParams.returns) return;
+  const v = liveParams.returns as { returns: number[]; currentPrice: number };
+  if (v.currentPrice) setV0(v.currentPrice * 100);
+  if (v.returns?.length) {
+    const mean = v.returns.reduce((s, r) => s + r, 0) / v.returns.length;
+    const variance = v.returns.reduce((s, r) => s + (r - mean) ** 2, 0) / (v.returns.length - 1);
+    setMu(mean * 252);
+    setSigmaVal(Math.sqrt(variance) * Math.sqrt(252));
+  }
+ }, [dataMode, liveParams]);
 
  const chartData = useMemo(() => {
   const dt = horizon / 252;

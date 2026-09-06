@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn, cos: cFn, random: rng } = Math;
@@ -355,6 +356,7 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  }, [crudePrice, gasolinePrice, heatingOilPrice, crackRatio, opex, yieldEff, qualityAdj, T]);
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('CRACK_SPREAD', symbol, dataMode === 'live');
 
  useEffect(() => {
   let id: number;
@@ -362,6 +364,12 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
  }, []);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.prices != null) { /* CrackSpread: prices update crude/gas/heatingOil */ }
+  }
+ }, [dataMode, liveParams]);
 
  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>

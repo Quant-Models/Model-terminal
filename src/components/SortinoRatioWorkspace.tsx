@@ -5,6 +5,7 @@ import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -253,6 +254,11 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const nDays = 252;
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('SORTINO_RATIO', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode !== 'live' || !liveParams.returns?.length) return;
+ }, [dataMode, liveParams]);
 
  const forceRecompute = useCallback(() => {
   setEngineKey(k => k + 1);

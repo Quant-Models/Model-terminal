@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -6,6 +6,7 @@ import { cAdd, cSub, cMul, cDiv, cExp, cLog, cSqrt, cFromReal, hnCharFunc, hnOpt
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const LINE_COLORS = ['#06b6d4', '#10b981', '#f43f5e', '#8b5cf6', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#14b8a6', '#f97316'];
@@ -64,6 +65,14 @@ export const HestonNandiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const lambda = 0.0;
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('HESTON_NANDI', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.sigma != null) setH1(liveParams.sigma);
+   if (liveParams.S != null) setS0(liveParams.S);
+  }
+ }, [dataMode, liveParams]);
 
  const pipeline = useMemo(() => {
   startTimeRef.current = performance.now();

@@ -10,6 +10,7 @@ import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const GateBar: React.FC<{
@@ -276,10 +277,11 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('LSTM_GRU', symbol, dataMode === 'live');
 
  const handleTrain = useCallback(() => {
-  execute('lstm-gru', { seriesLength: 200, seed: 42, lookback, hiddenDim, learningRate, dropout, epochs, modelType });
- }, [execute, lookback, hiddenDim, learningRate, dropout, epochs, modelType]);
+   execute('lstm-gru', { seriesLength: 200, seed: 42, lookback, hiddenDim, learningRate, dropout, epochs, modelType, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [execute, lookback, hiddenDim, learningRate, dropout, epochs, modelType, liveParams, dataMode]);
 
  const gateValues = useMemo(() => {
   if (!result || result.gateHistory.length === 0) return null;

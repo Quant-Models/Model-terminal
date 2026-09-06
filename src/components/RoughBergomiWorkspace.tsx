@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
@@ -106,6 +107,14 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('ROUGH_BERGOMI', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.sigma != null) setXi0(liveParams.sigma);
+   if (liveParams.S != null) setS0(liveParams.S);
+  }
+ }, [dataMode, liveParams]);
 
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);

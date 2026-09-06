@@ -8,6 +8,7 @@ import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 import { useFinnhubNews } from '../hooks/useFinnhubNews';
 
@@ -325,6 +326,7 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('SENTIMENT_ANALYSIS', symbol, dataMode === 'live');
  const { headlines: finnhubHeadlines } = useFinnhubNews(symbol);
 
  const activeCorpus = useMemo(() => {
@@ -344,8 +346,9 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
    negationWindow,
    neutralityEnvelope,
    seed: corpusSeed,
+   ...(dataMode === 'live' ? liveParams : {}),
   });
- }, [execute, activeCorpus, lexiconType, boosterScale, negationWindow, neutralityEnvelope]);
+ }, [execute, activeCorpus, lexiconType, boosterScale, negationWindow, neutralityEnvelope, liveParams, dataMode]);
 
  const handleAnalyze = useCallback(() => {
   hasRunRef.current = true;

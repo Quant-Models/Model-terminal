@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 function seededRandom(seed: number): number {
@@ -657,6 +658,13 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('DEEP_HEDGING_RL', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live' && liveParams.returns != null) {
+   setSeed(s => s + 1);
+  }
+ }, [dataMode, liveParams]);
 
  useEffect(() => {
   if (!running && !done) return;

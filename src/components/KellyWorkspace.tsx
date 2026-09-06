@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, LineChart, Line, ReferenceLine, ReferenceDot } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -90,6 +91,11 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('KELLY', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode !== 'live' || !liveParams.returns?.length) return;
+ }, [dataMode, liveParams]);
 
  const { mu, sigma: covMat } = useMemo(() => generateKellyUniverse(nAssets, targetMu, sigma), [nAssets, targetMu, sigma]);
 

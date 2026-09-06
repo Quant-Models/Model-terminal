@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -76,6 +77,16 @@ function normalRandom(seed: number): number {
   const [hoverStep, setHoverStep] = useState<number | null>(null);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('OU_PROCESS', symbol, dataMode === 'live');
+
+  useEffect(() => {
+    if (dataMode !== 'live' || !liveParams.returns?.length) return;
+    const rets = liveParams.returns as number[];
+    const mean = rets.reduce((s, r) => s + r, 0) / rets.length;
+    const variance = rets.reduce((s, r) => s + (r - mean) ** 2, 0) / (rets.length - 1);
+    setMu(mean);
+    setSigma(Math.sqrt(variance));
+  }, [dataMode, liveParams]);
 
   const isErgodic = theta > 0;
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
@@ -6,6 +6,7 @@ import { matMul, matVecMul, vecMul, matScale, matAdd, matInv, generateBLUniverse
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -47,6 +48,11 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('BLACK_LITTERMAN', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode !== 'live' || !liveParams.returns?.length) return;
+ }, [dataMode, liveParams]);
 
  const { wMkt, sigma } = useMemo(() => generateBLUniverse(nAssets), [nAssets]);
 

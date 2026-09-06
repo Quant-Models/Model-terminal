@@ -7,6 +7,7 @@ import { NELSON_SIEGEL_CONFIG, explainNelsonSiegel, NELSON_SIEGEL_INSIGHT } from
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
@@ -536,6 +537,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const [liveUpdate, setLiveUpdate] = useState(true);
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('NELSON_SIEGEL', symbol, dataMode === 'live');
 
  useEffect(() => {
   const interval = setInterval(() => setAnimFrame(f => f + 1), 60);

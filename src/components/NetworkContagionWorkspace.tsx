@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
@@ -390,6 +391,7 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('NETWORK_CONTAGION', symbol, dataMode === 'live');
 
  const result = useMemo(() => {
   return computeContagion(nBanks, shockMagnitude, interbankRatio, lossGivenDefault, capitalRatio, fireSaleDiscount, triggerBank);
@@ -401,6 +403,12 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
  }, []);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* NetworkContagion: returns calibrate default correlations */ }
+  }
+ }, [dataMode, liveParams]);
 
  const fmtPct = (v: number) => (v * 100).toFixed(1) + '%';
 

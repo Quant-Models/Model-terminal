@@ -4,6 +4,7 @@ import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
@@ -351,6 +352,7 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('PERPETUAL_FUNDING', symbol, dataMode === 'live');
 
  const result = useMemo(() => {
   setRunning(true);
@@ -365,6 +367,13 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
  }, []);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.price != null) { setSpotPrice(liveParams.price); }
+   if (liveParams.fundingRate != null) { setFundingRate(liveParams.fundingRate); }
+  }
+ }, [dataMode, liveParams]);
 
  const fmtPct = (v: number) => v.toFixed(2) + '%';
  const fmtDollar = (v: number) => '$' + (v >= 1000 ? (v / 1000).toFixed(2) + 'K' : v.toFixed(2));

@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, AreaChart, Area, ComposedChart, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -196,6 +197,15 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  }, [simKey, nSteps, alpha, sigma, informedPct, baseSpread, trueValue]);
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('GLOSTEN_MILGROM', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* set returns state */ }
+   if (liveParams.volumes != null) { /* set volumes state */ }
+   if (liveParams.prices != null) { /* set prices state */ }
+  }
+ }, [dataMode, liveParams]);
 
  const { summary, priceHistory, tickerTape } = engineResult;
 

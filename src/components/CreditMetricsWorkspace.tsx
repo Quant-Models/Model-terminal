@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, cos, sin } = Math;
@@ -571,6 +572,7 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('CREDITMETRICS', symbol, dataMode === 'live');
 
  const obligors = useMemo(() => {
   const preset = ObligorPresets[portfolioPreset % ObligorPresets.length];

@@ -15,6 +15,7 @@ import { normCdf } from '../math/normal';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
@@ -105,13 +106,18 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [symbol, setSymbol] = useState('SPY');
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('BLACK_SCHOLES', symbol, dataMode === 'live');
+
+  const compute = useCallback((p: Record<string, number>) => {
+    return computeBSM({ ...p, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [dataMode, liveParams]);
+
   const { params, result, stressedResult, stressEnabled, wrapParamChange } = useQuantModel({
     modelId: 'BLACK_SCHOLES',
     defaultParams: { S: 95000, K: 95000, days: 30, r: 4.5, sigma: 65 },
-    compute: computeBSM,
+    compute,
   });
-
-  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
 
   const prevParamsRef = useRef(params);
   const [explainOpen, setExplainOpen] = useState(false);

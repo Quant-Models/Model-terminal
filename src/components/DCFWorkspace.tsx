@@ -9,6 +9,7 @@ import { runModelSync } from '../modelRunner';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const DEFAULTS = {
@@ -135,11 +136,16 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [symbol, setSymbol] = useState('SPY');
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('DCF', symbol, dataMode === 'live');
+
+  const compute = useCallback((p: Record<string, number>) => {
+    return computeDCF({ ...p, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [dataMode, liveParams]);
 
   const { params, result, wrapParamChange } = useQuantModel({
     modelId: 'DCF',
     defaultParams: DEFAULTS,
-    compute: computeDCF,
+    compute,
   });
 
   const { p0, divergence, divergencePct, ev, pvTv, tvWeight, tv, discountSpread, alphaDegradation,

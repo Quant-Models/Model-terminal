@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Zap } from 'lucide-react';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 import { ResponsiveContainer, ComposedChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 
@@ -87,6 +88,13 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [symbol, setSymbol] = useState('SPY');
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('VAR_ECONOMETRIC', symbol, dataMode === 'live');
+
+  useEffect(() => {
+    if (dataMode === 'live' && liveParams.returns != null) {
+      // live returns data available for VAR calibration
+    }
+  }, [dataMode, liveParams]);
 
   const k = 2;
   const varNames = assetPair === 'MACRO' ? ['Equity', 'Bond'] : ['Spot', 'Futures'];

@@ -9,6 +9,7 @@ import { MARKOWITZ_CONFIG, explainMarkowitz, MARKOWITZ_INSIGHT } from '../math/m
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
@@ -74,6 +75,7 @@ export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('MVO', symbol, dataMode === 'live');
 
  const [nAssets, setNAssets] = useState(5);
  const [riskAversion, setRiskAversion] = useState(2.5);

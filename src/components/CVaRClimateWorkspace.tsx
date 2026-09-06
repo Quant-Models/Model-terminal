@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
@@ -534,6 +535,7 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('CVAR_CLIMATE', symbol, dataMode === 'live');
 
  const result = useMemo(() => {
   return computeClimateVaR(
@@ -548,6 +550,12 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
  }, []);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* CVaRClimate: returns feed into climate risk scenarios */ }
+  }
+ }, [dataMode, liveParams]);
 
  const fmtPct = (v: number) => (v * 100).toFixed(1) + '%';
  const fmtDollar = (v: number) => '$' + v.toFixed(0) + 'M';

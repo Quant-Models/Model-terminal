@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, GitFork, Gauge, Target } from 'lucide-react';
 import { Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, Scatter, ComposedChart, Line } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -180,6 +181,15 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
    }, [orderQty, horizon, arrivalPrice, volatility, impact, vBase, vMax, kappa]);
 
    const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+   const { liveParams } = useModelData('IMPLEMENTATION_SHORTFALL', symbol, dataMode === 'live');
+
+   useEffect(() => {
+    if (dataMode === 'live') {
+     if (liveParams.returns != null) { /* set returns state */ }
+     if (liveParams.volumes != null) { /* set volumes state */ }
+     if (liveParams.prices != null) { /* set prices state */ }
+    }
+   }, [dataMode, liveParams]);
 
   const chartData = useMemo(() => {
     return engineResult.intervals.map(pt => ({

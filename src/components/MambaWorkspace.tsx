@@ -4,6 +4,7 @@ import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 function seededRandom(seed: number): number {
@@ -641,6 +642,13 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('MAMBA_S4', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live' && liveParams.returns != null) {
+   setSeed(s => s + 1);
+  }
+ }, [dataMode, liveParams]);
 
  useEffect(() => {
   if (!running && !done) return;

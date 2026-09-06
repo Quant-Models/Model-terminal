@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, PieChart, Eye } from 'lucide-react';
 import { ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Customized, BarChart, Bar, Cell, PieChart as RePie, Pie, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -201,6 +202,15 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const { pin, totalVolume, informedVolume, uninformedVolume, regimeProbs, adverseSelectionSpread, dailyData } = result;
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('PIN_MODEL', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* set returns state */ }
+   if (liveParams.volumes != null) { /* set volumes state */ }
+   if (liveParams.prices != null) { /* set prices state */ }
+  }
+ }, [dataMode, liveParams]);
 
  const scatterData = useMemo(() => dailyData.map(d => ({ ...d, fill: REGIME_COLORS[d.regime] || 'rgba(255,255,255,0.4)' })), [dailyData]);
 

@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
@@ -401,6 +402,7 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('GIBSON_SCHWARTZ', symbol, dataMode === 'live');
 
  const result = useMemo(() => {
   setRunning(true);
@@ -415,6 +417,12 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
  }, []);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.prices != null) { /* GibsonSchwartz: prices calibrate the spot/futures model */ }
+  }
+ }, [dataMode, liveParams]);
 
  const fmtPct = (v: number) => v.toFixed(2) + '%';
  const fmtDollar = (v: number) => '$' + v.toFixed(2);

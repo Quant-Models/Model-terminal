@@ -10,6 +10,7 @@ import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const colors = [
@@ -251,19 +252,20 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('ELASTIC_NET', symbol, dataMode === 'live');
 
  const hasRunRef = useRef(false);
 
  const handleRun = useCallback(() => {
   hasRunRef.current = true;
-  execute('elastic-net', { nSamples, nFeatures, nGroups, seed, alpha, l1Ratio, maxIter, tol, standardize });
- }, [execute, nSamples, nFeatures, nGroups, seed, alpha, l1Ratio, maxIter, tol, standardize]);
+   execute('elastic-net', { nSamples, nFeatures, nGroups, seed, alpha, l1Ratio, maxIter, tol, standardize, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [execute, nSamples, nFeatures, nGroups, seed, alpha, l1Ratio, maxIter, tol, standardize, liveParams, dataMode]);
 
- // Live re-run when solver params change after the first execution.
- useEffect(() => {
-  if (!hasRunRef.current) return;
-  execute('elastic-net', { nSamples, nFeatures, nGroups, seed, alpha, l1Ratio, maxIter, tol, standardize });
- }, [execute, alpha, l1Ratio, maxIter, tol, standardize]);
+  // Live re-run when solver params change after the first execution.
+  useEffect(() => {
+   if (!hasRunRef.current) return;
+   execute('elastic-net', { nSamples, nFeatures, nGroups, seed, alpha, l1Ratio, maxIter, tol, standardize, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [execute, alpha, l1Ratio, maxIter, tol, standardize, liveParams, dataMode]);
 
  const l1Mode = l1Ratio > 0.99;
  const l2Mode = l1Ratio < 0.01;

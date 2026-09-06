@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -59,6 +60,7 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('FF3', symbol, dataMode === 'live');
 
  const [rf, setRf] = useState(4.5);
  const [mktRf, setMktRf] = useState(5.5);
@@ -69,6 +71,17 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const [betaHml, setBetaHml] = useState(-0.2);
   const [computing, setComputing] = useState(false);
   const [showCalcTrace, setShowCalcTrace] = useState(false);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) {
+    setRf(Array.isArray(liveParams.returns) ? liveParams.returns[0] ?? 4.5 : liveParams.returns.rf ?? 4.5);
+    setMktRf(Array.isArray(liveParams.returns) ? liveParams.returns[1] ?? 5.5 : liveParams.returns.mktRf ?? 5.5);
+    setSmb(Array.isArray(liveParams.returns) ? liveParams.returns[2] ?? 2.1 : liveParams.returns.smb ?? 2.1);
+    setHml(Array.isArray(liveParams.returns) ? liveParams.returns[3] ?? 3.8 : liveParams.returns.hml ?? 3.8);
+   }
+  }
+ }, [dataMode, liveParams]);
 
  const computations = useMemo(() => {
   const rfContrib = rf;

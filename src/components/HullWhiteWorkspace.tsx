@@ -6,6 +6,7 @@ import { applyShockToParams } from '../engine/stressEngine';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, pow, max, min, PI } = Math;
@@ -541,6 +542,19 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('HULL_WHITE', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.yieldCurve != null) {
+    const yc = liveParams.yieldCurve;
+    if (Array.isArray(yc) && yc.length > 0 && yc[0].rate != null) {
+     setR0(yc[0].rate * 100);
+     setFwd(yc[0].rate * 100);
+    }
+   }
+  }
+ }, [dataMode, liveParams]);
 
  const r0 = r0_pct / 100;
  const fwd = fwd_pct / 100;

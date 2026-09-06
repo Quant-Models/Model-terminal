@@ -10,6 +10,7 @@ import { MODEL_FORMULA_MAP } from '../registries/models';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const BreathingDot: React.FC<{ cx?: number; cy?: number; r?: number }> = ({ cx, cy, r = 5 }) => {
@@ -119,14 +120,19 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
   const [symbol, setSymbol] = useState('SPY');
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('CAPM', symbol, dataMode === 'live');
 
   const [showScenarioOverlay, setShowScenarioOverlay] = useState(false);
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
+  const compute = useCallback((p: Record<string, number>) => {
+    return computeCAPM({ ...p, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [dataMode, liveParams]);
+
   const { params, result, wrapParamChange, setParam } = useQuantModel({
     modelId: 'CAPM',
     defaultParams: { rf: 0.045, beta: 1.1, erm: 0.10, rs: 0.108 },
-    compute: computeCAPM,
+    compute,
   });
 
   const { eriPct, riskPremiumPct, alphaDiff, isUndervalued, treynorRatio, trackingError, spotReturn, smlData } = result;

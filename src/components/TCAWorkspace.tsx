@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, DollarSign, Layers, Target } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, BarChart, Bar, Legend, ReferenceLine, Scatter } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type BenchmarkType = 'VWAP' | 'TWAP' | 'Arrival';
@@ -308,6 +309,15 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  }, [benchmarkType, participationRate, riskBucket, volatility, adv, spread, orderSize, isBuy, seed]);
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('TCA', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* set returns state */ }
+   if (liveParams.volumes != null) { /* set volumes state */ }
+   if (liveParams.prices != null) { /* set prices state */ }
+  }
+ }, [dataMode, liveParams]);
 
  const venueShareData = useMemo(() => {
   const counts: Record<string, number> = {};

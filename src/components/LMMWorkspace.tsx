@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
@@ -205,6 +206,18 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('LMM', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.yieldCurve != null) {
+    const yc = liveParams.yieldCurve;
+    if (Array.isArray(yc) && yc.length > 0 && yc[0].rate != null) {
+     setF_base(yc[0].rate * 100);
+    }
+   }
+  }
+ }, [dataMode, liveParams]);
 
  const timeHorizon = 5.0;
 

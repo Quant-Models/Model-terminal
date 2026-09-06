@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow } = Math;
@@ -577,6 +578,14 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('MERTON_CREDIT', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.sigma != null) setSigmaE(liveParams.sigma);
+   if (liveParams.S != null) setE0(liveParams.S);
+  }
+ }, [dataMode, liveParams]);
 
  const mu = mu_pct / 100;
  const r = r_pct / 100;

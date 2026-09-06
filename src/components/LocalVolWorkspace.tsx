@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Area, ComposedChart } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
@@ -6,6 +6,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, PI, max, min, pow } = Math;
@@ -194,6 +195,14 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('LOCAL_VOL', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.sigma != null) setSigmaATMPct(liveParams.sigma * 100);
+   if (liveParams.S != null) setS0(liveParams.S);
+  }
+ }, [dataMode, liveParams]);
 
  const r = rPct / 100;
  const q = qPct / 100;

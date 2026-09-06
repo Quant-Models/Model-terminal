@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, GitFork, Gauge } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -207,8 +208,17 @@ export const AlmgrenChrissWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('ALMGREN_CHRISS', symbol, dataMode === 'live');
 
- const engineResult = useMemo(() => {
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* set returns state */ }
+   if (liveParams.volumes != null) { /* set volumes state */ }
+   if (liveParams.prices != null) { /* set prices state */ }
+  }
+ }, [dataMode, liveParams]);
+
+  const engineResult = useMemo(() => {
   const t0 = performance.now();
     const result = computeACEngine(nShares, horizon, lambda, volatility, tempImpact, permImpact, benchmark);
   const t1 = performance.now();

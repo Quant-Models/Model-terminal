@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, ScatterChart, Scatter } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -100,6 +101,15 @@ export const KyleLambdaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  }, [simKey, sigmaV, sigmaU, p0, orderImbalance]);
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('KYLE_LAMBDA', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* set returns state */ }
+   if (liveParams.volumes != null) { /* set volumes state */ }
+   if (liveParams.prices != null) { /* set prices state */ }
+  }
+ }, [dataMode, liveParams]);
 
  const { lambda, beta, marketDepth, infoLeakageRate, impactData, simulationData } = result;
 

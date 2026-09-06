@@ -7,6 +7,7 @@ import { loadLiveOptionChain } from '../lib/liveData';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, PI, pow } = Math;
@@ -220,6 +221,13 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('VIX_VARIANCE', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.S != null) setF(liveParams.S);
+  }
+ }, [dataMode, liveParams]);
 
  useEffect(() => {
   if (mode !== 'LIVE') return;

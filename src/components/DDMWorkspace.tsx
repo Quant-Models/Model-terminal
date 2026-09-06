@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceDot, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -73,12 +74,22 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('DDM', symbol, dataMode === 'live');
 
  const [d0, setD0] = useState(2.5);
  const [r, setR] = useState(9.5);
  const [g, setG] = useState(4.0);
  const [pMarket, setPMarket] = useState(45.0);
  const [computing, setComputing] = useState(false);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) {
+    setR(liveParams.returns.r ?? 9.5);
+    setG(liveParams.returns.g ?? 4.0);
+   }
+  }
+ }, [dataMode, liveParams]);
 
  const rDec = r / 100;
  const gDec = g / 100;

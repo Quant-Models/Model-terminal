@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useTransition, useCallback } from 'react';
+import React, { useState, useMemo, useTransition, useCallback, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -6,6 +6,7 @@ import { ParamSlider } from './ParamSlider';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type ModelType = 'GARCH' | 'EGARCH' | 'TGARCH';
@@ -69,6 +70,16 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
 
   const [isPending, startTransition] = useTransition();
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('GARCH', symbol, dataMode === 'live');
+
+  useEffect(() => {
+    if (dataMode !== 'live' || !liveParams.returns?.length) return;
+    const rets = liveParams.returns as number[];
+    const mean = rets.reduce((s, r) => s + r, 0) / rets.length;
+    const variance = rets.reduce((s, r) => s + (r - mean) ** 2, 0) / (rets.length - 1);
+    setSigma(Math.sqrt(variance));
+    setMu(mean);
+  }, [dataMode, liveParams]);
 
   const setModelTypeDeferred = useCallback((v: ModelType) => startTransition(() => setModelType(v)), []);
   const setSigmaDeferred = useCallback((v: number) => startTransition(() => setSigma(v)), []);

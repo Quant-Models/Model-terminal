@@ -8,6 +8,7 @@ import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 import { useFinnhubNews } from '../hooks/useFinnhubNews';
 
@@ -294,6 +295,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('FIN_BERT', symbol, dataMode === 'live');
  const { headlines: finnhubHeadlines } = useFinnhubNews(symbol);
 
  const activeCorpus = useMemo(() => {
@@ -312,8 +314,9 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
    maxSeqLen,
    temperature,
    corpusSeed,
+   ...(dataMode === 'live' ? liveParams : {}),
   });
- }, [execute, activeCorpus, threshold, maxSeqLen, temperature]);
+ }, [execute, activeCorpus, threshold, maxSeqLen, temperature, liveParams, dataMode]);
 
  const handleAnalyze = useCallback(() => {
   hasRunRef.current = true;

@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 
@@ -69,6 +70,11 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [symbol, setSymbol] = useState('SPY');
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('ECM', symbol, dataMode === 'live');
+
+  useEffect(() => {
+    if (dataMode !== 'live' || !liveParams.returns?.length) return;
+  }, [dataMode, liveParams]);
 
   const critP = method === 'engle-granger'
     ? critValues[sigLevel].engleGranger

@@ -149,6 +149,33 @@ export const OUTPUT_TYPE_COLORS: Record<ModelOutputType, string> = {
   Heuristic: '#fbbf24',
 };
 
+export type DataSourceKind =
+  | 'candles'
+  | 'options'
+  | 'options_flow'
+  | 'news'
+  | 'reference'
+  | 'yield_curve'
+  | 'crypto_ticker';
+
+export interface DataRequirement {
+  kind: DataSourceKind;
+  /** Param name this data maps to, e.g. 'sigma' or 'returns' */
+  mapsTo: string;
+  /** Transform function name from dataAdapters.ts */
+  adapter?:
+    | 'candlesToVolatility'
+    | 'candlesToReturns'
+    | 'candlesToBollingerParams'
+    | 'candlesToGarchInputs'
+    | 'candlesToVaRInputs'
+    | 'candlesToAmihudInputs'
+    | 'optionsChainToIVSurface'
+    | 'optionsChainToAvgIV'
+    | 'optionsChainToMidPrice'
+    | 'seriesToYieldCurve';
+}
+
 export interface FinancialModel {
   id: string;
   name: string;
@@ -165,6 +192,8 @@ export interface FinancialModel {
   discoveryDomain: DiscoveryDomain;
   /** Analytical | Simulation | Optimization | Heuristic. */
   outputType: ModelOutputType;
+  /** Declares what live data this model can consume from the backend. */
+  dataRequirements?: DataRequirement[];
 }
 
 // ============================================================================

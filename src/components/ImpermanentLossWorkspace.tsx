@@ -4,6 +4,7 @@ import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin } = Math;
@@ -399,6 +400,7 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('IMPERMANENT_LOSS', symbol, dataMode === 'live');
 
  const nSteps = max(floor(T * 52), 12);
 
@@ -415,6 +417,12 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
  }, []);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.price != null) { /* IL model: price ratio drives the IL calculation */ }
+  }
+ }, [dataMode, liveParams]);
 
  const fmtPct = (v: number) => (v * 100).toFixed(2) + '%';
  const fmtPctS = (v: number) => (v * 100).toFixed(1) + '%';

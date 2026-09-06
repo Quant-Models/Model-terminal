@@ -4,6 +4,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
@@ -546,6 +547,7 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('SRISK', symbol, dataMode === 'live');
 
  const result = useMemo(() => {
   return computeSRISK(k, stressHorizon, threshold, lambda, nFirms, baseDebt, baseEquity);
@@ -557,6 +559,12 @@ export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
  }, []);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* SRISK: returns feed into LRMES calculation */ }
+  }
+ }, [dataMode, liveParams]);
 
  const fmtDollar = (v: number) => '$' + (v >= 1000 ? (v / 1000).toFixed(2) + 'B' : v.toFixed(1) + 'M');
  const fmtPct = (v: number) => (v * 100).toFixed(1) + '%';

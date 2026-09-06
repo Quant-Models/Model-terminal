@@ -152,3 +152,49 @@ export async function updateWorkspace(
 export async function deleteWorkspace(id: string) {
   return apiFetch<void>(`/workspaces/${id}`, { method: 'DELETE' });
 }
+
+// ── Crypto ─────────────────────────────────────────────────────────────
+
+export async function fetchCryptoTicker(params: {
+  symbol: string;
+  exchange?: string;
+}) {
+  const qs = new URLSearchParams(params).toString();
+  return apiFetch<unknown>(`/crypto/ticker?${qs}`);
+}
+
+export async function fetchCryptoAllTickers(params?: {
+  exchange?: string;
+}) {
+  const qs = new URLSearchParams(params || {}).toString();
+  return apiFetch<unknown[]>(`/crypto/ticker/all${qs ? `?${qs}` : ''}`);
+}
+
+export async function fetchCryptoFunding(params: {
+  symbol: string;
+  exchange?: string;
+  limit?: number;
+}) {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]),
+  ).toString();
+  return apiFetch<unknown[]>(`/crypto/funding?${qs}`);
+}
+
+export async function fetchCryptoOrderbook(params: {
+  symbol: string;
+  exchange?: string;
+  limit?: number;
+}) {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]),
+  ).toString();
+  return apiFetch<unknown[]>(`/crypto/orderbook?${qs}`);
+}
+
+export async function fetchCryptoCompare(params: {
+  symbol: string;
+}) {
+  const qs = new URLSearchParams(params).toString();
+  return apiFetch<unknown>(`/crypto/compare?${qs}`);
+}

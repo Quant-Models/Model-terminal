@@ -5,6 +5,7 @@ import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -223,8 +224,15 @@ export const EVTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('EVT_POT', symbol, dataMode === 'live');
 
  const forceRecompute = useCallback(() => setEngineKey(k => k + 1), []);
+
+ useEffect(() => {
+  if (dataMode === 'live' && liveParams.returns != null) {
+   forceRecompute();
+  }
+ }, [dataMode, liveParams, forceRecompute]);
 
  const engineResult = useMemo(() => {
   const t0 = performance.now();

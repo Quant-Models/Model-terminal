@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -46,6 +47,7 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('FAMA_FRENCH_5', symbol, dataMode === 'live');
 
  const [rf, setRf] = useState(4.5);
  const [mktRf, setMktRf] = useState(5.5);
@@ -58,7 +60,20 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [betaHml, setBetaHml] = useState(-0.2);
  const [betaRmw, setBetaRmw] = useState(0.3);
  const [betaCma, setBetaCma] = useState(-0.15);
- const [computing, setComputing] = useState(false);
+  const [computing, setComputing] = useState(false);
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) {
+    setRf(liveParams.returns.rf ?? 4.5);
+    setMktRf(liveParams.returns.mktRf ?? 5.5);
+    setSmb(liveParams.returns.smb ?? 2.1);
+    setHml(liveParams.returns.hml ?? 3.8);
+    setRmw(liveParams.returns.rmw ?? 1.5);
+    setCma(liveParams.returns.cma ?? 0.8);
+   }
+  }
+ }, [dataMode, liveParams]);
 
  const resetDefaults = useCallback(() => {
   setRf(4.5); setMktRf(5.5); setSmb(2.1); setHml(3.8); setRmw(1.5); setCma(0.8);

@@ -7,6 +7,7 @@ import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const TracePathChart: React.FC<{
@@ -196,19 +197,20 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('RIDGE_REGRESSION', symbol, dataMode === 'live');
 
  const hasRunRef = useRef(false);
 
  const handleRun = useCallback(() => {
   hasRunRef.current = true;
-  execute('ridge-regression', { nSamples, nFeatures, seed, alpha, solver, standardize });
- }, [execute, nSamples, nFeatures, seed, alpha, solver, standardize]);
+   execute('ridge-regression', { nSamples, nFeatures, seed, alpha, solver, standardize, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [execute, nSamples, nFeatures, seed, alpha, solver, standardize, liveParams, dataMode]);
 
- // Live re-run when solver params change after the first execution.
- useEffect(() => {
-  if (!hasRunRef.current) return;
-  execute('ridge-regression', { nSamples, nFeatures, seed, alpha, solver, standardize });
- }, [execute, alpha, solver, standardize]);
+  // Live re-run when solver params change after the first execution.
+  useEffect(() => {
+   if (!hasRunRef.current) return;
+   execute('ridge-regression', { nSamples, nFeatures, seed, alpha, solver, standardize, ...(dataMode === 'live' ? liveParams : {}) });
+  }, [execute, alpha, solver, standardize, liveParams, dataMode]);
 
  const solverLabel = useMemo(() => {
   switch (solver) {

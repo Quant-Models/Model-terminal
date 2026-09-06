@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, TrendingUp, Activity, ShieldAlert, Zap, Binary, GitBranch } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, AreaChart, Area } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 // --- HIGH-PRECISION STATISTICAL ENGINE ---
@@ -210,6 +211,14 @@ export const LatticeWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('BINOMIAL', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.sigma != null) setSigma(liveParams.sigma);
+   if (liveParams.S != null) setS(liveParams.S);
+  }
+ }, [dataMode, liveParams]);
 
  const T = useMemo(() => days / 365, [days]);
  const rDec = useMemo(() => r / 100, [r]);

@@ -5,6 +5,7 @@ import { BlockMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -244,9 +245,18 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  }, [simKey, alpha, theta, marketRatio, tickSize, lotSize, simSteps, seedMid]);
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('LOB_SIMULATION', symbol, dataMode === 'live');
 
  useEffect(() => {
-  if (!running) return;
+  if (dataMode === 'live') {
+   if (liveParams.returns != null) { /* set returns state */ }
+   if (liveParams.volumes != null) { /* set volumes state */ }
+   if (liveParams.prices != null) { /* set prices state */ }
+  }
+ }, [dataMode, liveParams]);
+
+  useEffect(() => {
+   if (!running) return;
   const interval = setInterval(() => {
    setSimKey(k => k + 1);
    setLatencyMs(prev => Math.max(0.1, prev + (Math.random() - 0.5) * 0.6));

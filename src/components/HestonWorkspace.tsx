@@ -11,6 +11,7 @@ import { applyShockToParams } from '../engine/stressEngine';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
@@ -251,6 +252,14 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const [symbol, setSymbol] = useState('SPY');
 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('HESTON', symbol, dataMode === 'live');
+
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.sigma != null) setSigmaV(liveParams.sigma);
+   if (liveParams.S != null) setS0(liveParams.S);
+  }
+ }, [dataMode, liveParams]);
 
  const pipeline = useMemo(() => {
   startTimeRef.current = performance.now();

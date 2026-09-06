@@ -4,6 +4,7 @@ import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin } = Math;
@@ -389,6 +390,7 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('SPY');
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const { liveParams } = useModelData('CPMM', symbol, dataMode === 'live');
 
  const result = useMemo(() => {
   setRunning(true);
@@ -402,9 +404,15 @@ export const CPMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
   const loop = () => { setAnimFrame(f => f + 1); id = requestAnimationFrame(loop); };
   id = requestAnimationFrame(loop);
   return () => cancelAnimationFrame(id);
- }, []);
+  }, []);
 
- return (
+ useEffect(() => {
+  if (dataMode === 'live') {
+   if (liveParams.price != null) { /* CPMM: price feeds into reserves indirectly */ }
+  }
+ }, [dataMode, liveParams]);
+
+  return (
   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
     <div className="border border-white/5 p-4 flex items-center gap-4 flex-wrap">

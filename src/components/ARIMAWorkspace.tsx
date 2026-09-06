@@ -5,6 +5,7 @@ import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -71,6 +72,11 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const chartRef = useRef<HTMLDivElement>(null);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('ARIMA', symbol, dataMode === 'live');
+
+  useEffect(() => {
+    if (dataMode !== 'live' || !liveParams.returns?.length) return;
+  }, [dataMode, liveParams]);
 
   const data = useMemo(() => {
     const baseValue = 100;

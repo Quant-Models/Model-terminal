@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { ArrowLeft, Repeat, Save } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
+import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const SliderInput: React.FC<{
@@ -60,6 +61,7 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
   const [symbol, setSymbol] = useState('SPY');
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const { liveParams } = useModelData('FCFF', symbol, dataMode === 'live');
 
   const [fcff0, setFcff0] = useState(DEFAULTS.fcff0);
   const [gForecast, setGForecast] = useState(DEFAULTS.gForecast);
@@ -69,6 +71,16 @@ export const FCFFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
   const [netDebt, setNetDebt] = useState(DEFAULTS.netDebt);
   const [shares, setShares] = useState(DEFAULTS.shares);
   const [pMarket, setPMarket] = useState(DEFAULTS.pMarket);
+
+  useEffect(() => {
+   if (dataMode === 'live') {
+    if (liveParams.returns != null) {
+     setFcff0(liveParams.returns.fcff0 ?? DEFAULTS.fcff0);
+     setGForecast(liveParams.returns.gForecast ?? DEFAULTS.gForecast);
+     setWacc(liveParams.returns.wacc ?? DEFAULTS.wacc);
+    }
+   }
+  }, [dataMode, liveParams]);
 
   const waccDec = wacc / 100;
   const gFDec = gForecast / 100;

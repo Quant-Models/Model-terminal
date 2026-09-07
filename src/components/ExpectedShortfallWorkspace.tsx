@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -74,7 +75,7 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
  const [mu, setMu] = useState(0.06);
  const [mode, setMode] = useState<'parametric' | 'empirical'>('parametric');
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
  const result = useMemo(() => {
   const dt = horizon / 252;
@@ -107,7 +108,11 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
   return { varFinal, esFinal, tailRatio, isFatTail, divAlpha, zAlpha, periodVol };
  }, [v0, alpha, sigma, horizon, mu, mode]);
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('CVAR', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -164,11 +169,7 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
      </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Expected Shortfall (ES / CVaR)</h1>
       <div className="ml-auto">
-        <DataSourceSelector
-          mode={dataMode} onModeChange={setDataMode}
-          symbol={symbol} onSymbolChange={setSymbol}
-          loading={candlesLoading}
-        />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
     </div>
 

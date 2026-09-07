@@ -6,7 +6,8 @@ import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -133,7 +134,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
-  const [symbol, setSymbol] = useState('SPY');
+  const [symbol, setSymbol] = useState('');
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
   const { liveParams } = useModelData('DCF', symbol, dataMode === 'live');
@@ -142,11 +143,24 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     return computeDCF({ ...p, ...(dataMode === 'live' ? liveParams : {}) });
   }, [dataMode, liveParams]);
 
-  const { params, result, wrapParamChange } = useQuantModel({
+  const { params, result, wrapParamChange, mergeParams } = useQuantModel({
     modelId: 'DCF',
     defaultParams: DEFAULTS,
     compute,
   });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    const patch: Record<string, number> = {};
+    if (snapshot.price > 0) {
+      patch.S = snapshot.price;
+    }
+    if (snapshot.volatility20d != null && snapshot.volatility20d > 0) {
+      patch.sigma = snapshot.volatility20d;
+    }
+    if (Object.keys(patch).length > 0) {
+      mergeParams(patch);
+    }
+    setDataMode('live');
+  }, [mergeParams]);
 
   const { p0, divergence, divergencePct, ev, pvTv, tvWeight, tv, discountSpread, alphaDegradation,
     fcfProjections, pvFcfProjections, discountFactors, chartData, nearSingularity, singularityHazard } = result;
@@ -360,7 +374,7 @@ export const DCFWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       status={result.status}
       errors={result.errors}
       warnings={result.warnings}
-      headerExtra={<DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />}
+      headerExtra={<InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />}
     />
   );
 };

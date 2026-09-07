@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, LineChart, Line, ReferenceLine, ReferenceDot } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -88,9 +89,13 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [nAssets, setNAssets] = useState(4);
  const [leverageCap, setLeverageCap] = useState(2.0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('KELLY', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -164,7 +169,7 @@ export const KellyWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       <p className="text-sm text-white/40">Matrix-optimal geometric capital sizing — maximizing long-term wealth compounding</p>
      </div>
      <div className="ml-auto">
-      <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+      <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
      </div>
      <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">

@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Eye, Zap, DollarSign, BarChart3, Play, Settings2, AlertTriangle } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -576,8 +577,12 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('MERTON_CREDIT', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -654,7 +659,7 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        <p className="text-sm text-white/40">Equity as a call option on firm assets &mdash; structural distance-to-default and credit spread analytics</p>
       </div>
       <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
       <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className={`w-1.5 h-1.5 rounded-none ${running ? 'bg-yellow-400 animate-pulse' : 'bg-[#10b981]'}`}

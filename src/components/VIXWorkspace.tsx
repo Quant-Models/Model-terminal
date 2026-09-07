@@ -4,7 +4,8 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianG
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { loadLiveOptionChain } from '../lib/liveData';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -219,8 +220,12 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [liveChain, setLiveChain] = useState<OptionNode[]>([]);
  const [liveLoading, setLiveLoading] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('VIX_VARIANCE', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -304,7 +309,7 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Activity size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">VIX Style Expected Variance Model — Cboe Replication</h1>
       <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
      </div>
 

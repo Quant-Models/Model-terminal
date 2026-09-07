@@ -5,7 +5,8 @@ import { computeGlobalMetrics, getLexicon, DEFAULT_CORPUS } from '../engine/mode
 import type { SentenceResult } from '../engine/models/lexicon-sentiment';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -324,8 +325,12 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const analyzed = status === 'COMPLETED' && !!result;
  const results = result ?? [];
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('SENTIMENT_ANALYSIS', symbol, dataMode === 'live');
  const { headlines: finnhubHeadlines } = useFinnhubNews(symbol);
 
@@ -396,7 +401,7 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      <div className="border border-white/5 p-4 flex items-center gap-4 flex-1">
        <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Lexicon-Based Sentiment Analysis — LIVE WHEN LOGGED IN</h1>
        <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        </div>
       <div className="ml-auto">
        <span className={`text-[10px] px-2 py-1 font-mono uppercase tracking-widest ${analyzed ? 'text-emerald-400 border border-emerald-400/20' : analyzing ? 'text-amber-400 border border-amber-400/20' : 'text-white/40 border border-white/10'}`}>

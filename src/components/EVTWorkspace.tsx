@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle, Cpu, GitFork, Gauge, BarChart3 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ScatterChart, Scatter, Line, ComposedChart, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -222,8 +223,12 @@ export const EVTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [latencyMs, setLatencyMs] = useState(0);
  const [engineKey, setEngineKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('EVT_POT', symbol, dataMode === 'live');
 
  const forceRecompute = useCallback(() => setEngineKey(k => k + 1), []);
@@ -267,7 +272,7 @@ export const EVTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Extreme Value Theory — Peaks Over Threshold</h1>
       <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
      </div>
 

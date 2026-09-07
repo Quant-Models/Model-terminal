@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, Sigma, BarChart3, Cpu, GitFork, Gauge, TrendingUp } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ScatterChart, Scatter, Line, ComposedChart, BarChart, Bar } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -283,8 +284,12 @@ export const EVTBlockMaximaWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [engineKey, setEngineKey] = useState(0);
  const [manualXi, setManualXi] = useState(0.1);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('EVT_BLOCK_MAXIMA', symbol, dataMode === 'live');
 
  const forceRecompute = useCallback(() => setEngineKey(k => k + 1), []);
@@ -328,7 +333,7 @@ export const EVTBlockMaximaWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
      </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">EVT — Block Maxima</h1>
       <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
      </div>
 

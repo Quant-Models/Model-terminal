@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -346,7 +347,7 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
  const result = useMemo(() => {
   setRunning(true);
@@ -355,7 +356,11 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
   return res;
  }, [gasPrice, powerPrice, heatRate, emissionCost, emissionFactor, OMCost, T, carbonScenario]);
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('SPARK_SPREAD', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -390,7 +395,7 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Spark Spread Valuation Engine</h1>
       <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
       <div className="ml-auto flex items-center gap-2">
       <div className={`w-1.5 h-1.5 ${running ? 'animate-pulse' : ''}`} style={{ backgroundColor: running ? '#fbbf24' : '#10b981' }} />

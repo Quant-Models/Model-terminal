@@ -7,7 +7,8 @@ import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
 import { ExportToolbar } from './ExportToolbar';
 import { MODEL_FORMULA_MAP } from '../registries/models';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -117,7 +118,7 @@ function computeCAPM(params: Record<string, number>) {
 
 export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
-  const [symbol, setSymbol] = useState('SPY');
+  const [symbol, setSymbol] = useState('');
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
   const { liveParams } = useModelData('CAPM', symbol, dataMode === 'live');
@@ -129,11 +130,24 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     return computeCAPM({ ...p, ...(dataMode === 'live' ? liveParams : {}) });
   }, [dataMode, liveParams]);
 
-  const { params, result, wrapParamChange, setParam } = useQuantModel({
+  const { params, result, wrapParamChange, mergeParams, setParam } = useQuantModel({
     modelId: 'CAPM',
     defaultParams: { rf: 0.045, beta: 1.1, erm: 0.10, rs: 0.108 },
     compute,
   });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    const patch: Record<string, number> = {};
+    if (snapshot.price > 0) {
+      patch.S = snapshot.price;
+    }
+    if (snapshot.volatility20d != null && snapshot.volatility20d > 0) {
+      patch.sigma = snapshot.volatility20d;
+    }
+    if (Object.keys(patch).length > 0) {
+      mergeParams(patch);
+    }
+    setDataMode('live');
+  }, [mergeParams]);
 
   const { eriPct, riskPremiumPct, alphaDiff, isUndervalued, treynorRatio, trackingError, spotReturn, smlData } = result;
   const isExtremeBeta = params.beta > 2.5 || params.beta < 0.1;
@@ -313,7 +327,7 @@ export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       chartSection={chartSection}
       status={result.status}
       warnings={result.warnings}
-      headerExtra={<DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />}
+      headerExtra={<InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />}
     />
   );
 };

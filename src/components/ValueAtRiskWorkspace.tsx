@@ -4,7 +4,8 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianG
 import { BlockMath } from './math/MathRenderer';
 import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { VAR_CONFIG, explainVaR, VAR_INSIGHT } from '../math/modelExplanations';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -92,12 +93,16 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [mu, setMu] = useState(0.08);
  const [mode, setMode] = useState<'parametric' | 'historical'>('parametric');
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
  const prevParamsRef = useRef({ v0, alpha, horizon, sigma, mu });
  const [explainOpen, setExplainOpen] = useState(false);
  const [explainResultData, setExplainResultData] = useState<ExplainResult | null>(null);
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('VAR', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -219,11 +224,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <p className="text-sm text-white/40">Parametric &amp; historical tail-risk measurement — Delta-Normal &amp; Expected Shortfall</p>
       </div>
       <div className="ml-auto">
-        <DataSourceSelector
-          mode={dataMode} onModeChange={setDataMode}
-          symbol={symbol} onSymbolChange={setSymbol}
-          loading={candlesLoading}
-        />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
       <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">

@@ -1,9 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { matMul, matVecMul, vecMul, matScale, matAdd, matInv, generateBLUniverse } from '../math';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -46,8 +47,12 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [nAssets, setNAssets] = useState(5);
  const [frequency, setFrequency] = useState<'Daily' | 'Weekly' | 'Monthly'>('Monthly');
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('BLACK_LITTERMAN', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -214,7 +219,7 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        <p className="text-sm text-white/40">Bayesian framework blending CAPM equilibrium priors with subjective investor views</p>
       </div>
       <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
       <div className="ml-auto hidden sm:block">
       <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">

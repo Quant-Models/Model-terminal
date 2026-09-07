@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Shuffle, AlertTriangle } from 'lucide-react';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -398,8 +399,12 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('IMPERMANENT_LOSS', symbol, dataMode === 'live');
 
  const nSteps = max(floor(T * 52), 12);
@@ -443,7 +448,7 @@ export const ImpermanentLossWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Stochastic Impermanent Loss Model</h1>
       <div className="ml-auto">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
     </div>
 

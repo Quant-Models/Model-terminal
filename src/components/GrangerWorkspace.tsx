@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -49,7 +50,7 @@ const SliderInput: React.FC<{
 
  export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
  const [assetPair, setAssetPair] = useState<AssetPair>('btc-eth');
  const [T, setT] = useState(250);
  const [p, setP] = useState(3);
@@ -58,7 +59,11 @@ const SliderInput: React.FC<{
  const [computing, setComputing] = useState(false);
  const [computeKey, setComputeKey] = useState(0);
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('GRANGER_CAUSALITY', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -174,7 +179,7 @@ const SliderInput: React.FC<{
      <div>
        <h1 className="text-xl font-bold text-slate-100 tracking-tight">Granger Causality Test (Directional Predictive Precedence Engine)</h1>
        <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        </div>
       <p className="text-sm text-white/40">Temporal lead-lag detection — Tests whether one economic variable systematically precedes and predicts another via nested OLS regression comparison</p>
       </div>

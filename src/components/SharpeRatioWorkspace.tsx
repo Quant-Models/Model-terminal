@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle, Cpu, GitFork } from 'lucide-react';
 import { LineChart, Line, ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, BarChart, Bar, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -201,14 +202,18 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [nAssets, setNAssets] = useState(5);
  const [longOnly, setLongOnly] = useState(true);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
  const { optimalWeights, portReturn, portVol, sharpe, randPortfolios, frontierPoints, calPoints, concentration } = useMemo(
   () => computeSharpeOptimization(nAssets, 0.12, 0.18, 0.30, rf, maxWeight, sigmaAdj, rhoAdj, longOnly),
   [nAssets, rf, maxWeight, sigmaAdj, rhoAdj, longOnly]
   );
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('SHARPE_RATIO', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -241,11 +246,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Sigma size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Sharpe Ratio Optimization — Tangency Portfolio Solver</h1>
       <div className="ml-auto">
-        <DataSourceSelector
-          mode={dataMode} onModeChange={setDataMode}
-          symbol={symbol} onSymbolChange={setSymbol}
-          loading={candlesLoading}
-        />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
      </div>
 

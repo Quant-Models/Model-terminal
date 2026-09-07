@@ -2,7 +2,8 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { ArrowLeft, Repeat, Save } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -58,7 +59,11 @@ const LARGE_CAP_PRESET = {
 
 export const FCFEWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
-  const [symbol, setSymbol] = useState('SPY');
+  const [symbol, setSymbol] = useState('');
+
+   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
   const { liveParams } = useModelData('FCFE', symbol, dataMode === 'live');
@@ -202,7 +207,7 @@ export const FCFEWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
         <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Free Cash Flow to Equity (FCFE)</h1>
       </div>
       <div className="ml-auto">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
 
       {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}

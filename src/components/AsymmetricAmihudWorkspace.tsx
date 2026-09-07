@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, Gauge, Activity, Sigma, ShieldAlert, GitBranch, RefreshCw, DollarSign } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Bar, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -121,7 +122,7 @@ function simulateAsymmetricAmihud(
 
  export const AsymmetricAmihudWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
  const [p0, setP0] = useState(100);
  const [sigma, setSigma] = useState(0.02);
  const [xi, setXi] = useState(0.0);
@@ -130,7 +131,11 @@ function simulateAsymmetricAmihud(
  const [nSteps, setNSteps] = useState(100);
  const [simKey, setSimKey] = useState(0);
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('ASYMMETRIC_AMIHUD', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -165,7 +170,7 @@ function simulateAsymmetricAmihud(
      <div>
        <h1 className="text-xl font-bold text-white tracking-tight">Asymmetric Amihud Illiquidity Ratio</h1>
        <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        </div>
       <p className="text-sm text-white/40">Directional volume decomposition — non-linear price impact under structural skew</p>
       </div>

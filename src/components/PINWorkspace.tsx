@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, PieChart, Eye } from 'lucide-react';
 import { ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Customized, BarChart, Bar, Cell, PieChart as RePie, Pie, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -196,12 +197,16 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [nDays, setNDays] = useState(252);
  const [simKey, setSimKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
  const result = useMemo(() => simulatePIN(alpha, delta, mu, eps, nDays), [simKey, alpha, delta, mu, eps, nDays]);
  const { pin, totalVolume, informedVolume, uninformedVolume, regimeProbs, adverseSelectionSpread, dailyData } = result;
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('PIN_MODEL', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -246,7 +251,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <p className="text-sm text-white/40">EKOP structural model — information asymmetry detection via order flow decomposition</p>
       </div>
       <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
       <div className="ml-auto hidden sm:flex items-center gap-3">
       <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">

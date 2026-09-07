@@ -5,7 +5,8 @@ import { computeGlobalMetrics, extractTopSalientTokens, FINANCIAL_CORPUS } from 
 import type { SentimentResult } from '../engine/models/finbert';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -293,8 +294,12 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const analyzed = status === 'COMPLETED' && !!result;
  const results = result ?? [];
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('FIN_BERT', symbol, dataMode === 'live');
  const { headlines: finnhubHeadlines } = useFinnhubNews(symbol);
 
@@ -351,7 +356,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">FinBERT Financial Sentiment Analysis — LIVE WHEN LOGGED IN</h1>
       <div className="ml-auto">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
      </div>
 

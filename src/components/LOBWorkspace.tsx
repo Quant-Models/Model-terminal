@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, Play, Pause, RefreshCw, Crosshair, ShieldAlert } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, BarChart, Bar, Legend, Line, ComposedChart } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -234,7 +235,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [latencyMs, setLatencyMs] = useState(0);
  const [simKey, setSimKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
  const engineResult = useMemo(() => {
   const t0 = performance.now();
@@ -244,7 +245,11 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   return result;
  }, [simKey, alpha, theta, marketRatio, tickSize, lotSize, simSteps, seedMid]);
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('LOB_SIMULATION', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -285,7 +290,7 @@ export const LOBWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="flex items-center gap-4 flex-1">
        <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Limit Order Book Simulation</h1>
        <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        </div>
        <div className="ml-auto flex items-center gap-3">
        <span className="text-[10px] font-mono text-white/40">{simSteps} steps</span>

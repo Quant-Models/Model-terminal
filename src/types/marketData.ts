@@ -72,3 +72,31 @@ export type DataSource = 'synthetic' | 'lse' | 'defi' | 'sentiment';
 
 /** User-facing toggle state */
 export type DataMode = 'synthetic' | 'live';
+
+// ============================================================================
+// Instrument Catalog & Snapshot (from backend /instruments API)
+// ============================================================================
+
+export type AssetClass = 'stock' | 'index' | 'etf' | 'crypto' | 'commodity' | 'bond';
+
+export interface InstrumentEntry {
+  symbol: string;
+  name: string;
+  assetClass: AssetClass;
+  exchange: string;
+  currency: string;
+  lastPrice: number;
+}
+
+export interface InstrumentSnapshot {
+  symbol: string;
+  name: string;
+  assetClass: AssetClass;
+  exchange: string;
+  price: number;
+  volatility20d: number | null;
+  volume24h: number | null;
+  change24h: number | null;
+  change24hPct: number | null;
+  fundingRate: number | null;
+}

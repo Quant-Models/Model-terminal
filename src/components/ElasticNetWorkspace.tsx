@@ -7,7 +7,8 @@ import {
 } from '../engine/models/elastic-net';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -250,8 +251,12 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const running = status === 'RUNNING';
  const done = status === 'COMPLETED' && !!result;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('ELASTIC_NET', symbol, dataMode === 'live');
 
  const hasRunRef = useRef(false);
@@ -286,7 +291,7 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Elastic Net Regression (L1 + L2 Regularization)</h1>
       <div className="ml-auto">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
      </div>
 

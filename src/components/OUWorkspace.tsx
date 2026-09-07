@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -62,7 +63,7 @@ function normalRandom(seed: number): number {
 
  export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
  const [x0, setX0] = useState(1.50);
  const [mu, setMu] = useState(0.00);
  const [theta, setTheta] = useState(1.20);
@@ -75,6 +76,10 @@ function normalRandom(seed: number): number {
   const [animIndex, setAnimIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [hoverStep, setHoverStep] = useState<number | null>(null);
+
+   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
   const { liveParams } = useModelData('OU_PROCESS', symbol, dataMode === 'live');
@@ -233,7 +238,7 @@ function normalRandom(seed: number): number {
      <div>
        <h1 className="text-xl font-bold text-white tracking-tight">Ornstein-Uhlenbeck Process (Mean-Reverting Stochastic Engine)</h1>
        <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        </div>
       <p className="text-sm text-white/40">Continuous-time stochastic drift-diffusion — Models the elastic tug-of-war between equilibrium gravity and random market innovations</p>
       </div>

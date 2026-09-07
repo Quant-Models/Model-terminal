@@ -3,7 +3,8 @@ import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ParamSlider } from './ParamSlider';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -66,9 +67,13 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const [animIndex, setAnimIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
-  const [symbol, setSymbol] = useState('SPY');
+  const [symbol, setSymbol] = useState('');
 
   const [isPending, startTransition] = useTransition();
+   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
   const { liveParams } = useModelData('GARCH', symbol, dataMode === 'live');
 
@@ -360,11 +365,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      </div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">GARCH / EGARCH / TGARCH Volatility Surface</h1>
       <div className="ml-auto">
-        <DataSourceSelector
-          mode={dataMode} onModeChange={setDataMode}
-          symbol={symbol} onSymbolChange={setSymbol}
-          loading={candlesLoading}
-        />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
     </div>
 

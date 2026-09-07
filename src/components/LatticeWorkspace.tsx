@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Activity, ShieldAlert, Zap, Binary, GitBranch } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, AreaChart, Area } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -208,9 +209,13 @@ export const LatticeWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [sigma, setSigma] = useState(65.0);
  const [N, setN] = useState(50);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('BINOMIAL', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -278,7 +283,7 @@ export const LatticeWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <div className="flex items-center gap-4 flex-1">
        <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Binomial &amp; Multinomial Lattice Models — Discrete-Time Backward Induction Engine</h1>
        <div className="ml-auto flex items-center gap-3">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
         <span className="text-[10px] px-2 py-1 font-mono uppercase tracking-widest text-emerald-400 border border-emerald-400/20">LATENCY: 0.84ms</span>
        </div>
       </div>

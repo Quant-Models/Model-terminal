@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -49,7 +50,7 @@ function normalRandom(seed: number): number {
 
  export const KalmanWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
  const [kinematics, setKinematics] = useState<Kinematics>('constant');
  const [Q, setQ] = useState(0.000100);
  const [R, setR] = useState(0.0100);
@@ -58,7 +59,11 @@ function normalRandom(seed: number): number {
  const [computing, setComputing] = useState(false);
  const [computeKey, setComputeKey] = useState(0);
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('KALMAN_FILTER', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -167,7 +172,7 @@ function normalRandom(seed: number): number {
      <div>
        <h1 className="text-xl font-bold text-white tracking-tight">Kalman Filter / Adaptive Recursive State-Space Engine</h1>
        <div className="ml-auto">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        </div>
       <p className="text-sm text-white/40">Optimal recursive Bayesian estimation — Dynamically tracks latent hedge ratios, factor loadings, and time-varying parameter drift</p>
       </div>

@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -225,9 +226,13 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('VANNA_VOLGA', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -273,7 +278,7 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <p className="text-sm text-white/40">Second-order Greek correction engine adjusting BS prices via market smile quotes (ATM / RR / BF)</p>
      </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        <div className="w-1.5 h-1.5 rounded-none bg-emerald-400" style={{}} />
        <span className="text-[10px] font-mono text-white/40">ENGINE LATENCY:</span>
       <span className="text-xs font-mono font-bold text-cyan-400">{latencyMs.toFixed(2)}ms</span>

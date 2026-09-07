@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, GripVertical } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
@@ -8,7 +8,8 @@ import { ExportToolbar } from './ExportToolbar';
 import { MODEL_FORMULA_MAP } from '../registries/models';
 import { useStressModeStore } from '../store/stressModeStore';
 import { applyShockToParams } from '../engine/stressEngine';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -249,9 +250,13 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('HESTON', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -311,7 +316,7 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><TrendingUp size={20} /></div>
        <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Heston Stochastic Volatility Engine — Semi-Analytical Fourier Inversion</h1>
         <div className="ml-auto flex items-center gap-3">
-         <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+         <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
          <ExportToolbar
          modelId="HESTON"
          modelName="Heston Stochastic Volatility"

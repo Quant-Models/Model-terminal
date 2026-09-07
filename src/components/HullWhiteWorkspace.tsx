@@ -3,7 +3,8 @@ import { ArrowLeft, TrendingUp, Sigma, Activity, Eye, Zap, DollarSign, BarChart3
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { useStressModeStore } from '../store/stressModeStore';
 import { applyShockToParams } from '../engine/stressEngine';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -539,9 +540,13 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const [animFrame, setAnimFrame] = useState(0);
  const [running, setRunning] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('HULL_WHITE', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -612,7 +617,7 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        <p className="text-sm text-white/40">Time-dependent drift calibration + Monte Carlo path propagation with confidence band analytics</p>
       </div>
      <div className="ml-auto hidden sm:flex items-center gap-3">
-        <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
         <div className={`w-1.5 h-1.5 rounded-none ${running ? 'bg-yellow-400 animate-pulse' : 'bg-emerald-400'}`}
          style={{}} />
        <span className="text-[10px] font-mono text-white/40">LATENCY:</span>

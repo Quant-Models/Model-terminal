@@ -77,6 +77,10 @@ export function useQuantModel(config: UseQuantModelConfig) {
     setParams(prev => ({ ...prev, [key]: value }));
   }, []);
 
+  const mergeParams = useCallback((patch: Record<string, number>) => {
+    setParams(prev => ({ ...prev, ...patch }));
+  }, []);
+
   // Global palette events (⌘⏎ run / reset command) — scoped to the mounted
   // workspace instance and ignored when targeted at a different model.
   useEffect(() => {
@@ -107,6 +111,7 @@ export function useQuantModel(config: UseQuantModelConfig) {
     handleParamChange,
     wrapParamChange,
     setParam,
+    mergeParams,
     resetToDefaults,
     recompute,
   };

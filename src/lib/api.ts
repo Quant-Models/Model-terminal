@@ -198,3 +198,44 @@ export async function fetchCryptoCompare(params: {
   const qs = new URLSearchParams(params).toString();
   return apiFetch<unknown>(`/crypto/compare?${qs}`);
 }
+
+// ── Instruments ─────────────────────────────────────────────────────────
+
+export interface InstrumentEntry {
+  symbol: string;
+  name: string;
+  assetClass: string;
+  exchange: string;
+  currency: string;
+  lastPrice: number;
+}
+
+export interface InstrumentSnapshot {
+  symbol: string;
+  name: string;
+  assetClass: string;
+  exchange: string;
+  price: number;
+  volatility20d: number | null;
+  volume24h: number | null;
+  change24h: number | null;
+  change24hPct: number | null;
+  fundingRate: number | null;
+}
+
+export async function fetchInstrumentCatalog(params?: {
+  class?: string;
+  search?: string;
+  limit?: number;
+}): Promise<InstrumentEntry[]> {
+  const qs = new URLSearchParams(
+    Object.entries(params ?? {}).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)]),
+  ).toString();
+  return apiFetch<InstrumentEntry[]>(`/instruments${qs ? `?${qs}` : ''}`);
+}
+
+export async function fetchInstrumentSnapshot(
+  symbol: string,
+): Promise<InstrumentSnapshot> {
+  return apiFetch<InstrumentSnapshot>(`/instruments/${encodeURIComponent(symbol)}/snapshot`);
+}

@@ -12,11 +12,12 @@ import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { BSM_CONFIG, explainBSM, BSM_INSIGHT } from '../math/modelExplanations';
 import { bsmGreeks } from '../math/bsm';
 import { normCdf } from '../math/normal';
-import { DataSourceSelector } from './DataSourceSelector';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
@@ -103,7 +104,7 @@ const LEGEND_LABEL_STYLE = { color: 'rgba(255,255,255,0.4)', fontSize: '9px' } a
 export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [contractTab, setContractTab] = useState<'CALL' | 'PUT'>('CALL');
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
-  const [symbol, setSymbol] = useState('SPY');
+  const [symbol, setSymbol] = useState('');
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
@@ -113,11 +114,26 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     return computeBSM({ ...p, ...(dataMode === 'live' ? liveParams : {}) });
   }, [dataMode, liveParams]);
 
-  const { params, result, stressedResult, stressEnabled, wrapParamChange } = useQuantModel({
+  const { params, result, stressedResult, stressEnabled, wrapParamChange, mergeParams } = useQuantModel({
     modelId: 'BLACK_SCHOLES',
     defaultParams: { S: 95000, K: 95000, days: 30, r: 4.5, sigma: 65 },
     compute,
   });
+
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    const patch: Record<string, number> = {};
+    if (snapshot.price > 0) {
+      patch.S = snapshot.price;
+      patch.K = snapshot.price; // ATM by default
+    }
+    if (snapshot.volatility20d != null && snapshot.volatility20d > 0) {
+      patch.sigma = snapshot.volatility20d;
+    }
+    if (Object.keys(patch).length > 0) {
+      mergeParams(patch);
+    }
+    setDataMode('live');
+  }, [mergeParams]);
 
   const prevParamsRef = useRef(params);
   const [explainOpen, setExplainOpen] = useState(false);
@@ -423,7 +439,7 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       chartHeader={<Activity size={14} className="text-cyan-400" />}
       status={result.status}
       errors={result.errors}
-      headerExtra={<DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />}
+      headerExtra={<InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} assetClasses={['stock', 'etf', 'crypto']} />}
     />
     <Suspense>
     <ExplainResultModal isOpen={explainOpen} onClose={() => setExplainOpen(false)} result={explainResultData} />

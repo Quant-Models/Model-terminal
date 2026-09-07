@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -59,10 +60,14 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const [zCrit, setZCrit] = useState(2.0);
  const [isEma, setIsEma] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
  const [prices, setPrices] = useState<number[]>(() => generateSyntheticSeries(200));
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('BOLLINGER_BANDS', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -183,11 +188,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
        <p className="text-sm text-white/40">Rolling Gaussian distribution envelope — Adaptive volatility channel mapping via localized mean reversion and dimensionless Z-score scaling</p>
       </div>
       <div className="ml-auto">
-        <DataSourceSelector
-          mode={dataMode} onModeChange={setDataMode}
-          symbol={symbol} onSymbolChange={setSymbol}
-          loading={candlesLoading}
-        />
+        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
       <div className="ml-auto hidden sm:block">
        <span className="text-xs text-emerald-400 bg-transparent border border-white/5 px-3 py-1 rounded-none uppercase tracking-wider font-mono">

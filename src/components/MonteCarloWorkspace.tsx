@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle, Cpu, GitFork } from 'lucide-react';
 import { LineChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -175,9 +176,13 @@ export const MonteCarloWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const computeRef = useRef(0);
  const initialCapital = 1000000;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('MONTE_CARLO_PORTFOLIO', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -277,7 +282,7 @@ export const MonteCarloWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <p className="text-sm text-white/40">Multi-path GBM engine with correlated Cholesky factor injection &amp; rebalancing friction</p>
      </div>
       <div className="ml-auto hidden sm:flex items-center gap-3">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
        <div className="flex items-center gap-1.5 text-xs font-mono text-white/40 bg-[#0a0b0d]/60 px-3 py-1.5 rounded-none border border-white/5/60">
         <Cpu size={12} className="text-cyan-400" />
         <span className={isComputing ? 'text-emerald-400' : 'text-emerald-400'}>{isComputing ? 'COMPUTING' : 'READY'}</span>

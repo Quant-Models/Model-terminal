@@ -2,7 +2,8 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { ArrowLeft, TrendingUp, Sigma, Zap, AlertTriangle, Lock, Repeat, Search, Play, Pause, StepForward, RotateCcw, ZoomOut } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -67,9 +68,13 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const [playbackIndex, setPlaybackIndex] = useState(histLen);
   const [isPlaying, setIsPlaying] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
-  const [symbol, setSymbol] = useState('SPY');
+  const [symbol, setSymbol] = useState('');
   const playbackRef = useRef<number | null>(null);
   const chartRef = useRef<HTMLDivElement>(null);
+
+   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
   const { liveParams } = useModelData('ARIMA', symbol, dataMode === 'live');
@@ -355,7 +360,7 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             <p className="text-sm text-white/40">Non-stationary time-series forecasting — Stochastic momentum, trend differencing & noise absorption</p>
           </div>
           <div className="ml-auto">
-            <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+            <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
           </div>
           <div className="ml-auto hidden sm:block">
             <span className="text-xs text-emerald-400 bg-[#0a0b0d] border border-white/5 px-3 py-1 uppercase tracking-wider font-mono">

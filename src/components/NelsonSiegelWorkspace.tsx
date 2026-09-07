@@ -4,7 +4,8 @@ import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, Do
 import { useDatasetFeed } from '../hooks/useDatasetFeed';
 import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { NELSON_SIEGEL_CONFIG, explainNelsonSiegel, NELSON_SIEGEL_INSIGHT } from '../math/modelExplanations';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -526,7 +527,7 @@ const MARKET_PRESETS = ['Normal', 'Steep', 'Flat', 'Inverted', 'Humped'];
 
 export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
+ const [symbol, setSymbol] = useState('');
  const [lambda, setLambda] = useState(0.8);
  const [method, setMethod] = useState('Grid Search');
  const [ridge, setRidge] = useState(0.001);
@@ -536,7 +537,11 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const [result, setResult] = useState<NSResult | null>(null);
  const [liveUpdate, setLiveUpdate] = useState(true);
 
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('NELSON_SIEGEL', symbol, dataMode === 'live');
 
  useEffect(() => {
@@ -626,7 +631,7 @@ export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
        <p className="text-sm text-white/40">Parsimonious term structure model — Level, Slope, and Curvature factor decomposition</p>
       </div>
       <div className="ml-auto">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
       <div className="ml-auto hidden sm:block">
        <label className="flex items-center gap-2 text-xs text-white/40 cursor-pointer">

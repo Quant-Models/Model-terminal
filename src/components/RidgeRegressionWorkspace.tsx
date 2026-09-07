@@ -4,7 +4,8 @@ import { BlockMath } from './math/MathRenderer';
 import { type RidgeResult } from '../engine/models/ridge-regression';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
-import { DataSourceSelector } from './DataSourceSelector';
+import { InstrumentPicker } from './InstrumentPicker';
+import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
@@ -195,8 +196,12 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const running = status === 'RUNNING';
  const done = status === 'COMPLETED' && !!result;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('SPY');
- const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
+ const [symbol, setSymbol] = useState('');
+  const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
+    setDataMode('live');
+  }, []);
+
+  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('RIDGE_REGRESSION', symbol, dataMode === 'live');
 
  const hasRunRef = useRef(false);
@@ -228,7 +233,7 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <div className="border border-white/10 p-2 flex items-center justify-center text-cyan-400"><Shuffle size={20} /></div>
       <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">Ridge Regression (L2 Regularization)</h1>
       <div className="ml-auto">
-       <DataSourceSelector mode={dataMode} onModeChange={setDataMode} symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} />
+       <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
       </div>
      </div>
 

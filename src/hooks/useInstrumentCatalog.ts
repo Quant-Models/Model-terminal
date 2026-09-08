@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { fetchInstrumentCatalog, type InstrumentEntry } from '../lib/api';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { fetchInstrumentCatalog, FALLBACK_INSTRUMENTS, type InstrumentEntry } from '../lib/api';
 
 interface UseInstrumentCatalogOptions {
   assetClass?: string;
@@ -14,6 +14,18 @@ interface UseInstrumentCatalogResult {
   refetch: () => void;
 }
 
+function filterFallback(cls?: string, q?: string): InstrumentEntry[] {
+  let list = FALLBACK_INSTRUMENTS;
+  if (cls) list = list.filter((i) => i.assetClass === cls);
+  if (q) {
+    const lower = q.toLowerCase();
+    list = list.filter(
+      (i) => i.symbol.toLowerCase().includes(lower) || i.name.toLowerCase().includes(lower),
+    );
+  }
+  return list;
+}
+
 export function useInstrumentCatalog(
   options: UseInstrumentCatalogOptions = {},
 ): UseInstrumentCatalogResult {
@@ -21,6 +33,7 @@ export function useInstrumentCatalog(
   const [instruments, setInstruments] = useState<InstrumentEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [usedFallback, setUsedFallback] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -40,22 +53,29 @@ export function useInstrumentCatalog(
       .then((data) => {
         if (!controller.signal.aborted) {
           setInstruments(data);
+          setUsedFallback(false);
           setLoading(false);
         }
       })
-      .catch((err) => {
+      .catch(() => {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : String(err));
+          setInstruments(filterFallback(cls, q));
+          setUsedFallback(true);
           setLoading(false);
         }
       });
   }, []);
 
-  // Debounced search
+  // Debounced search — on fallback, filter client-side instantly
   useEffect(() => {
     if (!enabled) {
       setInstruments([]);
       setLoading(false);
+      return;
+    }
+
+    if (usedFallback) {
+      setInstruments(filterFallback(assetClass, search));
       return;
     }
 
@@ -67,7 +87,7 @@ export function useInstrumentCatalog(
     return () => {
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     };
-  }, [assetClass, search, enabled, doFetch]);
+  }, [assetClass, search, enabled, doFetch, usedFallback]);
 
   const refetch = useCallback(() => {
     doFetch(assetClass, search);

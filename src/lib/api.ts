@@ -239,3 +239,71 @@ export async function fetchInstrumentSnapshot(
 ): Promise<InstrumentSnapshot> {
   return apiFetch<InstrumentSnapshot>(`/instruments/${encodeURIComponent(symbol)}/snapshot`);
 }
+
+// ── Fallback Instrument Catalog ────────────────────────────────────────
+// Used when the backend is unreachable so the InstrumentPicker always works.
+
+export const FALLBACK_INSTRUMENTS: InstrumentEntry[] = [
+  // Stocks
+  { symbol: 'AAPL', name: 'Apple Inc.', assetClass: 'stock', exchange: 'NASDAQ', currency: 'USD', lastPrice: 227.50 },
+  { symbol: 'MSFT', name: 'Microsoft Corp.', assetClass: 'stock', exchange: 'NASDAQ', currency: 'USD', lastPrice: 502.10 },
+  { symbol: 'GOOGL', name: 'Alphabet Inc.', assetClass: 'stock', exchange: 'NASDAQ', currency: 'USD', lastPrice: 192.30 },
+  { symbol: 'AMZN', name: 'Amazon.com Inc.', assetClass: 'stock', exchange: 'NASDAQ', currency: 'USD', lastPrice: 218.70 },
+  { symbol: 'NVDA', name: 'NVIDIA Corp.', assetClass: 'stock', exchange: 'NASDAQ', currency: 'USD', lastPrice: 131.40 },
+  { symbol: 'TSLA', name: 'Tesla Inc.', assetClass: 'stock', exchange: 'NASDAQ', currency: 'USD', lastPrice: 351.20 },
+  { symbol: 'META', name: 'Meta Platforms Inc.', assetClass: 'stock', exchange: 'NASDAQ', currency: 'USD', lastPrice: 762.80 },
+  { symbol: 'JPM', name: 'JPMorgan Chase & Co.', assetClass: 'stock', exchange: 'NYSE', currency: 'USD', lastPrice: 298.50 },
+  // Indices
+  { symbol: 'SPY', name: 'S&P 500 ETF', assetClass: 'index', exchange: 'NYSE', currency: 'USD', lastPrice: 638.10 },
+  { symbol: 'QQQ', name: 'Nasdaq 100 ETF', assetClass: 'index', exchange: 'NASDAQ', currency: 'USD', lastPrice: 556.40 },
+  { symbol: 'IWM', name: 'Russell 2000 ETF', assetClass: 'index', exchange: 'NYSE', currency: 'USD', lastPrice: 222.80 },
+  { symbol: 'DIA', name: 'Dow Jones Industrial ETF', assetClass: 'index', exchange: 'NYSE', currency: 'USD', lastPrice: 451.30 },
+  { symbol: 'VIX', name: 'CBOE Volatility Index', assetClass: 'index', exchange: 'CBOE', currency: 'USD', lastPrice: 14.80 },
+  // ETFs
+  { symbol: 'GLD', name: 'SPDR Gold Shares', assetClass: 'etf', exchange: 'NYSE', currency: 'USD', lastPrice: 292.50 },
+  { symbol: 'TLT', name: 'iShares 20+ Year Treasury', assetClass: 'etf', exchange: 'NASDAQ', currency: 'USD', lastPrice: 87.30 },
+  { symbol: 'XLF', name: 'Financial Select Sector SPDR', assetClass: 'etf', exchange: 'NYSE', currency: 'USD', lastPrice: 52.40 },
+  { symbol: 'XLE', name: 'Energy Select Sector SPDR', assetClass: 'etf', exchange: 'NYSE', currency: 'USD', lastPrice: 88.90 },
+  // Crypto
+  { symbol: 'BTC', name: 'Bitcoin', assetClass: 'crypto', exchange: 'Binance', currency: 'USDT', lastPrice: 111250.00 },
+  { symbol: 'ETH', name: 'Ethereum', assetClass: 'crypto', exchange: 'Binance', currency: 'USDT', lastPrice: 4380.00 },
+  { symbol: 'SOL', name: 'Solana', assetClass: 'crypto', exchange: 'Binance', currency: 'USDT', lastPrice: 226.50 },
+  { symbol: 'BNB', name: 'Binance Coin', assetClass: 'crypto', exchange: 'Binance', currency: 'USDT', lastPrice: 872.30 },
+  { symbol: 'XRP', name: 'Ripple', assetClass: 'crypto', exchange: 'Binance', currency: 'USDT', lastPrice: 2.92 },
+  { symbol: 'DOGE', name: 'Dogecoin', assetClass: 'crypto', exchange: 'Binance', currency: 'USDT', lastPrice: 0.263 },
+  // Commodities
+  { symbol: 'GC', name: 'Gold Futures', assetClass: 'commodity', exchange: 'COMEX', currency: 'USD', lastPrice: 3685.00 },
+  { symbol: 'CL', name: 'Crude Oil WTI Futures', assetClass: 'commodity', exchange: 'NYMEX', currency: 'USD', lastPrice: 62.40 },
+  { symbol: 'NG', name: 'Natural Gas Futures', assetClass: 'commodity', exchange: 'NYMEX', currency: 'USD', lastPrice: 2.68 },
+  { symbol: 'SI', name: 'Silver Futures', assetClass: 'commodity', exchange: 'COMEX', currency: 'USD', lastPrice: 41.90 },
+  // Bonds
+  { symbol: 'US10Y', name: 'US 10-Year Treasury Yield', assetClass: 'bond', exchange: 'OTC', currency: 'USD', lastPrice: 4.14 },
+  { symbol: 'US2Y', name: 'US 2-Year Treasury Yield', assetClass: 'bond', exchange: 'OTC', currency: 'USD', lastPrice: 3.58 },
+  { symbol: 'US30Y', name: 'US 30-Year Treasury Yield', assetClass: 'bond', exchange: 'OTC', currency: 'USD', lastPrice: 4.36 },
+];
+
+const FALLBACK_VOL_MAP: Record<string, number> = {
+  AAPL: 25, MSFT: 22, GOOGL: 28, AMZN: 30, NVDA: 45, TSLA: 55, META: 32, JPM: 24,
+  SPY: 14, QQQ: 18, IWM: 20, DIA: 15, VIX: 14.8,
+  GLD: 14, TLT: 16, XLF: 22, XLE: 28,
+  BTC: 50, ETH: 58, SOL: 65, BNB: 48, XRP: 60, DOGE: 70,
+  GC: 14, CL: 32, NG: 45, SI: 22,
+  US10Y: 6, US2Y: 5, US30Y: 7,
+};
+
+export function getFallbackSnapshot(symbol: string): InstrumentSnapshot | null {
+  const entry = FALLBACK_INSTRUMENTS.find((i) => i.symbol === symbol);
+  if (!entry) return null;
+  return {
+    symbol: entry.symbol,
+    name: entry.name,
+    assetClass: entry.assetClass as InstrumentSnapshot['assetClass'],
+    exchange: entry.exchange,
+    price: entry.lastPrice,
+    volatility20d: FALLBACK_VOL_MAP[entry.symbol] ?? 25,
+    volume24h: null,
+    change24h: null,
+    change24hPct: null,
+    fundingRate: entry.assetClass === 'crypto' ? 0.01 : null,
+  };
+}

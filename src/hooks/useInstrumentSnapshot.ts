@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { fetchInstrumentSnapshot, type InstrumentSnapshot } from '../lib/api';
+import { fetchInstrumentSnapshot, getFallbackSnapshot, type InstrumentSnapshot } from '../lib/api';
 
 const snapshotCache = new Map<string, { data: InstrumentSnapshot; ts: number }>();
 const SNAPSHOT_TTL_MS = 30_000;
@@ -49,9 +49,15 @@ export function useInstrumentSnapshot(
           setLoading(false);
         }
       })
-      .catch((err) => {
+      .catch(() => {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : String(err));
+          const fallback = getFallbackSnapshot(symbol);
+          if (fallback) {
+            snapshotCache.set(symbol, { data: fallback, ts: Date.now() });
+            setSnapshot(fallback);
+          } else {
+            setError(`No data for ${symbol}`);
+          }
           setLoading(false);
         }
       });

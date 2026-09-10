@@ -293,7 +293,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#0a0b0d' }}>
+    <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
         <div className="border border-white/5 p-4 flex items-center gap-4">
           {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}><ArrowLeft size={14} /> Back</button>}

@@ -380,7 +380,7 @@ export const SparkSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const fmtDollar = (v: number) => (v >= 0 ? '+' : '') + '$' + v.toFixed(2);
 
  return (
-  <div className="min-h-screen" style={{ backgroundColor: '#0a0b0d' }}>
+  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
 
     <div className="border border-white/5 p-4 flex items-center gap-4">

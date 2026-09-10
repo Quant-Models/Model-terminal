@@ -309,7 +309,7 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  }, [chartData, stressedPipeline]);
 
   return (
-   <div className="min-h-screen" style={HESTON_BG}>
+   <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={HESTON_BG}>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
      <div className="border border-white/5 p-4 flex items-center gap-4">
        {onBack && <button onClick={onBack} className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all" style={HESTON_BACK_BTN}><ArrowLeft size={14} /> Back</button>}

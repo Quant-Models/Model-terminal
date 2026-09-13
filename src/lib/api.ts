@@ -307,3 +307,109 @@ export function getFallbackSnapshot(symbol: string): InstrumentSnapshot | null {
     fundingRate: entry.assetClass === 'crypto' ? 0.01 : null,
   };
 }
+
+// ── Stocks ────────────────────────────────────────────────────────────────
+
+export async function fetchStockQuote(symbols: string[]) {
+  const qs = new URLSearchParams({ symbols: symbols.join(',') }).toString();
+  return apiFetch<unknown[]>(`/stocks/quote?${qs}`);
+}
+
+export async function fetchStockChart(
+  symbol: string,
+  range: string = '1mo',
+  interval: string = '1d',
+) {
+  const qs = new URLSearchParams({ range, interval }).toString();
+  return apiFetch<unknown>(`/stocks/chart/${encodeURIComponent(symbol)}?${qs}`);
+}
+
+export async function fetchStockSearch(q: string, limit: number = 20) {
+  const qs = new URLSearchParams({ q, limit: String(limit) }).toString();
+  return apiFetch<unknown[]>(`/stocks/search?${qs}`);
+}
+
+// ── Portfolios ────────────────────────────────────────────────────────────
+
+export interface PortfolioHolding {
+  id: string;
+  portfolioId: string;
+  symbol: string;
+  name: string;
+  assetClass: string;
+  quantity: number;
+  avgCostBasis: number;
+  currentPrice: number;
+  marketValue: number;
+  unrealizedPnl: number;
+  unrealizedPnlPct: number;
+  weight: number;
+}
+
+export interface Portfolio {
+  id: string;
+  name: string;
+  description: string;
+  holdings: PortfolioHolding[];
+  totalValue: number;
+  totalCostBasis: number;
+  totalPnl: number;
+  totalPnlPct: number;
+}
+
+export interface PortfolioMetrics {
+  totalValue: number;
+  totalReturn: number;
+  sharpeRatio: number | null;
+  sortinoRatio: number | null;
+  maxDrawdown: number | null;
+  var95: number | null;
+  cvar95: number | null;
+  volatility: number | null;
+  assetAllocation: Record<string, number>;
+}
+
+export async function fetchPortfolios(): Promise<Portfolio[]> {
+  return apiFetch<Portfolio[]>('/portfolios');
+}
+
+export async function createPortfolio(name: string, description?: string): Promise<Portfolio> {
+  return apiFetch<Portfolio>('/portfolios', {
+    method: 'POST',
+    body: JSON.stringify({ name, description }),
+  });
+}
+
+export async function addPortfolioHolding(
+  portfolioId: string,
+  holding: { symbol: string; name: string; assetClass: string; quantity: number; avgCostBasis: number },
+): Promise<PortfolioHolding> {
+  return apiFetch<PortfolioHolding>(`/portfolios/${portfolioId}/holdings`, {
+    method: 'POST',
+    body: JSON.stringify(holding),
+  });
+}
+
+export async function deletePortfolioHolding(portfolioId: string, holdingId: string): Promise<void> {
+  return apiFetch<void>(`/portfolios/${portfolioId}/holdings/${holdingId}`, { method: 'DELETE' });
+}
+
+export async function fetchPortfolioMetrics(portfolioId: string): Promise<PortfolioMetrics> {
+  return apiFetch<PortfolioMetrics>(`/portfolios/${portfolioId}/metrics`);
+}
+
+// ── Server-side Execution ─────────────────────────────────────────────────
+
+export async function executeServerModel(
+  modelId: string,
+  params: Record<string, unknown>,
+): Promise<{ success: boolean; mode: string; data: unknown; errors: Array<{ field: string; message: string }> }> {
+  const result = await apiFetch<{ success: boolean; mode: string; data: unknown; errors: Array<{ field: string; message: string }> }>(
+    '/models/execute',
+    {
+      method: 'POST',
+      body: JSON.stringify({ modelId, params }),
+    },
+  );
+  return result;
+}

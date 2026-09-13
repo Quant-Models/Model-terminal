@@ -51,6 +51,7 @@ const StressRiskPanel = lazy(() => import('./components/StressRiskPanel').then(m
 const StressCustomBuilder = lazy(() => import('./components/StressCustomBuilder').then(m => ({ default: m.StressCustomBuilder })));
 const MobileSettingsSheet = lazy(() => import('./components/mobile/MobileSettingsSheet').then(m => ({ default: m.MobileSettingsSheet })));
 const FileImportModal = lazy(() => import('./components/FileImportModal').then(m => ({ default: m.FileImportModal })));
+const PortfolioPanel = lazy(() => import('./components/PortfolioPanel').then(m => ({ default: m.PortfolioPanel })));
 // Lazy: both pull the grading/metadata registries (data-model-metadata corpus)
 // — keep them out of the entry chunk; they render only inside engine view.
 const FavoritesSidebar = lazy(() => import('./components/FavoritesSidebar').then(m => ({ default: m.FavoritesSidebar })));
@@ -197,6 +198,7 @@ function AppShell() {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isDataImportOpen, setIsDataImportOpen] = useState(false);
+  const [isPortfolioOpen, setIsPortfolioOpen] = useState(false);
   const [docModelId, setDocModelId] = useState<string | null>(null);
 
   const announce = useA11yStore((s) => s.announce);
@@ -216,6 +218,7 @@ function AppShell() {
   const stressRiskEverShown = useEverTrue(showRiskPanel);
   const customBuilderEverShown = useEverTrue(showCustomBuilder);
   const dataImportEverOpened = useEverTrue(isDataImportOpen);
+  const portfolioEverOpened = useEverTrue(isPortfolioOpen);
 
   useWorkspaceAutoSave();
 
@@ -458,6 +461,14 @@ function AppShell() {
         description: 'Trigger data export',
       },
       {
+        combo: 'p',
+        handler: () => {
+          if (overlayOpen()) return;
+          setIsPortfolioOpen((v) => !v);
+        },
+        description: 'Toggle portfolio panel',
+      },
+      {
         combo: 'shift+h',
         handler: () => useA11yStore.getState().toggleHighContrast(),
         description: 'Toggle high contrast',
@@ -661,6 +672,11 @@ function AppShell() {
       {dataImportEverOpened && (
         <LazyMount>
           <FileImportModal isOpen={isDataImportOpen} onClose={() => setIsDataImportOpen(false)} />
+        </LazyMount>
+      )}
+      {portfolioEverOpened && (
+        <LazyMount>
+          <PortfolioPanel isOpen={isPortfolioOpen} onClose={() => setIsPortfolioOpen(false)} />
         </LazyMount>
       )}
 

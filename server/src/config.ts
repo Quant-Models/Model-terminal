@@ -7,7 +7,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(8080),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 
-  LSE_API_KEY: z.string().min(1, 'LSE API key required'),
+  LSE_API_KEY: z.string().optional(),
 
   TURSO_DATABASE_URL: z.string().min(1, 'TURSO_DATABASE_URL required'),
   TURSO_AUTH_TOKEN: z.string().optional(),

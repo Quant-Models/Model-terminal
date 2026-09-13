@@ -16,6 +16,8 @@ import workspaceRoutes from './routes/workspaces.js';
 import modelRoutes from './routes/models.js';
 import cryptoRoutes from './routes/crypto.js';
 import instrumentRoutes from './routes/instruments.js';
+import stockRoutes from './routes/stocks.js';
+import portfolioRoutes from './routes/portfolio.js';
 
 import { initClientHub } from './ws/clientHub.js';
 
@@ -36,6 +38,8 @@ app.use('/workspaces', workspaceRoutes);
 app.use('/models', modelRoutes);
 app.use('/crypto', cryptoRoutes);
 app.use('/instruments', instrumentRoutes);
+app.use('/stocks', stockRoutes);
+app.use('/portfolios', portfolioRoutes);
 
 // 404
 app.use((_req, res) => {

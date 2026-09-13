@@ -24,7 +24,7 @@ async function lseFetch(path: string, params: Record<string, string>): Promise<u
   }
 
   const res = await fetch(url, {
-    headers: { 'x-api-key': env.LSE_API_KEY },
+    headers: { 'x-api-key': env.LSE_API_KEY ?? '' },
   });
 
   if (!res.ok) {

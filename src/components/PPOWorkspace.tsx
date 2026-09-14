@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -846,6 +847,7 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [progress, setProgress] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

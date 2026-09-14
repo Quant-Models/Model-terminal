@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft } from 'lucide-react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -420,6 +421,7 @@ export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
   const [running, setRunning] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
   const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
    const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');

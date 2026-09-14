@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Sigma, BarChart3, Cpu, GitFork, Gauge } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -252,6 +253,7 @@ export const SortinoRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
  const [engineKey, setEngineKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
  const nDays = 252;
 
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {

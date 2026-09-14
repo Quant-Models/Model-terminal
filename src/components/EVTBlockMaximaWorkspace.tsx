@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Sigma, BarChart3, Cpu, GitFork, Gauge, TrendingUp } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ScatterChart, Scatter, Line, ComposedChart, BarChart, Bar } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -285,6 +286,7 @@ export const EVTBlockMaximaWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [manualXi, setManualXi] = useState(0.1);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

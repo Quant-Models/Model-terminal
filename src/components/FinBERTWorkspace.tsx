@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, MessageSquare, Sigma, Activity, Thermometer, Eye, Type } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { computeGlobalMetrics, extractTopSalientTokens, FINANCIAL_CORPUS } from '../engine/models/finbert';
@@ -295,6 +296,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const results = result ?? [];
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

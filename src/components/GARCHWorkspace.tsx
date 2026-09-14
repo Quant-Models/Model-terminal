@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useTransition, useCallback, useEffect } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -68,6 +69,7 @@ export const GARCHWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const [isPaused, setIsPaused] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
   const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
   const [isPending, startTransition] = useTransition();
    const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {

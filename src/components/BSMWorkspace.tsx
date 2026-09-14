@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback, Suspense } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { Activity, Brain } from 'lucide-react';
@@ -105,6 +106,7 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [contractTab, setContractTab] = useState<'CALL' | 'PUT'>('CALL');
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
   const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });

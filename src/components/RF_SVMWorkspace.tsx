@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, BarChart3, GitBranch, Network, Layers, Shield, Zap, ScatterChart } from 'lucide-react';
 import { BarChart, Bar, Cell, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LineChart, Line, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -338,6 +339,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
  const dataSeed = 42 + simKey;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

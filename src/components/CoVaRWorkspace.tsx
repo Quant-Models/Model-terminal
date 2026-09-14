@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Network } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -594,6 +595,7 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
  const [activeScenario, setActiveScenario] = useState<number | null>(null);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

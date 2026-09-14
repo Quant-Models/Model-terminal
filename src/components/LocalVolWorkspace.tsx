@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Area, ComposedChart } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
@@ -194,6 +195,7 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
  const [latencyMs, setLatencyMs] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');

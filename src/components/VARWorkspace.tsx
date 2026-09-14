@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Zap } from 'lucide-react';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -87,6 +88,7 @@ export const VARWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [isPaused, setIsPaused] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
   const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
    const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');

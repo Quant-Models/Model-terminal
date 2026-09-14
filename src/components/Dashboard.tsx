@@ -12,6 +12,8 @@ import {
   OUTPUT_TYPE_COLORS,
 } from '../shared/types/newModels';
 import type { ModelDifficultyLevel, ModelOutputType } from '../shared/types/newModels';
+import { ASSET_CLASS_MODEL_MAP } from '../shared/assetClassMapping';
+import type { AssetClass } from '../types/marketData';
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
@@ -295,17 +297,19 @@ export type DashboardProps = {
  onStudyModel?: (modelId: string) => void;
  initialDomain?: FinancialDomain | 'ALL';
  initialSearchQuery?: string;
+ initialAssetClass?: AssetClass | null;
  onQuickDeploy?: (domain: FinancialDomain, searchQuery: string) => void;
  onBackToLanding?: () => void;
 };
 
-export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortfolio, onStudyModel, initialDomain, initialSearchQuery, onQuickDeploy, onBackToLanding }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortfolio, onStudyModel, initialDomain, initialSearchQuery, initialAssetClass, onQuickDeploy, onBackToLanding }) => {
  const [search, setSearch] = useState(initialSearchQuery ?? '');
  const [activeDomain, setActiveDomain] = useState<FinancialDomain | 'ALL'>(initialDomain ?? 'ALL');
  const [selectedModelForPanel, setSelectedModelForPanel] = useState<FinancialModel | null>(null);
  const [showAcademy, setShowAcademy] = useState(false);
  const [activeFooterModal, setActiveFooterModal] = useState<string | null>(null);
  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceRoute | null>(null);
+ const [selectedAssetClass, setSelectedAssetClass] = useState<AssetClass | null>(initialAssetClass ?? null);
  const [showBollinger, setShowBollinger] = useState(false);
   const [rawInputData, setRawInputData] = useState('82.4, 83.1, 85.0, 84.2, 86.1, 87.61');
   const [terminalSpotOverride, setTerminalSpotOverride] = useState<number | ''>('');
@@ -422,6 +426,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    setSelectedDiscoveryDomains([]);
    setSelectedDifficulties([]);
    setSelectedOutputTypes([]);
+   setSelectedAssetClass(null);
   }, []);
 
   const toggleArrayValue = useCallback(
@@ -445,6 +450,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
  }, [initialDomain]);
 
  useEffect(() => {
+ if (initialAssetClass !== undefined) setSelectedAssetClass(initialAssetClass);
+ }, [initialAssetClass]);
+
+ useEffect(() => {
  if (initialSearchQuery !== undefined) setSearch(initialSearchQuery);
  }, [initialSearchQuery]);
 
@@ -458,6 +467,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
 
   const filteredModels = useMemo(() => {
   let base = ALL_MODELS.filter(m => activeDomain === 'ALL' || m.domain === activeDomain);
+  if (selectedAssetClass) {
+   const allowed = new Set(ASSET_CLASS_MODEL_MAP[selectedAssetClass]);
+   base = base.filter(m => allowed.has(m.id));
+  }
   base = searchModels(base, search, searchIndex);
   if (selectedDiscoveryDomains.length > 0) {
    base = base.filter(m => selectedDiscoveryDomains.includes(m.discoveryDomain));
@@ -469,13 +482,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    base = base.filter(m => selectedOutputTypes.includes(m.outputType));
   }
   return base;
-  }, [activeDomain, search, searchIndex, selectedDiscoveryDomains, selectedDifficulties, selectedOutputTypes]);
+  }, [activeDomain, selectedAssetClass, search, searchIndex, selectedDiscoveryDomains, selectedDifficulties, selectedOutputTypes]);
 
   // ── Global shortcut integration: 'R' resets filters, 'E' exports catalog ──
   useEffect(() => {
     const handleReset = () => {
       setSearch('');
       setActiveDomain('ALL');
+      setSelectedAssetClass(null);
       clearAllFacets();
       toast('Filters reset', { icon: '↺' });
     };
@@ -4773,13 +4787,23 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
     >
      <SlidersHorizontal size={12} aria-hidden="true" />
      FILTERS
-     {(selectedDiscoveryDomains.length + selectedDifficulties.length + selectedOutputTypes.length) > 0 && (
+     {((selectedAssetClass ? 1 : 0) + selectedDiscoveryDomains.length + selectedDifficulties.length + selectedOutputTypes.length) > 0 && (
       <span className="text-[9px] font-mono px-1 text-black"
        style={{ background: '#06b6d4' }}>
-       {selectedDiscoveryDomains.length + selectedDifficulties.length + selectedOutputTypes.length}
+       {(selectedAssetClass ? 1 : 0) + selectedDiscoveryDomains.length + selectedDifficulties.length + selectedOutputTypes.length}
       </span>
      )}
     </button>
+    {selectedAssetClass && (
+     <button
+      onClick={() => setSelectedAssetClass(null)}
+      className="flex items-center gap-1 px-2 py-1 text-[9px] font-mono uppercase tracking-wider text-white/50 hover:text-white/80 transition-colors"
+       style={{ border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)' }}
+     >
+      {selectedAssetClass}
+      <span className="text-white/30 ml-0.5">x</span>
+     </button>
+    )}
     <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 flex-shrink-0">
     <span>EXEC_POOL:</span>
     <span className="text-cyan-400 font-bold">{filteredModels.length}</span>

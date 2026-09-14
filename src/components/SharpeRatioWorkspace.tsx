@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, BarChart3, AlertTriangle, Cpu, GitFork } from 'lucide-react';
 import { LineChart, Line, ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, BarChart, Bar, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -203,6 +204,7 @@ export const SharpeRatioWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [longOnly, setLongOnly] = useState(true);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const { optimalWeights, portReturn, portVol, sharpe, randPortfolios, frontierPoints, calPoints, concentration } = useMemo(
   () => computeSharpeOptimization(nAssets, 0.12, 0.18, 0.30, rf, maxWeight, sigmaAdj, rhoAdj, longOnly),

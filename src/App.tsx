@@ -30,8 +30,10 @@ import { useDiscoveryStore } from './store/discoveryStore';
 import { useStressModeStore } from './store/stressModeStore';
 import { useDatasetStore } from './store/datasetStore';
 import { LandingPage } from './components/LandingPage';
+import { AssetClassPicker } from './components/AssetClassPicker';
 import { A11yProvider } from './components/a11y/A11yProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import type { AssetClass } from './types/marketData';
 // Lazy: pulls the model registry (newModels/modelSearch) — keep the
 // main chunk lean by fetching it on first open.
 const ShortcutsModal = lazy(() => import('./components/a11y/ShortcutsModal').then(m => ({ default: m.ShortcutsModal })));
@@ -179,12 +181,13 @@ const WorkspaceFallback = () => (
 );
 
 function AppShell() {
-  const [currentView, setCurrentView] = useState<'landing' | 'dashboard' | 'engine' | 'academy'>('landing');
+  const [currentView, setCurrentView] = useState<'landing' | 'asset-select' | 'dashboard' | 'engine' | 'academy'>('landing');
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
 
   const [academyModel, setAcademyModel] = useState<string | undefined>(undefined);
   const [terminalDomain, setTerminalDomain] = useState<FinancialDomain | 'ALL'>('ALL');
   const [terminalSearch, setTerminalSearch] = useState('');
+  const [selectedAssetClass, setSelectedAssetClass] = useState<AssetClass | null>(null);
   const [isTermsOpen, setIsTermsOpen] = useState<'terms' | 'privacy' | 'risk' | null>(null);
 
   const [isEULAOpen, setIsEULAOpen] = useState(false);
@@ -284,6 +287,9 @@ function AppShell() {
     setSelectedModel(modelId);
     setCurrentView('engine');
     useTriPanelStore.getState().setActiveModel(modelId);
+    if (selectedAssetClass) {
+      useTriPanelStore.getState().setPendingAssetClass(selectedAssetClass);
+    }
   };
 
   const handleBackToDashboard = () => {
@@ -293,7 +299,18 @@ function AppShell() {
   const handleBackToLanding = () => {
     setTerminalDomain('ALL');
     setTerminalSearch('');
+    setSelectedAssetClass(null);
     setCurrentView('landing');
+  };
+
+  const handleAssetClassSelect = (assetClass: AssetClass) => {
+    setSelectedAssetClass(assetClass);
+    setCurrentView('dashboard');
+  };
+
+  const handleShowAllModels = () => {
+    setSelectedAssetClass(null);
+    setCurrentView('dashboard');
   };
 
   const handleStudyModel = (modelId: string) => {
@@ -510,12 +527,19 @@ function AppShell() {
       <div id="main-content" tabIndex={-1} className="flex-1 w-full min-h-0 flex flex-col relative overflow-hidden focus:outline-none">
         {currentView === 'landing' && (
           <LandingPage
-            onLaunchEngine={() => setCurrentView('dashboard')}
+            onLaunchEngine={() => setCurrentView('asset-select')}
             onLaunchAcademy={handleOpenAcademy}
             onQuickDeploy={handleQuickDeploy}
             onOpenTerms={() => setIsTermsOpen('terms')}
             onOpenPrivacy={() => setIsTermsOpen('privacy')}
             onOpenRisk={() => setIsTermsOpen('risk')}
+          />
+        )}
+        {currentView === 'asset-select' && (
+          <AssetClassPicker
+            onSelect={handleAssetClassSelect}
+            onShowAll={handleShowAllModels}
+            onBack={() => setCurrentView('landing')}
           />
         )}
         {currentView === 'dashboard' && (
@@ -525,6 +549,7 @@ function AppShell() {
               onStudyModel={handleStudyModel}
               initialDomain={terminalDomain}
               initialSearchQuery={terminalSearch}
+              initialAssetClass={selectedAssetClass}
               onQuickDeploy={handleQuickDeploy}
               onBackToLanding={handleBackToLanding}
             />

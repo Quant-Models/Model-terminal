@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, Eye, DollarSign, Layers } from 'lucide-react';
 import { ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Legend, Bar, Scatter, ScatterChart, ReferenceLine, Cell } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -137,6 +138,7 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [simKey, setSimKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

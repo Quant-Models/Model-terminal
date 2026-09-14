@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Activity, Settings2, Play, AlertTriangle, BarChart3, DollarSign, Sigma, ShieldAlert, TrendingUp, Zap, Grid3x3 } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -572,6 +573,7 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
  const [running, setRunning] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

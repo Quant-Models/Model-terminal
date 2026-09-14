@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceDot, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { AbstractModelLayout } from './AbstractModelLayout';
@@ -119,6 +120,7 @@ function computeCAPM(params: Record<string, number>) {
 export const CAPMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
   const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
   const { liveParams } = useModelData('CAPM', symbol, dataMode === 'live');

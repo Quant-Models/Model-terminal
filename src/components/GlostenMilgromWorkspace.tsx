@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, AreaChart, Area, ComposedChart, Legend } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -192,6 +193,7 @@ export const GlostenMilgromWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
  const [simKey, setSimKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const engineResult = useMemo(() => {
   return simulateGlostenMilgrom(nSteps, alpha, sigma, informedPct, baseSpread, trueValue);

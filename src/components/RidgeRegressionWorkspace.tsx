@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Shuffle, ToggleLeft } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { type RidgeResult } from '../engine/models/ridge-regression';
@@ -197,6 +198,7 @@ export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const done = status === 'COMPLETED' && !!result;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);

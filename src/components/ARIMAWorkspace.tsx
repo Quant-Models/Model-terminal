@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, Zap, AlertTriangle, Lock, Repeat, Search, Play, Pause, StepForward, RotateCcw, ZoomOut } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -69,6 +70,7 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
   const [isPlaying, setIsPlaying] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>('synthetic');
   const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
   const playbackRef = useRef<number | null>(null);
   const chartRef = useRef<HTMLDivElement>(null);
 

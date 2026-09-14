@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Eye, Zap, DollarSign, BarChart3, Play, Settings2 } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { useStressModeStore } from '../store/stressModeStore';
@@ -541,6 +542,7 @@ export const HullWhiteWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const [running, setRunning] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, DollarSign, Layers, Target } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, BarChart, Bar, Legend, ReferenceLine, Scatter } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -298,6 +299,7 @@ export const TCAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [latencyMs, setLatencyMs] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const seed = 42;
 

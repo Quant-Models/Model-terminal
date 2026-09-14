@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -76,6 +77,7 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
  const [mode, setMode] = useState<'parametric' | 'empirical'>('parametric');
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const result = useMemo(() => {
   const dt = horizon / 252;

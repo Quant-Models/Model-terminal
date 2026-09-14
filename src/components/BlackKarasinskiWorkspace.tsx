@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -144,6 +145,7 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const [M_paths, setM_paths] = useState(20);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const startTimeRef = useRef<number>(0);
  const [latencyMs, setLatencyMs] = useState(0);

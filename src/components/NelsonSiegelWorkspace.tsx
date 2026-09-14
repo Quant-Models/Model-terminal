@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo, Suspense } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, DollarSign, Brain } from 'lucide-react';
 import { useDatasetFeed } from '../hooks/useDatasetFeed';
@@ -528,6 +529,7 @@ const MARKET_PRESETS = ['Normal', 'Steep', 'Flat', 'Inverted', 'Humped'];
 export const NelsonSiegelWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
  const [lambda, setLambda] = useState(0.8);
  const [method, setMethod] = useState('Grid Search');
  const [ridge, setRidge] = useState(0.001);

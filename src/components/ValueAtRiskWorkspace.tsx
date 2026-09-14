@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback, Suspense, useEffect } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, Brain } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -94,6 +95,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const [mode, setMode] = useState<'parametric' | 'historical'>('parametric');
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const prevParamsRef = useRef({ v0, alpha, horizon, sigma, mu });
  const [explainOpen, setExplainOpen] = useState(false);

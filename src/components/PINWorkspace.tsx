@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Cpu, Gauge, Activity, Sigma, RefreshCw, Target, AlertTriangle, BarChart3, PieChart, Eye } from 'lucide-react';
 import { ScatterChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Customized, BarChart, Bar, Cell, PieChart as RePie, Pie, Legend, AreaChart, Area } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -198,6 +199,7 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [simKey, setSimKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const result = useMemo(() => simulatePIN(alpha, delta, mu, eps, nDays), [simKey, alpha, delta, mu, eps, nDays]);
  const { pin, totalVolume, informedVolume, uninformedVolume, regimeProbs, adverseSelectionSpread, dailyData } = result;

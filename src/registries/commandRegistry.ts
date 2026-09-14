@@ -33,7 +33,7 @@ import { ALL_MODELS } from '../shared/types/newModels';
 import { DOC_INDEX } from './docs/docIndex';
 import { useA11yStore } from '../a11y/a11yStore';
 
-export type AppView = 'landing' | 'dashboard' | 'engine' | 'academy';
+export type AppView = 'landing' | 'asset-select' | 'dashboard' | 'engine' | 'academy';
 
 /** Snapshot of app state the registry bakes into each command. */
 export interface CommandContext {

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -61,6 +62,7 @@ export const BollingerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }
  const [isEma, setIsEma] = useState(false);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const [prices, setPrices] = useState<number[]>(() => generateSyntheticSeries(200));
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {

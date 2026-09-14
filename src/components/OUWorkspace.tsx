@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Sigma, Zap, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
@@ -64,6 +65,7 @@ function normalRandom(seed: number): number {
  export const OUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
  const [x0, setX0] = useState(1.50);
  const [mu, setMu] = useState(0.00);
  const [theta, setTheta] = useState(1.20);

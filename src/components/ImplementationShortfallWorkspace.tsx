@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Cpu, GitFork, Gauge, Target } from 'lucide-react';
 import { Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, Scatter, ComposedChart, Line } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -172,6 +173,7 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
    const [latencyMs, setLatencyMs] = useState(0);
    const [dataMode, setDataMode] = useState<DataMode>('synthetic');
    const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
    const engineResult = useMemo(() => {
      const t0 = performance.now();

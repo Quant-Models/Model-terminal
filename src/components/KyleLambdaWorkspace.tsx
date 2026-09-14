@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, ScatterChart, Scatter } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
@@ -96,6 +97,7 @@ export const KyleLambdaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const [simKey, setSimKey] = useState(0);
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
  const result = useMemo(() => {
   return computeKyleLambda(sigmaV, sigmaU, p0, orderImbalance);

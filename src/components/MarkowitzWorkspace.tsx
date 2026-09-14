@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback, Suspense } from 'react';
+import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { EChartsLite as ReactECharts } from './EChartsLite';
 import { ArrowLeft, TrendingUp, Sigma, PieChart, Zap, Brain } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
@@ -74,6 +75,7 @@ const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444'
 export const MarkowitzWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
  const [symbol, setSymbol] = useState('');
+  useAssetClassPreselect(setSymbol);
 
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');

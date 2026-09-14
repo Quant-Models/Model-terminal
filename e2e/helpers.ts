@@ -68,6 +68,7 @@ export async function gotoLanding(page: Page): Promise<void> {
 
 export async function openDashboard(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'BROWSE ALL MODELS' }).first().click();
+  await page.getByRole('button', { name: /OR BROWSE ALL/ }).click();
   await expect(page.getByPlaceholder(SEARCH_PLACEHOLDER)).toBeVisible();
 }
 

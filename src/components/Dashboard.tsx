@@ -1773,7 +1773,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   <header className="flex-shrink-0 border-b border-white/5">
   <div className="flex items-center justify-between px-4 sm:px-6 py-3">
    <div className="flex items-center gap-4">
-   {onBackToLanding && (
+    {onBackToLanding && !showBollinger && !showBSM && !showLattice && (
     <button
     onClick={onBackToLanding}
     className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-bold uppercase tracking-wider text-white/60 hover:text-cyan-400 transition-colors"

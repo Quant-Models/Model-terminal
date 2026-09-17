@@ -7,8 +7,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
+import { seededRandomSingle as seededRandom } from '../math/random';
 
 type TestMethod = 'engle-granger' | 'johansen';
 type SigLevel = '1%' | '5%' | '10%';
@@ -47,11 +47,6 @@ const SliderInput: React.FC<{
     </div>
   );
 };
-
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
 
 export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [method, setMethod] = useState<TestMethod>('engle-granger');

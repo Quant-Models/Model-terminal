@@ -18,14 +18,15 @@ import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
-import { MODEL_WORKSPACE_MAP } from '../shared/models';
-import type { WorkspaceRoute } from '../shared/models';
+import { MODEL_WORKSPACE_MAP } from '../registries/models';
+import type { WorkspaceRoute } from '../registries/models';
 import { useDiscoveryStore } from '../store/discoveryStore';
 import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from '../shared/modelSearch';
 import { DiscoveryFacets } from './DiscoveryFacets';
 import { ErrorBoundary } from './ErrorBoundary';
 import toast from 'react-hot-toast';
 import { RESET_FILTERS_EVENT, EXPORT_DATA_EVENT } from '../a11y/appEvents';
+import { normCdf } from '../math/normal';
 
 // Lazy overlays: analytics/comparison surfaces are rarely opened, so they ship
 // as their own async chunks instead of inflating the Dashboard chunk past the
@@ -265,15 +266,6 @@ const SliderInput: React.FC<{
   </div>
  );
 };
-
-function normCdf(x: number): number {
- const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
- const sign = x < 0 ? -1 : 1;
- x = Math.abs(x);
- const t = 1 / (1 + p * x);
- const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
- return 0.5 * (1 + sign * y);
-}
 
 function normPdf(x: number): number {
  return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);

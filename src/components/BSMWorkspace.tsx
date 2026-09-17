@@ -16,7 +16,6 @@ import { normCdf } from '../math/normal';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 

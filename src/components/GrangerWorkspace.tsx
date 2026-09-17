@@ -8,7 +8,6 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type AssetPair = 'btc-eth' | 'oil-gold' | 'tech-chips';
 type SigLevel = '1%' | '5%' | '10%';

@@ -7,7 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { normCdf } from '../math/normal';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, cos, sin } = Math;
 
@@ -65,18 +65,6 @@ function normInv(p: number): number {
   x = -(((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) / ((((d1 * q + d2) * q + d3) * q + d4) * q + 1);
  }
  return x;
-}
-
-function normCdf(x: number): number {
- return 0.5 * (1 + erf(x / sqrt(2)));
-}
-
-function erf(x: number): number {
- const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
- const sign = x < 0 ? -1 : 1;
- x = abs(x);
- const t = 1 / (1 + p * x);
- return sign * (1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * exp(-x * x));
 }
 
 function cholesky(M: number, rho: number): number[][] {

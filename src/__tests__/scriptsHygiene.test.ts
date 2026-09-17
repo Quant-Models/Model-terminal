@@ -18,19 +18,18 @@ const ACTIVE = listActiveScripts();
 
 describe('scripts: repo-relative path hygiene', () => {
   it('keeps the expected maintenance script set in scripts/', () => {
-    expect(ACTIVE).toContain('validate-model-registry.mjs');
     expect(ACTIVE).toContain('verify-build.mjs');
     expect(ACTIVE).toContain('analyze-bundle.mjs');
     expect(ACTIVE).toContain('check-encoding.py');
     expect(ACTIVE).toContain('repair-encoding.py');
   });
 
-  it('keeps one-off migration scripts archived under scripts/archive/', () => {
-    expect(existsSync(ARCHIVE_DIR), 'scripts/archive should exist').toBe(true);
-    const archived = readdirSync(ARCHIVE_DIR);
-    for (const f of ['generate-param-fields.mjs', 'rebuild-model-config.mjs', 'fix-formula-quotes.mjs']) {
-      expect(archived, `expected ${f} in archive/`).toContain(f);
-    }
+  it('does not contain archived or deprecated scripts in scripts/', () => {
+    expect(ACTIVE).not.toContain('validate-model-registry.mjs');
+  });
+
+  it('no longer has archived one-off scripts (cleaned up)', () => {
+    expect(existsSync(ARCHIVE_DIR), 'scripts/archive should not exist').toBe(false);
   });
 
   it('derives the repository root from the script location, never cwd', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normCdf, normPdf, erf, erfc, normSf, invNormCdf } from '../normal';
+import { normCdf, normPdf, erfc, invNormCdf } from '../normal';
 
 describe('normCdf', () => {
  it('returns 0.5 at x=0', () => {
@@ -39,18 +39,6 @@ describe('normPdf', () => {
  });
 });
 
-describe('erf', () => {
- it('erf(0) = 0', () => {
-  expect(erf(0)).toBeCloseTo(0, 8);
- });
- it('erf(1) ≈ 0.8427', () => {
-  expect(erf(1)).toBeCloseTo(0.8427, 3);
- });
- it('erf is odd: erf(-x) = -erf(x)', () => {
-  expect(erf(2)).toBeCloseTo(-erf(-2), 10);
- });
-});
-
 describe('invNormCdf', () => {
  it('round-trips with normCdf', () => {
   for (const p of [0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]) {
@@ -84,17 +72,5 @@ describe('erfc', () => {
   for (const x of [-3, -1, 0.5, 2]) {
    expect(normCdf(x)).toBeCloseTo(0.5 * erfc(-x / Math.sqrt(2)), 9);
   }
- });
-});
-
-describe('normSf', () => {
- it('normSf(x) = 1 − normCdf(x)', () => {
-  for (const x of [-2, -0.5, 0.25, 1.5]) {
-   expect(normSf(x)).toBeCloseTo(1 - normCdf(x), 9);
-  }
- });
- it('tail value is small but positive', () => {
-  expect(normSf(5)).toBeGreaterThan(0);
-  expect(normSf(5)).toBeLessThan(1e-6);
  });
 });

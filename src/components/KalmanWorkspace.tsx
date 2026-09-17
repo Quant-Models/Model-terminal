@@ -8,7 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { seededRandomSingle as seededRandom } from '../math/random';
 
 type Kinematics = 'constant' | 'velocity';
 
@@ -37,11 +37,6 @@ const SliderInput: React.FC<{
   </div>
  );
 };
-
-function seededRandom(seed: number): number {
- const x = Math.sin(seed * 9301 + 49297) * 233280;
- return x - Math.floor(x);
-}
 
 function normalRandom(seed: number): number {
  const u1 = seededRandom(seed * 7 + 13);

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { modelRegistry, runModel, type ModelExecutionOutcome } from '../modelRunner';
-import { MODEL_DEFAULT_PARAMS } from '../shared/models';
+import { MODEL_DEFAULT_PARAMS } from '../registries/models';
 import { MODEL_GRADES } from '../shared/grading';
 import { bsmPrice, bsmGreeks } from '../math/bsm';
 import { useAuditStore } from '../compliance/auditStore';

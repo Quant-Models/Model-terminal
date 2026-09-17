@@ -39,10 +39,6 @@ export class ModelRunnerRegistry {
   listRunners(): string[] {
     return [...this.runners.keys()];
   }
-
-  get size(): number {
-    return this.runners.size;
-  }
 }
 
 /** Process-wide singleton registry. */

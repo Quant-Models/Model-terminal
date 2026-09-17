@@ -12,7 +12,6 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 const DEFAULTS = {
   fcf0: 500, gForecast: 8, n: 5, wacc: 8.5, gTerminal: 2.5,

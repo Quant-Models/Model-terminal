@@ -7,10 +7,7 @@
 // independently of React rendering state.
 // ============================================================================
 
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../../math/random';
 
 function sigmoid(x: number): number {
   return 1 / (1 + Math.exp(-x));
@@ -614,21 +611,4 @@ export function trainLSTM(
     finalTrainLoss: trainLoss.length > 0 ? trainLoss[trainLoss.length - 1] : 0,
     finalValLoss: valLoss.length > 0 ? valLoss[valLoss.length - 1] : 0,
   };
-}
-
-/** MACD indicator: 12/26 EMA crossover plus 9-period signal line. */
-export function computeMACD(prices: number[]): { macd: number[]; signal: number[] } {
-  const ema = (data: number[], period: number) => {
-    const k = 2 / (period + 1);
-    const result: number[] = [data[0]];
-    for (let i = 1; i < data.length; i++) {
-      result.push(data[i] * k + result[i - 1] * (1 - k));
-    }
-    return result;
-  };
-  const ema12 = ema(prices, 12);
-  const ema26 = ema(prices, 26);
-  const macdLine = ema12.map((v, i) => v - ema26[i]);
-  const signal = ema(macdLine, 9);
-  return { macd: macdLine, signal };
 }

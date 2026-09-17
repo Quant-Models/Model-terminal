@@ -442,10 +442,7 @@ export const DEFAULT_CORPUS: string[] = [
   'The quarterly results absolutely smashed expectations, with revenue surging 40% year-over-year and profit margins expanding significantly across all divisions.',
 ];
 
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../../math/random';
 
 export function analyzeSentence(
   sentence: string,

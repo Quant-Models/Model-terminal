@@ -318,14 +318,3 @@ export function cpmmSwapInput(
  return (reserveIn * amountOut) / ((reserveOut - amountOut) * (1 - fee));
 }
 
-// ---------------------------------------------------------------------------
-// Misc helpers shared by the workspace engines
-// ---------------------------------------------------------------------------
-
-export function annVolFromDaily(dailyVol: number, periodsPerYear: number = 252): number {
- return dailyVol * sqrt(periodsPerYear);
-}
-
-export function zScoreOf(probability: number): number {
- return invNormCdf(probability);
-}

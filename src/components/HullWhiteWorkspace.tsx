@@ -9,20 +9,10 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { boxMuller as gaussianRandom } from '../math/random';
+import { normCdf as normalCDF } from '../math/normal';
 
 const { exp, log, sqrt, abs, pow, max, min, PI } = Math;
-
-function gaussianRandom(): number {
- let u = 0, v = 0;
- while (u === 0) u = Math.random();
- while (v === 0) v = Math.random();
- return sqrt(-2.0 * log(u)) * Math.cos(2.0 * PI * v);
-}
-
-function normalCDF(x: number): number {
- return 0.5 * (1 + erf(x / sqrt(2)));
-}
 
 function erf(x: number): number {
  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;

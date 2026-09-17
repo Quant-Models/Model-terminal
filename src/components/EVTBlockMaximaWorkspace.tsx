@@ -8,7 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { boxMuller } from '../math/random';
 
 const SliderInput: React.FC<{
  label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -35,13 +35,6 @@ const SliderInput: React.FC<{
   </div>
  );
 };
-
-function boxMuller(): number {
- let u = 0, v = 0;
- while (u === 0) u = Math.random();
- while (v === 0) v = Math.random();
- return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-}
 
 function generateReturnSeries(n: number): number[] {
  const returns: number[] = [];

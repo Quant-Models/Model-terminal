@@ -1,10 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
-
-function seededRandom(seed: number): number {
- const x = Math.sin(seed * 9301 + 49297) * 233280;
- return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../math/random';
 
 function mean(arr: number[]): number {
  return arr.reduce((a, b) => a + b, 0) / arr.length;

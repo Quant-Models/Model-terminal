@@ -1,4 +1,4 @@
-import type { AcademyDossier, DossierFailureMode, InputOutputSpec } from '../shared/academy';
+import type { AcademyDossier, DossierFailureMode, InputOutputSpec } from '../registries/academy';
 import type { FinancialModel } from '../shared/types/models';
 import { DOMAIN_COLORS } from '../shared/types/models';
 

@@ -29,27 +29,6 @@ export function boxMuller(rng?: () => number): number {
  return sqrtMinusTwoLog(u) * Math.cos(2 * Math.PI * v);
 }
 
-let polarCache: { rng: () => number; spare: number } | null = null;
-
-export function boxMullerPolar(rng?: () => number): number {
- const rand = rng || Math.random;
- if (polarCache && polarCache.rng === rand) {
-  const spare = polarCache.spare;
-  polarCache = null;
-  return spare;
- }
- let u = 0, v = 0, w = 0;
- do {
-  u = 2 * rand() - 1;
-  v = 2 * rand() - 1;
-  w = u * u + v * v;
- } while (w === 0 || w > 1);
- const c = Math.sqrt((-2 * Math.log(w)) / w);
- if (polarCache) polarCache = null;
- polarCache = { rng: rand, spare: v * c };
- return u * c;
-}
-
 function sqrtMinusTwoLog(u: number): number {
  return Math.sqrt(-2.0 * Math.log(u));
 }

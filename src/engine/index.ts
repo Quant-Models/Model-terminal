@@ -9,7 +9,6 @@
 // ============================================================================
 
 export {
-  ModelRunnerRegistry,
   runnerRegistry,
 } from './runner-registry';
 export {

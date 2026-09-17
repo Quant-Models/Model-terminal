@@ -8,7 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { seededRandomSingle as seededRandom } from '../math/random';
 
 const SliderInput: React.FC<{
   label: string; symbol: string; value: number; min: number; max: number; step: number;
@@ -36,11 +36,6 @@ const SliderInput: React.FC<{
     </div>
   );
 };
-
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
 
 const DEFAULTS = { p: 2, d: 1, q: 1, h: 20 };
 

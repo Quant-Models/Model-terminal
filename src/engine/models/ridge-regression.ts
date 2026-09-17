@@ -6,10 +6,7 @@
 // component so it can be unit tested independently of React rendering state.
 // ============================================================================
 
-export function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../../math/random';
 
 export function mean(arr: number[]): number {
   return arr.reduce((a, b) => a + b, 0) / arr.length;

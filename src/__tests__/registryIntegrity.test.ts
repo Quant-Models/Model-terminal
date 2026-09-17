@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_FORMULA_MAP, MODEL_PARAM_FIELDS, MODEL_ALIAS_MAP, MODEL_WORKSPACE_MAP, WORKSPACE_ROUTES, NON_MODEL_WORKSPACE_IDS } from '../shared/models';
+import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_FORMULA_MAP, MODEL_PARAM_FIELDS, MODEL_ALIAS_MAP, MODEL_WORKSPACE_MAP, WORKSPACE_ROUTES, NON_MODEL_WORKSPACE_IDS } from '../registries/models';
 import { loadAllAcademyDossiers, type AcademyDossiers } from '../registries/academy/loaders';
 import { getDocForModel, getAllDocModelIds } from '../docs/registry';
 import { ALL_MODELS } from '../shared/types/newModels';

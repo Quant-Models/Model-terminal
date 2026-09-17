@@ -8,7 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { boxMuller as gaussianRandom } from '../math/random';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -33,13 +33,6 @@ function cholesky(matrix: number[][]): number[][] | null {
   }
  }
  return L;
-}
-
-function gaussianRandom(): number {
- let u = 0, v = 0;
- while (u === 0) u = Math.random();
- while (v === 0) v = Math.random();
- return sqrt(-2.0 * log(u)) * Math.cos(2.0 * PI * v);
 }
 
 function runLMMSimulation(

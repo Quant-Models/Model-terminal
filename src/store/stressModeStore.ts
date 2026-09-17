@@ -169,13 +169,3 @@ export const useStressModeStore = create<StressModeState>()(
     },
   })),
 );
-
-// Non-reactive snapshot for compute-time access
-export function getStressShock(): GlobalShockVector {
-  const s = useStressModeStore.getState();
-  return s.enabled ? s.activeShock : zeroShockVector();
-}
-
-export function isStressModeEnabled(): boolean {
-  return useStressModeStore.getState().enabled;
-}

@@ -374,25 +374,6 @@ export interface StressComparison<TOutput = Record<string, unknown>> {
   deltaPnlPct: number;
 }
 
-export function computeStressComparison<TOutput>(
-  baselineInputs: Record<string, number>,
-  baselineOutput: TOutput,
-  modelId: string,
-  shock: GlobalShockVector,
-  extractValue: (output: TOutput) => number,
-): StressComparison<TOutput> {
-  const stressedInputs = applyShockToParams(baselineInputs, shock, modelId);
-
-  return {
-    baselineInputs,
-    stressedInputs,
-    baselineOutput,
-    stressedOutput: baselineOutput,
-    deltaPnl: 0,
-    deltaPnlPct: 0,
-  };
-}
-
 // ── Liquidity Haircut Warning ────────────────────────────────────────────────
 
 export type LiquidityStatus = 'PASS' | 'MARGIN_WARNING' | 'LIQUIDATION_RISK';

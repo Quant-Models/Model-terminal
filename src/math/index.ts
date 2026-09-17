@@ -1,5 +1,5 @@
 // Normal distribution
-export { normCdf, normPdf, erf, erfc, normSf, invNormCdf } from './normal';
+export { normCdf, normPdf, erfc, invNormCdf } from './normal';
 
 // Closed-form valuation & risk library (production-candidate numerics)
 export {
@@ -31,8 +31,6 @@ export {
  cpmmPrice,
  cpmmSwapOutput,
  cpmmSwapInput,
- annVolFromDaily,
- zScoreOf,
 } from './valuation';
 
 // Complex arithmetic
@@ -43,7 +41,7 @@ export type { Complex } from './complex';
 export { matMul, matVecMul, vecMul, matScale, matAdd, matSub, matTranspose, matInv, matIdentity, matDiag, solveLinearSystem, cholesky } from './matrix';
 
 // Random number generation
-export { seededRandom, seededRandomSingle, boxMuller, boxMullerPolar, randn, randnArray } from './random';
+export { seededRandom, seededRandomSingle, boxMuller, randn, randnArray } from './random';
 
 // Black-Scholes-Merton
 export { bsmPrice, bsmGreeks } from './bsm';

@@ -8,7 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { normCdf as normalCdf } from '../math/normal';
 
 const SliderInput: React.FC<{
  label: string; value: number; min: number; max: number; step: number;
@@ -60,10 +60,6 @@ function erf(x: number): number {
  const y = 1 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * Math.exp(-z * z);
  return sign * y;
 }
-function normalCdf(x: number): number {
- return 0.5 * (1 + erf(x / Math.sqrt(2)));
-}
-
 interface Tick {
  price: number;
  volume: number;

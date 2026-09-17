@@ -7,13 +7,10 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { normCdf } from '../math/normal';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin } = Math;
 
-function normCdf(x: number): number {
- return 0.5 * (1 + erf(x / sqrt(2)));
-}
 function erf(x: number): number {
  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
  const sign = x < 0 ? -1 : 1;

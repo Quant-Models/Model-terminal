@@ -6,10 +6,7 @@
 // unit tested independently of React rendering state.
 // ============================================================================
 
-export function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../../math/random';
 
 export function softThreshold(z: number, gamma: number): number {
   if (z > gamma) return z - gamma;

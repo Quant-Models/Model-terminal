@@ -55,9 +55,3 @@ export const useMobileStore = create<MobileStoreState>()((set, get) => ({
         : [...s.stickySummaryParams, paramId].slice(0, DEFAULT_STICKY_PARAMS_MAX),
     })),
 }));
-
-/* ─── Selectors ───────────────────────────────────────────────────────────── */
-
-export const useMobileActiveTab = () => useMobileStore((s) => s.activeTab);
-export const useIsSearchOpen = () => useMobileStore((s) => s.isSearchOpen);
-export const useIsParamDrawerOpen = () => useMobileStore((s) => s.isParameterDrawerOpen);

@@ -97,10 +97,6 @@ export default defineConfig(() => {
             const rel = id.split('node_modules')[1].replace(/^[\\/]/, '');
             const pkg = rel.startsWith('@') ? rel.split(/[\\/]/).slice(0, 2).join('/') : rel.split(/[\\/]/)[0];
             if (['react', 'react-dom', 'scheduler', 'react-is', 'object-assign'].includes(pkg)) return 'vendor-react';
-            // vendor-three is a forward-compatibility bucket: three.js / R3F are
-            // not currently installed. If they ever are, they land in their own
-            // cacheable async chunk instead of bloating first load.
-            if (['three', '@react-three/fiber', '@react-three/drei'].includes(pkg)) return 'vendor-three';
             if (
               ['recharts', 'victory-vendor'].includes(pkg) ||
               pkg.startsWith('d3-') ||

@@ -20,7 +20,6 @@
     "test:e2e:update-snapshots": "playwright test --update-snapshots",
     "test:smoke": "playwright test e2e/smoke",
     "verify:release-gate": "npm run typecheck && npm run test && npm run build && npm run test:smoke",
-    "test:release-gate": "npm run verify:release-gate",
     "server": "npm run dev --prefix server",
     "server:build": "npm run build --prefix server",
     "dev:all": "npx concurrently -n client,server -c blue,green \"npm run dev\" \"npm run server\""

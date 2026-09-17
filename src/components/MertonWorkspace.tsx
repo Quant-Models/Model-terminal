@@ -7,20 +7,10 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { boxMuller as gaussianRandom } from '../math/random';
+import { normCdf as normalCDF } from '../math/normal';
 
 const { exp, log, sqrt, abs, max, min, PI, pow } = Math;
-
-function gaussianRandom(): number {
- let u = 0, v = 0;
- while (u === 0) u = Math.random();
- while (v === 0) v = Math.random();
- return sqrt(-2.0 * log(u)) * Math.cos(2.0 * PI * v);
-}
-
-function normalCDF(x: number): number {
- return 0.5 * (1 + erf(x / sqrt(2)));
-}
 
 function normalPDF(x: number): number {
  return exp(-0.5 * x * x) / sqrt(2 * PI);

@@ -7,12 +7,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
-
-function seededRandom(seed: number): number {
- const x = Math.sin(seed * 9301 + 49297) * 233280;
- return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../math/random';
+import { normCdf as normalCDF } from '../math/normal';
 
 function mean(arr: number[]): number {
  return arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -27,20 +23,6 @@ function sigmoid(x: number): number {
  if (x > 30) return 1;
  if (x < -30) return 0;
  return 1 / (1 + Math.exp(-x));
-}
-
-function normalCDF(x: number): number {
- const a1 = 0.254829592;
- const a2 = -0.284496736;
- const a3 = 1.421413741;
- const a4 = -1.453152027;
- const a5 = 1.061405429;
- const p = 0.3275911;
- const sign = x < 0 ? -1 : 1;
- x = Math.abs(x);
- const t = 1 / (1 + p * x);
- const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
- return 0.5 * (1 + sign * y);
 }
 
 interface PricePathConfig {

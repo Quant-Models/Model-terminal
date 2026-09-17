@@ -21,6 +21,7 @@ import {
 import type { MathematicalParadigm, RigorTier } from '../types/model-quality';
 import { getModelMetadata } from '../shared/modelMetadata';
 import { useModelRuntimeContext, getModelRuntimeContext } from '../shared/modelRuntimeContext';
+import { SIZE_STYLES } from './badgeStyles';
 
 // ============================================================================
 // Legacy badge color matrix (terminal / Bloomberg-style typography)
@@ -119,12 +120,6 @@ interface ModelQualityBadgesProps {
   /** Optional explicit runtime context; when absent the shared store is read. */
   context?: DynamicTierContext;
 }
-
-const SIZE_STYLES: Record<'xs' | 'sm' | 'md', { text: string; px: string; gap: string }> = {
-  xs: { text: 'text-[7px]', px: 'px-1 py-0.5', gap: 'gap-1' },
-  sm: { text: 'text-[9px]', px: 'px-1.5 py-0.5', gap: 'gap-1' },
-  md: { text: 'text-[10px]', px: 'px-2 py-1', gap: 'gap-1.5' },
-};
 
 /** Color-coded pill indicating the engine execution paradigm (legacy enum). */
 export const ParadigmBadge: React.FC<ParadigmBadgeProps> = ({ paradigm, size = 'sm' }) => {

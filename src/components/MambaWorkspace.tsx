@@ -7,12 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
-
-function seededRandom(seed: number): number {
- const x = Math.sin(seed * 9301 + 49297) * 233280;
- return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../math/random';
 
 function mean(arr: number[]): number {
  return arr.reduce((a, b) => a + b, 0) / arr.length;

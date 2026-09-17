@@ -37,17 +37,8 @@ export function normCdf(x: number): number {
  return 0.5 * erfc(-x / sqrt(2));
 }
 
-/** Survival function 1 − Φ(x). */
-export function normSf(x: number): number {
- return 0.5 * erfc(x / sqrt(2));
-}
-
 export function normPdf(x: number): number {
  return exp(-0.5 * x * x) / sqrt(2 * PI);
-}
-
-export function erf(x: number): number {
- return 1 - erfc(x);
 }
 
 // ---------------------------------------------------------------------------

@@ -8,7 +8,6 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
 
 type BenchmarkType = 'VWAP' | 'TWAP' | 'Arrival';
 type RiskBucket = 'Large Cap' | 'Mid Cap' | 'Small Cap' | 'Illiquid';

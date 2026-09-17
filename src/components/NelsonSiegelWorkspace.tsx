@@ -10,7 +10,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-import { candlesToVolatility, candlesToReturns } from '../lib/dataAdapters';
+import { seededRandomSingle as seededRandom } from '../math/random';
 
 const ExplainResultModal = React.lazy(() => import('./ExplainResultModal').then(m => ({ default: m.ExplainResultModal })));
 
@@ -179,11 +179,6 @@ function generateMarketYields(seed: number): { taus: number[]; yields: number[] 
   return nsYield(tau, b0, b1, b2, lambda) + noise;
  });
  return { taus, yields };
-}
-
-function seededRandom(seed: number): number {
- const x = Math.sin(seed * 9301 + 49297) * 233280;
- return x - Math.floor(x);
 }
 
 // ============================================================

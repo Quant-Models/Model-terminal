@@ -8,10 +8,7 @@
 // independently of React rendering state.
 // ============================================================================
 
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
+import { seededRandomSingle as seededRandom } from '../../math/random';
 
 function softmax(logits: number[], T: number = 1.0): number[] {
   const scaled = logits.map((l) => l / T);

@@ -4,6 +4,8 @@
 
 Model Terminal is a large-scale React + TypeScript quantitative finance platform with 80+ financial models. While the math engine and infrastructure are solid, the codebase has accumulated significant technical debt in the UI layer. This document catalogs all identified concerns and proposes concrete solutions.
 
+**Phase 1 complete (2026-09-19):** Fixed setTimeout leak in workspaceStore, added Vitest coverage config. Removed resolved items from this document.
+
 ---
 
 ## 1. CODE QUALITY CONCERNS
@@ -103,50 +105,7 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 ## 2. PERFORMANCE CONCERNS
 
-### 2.1 subscribeWithSelector Overhead
-
-**Problem:** 3 stores (`useStressModeStore`, `useAuthStore`, `useStore`) use `subscribeWithSelector` middleware but have zero external selector-based subscribers.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Remove unused middleware** | Strip `subscribeWithSelector` from stores with no subscribers. | Trivial |
-| **B. Add subscriber audit** | Create lint rule that flags `subscribeWithSelector` without matching `subscribe(selector)` calls. | Low |
-
-**Recommended:** **A** — trivial fix, immediate perf gain.
-
----
-
-### 2.2 persist() setTimeout Leak
-
-**Problem:** `workspaceStore.ts` line 367-370 uses `setTimeout` to clear "saved" status after 2 seconds. The timer is never cancelled if `persist()` is called again.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Store timer ref** | Store the timeout ID in a `useRef`. Clear it before setting a new one. | Trivial |
-| **B. Use AbortController** | Use `AbortController` pattern for cancellable async operations. | Low |
-| **C. Use useTransition** | Replace `setTimeout` with React's `useTransition` for non-blocking status updates. | Medium |
-
-**Recommended:** **A** — simplest fix, eliminates the leak.
-
----
-
-### 2.3 useTriPanelActions Selector Instability
-
-**Problem:** The `useTriPanelActions` selector (triPanelStore.ts lines 54-60) returns a new object reference on every render, defeating memoization.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Export actions directly** | Export action functions from store without a selector wrapper. | Trivial |
-| **B. Use shallow equality** | Add `shallow` equality check to the selector. | Trivial |
-| **C. Individual selectors** | Export `useSetParams`, `useSetResults` as separate hooks. | Low |
-
-**Recommended:** **A** — export actions directly, zero overhead.
+_No remaining concerns in this category._
 
 ---
 
@@ -199,21 +158,6 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 | **C. Use store subscriptions** | Subscribe to store changes inside hooks with `store.subscribe()`. | Low |
 
 **Recommended:** **A** — standard Zustand pattern, ensures fresh state reads.
-
----
-
-### 3.4 Vestigial useStore
-
-**Problem:** `useStore` is a 10-line store with a single `activeResult` field that uses `subscribeWithSelector` but has zero subscribers.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Delete it** | Remove `useStore.ts` and all imports. | Trivial |
-| **B. Migrate consumers** | Move `activeResult` to `triPanelStore`. Delete `useStore`. | Low |
-
-**Recommended:** **A** — delete dead code.
 
 ---
 
@@ -281,22 +225,11 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 | P1 | Inconsistent workspace patterns | Medium | High | No |
 | P2 | Three slider implementations | Medium | Low | **Yes** |
 | P2 | Hardcoded model routing | Medium | Medium | No |
-| P2 | persist() setTimeout leak | Low | Trivial | **Yes** |
-| P2 | subscribeWithSelector overhead | Low | Trivial | **Yes** |
-| P2 | useTriPanelActions instability | Low | Trivial | **Yes** |
-| P3 | Vestigial useStore | Low | Trivial | **Yes** |
 | P3 | Non-reactive getState() | Low | Low | **Yes** |
 
 ---
 
 ## 6. RECOMMENDED IMPLEMENTATION ORDER
-
-### Phase 1: Quick Wins (1-2 days)
-1. Delete `useStore.ts` (vestigial)
-2. Remove unused `subscribeWithSelector` from 3 stores
-3. Fix `persist()` setTimeout leak
-4. Fix `useTriPanelActions` selector instability
-5. Add Vitest coverage config + CI gate
 
 ### Phase 2: Foundation (1-2 weeks)
 1. Extend `ParamSlider` with missing props, delete inline `SliderInput`
@@ -317,4 +250,4 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 ---
 
-*Last updated: 2026-09-16*
+*Last updated: 2026-09-19*

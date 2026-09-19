@@ -5,5 +5,10 @@ export default defineConfig({
   include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   environment: 'node',
   globals: true,
+  coverage: {
+   provider: 'v8',
+   include: ['src/**/*.{ts,tsx}'],
+   exclude: ['src/**/*.test.*', 'src/**/types/**'],
+  },
  },
 });

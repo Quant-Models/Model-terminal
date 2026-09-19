@@ -10,6 +10,8 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
 import type {
   WorkspaceState,
   ScenarioConfig,
@@ -363,11 +365,9 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
         });
         await provider.save(snapshot);
         set({ saveStatus: 'saved' });
-        // Auto-clear "saved" status after 2s
-        setTimeout(() => {
-          if (get().saveStatus === 'saved') {
-            set({ saveStatus: 'idle' });
-          }
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          if (get().saveStatus === 'saved') set({ saveStatus: 'idle' });
         }, 2000);
       } catch {
         set({ saveStatus: 'error' });

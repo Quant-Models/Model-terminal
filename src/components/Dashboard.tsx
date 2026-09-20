@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, TrendingUp, Zap, AlertTriangle, Binary, GitBranch, Sigma, Star, GitCompareArrows, SlidersHorizontal, History } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ScatterChart, Scatter, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
@@ -1004,7 +1004,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    }, params, { fallback: [] }).result ?? [];
   }
 
-  const [hestLatencyMs, setHestLatencyMs] = useState(0);
+  const hestLatencyRef = useRef(0);
 
   const hestPipeline = useMemo(() => {
    const t0 = performance.now();
@@ -1012,13 +1012,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    const greeks = computeHestonGreeks(hS0, hK, hT, hR, hV0, hKappa, hTheta, hSigmaV, hRho);
    const chartData = computePayoffChartData(hS0, hK, hT, hR, hV0, hKappa, hTheta, hSigmaV, hRho);
    const elapsed = performance.now() - t0;
-   setHestLatencyMs(Math.round(elapsed * 100) / 100);
+   hestLatencyRef.current = Math.round(elapsed * 100) / 100;
 
    const fellerVal = 2 * hKappa * hTheta - hSigmaV * hSigmaV;
    const fellerStable = fellerVal > 0;
 
    return { prices, greeks, chartData, fellerVal, fellerStable, elapsed };
   }, [hS0, hK, hT, hR, hV0, hKappa, hTheta, hSigmaV, hRho]);
+  const [hestLatencyMs, setHestLatencyMs] = useState(0);
+  useEffect(() => setHestLatencyMs(hestLatencyRef.current), [hestPipeline]);
 
   /* ═══════════════════════════════════════════════════════════════
      SABR STOCHASTIC VOLATILITY MODEL — Hagan Asymptotic Approximation
@@ -1081,7 +1083,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    return data;
   }
 
-  const [sabrLatencyMs, setSabrLatencyMs] = useState(0);
+  const sabrLatencyRef = useRef(0);
 
   const sabrPipeline = useMemo(() => {
    const t0 = performance.now();
@@ -1097,10 +1099,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    const smileSkew = rightWing - leftWing;
 
    const elapsed = performance.now() - t0;
-   setSabrLatencyMs(Math.round(elapsed * 100) / 100);
+   sabrLatencyRef.current = Math.round(elapsed * 100) / 100;
 
    return { atmVol, smileData, smileSkew, backboneSlope, convexityIntensity, isStable, statusText, elapsed };
   }, [sabrF, sabrT, sabrAlpha, sabrBeta, sabrNu, sabrRho]);
+  const [sabrLatencyMs, setSabrLatencyMs] = useState(0);
+  useEffect(() => setSabrLatencyMs(sabrLatencyRef.current), [sabrPipeline]);
 
   /* ═══════════════════════════════════════════════════════════════
      LOCAL VOLATILITY SURFACE — Dupire Inversion Engine
@@ -1194,7 +1198,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    return sum;
   }
 
-  const [lvLatencyMs, setLvLatencyMs] = useState(0);
+  const lvLatencyRef = useRef(0);
 
   const lvPipeline = useMemo(() => {
    const t0 = performance.now();
@@ -1214,9 +1218,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
     ivInput: m.ivInput,
    }));
    const elapsed = performance.now() - t0;
-   setLvLatencyMs(Math.round(elapsed * 100) / 100);
+   lvLatencyRef.current = Math.round(elapsed * 100) / 100;
    return { sigmaLocMid, pdfMid, calArb, isStable, calArbBreached, pdfTotal, chartData, sliceNear, sliceMid, sliceFar, elapsed };
-     }, [lvS0, lvRPct, lvQPct, lvSigmaATMPct, lvSkewDK, lvSlopeDT]);
+      }, [lvS0, lvRPct, lvQPct, lvSigmaATMPct, lvSkewDK, lvSlopeDT]);
+  const [lvLatencyMs, setLvLatencyMs] = useState(0);
+  useEffect(() => setLvLatencyMs(lvLatencyRef.current), [lvPipeline]);
 
   /* ═══════════════════════════════════════════════════════════════
      VIX EXPECTED VARIANCE — Cboe Log-Contract Replication Engine
@@ -1276,7 +1282,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    return result;
   }
 
-  const [vixLatencyMs, setVixLatencyMs] = useState(0);
+  const vixLatencyRef = useRef(0);
 
   const { abs: hnAbs, exp: hnExp, log: hnLog, sqrt: hnSqrt, pow: hnPow, max: hnMax, min: hnMin, PI: hnPI } = Math;
   function hnCAdd(a: [number, number], b: [number, number]): [number, number] { return [a[0] + b[0], a[1] + b[1]]; }
@@ -1341,7 +1347,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    return { call: hnMax(0, call), put: hnMax(0, put) };
   }
 
-  const [hnLatencyMs, setHnLatencyMs] = useState(0);
+  const hnLatencyRef = useRef(0);
   const hnLambda = 0.0;
 
   const hnPipeline = useMemo(() => {
@@ -1363,11 +1369,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
     try { const prices = hnOptionPrice(hnS0, hnK, T, r, hnLambda, hnOmega, hnAlpha, hnBeta, hnGamma, hnH1); call = prices.call; put = prices.put; } catch { }
    }
    const elapsed = performance.now() - t0;
-   setHnLatencyMs(Math.round(elapsed * 100) / 100);
+   hnLatencyRef.current = Math.round(elapsed * 100) / 100;
    return { call, put, persistence, longRunVol, longRunVar, isStationary, expectedVar };
   }, [hnS0, hnK, hnT_days, hnR_daily, hnH1, hnOmega, hnAlpha, hnBeta, hnGamma]);
+  const [hnLatencyMs, setHnLatencyMs] = useState(0);
+  useEffect(() => setHnLatencyMs(hnLatencyRef.current), [hnPipeline]);
 
-  const [rbLatencyMs, setRbLatencyMs] = useState(0);
+  const rbLatencyRef = useRef(0);
 
   const rbPipeline = useMemo(() => {
    const t0 = performance.now();
@@ -1399,9 +1407,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
     iv6m: Math.round(rbImpliedVol(strike, T_6m, skew6m) * 10000) / 100,
    }));
    const elapsed = performance.now() - t0;
-   setRbLatencyMs(Math.round(elapsed * 100) / 100);
+   rbLatencyRef.current = Math.round(elapsed * 100) / 100;
    return { skewFactor: skew1w, antiPersistence, curvatureIntensity, isRough, smileData };
   }, [rbS0, rbXi0, rbR, rbH, rbEta, rbRho]);
+  const [rbLatencyMs, setRbLatencyMs] = useState(0);
+  useEffect(() => setRbLatencyMs(rbLatencyRef.current), [rbPipeline]);
 
   const ASSET_NAMES = ['Equity', 'Bonds', 'Gold', 'Real Estate', 'Commodities', 'EM Equity', 'TIPS', 'Infrastructure', 'Private Equity', 'Cash'];
   const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316', '#ec4899', '#64748b'];
@@ -1483,7 +1493,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    return points;
   }
 
-  const [mvoLatencyMs, setMvoLatencyMs] = useState(0);
+  const mvoLatencyRef = useRef(0);
 
   const mvoResult = useMemo(() => {
    const t0 = performance.now();
@@ -1493,10 +1503,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    const sharpeRatio = result.portfolioVol > 0 ? (result.portfolioReturn - rf) / result.portfolioVol : 0;
    const frontierPoints = mvoGenFrontier(mu, sigma, 300);
    const elapsed = performance.now() - t0;
-   setMvoLatencyMs(Math.round(elapsed * 100) / 100);
+   mvoLatencyRef.current = Math.round(elapsed * 100) / 100;
    const maxAssetReturn = Math.max(...mu);
    return { ...result, mu, sigma, sharpeRatio, frontierPoints, maxAssetReturn };
   }, [mvoNAssets, mvoRiskAversion, mvoTargetReturn]);
+  const [mvoLatencyMs, setMvoLatencyMs] = useState(0);
+  useEffect(() => setMvoLatencyMs(mvoLatencyRef.current), [mvoResult]);
 
   const BL_ASSET_NAMES = ['US Equity', 'Intl Equity', 'Emerging Markets', 'Treasury Bonds', 'Corp Bonds', 'Gold', 'REITs', 'Commodities'];
   const BL_COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316'];
@@ -1543,7 +1555,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    return { wMkt, sigma };
   }
 
-  const [blLatencyMs, setBlLatencyMs] = useState(0);
+  const blLatencyRef = useRef(0);
 
   const blResult = useMemo(() => {
    const t0 = performance.now();
@@ -1590,13 +1602,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    const priorMeanReturn = wMkt.reduce((s, v, i) => s + v * pi[i], 0);
    const viewDrivenPct = Math.abs(postSharpe - priorMeanReturn) > 1e-8 ? Math.min(100, Math.max(5, (Math.abs(blQTarget - priorMeanReturn) / Math.max(Math.abs(postSharpe - priorMeanReturn), 0.001)) * 40)) : 0;
    const elapsed = performance.now() - t0;
-   setBlLatencyMs(Math.round(elapsed * 100) / 100);
+   blLatencyRef.current = Math.round(elapsed * 100) / 100;
    return {
     wMkt, sigma, pi, postReturn, wBL: wBLNorm, maxDev, trackingErr, infoRatio,
     overfit, maxWeight, postVol, bayesianSharpe, totalActiveDev, n, priorMeanReturn,
     postSharpe, viewDrivenPct, omegaVal,
    };
   }, [blLambda, blTau, blQTarget, blConfidence, blNAssets]);
+  const [blLatencyMs, setBlLatencyMs] = useState(0);
+  useEffect(() => setBlLatencyMs(blLatencyRef.current), [blResult]);
 
   function preFlightCheck(chain: { strike: number; bid: number; ask: number; mid: number; isPut: boolean }[], F: number): { ok: boolean; reason: string } {
    if (chain.length <= 5) return { ok: false, reason: `Need more nodes (${chain.length}/6 minimum). Widen strike strip or increase tiers.` };
@@ -1663,10 +1677,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
     vixPct = totalVariance > 0 ? Math.sqrt(totalVariance) * 100 : 0;
    }
 
-   const elapsed = performance.now() - t0;
-   setVixLatencyMs(Math.round(elapsed * 100) / 100);
-   return { totalVariance, vixPct, activeStrips, tailTruncated, boundaryBreach, contributions, hasData, chain, preFlight };
-  }, [vixF, vix_T, vix_r, vixNTiers, isLiveMode]);
+    const elapsed = performance.now() - t0;
+    vixLatencyRef.current = Math.round(elapsed * 100) / 100;
+    return { totalVariance, vixPct, activeStrips, tailTruncated, boundaryBreach, contributions, hasData, chain, preFlight };
+   }, [vixF, vix_T, vix_r, vixNTiers, isLiveMode]);
+   const [vixLatencyMs, setVixLatencyMs] = useState(0);
+   useEffect(() => setVixLatencyMs(vixLatencyRef.current), [vixPipeline]);
 
   const handleLaunchEngine = (modelId: string) => {
    recordRun(modelId);

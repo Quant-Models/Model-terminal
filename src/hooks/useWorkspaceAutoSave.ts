@@ -49,18 +49,18 @@ export function useWorkspaceAutoSave(): void {
     });
   }, []);
 
-  // ── Subscribe to triPanelStore changes ───────────────────────────────
+  // ── Sync workspaceStore.activeModelId → triPanelStore ────────────────
+  const activeModelId = useWorkspaceStore((s) => s.activeModelId);
   useEffect(() => {
-    const unsubModel = useTriPanelStore.subscribe(
-      (s) => s.activeModelId,
-      (activeModelId) => {
-        if (activeModelId) {
-          useWorkspaceStore.getState().setActiveModel(activeModelId);
-        }
-        triggerSave();
-      },
-    );
+    if (!mountedRef.current || !activeModelId) return;
+    const triPanel = useTriPanelStore.getState();
+    if (triPanel.activeModelId !== activeModelId) {
+      triPanel.setActiveModel(activeModelId);
+    }
+  }, [activeModelId]);
 
+  // ── Subscribe to triPanelStore param changes (for persistence only) ──
+  useEffect(() => {
     const unsubParams = useTriPanelStore.subscribe(
       (s) => s.params,
       () => {
@@ -69,7 +69,6 @@ export function useWorkspaceAutoSave(): void {
     );
 
     return () => {
-      unsubModel();
       unsubParams();
       if (timerRef.current) clearTimeout(timerRef.current);
     };

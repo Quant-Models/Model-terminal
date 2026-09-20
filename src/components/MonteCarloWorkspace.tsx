@@ -165,7 +165,6 @@ export const MonteCarloWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const [sigma, setSigmaVal] = useState(0.18);
  const [rho, setRho] = useState(0.30);
  const [rebalance, setRebalance] = useState<'none' | 'monthly' | 'quarterly' | 'annually'>('quarterly');
- const [computeTime, setComputeTime] = useState(0);
  const [isComputing, setIsComputing] = useState(false);
  const computeRef = useRef(0);
  const initialCapital = 1000000;
@@ -191,14 +190,18 @@ export const MonteCarloWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
 
  const memoKey = `${nPaths}-${horizon}-${mu}-${sigma}-${rho}-${rebalance}`;
 
+ const computeTimeRef = useRef(0);
+
  const result = useMemo(() => {
   const t0 = performance.now();
   const res = simulatePaths(nPaths, horizon, 12, mu, sigma, rho, rebalance, initialCapital);
   const t1 = performance.now();
-  setComputeTime(Math.round(t1 - t0));
+  computeTimeRef.current = Math.round(t1 - t0);
   return res;
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [memoKey]);
+ const [computeTime, setComputeTime] = useState(0);
+ useEffect(() => setComputeTime(computeTimeRef.current), [result]);
 
  const medianTerminal = useMemo(() => {
   if (result.finalValues.length === 0) return initialCapital;

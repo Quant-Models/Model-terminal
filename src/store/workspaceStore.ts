@@ -263,13 +263,12 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
     applyPreset: (presetId) => {
       const preset = get().parameterPresets[presetId];
       if (!preset) return;
-      const triPanel = useTriPanelStore.getState();
-      if (triPanel.activeModelId === preset.modelId) {
-        triPanel.setParams(preset.parameters as Record<string, number>);
-      } else {
-        triPanel.setActiveModel(preset.modelId);
-        triPanel.setParams(preset.parameters as Record<string, number>);
-      }
+      set({
+        activeModelId: preset.modelId,
+        lastUpdated: nowISO(),
+      });
+      // Params push — model sync handled by useEffect in useWorkspaceAutoSave
+      useTriPanelStore.getState().setParams(preset.parameters as Record<string, number>);
     },
 
     getPresetsForModel: (modelId) => {
@@ -318,9 +317,11 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
     restoreRun: (runId) => {
       const run = get().recentRuns.find((r) => r.runId === runId);
       if (!run) return;
-      const triPanel = useTriPanelStore.getState();
-      triPanel.setActiveModel(run.modelId);
-      triPanel.setParams(run.inputs as Record<string, number>);
+      set({
+        activeModelId: run.modelId,
+        lastUpdated: nowISO(),
+      });
+      useTriPanelStore.getState().setParams(run.inputs as Record<string, number>);
     },
 
     clearRecentRuns: () => {

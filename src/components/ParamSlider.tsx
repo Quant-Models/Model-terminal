@@ -17,10 +17,10 @@ export interface ParamSliderProps {
   onChange: (value: number) => void;
   locked?: boolean;
   extreme?: boolean;
-  /** Model id used to resolve the parameter's valid domain + description from the metadata registry. */
   modelId?: string;
-  /** Explicit bound — bypasses the registry lookup. */
   bound?: ParameterBound;
+  formatValue?: (value: number) => string;
+  accentColor?: string;
 }
 
 /** Snaps an arbitrary value onto the slider's step grid within [min, max]. */
@@ -44,8 +44,10 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   extreme = false,
   modelId,
   bound,
+  formatValue,
+  accentColor,
 }) => {
-  const displayVal = decimals === 0 ? Math.round(value).toString() : value.toFixed(decimals);
+  const displayVal = formatValue ? formatValue(value) : (decimals === 0 ? Math.round(value).toString() : value.toFixed(decimals));
   const reportParam = useParamsTelemetryStore((s) => s.report);
 
   // Live telemetry for the mobile sticky summary bar (presentational only).
@@ -86,8 +88,9 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-            <span className={`font-mono text-sm ${extreme ? 'text-amber-400' : 'text-white'}`}>
-              {displayVal}{unit}
+            <span className={`font-mono text-sm ${extreme ? 'text-amber-400' : 'text-white'}`}
+              style={accentColor ? { color: accentColor } : undefined}>
+              {displayVal}{!formatValue ? unit : ''}
             </span>
           </div>
           {/* Mobile: tactile steppers flanking a wide-track scrubber */}
@@ -167,14 +170,14 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
           -webkit-appearance: none;
           width: 10px;
           height: 10px;
-          background: ${locked ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.5)'};
+          background: ${locked ? 'rgba(255,255,255,0.2)' : accentColor || 'rgba(255,255,255,0.5)'};
           cursor: ${locked ? 'not-allowed' : 'pointer'};
           border: none;
         }
         input[type=range]::-moz-range-thumb {
           width: 10px;
           height: 10px;
-          background: ${locked ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.5)'};
+          background: ${locked ? 'rgba(255,255,255,0.2)' : accentColor || 'rgba(255,255,255,0.5)'};
           cursor: ${locked ? 'not-allowed' : 'pointer'};
           border: none;
         }
@@ -197,5 +200,7 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   prev.extreme === next.extreme &&
   prev.subtext === next.subtext &&
   prev.modelId === next.modelId &&
-  prev.bound === next.bound
+  prev.bound === next.bound &&
+  prev.formatValue === next.formatValue &&
+  prev.accentColor === next.accentColor
 );

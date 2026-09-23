@@ -21,7 +21,7 @@ export interface ScenarioSlice {
   listScenarios: (opts?: { modelId?: string; includeDeleted?: boolean }) => ScenarioConfig[];
 }
 
-export const createScenarioSlice: Parameters<typeof import('zustand').create>[0] = (set: any, get: any): ScenarioSlice => ({
+export const createScenarioSlice = (set: any, get: any): ScenarioSlice => ({
   scenarios: {},
   activeScenarioId: '',
 

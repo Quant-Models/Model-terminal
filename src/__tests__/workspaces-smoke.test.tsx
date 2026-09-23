@@ -21,7 +21,8 @@ describe('workspace smoke', () => {
 
     it(`${name} mounts without throwing`, async () => {
       const mod = await importFn() as Record<string, React.FC>;
-      const Component = Object.values(mod).find(
+      // Prefer the named export matching the file (compute helpers are also functions).
+      const Component = mod[name] ?? Object.values(mod).find(
         (v): v is React.FC => typeof v === 'function' || (typeof v === 'object' && v !== null && '$$typeof' in v),
       );
       if (!Component) {

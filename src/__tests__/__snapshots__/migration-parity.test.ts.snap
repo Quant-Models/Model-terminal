@@ -1,0 +1,89 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`migration parity goldens (default inputs) > ALMGREN_CHRISS default outputs match golden 1`] = `
+{
+  "isLethargic": false,
+  "k": 0.0447,
+  "optimalDuration": 53,
+  "perm": 2369.83,
+  "shortfall": 23700694.2,
+  "slippage": 23700.69,
+  "temp": 23698324.37,
+}
+`;
+
+exports[`migration parity goldens (default inputs) > GARCH default outputs match golden 1`] = `
+{
+  "aic": "-221.36",
+  "bic": "-215.08",
+  "chartLen": 81,
+  "isStationary": true,
+  "logL": "113.68",
+  "omega": 0.000016199999999999977,
+  "pAlpha": 0.10676553204749428,
+  "persistence": 0.9500000000000001,
+  "unconditionalVol": 0.018,
+}
+`;
+
+exports[`migration parity goldens (default inputs) > HESTON default outputs match golden 1`] = `
+{
+  "call": 0,
+  "chartLen": 51,
+  "deltaCall": 0,
+  "fellerStable": false,
+  "fellerVal": -0.7444009999999999,
+  "gamma": 0,
+  "put": 0,
+}
+`;
+
+exports[`migration parity goldens (default inputs) > MONTE_CARLO default outputs match golden 1`] = `
+{
+  "avgDD": 0.44053750402667097,
+  "chartLen": 41,
+  "median": 1227592.6270613226,
+  "p5": 1355.2254481826303,
+  "p95": 6165830452617.61,
+  "preserve": 0.51,
+}
+`;
+
+exports[`migration parity goldens (default inputs) > MVO default outputs match golden 1`] = `
+{
+  "ret": 0.07999999999999999,
+  "sharpe": 0.2906829563871081,
+  "vol": 0.20641045056696347,
+  "weightsLen": 5,
+  "weightsSum": 1,
+}
+`;
+
+exports[`migration parity goldens (default inputs) > SRISK default outputs match golden 1`] = `
+{
+  "max": 124.93492770667602,
+  "med": 82.99896605312817,
+  "sifi": 0,
+  "top": [
+    "DBK",
+    "DNB",
+    "USB",
+  ],
+  "total": 3901.619530708096,
+}
+`;
+
+exports[`migration parity goldens (default inputs) > VAR default outputs match golden 1`] = `
+{
+  "aic": "-346.27",
+  "bic": "-325.32",
+  "fevd0": {
+    "crossPct": 38.3,
+    "ownPct": 61.7,
+    "variable": 0,
+  },
+  "irfLen": 4,
+  "isStable": true,
+  "lambdaMax": 0.7613,
+}
+`;

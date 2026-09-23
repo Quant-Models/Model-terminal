@@ -1,7 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle, Network, DollarSign } from 'lucide-react';
+import { Activity, Settings2, TrendingUp, BarChart3, Zap, AlertTriangle, GanttChartSquare, Sigma, Shuffle, Network, DollarSign } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
+import { AbstractModelLayout } from './AbstractModelLayout';
+import { ParamSlider } from './ParamSlider';
+import { useQuantModel } from '../hooks/useQuantModel';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
@@ -535,278 +538,260 @@ const ScenarioButton: React.FC<{
  </button>
 );
 
+const fmtDollar = (v: number) => '$' + (v >= 1000 ? (v / 1000).toFixed(2) + 'B' : v.toFixed(1) + 'M');
+const fmtPct = (v: number) => (v * 100).toFixed(1) + '%';
+
+export const SRISK_DEFAULTS = {
+  k: 0.08, stressHorizon: 6, threshold: 200, lambda: 0.5,
+  nFirms: 50, baseDebt: 1000, baseEquity: 200,
+};
+
+export function computeSRISKModel(p: Record<string, number>) {
+  const { k, stressHorizon, threshold, lambda, nFirms, baseDebt, baseEquity } = p;
+  const r = computeSRISK(k, stressHorizon, threshold, lambda, nFirms, baseDebt, baseEquity);
+  return {
+    outputs: {
+      total: { label: 'Total Systemic Shortfall', value: fmtDollar(r.totalSRISK), color: 'text-rose-400' },
+      sifi: { label: 'SIFI Count', value: r.sifiCount.toString(), color: 'text-red-500' },
+      max: { label: 'Max SRISK', value: fmtDollar(r.maxSRISK) },
+      med: { label: 'Median SRISK', value: fmtDollar(r.medSRISK) },
+      k: { label: 'k Ratio', value: fmtPct(r.k) },
+    },
+    status: r.totalSRISK > 30000 ? ('error' as const) : r.totalSRISK > 15000 ? ('warning' as const) : ('nominal' as const),
+    errors: [],
+    warnings: r.totalSRISK > 15000 ? ['Elevated systemic shortfall'] : [],
+    ...r,
+    latencyMs: r.latencyMs,
+  };
+}
+
 export const SRISKWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
- const [k, setK] = useState(0.08);
- const [stressHorizon, setStressHorizon] = useState(6);
- const [threshold, setThreshold] = useState(200);
- const [lambda, setLambda] = useState(0.5);
- const [nFirms, setNFirms] = useState(50);
- const [baseDebt, setBaseDebt] = useState(1000);
- const [baseEquity, setBaseEquity] = useState(200);
- const [animFrame, setAnimFrame] = useState(0);
- const [activeScenario, setActiveScenario] = useState<string | null>(null);
- const [dataMode, setDataMode] = useState<DataMode>('synthetic');
- const [symbol, setSymbol] = useState('');
+  const [activeScenario, setActiveScenario] = useState<string | null>(null);
+  const [animFrame, setAnimFrame] = useState(0);
+  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
+  const [symbol, setSymbol] = useState('');
   useAssetClassPreselect(setSymbol);
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     setDataMode('live');
   }, []);
 
   const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
- const { liveParams } = useModelData('SRISK', symbol, dataMode === 'live');
+  const { liveParams } = useModelData('SRISK', symbol, dataMode === 'live');
 
- const result = useMemo(() => {
-  return computeSRISK(k, stressHorizon, threshold, lambda, nFirms, baseDebt, baseEquity);
- }, [k, stressHorizon, threshold, lambda, nFirms, baseDebt, baseEquity]);
+  const compute = useCallback((p: Record<string, number>) => {
+    return computeSRISKModel(p);
+  }, []);
 
- useEffect(() => {
-  let id: number;
-  const loop = () => { setAnimFrame(f => f + 1); id = requestAnimationFrame(loop); };
-  id = requestAnimationFrame(loop);
-  return () => cancelAnimationFrame(id);
- }, []);
+  const { params, result, wrapParamChange, setParam, recompute } = useQuantModel({
+    modelId: 'SRISK',
+    defaultParams: SRISK_DEFAULTS,
+    compute,
+  });
 
- useEffect(() => {
-  if (dataMode === 'live') {
-   if (liveParams.returns != null) { /* SRISK: returns feed into LRMES calculation */ }
-  }
- }, [dataMode, liveParams]);
+  const { k, stressHorizon, threshold, lambda, nFirms, baseDebt, baseEquity } = params;
+  const resultEngine = result;
 
- const fmtDollar = (v: number) => '$' + (v >= 1000 ? (v / 1000).toFixed(2) + 'B' : v.toFixed(1) + 'M');
- const fmtPct = (v: number) => (v * 100).toFixed(1) + '%';
+  useEffect(() => {
+    let id: number;
+    const loop = () => { setAnimFrame(f => f + 1); id = requestAnimationFrame(loop); };
+    id = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(id);
+  }, []);
 
- const applyScenario = useCallback((s: Scenario) => {
-  setActiveScenario(s.name);
-  setK(s.k);
-  setStressHorizon(s.stressHorizon);
-  setThreshold(s.threshold);
-  setBaseEquity(s.baseEquity);
- }, []);
+  useEffect(() => {
+    if (dataMode === 'live') {
+      if (liveParams.returns != null) { /* SRISK: returns feed into LRMES calculation */ }
+    }
+  }, [dataMode, liveParams]);
 
- const totalEquity = result.firms.reduce((s, f) => s + f.equityMarket, 0);
- const cocoCapacity = totalEquity * 0.05;
- const sriskAfterCoco = result.totalSRISK - cocoCapacity;
- const remainingShortfall = max(0, sriskAfterCoco);
- const cocoStatus = sriskAfterCoco <= 0 ? 'full' : sriskAfterCoco < result.totalSRISK * 0.5 ? 'partial' : 'insufficient';
- const cocoColor = cocoStatus === 'full' ? '#34d399' : cocoStatus === 'partial' ? '#f59e0b' : '#f43f5e';
+  const applyScenario = useCallback((s: Scenario) => {
+    setActiveScenario(s.name);
+    setParam('k', s.k);
+    setParam('stressHorizon', s.stressHorizon);
+    setParam('threshold', s.threshold);
+    setParam('baseEquity', s.baseEquity);
+    recompute();
+  }, [setParam, recompute]);
 
- const regimeThresholds = { normal: 5000, elevated: 15000, high: 30000 };
- const totalSRISKBillions = result.totalSRISK / 1000;
- const regime = totalSRISKBillions < regimeThresholds.normal
-  ? 'NORMAL'
-  : totalSRISKBillions < regimeThresholds.elevated
-  ? 'ELEVATED'
-  : totalSRISKBillions < regimeThresholds.high
-  ? 'HIGH'
-  : 'CRITICAL';
- const regimeColor = regime === 'NORMAL' ? '#34d399' : regime === 'ELEVATED' ? '#f59e0b' : regime === 'HIGH' ? '#f97316' : '#f43f5e';
- const regimeFill = min(1, totalSRISKBillions / 40000);
+  const totalEquity = resultEngine.firms.reduce((s, f) => s + f.equityMarket, 0);
+  const cocoCapacity = totalEquity * 0.05;
+  const sriskAfterCoco = resultEngine.totalSRISK - cocoCapacity;
+  const remainingShortfall = max(0, sriskAfterCoco);
+  const cocoStatus = sriskAfterCoco <= 0 ? 'full' : sriskAfterCoco < resultEngine.totalSRISK * 0.5 ? 'partial' : 'insufficient';
+  const cocoColor = cocoStatus === 'full' ? '#34d399' : cocoStatus === 'partial' ? '#f59e0b' : '#f43f5e';
 
- return (
-  <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
-   <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+  const regimeThresholds = { normal: 5000, elevated: 15000, high: 30000 };
+  const totalSRISKBillions = resultEngine.totalSRISK / 1000;
+  const regime = totalSRISKBillions < regimeThresholds.normal
+    ? 'NORMAL'
+    : totalSRISKBillions < regimeThresholds.elevated
+    ? 'ELEVATED'
+    : totalSRISKBillions < regimeThresholds.high
+    ? 'HIGH'
+    : 'CRITICAL';
+  const regimeColor = regime === 'NORMAL' ? '#34d399' : regime === 'ELEVATED' ? '#f59e0b' : regime === 'HIGH' ? '#f97316' : '#f43f5e';
+  const regimeFill = min(1, totalSRISKBillions / 40000);
 
-    <div className="border border-white/5 p-4 flex items-center gap-4">
-     {onBack && (
-      <button onClick={onBack}
-       className="border border-white/10 px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white/60 hover:text-white transition-colors">
-       <ArrowLeft size={12} className="inline mr-1" /> Back
-      </button>
-     )}
-     <div className="border border-white/10 p-2">
-      <span className="font-mono text-sm text-cyan-400">SR</span>
-     </div>
-      <h1 className="font-mono text-sm font-bold text-white uppercase tracking-widest">SRISK Systemic Risk Index Model</h1>
-      <div className="ml-auto">
-        <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
-      </div>
-      <div className="ml-auto flex items-center gap-2">
-      <div className="w-1.5 h-1.5" style={{ backgroundColor: '#f43f5e' }} />
-      <span className="font-mono text-[10px] text-white/40">LATENCY:</span>
-      <span className="font-mono text-xs font-bold" style={{ color: '#f43f5e' }}>{result.latencyMs.toFixed(1)}ms</span>
-     </div>
-    </div>
-
-    <p className="font-mono text-[10px] text-white/40 text-center -mt-4">Expected capital shortfall of financial institutions conditional on a severe market decline — NYU V-Lab methodology</p>
-
-    {/* Historical Scenario Selector */}
-    <div className="border border-white/5 p-3">
-     <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">Historical Scenario Presets</div>
-     <div className="flex flex-wrap gap-2">
-      {SCENARIOS.map(s => (
-       <ScenarioButton
-        key={s.name}
-        scenario={s}
-        active={activeScenario === s.name}
-        onClick={() => applyScenario(s)}
-       />
-      ))}
-     </div>
-    </div>
-
-    {/* PILLAR 1 — GOVERNING EQUATION FRAME (CAPM BLUEPRINT) */}
-    <div className="w-full flex flex-col justify-center items-center py-6 border-b border-t border-white/5 bg-[#0a0b0d] mb-6">
-     <span className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-3">
-      Governing Equation — Framework Core
-     </span>
-      <div className="pillar1-classic-typeset">
-       <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
+  const governingEquation = (
+    <div className="pillar1-classic-typeset">
+      <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
         <BlockMath math={`
 \\begin{aligned}
 \\text{SRISK}_i &= \\mathbb{E}[k(D_i + E_i) - E_i \\mid \\text{Crisis}] \\\\
 k &= \\text{capital requirement}
 \\end{aligned}
 `} />
-       </div>
       </div>
     </div>
+  );
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
-
-     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
+  const parameterControls = (
+    <div className="space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
-
       <div className="space-y-3">
-       <SliderInput label="Prudential Capital Ratio" symbol="k" value={k} min={0.04} max={0.12} step={0.005} decimals={3} onChange={setK} subtext="Regulatory capital threshold" />
-       <SliderInput label="Market Stress Horizon" symbol="H" value={stressHorizon} min={3} max={18} step={1} decimals={0} unit="mo" onChange={setStressHorizon} subtext="Duration of simulated market crash" />
-       <SliderInput label="Contagion Threshold (\u03c4)" symbol="\u03c4" value={threshold} min={20} max={1000} step={10} decimals={0} unit="M" onChange={setThreshold} subtext="Min SRISK to flag as SIFI" />
-       <SliderInput label="Correlation Decay Factor (\u03bb)" symbol="\u03bb" value={lambda} min={0.05} max={1.5} step={0.05} decimals={2} onChange={setLambda} subtext="GARCH weight on recent regimes" />
+        <ParamSlider modelId="SRISK" symbol="k" label="Prudential Capital Ratio" value={k} min={0.04} max={0.12} step={0.005} decimals={3} onChange={wrapParamChange('k')} subtext="Regulatory capital threshold" />
+        <ParamSlider modelId="SRISK" symbol="H" label="Market Stress Horizon" value={stressHorizon} min={3} max={18} step={1} decimals={0} unit="mo" onChange={wrapParamChange('stressHorizon')} subtext="Duration of simulated market crash" />
+        <ParamSlider modelId="SRISK" symbol="τ" label="Contagion Threshold (τ)" value={threshold} min={20} max={1000} step={10} decimals={0} unit="M" onChange={wrapParamChange('threshold')} subtext="Min SRISK to flag as SIFI" />
+        <ParamSlider modelId="SRISK" symbol="λ" label="Correlation Decay Factor (λ)" value={lambda} min={0.05} max={1.5} step={0.05} decimals={2} onChange={wrapParamChange('lambda')} subtext="GARCH weight on recent regimes" />
       </div>
-
       <div className="border-t border-white/5 pt-3 space-y-3">
-       <SliderInput label="Base Debt Book" symbol="D_base" value={baseDebt} min={100} max={5000} step={50} decimals={0} unit="M" onChange={setBaseDebt} subtext="Average firm total liabilities" />
-       <SliderInput label="Base Market Equity" symbol="E_base" value={baseEquity} min={20} max={1000} step={10} decimals={0} unit="M" onChange={setBaseEquity} subtext="Average firm market cap" />
+        <ParamSlider modelId="SRISK" symbol="D_base" label="Base Debt Book" value={baseDebt} min={100} max={5000} step={50} decimals={0} unit="M" onChange={wrapParamChange('baseDebt')} subtext="Average firm total liabilities" />
+        <ParamSlider modelId="SRISK" symbol="E_base" label="Base Market Equity" value={baseEquity} min={20} max={1000} step={10} decimals={0} unit="M" onChange={wrapParamChange('baseEquity')} subtext="Average firm market cap" />
       </div>
-
       <div className="border-t border-white/5 pt-3">
-       <SliderInput label="Number of Institutions" symbol="N" value={nFirms} min={10} max={100} step={5} decimals={0} onChange={setNFirms} subtext="Firms in systemic risk panel" />
+        <ParamSlider modelId="SRISK" symbol="N" label="Number of Institutions" value={nFirms} min={10} max={100} step={5} decimals={0} onChange={wrapParamChange('nFirms')} subtext="Firms in systemic risk panel" />
       </div>
-     </div>
-
-     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
-
-      <div className="grid grid-cols-2 gap-2">
-       <MetricBlock label="Total Systemic Shortfall" value={fmtDollar(result.totalSRISK)} color="#f43f5e" sub="Aggregate sector capital need" />
-       <MetricBlock label="SIFI Count" value={result.sifiCount.toString()} color="#dc2626" sub="Firms above contagion threshold" />
-       <MetricBlock label="Max SRISK (Top Firm)" value={fmtDollar(result.maxSRISK)} sub="Highest individual shortfall" />
-       <MetricBlock label="Median SRISK" value={fmtDollar(result.medSRISK)} sub="Mid-point of distribution" />
-      </div>
-
       <div className="border-t border-white/5 pt-3">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-1 mb-2">Top 5 Systemic Contributors</div>
-       <div className="space-y-1">
-        {result.top5.map((f, i) => (
-         <div key={f.id} className="flex items-center justify-between font-mono text-[10px] px-2 py-1" style={{ background: i === 0 ? 'rgba(255,255,255,0.03)' : 'transparent' }}>
-          <span className="text-white/40 font-bold">{i + 1}. {f.name}</span>
-          <span className="text-white/40">{fmtDollar(f.debtBook)} debt</span>
-          <span className="text-white/40">{fmtDollar(f.equityMarket)} eq</span>
-          <span className="text-white font-bold">{fmtDollar(f.srisk)}</span>
-          <span className="text-white/40">{(f.sriskShare * 100).toFixed(1)}%</span>
-         </div>
-        ))}
-       </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-       <MetricBlock label="Avg LRMES" value={fmtPct(result.firms.reduce((s, f) => s + f.LRMES, 0) / result.nFirms)} sub="Mean marginal expected shortfall" />
-       <MetricBlock label="Avg Beta" value={(result.firms.reduce((s, f) => s + f.beta, 0) / result.nFirms).toFixed(3)} sub="Mean market sensitivity" />
-       <MetricBlock label="k Ratio" value={fmtPct(result.k)} sub="Prudential capital requirement" />
-       <MetricBlock label="\u03bb Decay" value={lambda.toFixed(2)} sub="Correlation decay factor" />
-      </div>
-
-      {/* Regime Indicator */}
-      <div className="border border-white/5 p-3">
-       <div className="flex items-center justify-between mb-1">
-        <span className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Systemic Temperature</span>
-        <span className="font-mono text-[10px] font-bold" style={{ color: regimeColor }}>
-         {regime}
-        </span>
-       </div>
-       <div className="w-full h-1.5 bg-white/5 mb-2">
-        <div className="h-full transition-all duration-500" style={{ width: `${regimeFill * 100}%`, backgroundColor: regimeColor }} />
-       </div>
-       <div className="grid grid-cols-4 gap-1 font-mono text-[9px] text-white/40">
-        <span className={`text-center ${regime === 'NORMAL' ? 'text-emerald-400' : ''}`}>NORMAL<br/><span className="text-[8px]">&lt;$5B</span></span>
-        <span className={`text-center ${regime === 'ELEVATED' ? 'text-amber-400' : ''}`}>ELEVATED<br/><span className="text-[8px]">$5-15B</span></span>
-        <span className={`text-center ${regime === 'HIGH' ? 'text-orange-400' : ''}`}>HIGH<br/><span className="text-[8px]">$15-30B</span></span>
-        <span className={`text-center ${regime === 'CRITICAL' ? 'text-rose-400' : ''}`}>CRITICAL<br/><span className="text-[8px]">&gt;$30B</span></span>
-       </div>
-      </div>
-
-      {/* CoCo Bond Absorption Layer */}
-      <div className="border border-white/5 p-3">
-       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">CoCo Bond Absorption Layer</div>
-       <div className="space-y-1.5">
-        <div className="flex items-center justify-between font-mono text-[10px]">
-         <span className="text-white/40">CoCo Capacity (5% buffer)</span>
-         <span className="text-emerald-400 font-bold">{fmtDollar(cocoCapacity)}</span>
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">Historical Scenario Presets</div>
+        <div className="flex flex-wrap gap-2">
+          {SCENARIOS.map(s => (
+            <ScenarioButton key={s.name} scenario={s} active={activeScenario === s.name} onClick={() => applyScenario(s)} />
+          ))}
         </div>
-        <div className="flex items-center justify-between font-mono text-[10px]">
-         <span className="text-white/40">SRISK After CoCo</span>
-         <span style={{ color: cocoColor }} className="font-bold">{fmtDollar(max(0, sriskAfterCoco))}</span>
-        </div>
-        <div className="flex items-center justify-between font-mono text-[10px]">
-         <span className="text-white/40">Remaining Shortfall</span>
-         <span style={{ color: cocoColor }} className="font-bold">{fmtDollar(remainingShortfall)}</span>
-        </div>
-        <div className="w-full h-1 bg-white/5 mt-1">
-         <div
-          className="h-full transition-all duration-300"
-          style={{
-           width: `${min(100, (cocoCapacity / max(result.totalSRISK, 1)) * 100)}%`,
-           backgroundColor: cocoColor,
-          }}
-         />
-        </div>
-        <div className="font-mono text-[9px] text-center mt-1" style={{ color: cocoColor }}>
-         {cocoStatus === 'full' ? '[ ABSORBED — CoCo covers full shortfall ]'
-          : cocoStatus === 'partial' ? '[ PARTIAL — CoCo absorbs segment of shortfall ]'
-          : '[ INSUFFICIENT — CoCo buffer exhausted ]'}
-        </div>
-       </div>
       </div>
-
-      <div className="border border-white/5 p-3 text-center">
-       <p className="font-mono text-[10px] text-white/40 leading-relaxed">
-        <span className="text-white/60 font-bold">Interactive Physics:</span> Raising <span className="text-cyan-400 font-bold">k</span> pushes orbs toward Deep Crimson as capital requirements bite. Longer <span className="text-cyan-400 font-bold">H</span> darkens contagion edges. Scarlet markers on the CDF track SIFI concentration.
-       </p>
-      </div>
-     </div>
-
-     <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-3">
-      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM</div>
-
-      <div className="border border-white/5 p-1">
-       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">Systemic Stress Network Graph — Orb size = √liabilities &bull; Color = SRISK shortfall &bull; Edge width = SRISK proportion</p>
-       <div style={{ aspectRatio: '16/9', maxHeight: '200px' }}>
-        <NetworkCanvas result={result} animFrame={animFrame} />
-       </div>
-      </div>
-
-      <div className="border border-white/5 p-1">
-       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">CDF — Solid = empirical &bull; Dashed = theoretical normal &bull; Red = \u03c4 threshold</p>
-       <div style={{ aspectRatio: '16/9', maxHeight: '140px' }}>
-        <CDFCanvas result={result} animFrame={animFrame} />
-       </div>
-      </div>
-
-      {/* MES/LRMES Time-Series Panel */}
-      <div className="border border-white/5 p-1">
-       <p className="font-mono text-[10px] text-white/40 mb-1 text-center">MES / LRMES Rolling Decomposition — Amber = MES &bull; Cyan = LRMES</p>
-       <div style={{ aspectRatio: '16/9', maxHeight: '140px' }}>
-        <MESTimeSeriesCanvas result={result} animFrame={animFrame} />
-       </div>
-      </div>
-
-      <div className="border border-emerald-400/20 p-3 text-center">
-       <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">[ PASS // SYSTEM_VALIDATED ]</span>
-      </div>
-     </div>
-
     </div>
-   </div>
-   <style>{`.blink { animation: blinkWarning 1.2s ease-in-out infinite; } @keyframes blinkWarning { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }`}</style>
-  </div>
- );
+  );
+
+  const outputPanel = (
+    <div className="space-y-4">
+      <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
+      <div className="grid grid-cols-2 gap-2">
+        <MetricBlock label="Total Systemic Shortfall" value={fmtDollar(resultEngine.totalSRISK)} color="#f43f5e" sub="Aggregate sector capital need" />
+        <MetricBlock label="SIFI Count" value={resultEngine.sifiCount.toString()} color="#dc2626" sub="Firms above contagion threshold" />
+        <MetricBlock label="Max SRISK (Top Firm)" value={fmtDollar(resultEngine.maxSRISK)} sub="Highest individual shortfall" />
+        <MetricBlock label="Median SRISK" value={fmtDollar(resultEngine.medSRISK)} sub="Mid-point of distribution" />
+      </div>
+      <div className="border-t border-white/5 pt-3">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-1 mb-2">Top 5 Systemic Contributors</div>
+        <div className="space-y-1">
+          {resultEngine.top5.map((f, i) => (
+            <div key={f.id} className="flex items-center justify-between font-mono text-[10px] px-2 py-1" style={{ background: i === 0 ? 'rgba(255,255,255,0.03)' : 'transparent' }}>
+              <span className="text-white/40 font-bold">{i + 1}. {f.name}</span>
+              <span className="text-white/40">{fmtDollar(f.debtBook)} debt</span>
+              <span className="text-white/40">{fmtDollar(f.equityMarket)} eq</span>
+              <span className="text-white font-bold">{fmtDollar(f.srisk)}</span>
+              <span className="text-white/40">{(f.sriskShare * 100).toFixed(1)}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <MetricBlock label="Avg LRMES" value={fmtPct(resultEngine.firms.reduce((s, f) => s + f.LRMES, 0) / resultEngine.nFirms)} sub="Mean marginal expected shortfall" />
+        <MetricBlock label="Avg Beta" value={(resultEngine.firms.reduce((s, f) => s + f.beta, 0) / resultEngine.nFirms).toFixed(3)} sub="Mean market sensitivity" />
+        <MetricBlock label="k Ratio" value={fmtPct(resultEngine.k)} sub="Prudential capital requirement" />
+        <MetricBlock label="λ Decay" value={lambda.toFixed(2)} sub="Correlation decay factor" />
+      </div>
+      <div className="border border-white/5 p-3">
+        <div className="flex items-center justify-between mb-1">
+          <span className="font-mono text-[10px] text-white/40 uppercase tracking-wider">Systemic Temperature</span>
+          <span className="font-mono text-[10px] font-bold" style={{ color: regimeColor }}>{regime}</span>
+        </div>
+        <div className="w-full h-1.5 bg-white/5 mb-2">
+          <div className="h-full transition-all duration-500" style={{ width: `${regimeFill * 100}%`, backgroundColor: regimeColor }} />
+        </div>
+        <div className="grid grid-cols-4 gap-1 font-mono text-[9px] text-white/40">
+          <span className={`text-center ${regime === 'NORMAL' ? 'text-emerald-400' : ''}`}>NORMAL<br/><span className="text-[8px]">&lt;$5B</span></span>
+          <span className={`text-center ${regime === 'ELEVATED' ? 'text-amber-400' : ''}`}>ELEVATED<br/><span className="text-[8px]">$5-15B</span></span>
+          <span className={`text-center ${regime === 'HIGH' ? 'text-orange-400' : ''}`}>HIGH<br/><span className="text-[8px]">$15-30B</span></span>
+          <span className={`text-center ${regime === 'CRITICAL' ? 'text-rose-400' : ''}`}>CRITICAL<br/><span className="text-[8px]">&gt;$30B</span></span>
+        </div>
+      </div>
+      <div className="border border-white/5 p-3">
+        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest mb-2">CoCo Bond Absorption Layer</div>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between font-mono text-[10px]">
+            <span className="text-white/40">CoCo Capacity (5% buffer)</span>
+            <span className="text-emerald-400 font-bold">{fmtDollar(cocoCapacity)}</span>
+          </div>
+          <div className="flex items-center justify-between font-mono text-[10px]">
+            <span className="text-white/40">SRISK After CoCo</span>
+            <span style={{ color: cocoColor }} className="font-bold">{fmtDollar(max(0, sriskAfterCoco))}</span>
+          </div>
+          <div className="flex items-center justify-between font-mono text-[10px]">
+            <span className="text-white/40">Remaining Shortfall</span>
+            <span style={{ color: cocoColor }} className="font-bold">{fmtDollar(remainingShortfall)}</span>
+          </div>
+          <div className="w-full h-1 bg-white/5 mt-1">
+            <div className="h-full transition-all duration-300" style={{ width: `${min(100, (cocoCapacity / max(resultEngine.totalSRISK, 1)) * 100)}%`, backgroundColor: cocoColor }} />
+          </div>
+          <div className="font-mono text-[9px] text-center mt-1" style={{ color: cocoColor }}>
+            {cocoStatus === 'full' ? '[ ABSORBED — CoCo covers full shortfall ]'
+              : cocoStatus === 'partial' ? '[ PARTIAL — CoCo absorbs segment of shortfall ]'
+              : '[ INSUFFICIENT — CoCo buffer exhausted ]'}
+          </div>
+        </div>
+      </div>
+      <div className="border border-white/5 p-3 text-center">
+        <p className="font-mono text-[10px] text-white/40 leading-relaxed">
+          <span className="text-white/60 font-bold">Interactive Physics:</span> Raising <span className="text-cyan-400 font-bold">k</span> pushes orbs toward Deep Crimson as capital requirements bite. Longer <span className="text-cyan-400 font-bold">H</span> darkens contagion edges. Scarlet markers on the CDF track SIFI concentration.
+        </p>
+      </div>
+    </div>
+  );
+
+  const chartSection = (
+    <>
+      <div className="border border-white/5 p-1">
+        <p className="font-mono text-[10px] text-white/40 mb-1 text-center">Systemic Stress Network Graph — Orb size = √liabilities &bull; Color = SRISK shortfall &bull; Edge width = SRISK proportion</p>
+        <div style={{ aspectRatio: '16/9', maxHeight: '200px' }}>
+          <NetworkCanvas result={resultEngine as unknown as ReturnType<typeof computeSRISK>} animFrame={animFrame} />
+        </div>
+      </div>
+      <div className="border border-white/5 p-1">
+        <p className="font-mono text-[10px] text-white/40 mb-1 text-center">CDF — Solid = empirical &bull; Dashed = theoretical normal &bull; Red = τ threshold</p>
+        <div style={{ aspectRatio: '16/9', maxHeight: '140px' }}>
+          <CDFCanvas result={resultEngine as unknown as ReturnType<typeof computeSRISK>} animFrame={animFrame} />
+        </div>
+      </div>
+      <div className="border border-white/5 p-1">
+        <p className="font-mono text-[10px] text-white/40 mb-1 text-center">MES / LRMES Rolling Decomposition — Amber = MES &bull; Cyan = LRMES</p>
+        <div style={{ aspectRatio: '16/9', maxHeight: '140px' }}>
+          <MESTimeSeriesCanvas result={resultEngine as unknown as ReturnType<typeof computeSRISK>} animFrame={animFrame} />
+        </div>
+      </div>
+      <div className="border border-emerald-400/20 p-3 text-center">
+        <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest">[ PASS // SYSTEM_VALIDATED ]</span>
+      </div>
+      <style>{`.blink { animation: blinkWarning 1.2s ease-in-out infinite; } @keyframes blinkWarning { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }`}</style>
+    </>
+  );
+
+  return (
+    <AbstractModelLayout
+      title="SRISK Systemic Risk Index Model"
+      description="Expected capital shortfall of financial institutions conditional on a severe market decline — NYU V-Lab methodology"
+      icon="SR"
+      onBack={onBack}
+      modelId="SRISK"
+      governingEquation={governingEquation}
+      parameterControls={parameterControls}
+      outputPanel={outputPanel}
+      chartSection={chartSection}
+      status={result.status}
+      errors={result.errors}
+      warnings={result.warnings}
+      latency={`${resultEngine.latencyMs.toFixed(1)}ms`}
+      headerExtra={<InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />}
+    />
+  );
 };

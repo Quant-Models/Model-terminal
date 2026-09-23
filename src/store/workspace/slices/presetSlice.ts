@@ -53,8 +53,8 @@ export const createPresetSlice = (set: any, get: any): PresetSlice => ({
   },
 
   getPresetsForModel: (modelId) => {
-    return Object.values(get().parameterPresets).filter(
-      (p: any) => p.modelId === modelId,
+    return Object.values(get().parameterPresets as Record<string, ParameterPreset>).filter(
+      (p) => p.modelId === modelId,
     );
   },
 });

@@ -8,6 +8,10 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 **Phase 2 complete (2026-09-20):** Fixed useMemo side effects (useRef + useEffect), extended ParamSlider with formatValue/accentColor, broke circular cross-store coupling, added workspace smoke tests. Removed resolved items from this document.
 
+**Phase 2.5 concern added (2026-09-23):** Backends are no longer optional — app must health-check the backend before it is usable (see §2.1).
+
+**Phase 4 complete (2026-09-23):** Migrated remaining Pattern B workspaces (GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary) to Pattern A; fixed smoke/golden tests; added migration-parity snapshots. Removed resolved items from this document.
+
 ---
 
 ## 1. CODE QUALITY CONCERNS
@@ -56,20 +60,7 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 ### 1.3 Inconsistent Workspace Architecture
 
-**Problem:** Two patterns exist for workspace components:
-- **Pattern A (correct):** `AbstractModelLayout` + `useQuantModel` hook (e.g., BSMWorkspace)
-- **Pattern B (legacy):** Raw layout + manual `useMemo` computation (e.g., MonteCarloWorkspace)
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Migrate all to Pattern A** | Rewrite each legacy workspace to use `AbstractModelLayout` + `useQuantModel`. | High |
-| **B. Create workspace codemod** | Write a AST-based codemod that transforms Pattern B workspaces to Pattern A automatically. | Medium |
-| **C. Deprecate Pattern B** | Mark legacy workspaces as deprecated. Add lint rule preventing new Pattern B workspaces. | Low |
-| **D. Normalize gradually** | Migrate one workspace per PR. Start with highest-traffic models. | Low |
-
-**Recommended:** **D** (gradual migration) with **C** (lint rule to prevent new legacy patterns).
+**Status:** Resolved — All remaining Pattern B workspaces migrated to Pattern A (`AbstractModelLayout` + `useQuantModel`): GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary. Verified by migration-parity golden tests. No Pattern B workspaces remain in the migration batch.
 
 ---
 
@@ -105,15 +96,41 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 ---
 
-## 2. PERFORMANCE CONCERNS
+## 2. BACKEND / DEPLOYMENT CONCERNS
+
+### 2.1 Optional Backends Are Not Gated at Startup
+
+**Problem:** Backends are documented and treated as optional (`server/`, optional FastAPI). The app boots fully interactive with no health probe: if `VITE_API_URL` is unreachable, auth, workspace persistence, LSE/crypto/stocks, and live feeds fail late or silently. **Requirement:** backends must not be optional — before the app is usable, it must verify the backend is healthy and block entry until it is.
+
+**Affected areas:**
+- `src/lib/api.ts` — `API_BASE` (`VITE_API_URL` or `http://localhost:3001`) with no startup check
+- `src/App.tsx` / landing — no readiness gate before Dashboard/workspaces
+- `server/src/routes/health.ts` — `GET /health` exists but is not used as a gate
+- `backend.py` (FastAPI) — no documented FE readiness contract
+- README / docs — still describe backends as optional
+
+**Solutions:**
+
+| Approach | Description | Effort | Risk |
+|----------|-------------|--------|------|
+| **A. Startup health gate (blocking)** | On boot, `GET {API_BASE}/health` with a short timeout (3–5s). Show a readiness screen while checking. On failure: block Dashboard and workspaces until healthy (no silent continue). | Low | Medium |
+| **B. Required env + CI/smoke check** | Treat backend reachability as required in deploy verification: fail `verify:release-gate` / Playwright smoke if `/health` is down. | Low | Low |
+| **C. Soft status banner only** | Header health chip; app remains fully usable when backend is down. | Low | Low (does not meet requirement) |
+| **D. Feature-level gates only** | Disable only backend-dependent features; local math still runs. | Medium | Low (partial) |
+
+**Recommended:** **A** (hard startup gate — backend is not optional before app use) **+ B** (CI/smoke fails if health is unreachable). Reject **C** as the primary fix; **D** alone is insufficient for the stated requirement.
+
+---
+
+## 3. PERFORMANCE CONCERNS
 
 _No remaining concerns in this category._
 
 ---
 
-## 3. STATE MANAGEMENT CONCERNS
+## 4. STATE MANAGEMENT CONCERNS
 
-### 3.1 workspaceStore God Store (9 fields, 19+ actions)
+### 4.1 workspaceStore God Store (9 fields, 19+ actions)
 
 **Problem:** A single store handles scenarios, presets, favorites, recent runs, persistence, and snapshots. This violates single-responsibility and makes debugging difficult.
 
@@ -130,7 +147,7 @@ _No remaining concerns in this category._
 
 ---
 
-### 3.2 Circular Cross-Store Coupling
+### 4.2 Circular Cross-Store Coupling
 
 **Status:** Resolved — `workspaceStore.applyPreset`/`restoreRun` no longer call `setActiveModel` on `triPanelStore`. Model sync moved to `useWorkspaceAutoSave` useEffect (one-directional: workspaceStore.activeModelId → triPanelStore). Params push retained for immediate UI update. Removed bidirectional `activeModelId` write-back subscription.
 
@@ -147,7 +164,7 @@ _No remaining concerns in this category._
 
 ---
 
-### 3.3 Non-Reactive getState() in Hooks
+### 4.3 Non-Reactive getState() in Hooks
 
 **Problem:** `useWorkspaceActions` and `useAssetClassPreselect` read state via `getState()` inside `useCallback`/`useEffect`, potentially reading stale state.
 
@@ -163,9 +180,9 @@ _No remaining concerns in this category._
 
 ---
 
-## 4. TESTING CONCERNS
+## 5. TESTING CONCERNS
 
-### 4.1 Zero Workspace Component Tests (0/78)
+### 5.1 Zero Workspace Component Tests (0/78)
 
 **Status:** Partially resolved — Smoke tests added (`src/__tests__/workspaces-smoke.test.tsx`) that dynamically import and mount all workspace components. Covers all81 workspaces for crash detection. Interaction/integration tests deferred to Phase 4.
 
@@ -183,7 +200,7 @@ _No remaining concerns in this category._
 
 ---
 
-### 4.2 Near-Zero Hook Coverage (1/25)
+### 5.2 Near-Zero Hook Coverage (1/25)
 
 **Problem:** Only `useAsyncModel` has a test. Critical hooks like `usePriceStream`, `useCandleData`, `useQuantModel`, `useWorkspaceAutoSave` are untested.
 
@@ -199,7 +216,7 @@ _No remaining concerns in this category._
 
 ---
 
-### 4.3 No Coverage Thresholds
+### 5.3 No Coverage Thresholds
 
 **Problem:** `vitest.config.ts` has no `coverage` configuration — no thresholds, reporters, or CI gates.
 
@@ -215,23 +232,30 @@ _No remaining concerns in this category._
 
 ---
 
-## 5. PRIORITY MATRIX
+## 6. PRIORITY MATRIX
 
 | Priority | Concern | Impact | Effort | Quick Win? | Status |
 |----------|---------|--------|--------|------------|--------|
+| P0 | Optional backends not gated at startup | High | Low | **Yes** | Open |
 | P0 | Dashboard monolith | High | High | No | Open |
 | P0 | 0% workspace testing | High | High | No | Partial (smoke tests) |
 | P1 | God Store pattern | High | Medium | No | Open |
 | P1 | Circular cross-store coupling | High | Medium | No | **Resolved** |
 | P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |
-| P1 | Inconsistent workspace patterns | Medium | High | No | Open |
+| P1 | Inconsistent workspace patterns | Medium | High | No | **Resolved** |
 | P2 | Three slider implementations | Medium | Low | **Yes** | Partial |
 | P2 | Hardcoded model routing | Medium | Medium | No | Open |
 | P3 | Non-reactive getState() | Low | Low | **Yes** | Open |
 
 ---
 
-## 6. RECOMMENDED IMPLEMENTATION ORDER
+## 7. RECOMMENDED IMPLEMENTATION ORDER
+
+### Phase 2.5: Backend readiness gate (immediate)
+1. Add `checkBackendHealth()` in `src/lib/api.ts` (`GET /health`, 3–5s timeout)
+2. Gate app entry in `App.tsx` (or `BackendReadyGate`) before Dashboard/workspaces — block until healthy
+3. Assert the gate in smoke/e2e: backend up → app usable; backend down → UI blocked
+4. Update README: backend required for full app; verified at startup (not optional)
 
 ### Phase 2: Foundation (1-2 weeks) ✅ Complete
 1. ~~Extend `ParamSlider` with missing props, delete inline `SliderInput`~~ → Extended ParamSlider; inline SliderInput retained (different UI patterns)
@@ -245,11 +269,11 @@ _No remaining concerns in this category._
 3. Decompose `workspaceStore` using Zustand slices
 4. Create shared workspace test harness
 
-### Phase 4: Scale (ongoing)
-1. Migrate legacy workspaces to `AbstractModelLayout` pattern
+### Phase 4: Scale ✅ Complete (2026-09-23)
+1. ~~Migrate legacy workspaces to `AbstractModelLayout` pattern~~ → GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary migrated; golden tests added
 2. Add interaction/integration tests for high-traffic workspaces
 3. Progressive coverage threshold increases
 
 ---
 
-*Last updated: 2026-09-20*
+*Last updated: 2026-09-23*

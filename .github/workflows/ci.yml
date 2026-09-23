@@ -36,8 +36,8 @@ jobs:
       - name: 1. Run Typecheck
         run: npm run typecheck
 
-      - name: 2. Run Unit Tests
-        run: npm run test
+      - name: 2. Run Unit Tests with Coverage
+        run: npx vitest run --coverage
 
       - name: 3. Build Production Bundle
         run: npm run build

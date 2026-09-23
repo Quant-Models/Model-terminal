@@ -10,7 +10,7 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 **Phase 2.5 concern added (2026-09-23):** Backends are no longer optional — app must health-check the backend before it is usable (see §2.1).
 
-**Phase 4 complete (2026-09-23):** Migrated remaining Pattern B workspaces (GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary) to Pattern A; fixed smoke/golden tests; added migration-parity snapshots. Removed resolved items from this document.
+**Phase 4 complete (2026-09-23):** Migrated remaining Pattern B workspaces (GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary) to Pattern A; fixed smoke/golden tests; added migration-parity snapshots; added slider interaction tests for the 8 migration-set workspaces; raised coverage thresholds to 50/35/45/50. Removed resolved items from this document.
 
 ---
 
@@ -184,7 +184,7 @@ _No remaining concerns in this category._
 
 ### 5.1 Zero Workspace Component Tests (0/78)
 
-**Status:** Partially resolved — Smoke tests added (`src/__tests__/workspaces-smoke.test.tsx`) that dynamically import and mount all workspace components. Covers all81 workspaces for crash detection. Interaction/integration tests deferred to Phase 4.
+**Status:** Partially resolved — Smoke tests added (`src/__tests__/workspaces-smoke.test.tsx`) that dynamically import and mount all workspace components. Covers all81 workspaces for crash detection. Interaction tests added for 8 migration-set workspaces (`workspace-interaction.test.tsx`); full integration coverage still open.
 
 **Solutions:**
 
@@ -196,7 +196,7 @@ _No remaining concerns in this category._
 | **D. Abstract test harness** | Create a shared `testWorkspace(WorkspaceComponent, testCases)` utility that auto-generates tests for all workspaces. | Medium | Systematic |
 | **E. Smoke tests only** | Verify each workspace mounts without crashing. | Low | Minimal |
 
-**Recommended:** Start with **E** (smoke tests for all 78), then **D** (shared harness for systematic coverage).
+**Recommended:** Start with **E** (smoke tests for all 78), then **D** (shared harness for systematic coverage). **B** done for migration set; **C**/full **D** still open.
 
 ---
 
@@ -228,6 +228,8 @@ _No remaining concerns in this category._
 | **B. Add CI gate** | Add coverage check to `ci.yml` workflow. Fail PR if coverage drops. | Low |
 | **C. Progressive thresholds** | Start with 30% threshold, increase by 5% per month until target reached. | Low |
 
+**Status:** Partially resolved — coverage config present (`v8`, CI runs `--coverage`); thresholds progressive from 30% baseline. Current: 50/35/45/50 (2026-09-23). Raise +5% steps when measured coverage allows headroom.
+
 **Recommended:** **A** + **B** together — enforce coverage in CI immediately.
 
 ---
@@ -238,7 +240,7 @@ _No remaining concerns in this category._
 |----------|---------|--------|--------|------------|--------|
 | P0 | Optional backends not gated at startup | High | Low | **Yes** | Open |
 | P0 | Dashboard monolith | High | High | No | Open |
-| P0 | 0% workspace testing | High | High | No | Partial (smoke tests) |
+| P0 | 0% workspace testing | High | High | No | Partial (smoke + 8 interaction) |
 | P1 | God Store pattern | High | Medium | No | Open |
 | P1 | Circular cross-store coupling | High | Medium | No | **Resolved** |
 | P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |
@@ -271,8 +273,8 @@ _No remaining concerns in this category._
 
 ### Phase 4: Scale ✅ Complete (2026-09-23)
 1. ~~Migrate legacy workspaces to `AbstractModelLayout` pattern~~ → GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary migrated; golden tests added
-2. Add interaction/integration tests for high-traffic workspaces
-3. Progressive coverage threshold increases
+2. ~~Add interaction/integration tests for high-traffic workspaces~~ → `workspace-interaction.test.tsx` covers 8 migration-set workspaces (slider change → output recompute)
+3. ~~Progressive coverage threshold increases~~ → thresholds raised to 50/35/45/50 (actual ~52/39/47/54); next step 55/40/50/55 when coverage allows
 
 ---
 

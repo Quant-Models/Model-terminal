@@ -38,6 +38,18 @@ exports[`migration parity goldens (default inputs) > HESTON default outputs matc
 }
 `;
 
+exports[`migration parity goldens (default inputs) > HULL_WHITE default outputs match golden 1`] = `
+{
+  "bond10Y": 0.41056285544336096,
+  "bond5Y": 0.592151782986788,
+  "chi2": 425.8628035173906,
+  "expTerm": 6.453898003513864,
+  "method": "Euler-Maruyama",
+  "nSteps": 120,
+  "negProb": 48.949999999999996,
+}
+`;
+
 exports[`migration parity goldens (default inputs) > MONTE_CARLO default outputs match golden 1`] = `
 {
   "avgDD": 0.44053750402667097,

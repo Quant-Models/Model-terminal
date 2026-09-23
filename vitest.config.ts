@@ -10,12 +10,12 @@ export default defineConfig({
    include: ['src/**/*.{ts,tsx}'],
    exclude: ['src/**/*.test.*', 'src/**/types/**'],
    reporter: ['text', 'lcov'],
-   thresholds: {
-    statements: 30,
-    branches: 30,
-    functions: 30,
-    lines: 30,
-   },
+    thresholds: {
+     statements: 50,
+     branches: 35,
+     functions: 45,
+     lines: 50,
+    },
   },
  },
 });

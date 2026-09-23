@@ -7,6 +7,7 @@ import * as srisk from '../components/SRISKWorkspace';
 import * as mvo from '../components/MarkowitzWorkspace';
 import * as varW from '../components/VARWorkspace';
 import * as garch from '../components/GARCHWorkspace';
+import * as hw from '../components/HullWhiteWorkspace';
 
 // Freeze default-input outputs before/after Pattern A migration.
 // Math must stay byte-identical; these values capture pre-migration behavior.
@@ -118,11 +119,32 @@ const goldens: Array<{ name: string; run: () => unknown }> = [
       };
     },
   },
+  {
+    name: 'HULL_WHITE',
+    run: () => {
+      const orig = Math.random;
+      let i = 0;
+      Math.random = () => ((i++ * 16807) % 2147483647) / 2147483647;
+      try {
+        const r = (hw as any).computeHullWhite({
+          r0_pct: 4.0, fwd_pct: 4.5, a: 0.15, sigma: 0.020,
+          T_years: 10, nPaths: 2000,
+        });
+        return {
+          bond5Y: r.bondPrice5Y, bond10Y: r.bondPrice10Y,
+          expTerm: r.expectedTerminalRate, negProb: r.negativeProb,
+          chi2: r.chiSquared, method: r.method, nSteps: r.nSteps,
+        };
+      } finally {
+        Math.random = orig;
+      }
+    },
+  },
 ];
 
 describe('migration parity goldens (default inputs)', () => {
   it('all computes are exported', () => {
-    expect(goldens.length).toBe(7);
+    expect(goldens.length).toBe(8);
   });
 
   for (const g of goldens) {

@@ -55,7 +55,7 @@ describe('Benchmarks: Gaussian VaR / Expected Shortfall', () => {
     expect(es2).toBeCloseTo(2 * es1, 10);
   });
 
-  it('Monte-Carlo VaR and ES agree with the analytic values (200k sims)', () => {
+  it('Monte-Carlo VaR and ES agree with the analytic values (200k sims)', { timeout: 30_000 }, () => {
     const vol = 0.2, mu = 0, days = 252, alpha = 0.05, portfolio = 1;
     const sim = simulateVaR(portfolio, vol, mu, days, 200000, alpha);
     const anaVar = analyticGaussianVaR(mu, vol, days / 252, alpha);

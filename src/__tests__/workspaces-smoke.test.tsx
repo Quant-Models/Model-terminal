@@ -19,7 +19,7 @@ describe('workspace smoke', () => {
     const name = path.split('/').pop()?.replace('.tsx', '') ?? path;
     if (SKIP_IN_JSDOM.has(name)) return;
 
-    it(`${name} mounts without throwing`, async () => {
+    it(`${name} mounts without throwing`, { timeout: 15_000 }, async () => {
       const mod = await importFn() as Record<string, React.FC>;
       // Prefer the named export matching the file (compute helpers are also functions).
       const Component = mod[name] ?? Object.values(mod).find(

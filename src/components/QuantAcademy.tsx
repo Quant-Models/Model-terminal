@@ -86,7 +86,7 @@ export const QuantAcademy: React.FC<{
  }, [search]);
 
  return (
- <div className="flex flex-col md:flex-row min-h-screen md:h-screen w-full font-mono overflow-x-hidden" style={{ backgroundColor: '#0a0b0d' }}>
+ <div className="flex flex-col md:flex-row h-full w-full font-mono overflow-hidden" style={{ backgroundColor: '#0a0b0d' }}>
   {/* MASTER INDEX SIDEBAR */}
   <aside className="hidden md:flex md:flex-col w-64 flex-shrink-0 border-r border-white/5">
   <div className="flex-shrink-0 px-4 py-3 border-b border-white/5">

@@ -515,7 +515,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
  }
 
  return (
- <div className="flex flex-col min-h-screen w-full font-mono" style={{ backgroundColor: '#0a0b0d' }}>
+ <div className="flex flex-col h-full w-full overflow-hidden font-mono" style={{ backgroundColor: '#0a0b0d' }}>
   {/* HEADER BAR */}
   <header className="flex-shrink-0 border-b border-white/5">
   <div className="flex items-center justify-between px-4 sm:px-6 py-3">

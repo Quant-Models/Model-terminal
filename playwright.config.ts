@@ -49,10 +49,28 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: process.env.CI ? 'npm run preview' : 'npm run dev',
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  // All three servers must answer their health probe before tests start —
+  // if a backend is down, Playwright refuses to boot (CONCERNS.md §2.1/B).
+  webServer: [
+    {
+      command: process.env.CI ? 'npm run preview' : 'npm run dev',
+      url: BASE_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: 'npm run server',
+      url: 'http://localhost:3001/health',
+      env: { NODE_ENV: 'test' }, // rate limiter off — see rateLimiter.ts
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: 'python -m uvicorn app.main:app --port 8000',
+      cwd: 'backend',
+      url: 'http://localhost:8000/api/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

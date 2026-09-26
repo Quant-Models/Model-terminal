@@ -18,8 +18,24 @@ jobs:
       - name: Run UTF-8 mojibake detector
         run: python scripts/check-encoding.py
 
+  backend-pytest:
+    name: FastAPI backend (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Run backend tests
+        working-directory: backend
+        run: python -m pytest -q
+
   verify-production-build:
-    name: Release gate (typecheck → unit → build → analyze → preview smoke)
+    name: Release gate (typecheck �+' unit �+' build �+' analyze �+' preview smoke)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,8 +44,15 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
       - name: Install dependencies
         run: npm ci
+      - name: Install backend dependencies (health gate needs uvicorn)
+        run: pip install -r backend/requirements-dev.txt
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
@@ -58,8 +81,15 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
       - name: Install dependencies
         run: npm ci
+      - name: Install backend dependencies (health gate needs uvicorn)
+        run: pip install -r backend/requirements-dev.txt
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
       - name: Build production bundle

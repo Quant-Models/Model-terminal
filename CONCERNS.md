@@ -8,7 +8,7 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 **Phase 2 complete (2026-09-20):** Fixed useMemo side effects (useRef + useEffect), extended ParamSlider with formatValue/accentColor, broke circular cross-store coupling, added workspace smoke tests. Removed resolved items from this document.
 
-**Phase 2.5 concern added (2026-09-23):** Backends are no longer optional — app must health-check the backend before it is usable (see §2.1).
+**Phase 2.5 complete (2026-09-26):** Startup health gate shipped — `BackendGate` blocks the app until both backends (Express `/health`, FastAPI `/api/health`) answer; auto-retry every 5s; escape hatch `VITE_BACKEND_GATE=off`. Full port of the quant-black-box FastAPI service into `backend/`; Express boots zero-config; Playwright/CI boot all three servers and wait on health; `scripts/health-probe.mjs` wired into `verify:release-gate`; `render.yaml` health check path. Removed resolved items from this document.
 
 **Phase 4 complete (2026-09-23):** Migrated remaining Pattern B workspaces (GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary) to Pattern A; fixed smoke/golden tests; added migration-parity snapshots; added slider interaction tests for the 8 migration-set workspaces; raised coverage thresholds to 50/35/45/50. Removed resolved items from this document.
 
@@ -100,25 +100,9 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 ### 2.1 Optional Backends Are Not Gated at Startup
 
-**Problem:** Backends are documented and treated as optional (`server/`, optional FastAPI). The app boots fully interactive with no health probe: if `VITE_API_URL` is unreachable, auth, workspace persistence, LSE/crypto/stocks, and live feeds fail late or silently. **Requirement:** backends must not be optional — before the app is usable, it must verify the backend is healthy and block entry until it is.
+**Status:** Resolved — `BackendGate` (`src/components/BackendGate.tsx`, wrapped in `src/App.tsx`) probes `GET {VITE_API_URL}/health` and `GET {VITE_FASTAPI_URL}/api/health` on boot (`checkBackendHealth()` in `src/lib/api.ts`, 4s AbortController timeout) and blocks the app until both respond. Down screen auto-retries every 5s + manual retry; escape hatch `VITE_BACKEND_GATE=off` (default on). CI/e2e: Playwright `webServer` starts all three servers and waits on their health URLs (fails if unhealthy); `backend-pytest` job added; `npm run probe:health` (`scripts/health-probe.mjs`) appended to `verify:release-gate`; `render.yaml` gained `healthCheckPath: /health`. The FastAPI service is a full port of quant-black-box's backend in `backend/` (53 pytest green); Express boots zero-config. README updated: backends documented as required.
 
-**Affected areas:**
-- `src/lib/api.ts` — `API_BASE` (`VITE_API_URL` or `http://localhost:3001`) with no startup check
-- `src/App.tsx` / landing — no readiness gate before Dashboard/workspaces
-- `server/src/routes/health.ts` — `GET /health` exists but is not used as a gate
-- `backend.py` (FastAPI) — no documented FE readiness contract
-- README / docs — still describe backends as optional
-
-**Solutions:**
-
-| Approach | Description | Effort | Risk |
-|----------|-------------|--------|------|
-| **A. Startup health gate (blocking)** | On boot, `GET {API_BASE}/health` with a short timeout (3–5s). Show a readiness screen while checking. On failure: block Dashboard and workspaces until healthy (no silent continue). | Low | Medium |
-| **B. Required env + CI/smoke check** | Treat backend reachability as required in deploy verification: fail `verify:release-gate` / Playwright smoke if `/health` is down. | Low | Low |
-| **C. Soft status banner only** | Header health chip; app remains fully usable when backend is down. | Low | Low (does not meet requirement) |
-| **D. Feature-level gates only** | Disable only backend-dependent features; local math still runs. | Medium | Low (partial) |
-
-**Recommended:** **A** (hard startup gate — backend is not optional before app use) **+ B** (CI/smoke fails if health is unreachable). Reject **C** as the primary fix; **D** alone is insufficient for the stated requirement.
+**Original problem:** Backends were documented and treated as optional (`server/`, optional FastAPI). The app booted fully interactive with no health probe: if `VITE_API_URL` was unreachable, auth, workspace persistence, LSE/crypto/stocks, and live feeds failed late or silently.
 
 ---
 
@@ -238,7 +222,7 @@ _No remaining concerns in this category._
 
 | Priority | Concern | Impact | Effort | Quick Win? | Status |
 |----------|---------|--------|--------|------------|--------|
-| P0 | Optional backends not gated at startup | High | Low | **Yes** | Open |
+| P0 | Optional backends not gated at startup | High | Low | **Yes** | **Resolved** |
 | P0 | Dashboard monolith | High | High | No | Open |
 | P0 | 0% workspace testing | High | High | No | Partial (smoke + 8 interaction) |
 | P1 | God Store pattern | High | Medium | No | Open |
@@ -253,11 +237,11 @@ _No remaining concerns in this category._
 
 ## 7. RECOMMENDED IMPLEMENTATION ORDER
 
-### Phase 2.5: Backend readiness gate (immediate)
-1. Add `checkBackendHealth()` in `src/lib/api.ts` (`GET /health`, 3–5s timeout)
-2. Gate app entry in `App.tsx` (or `BackendReadyGate`) before Dashboard/workspaces — block until healthy
-3. Assert the gate in smoke/e2e: backend up → app usable; backend down → UI blocked
-4. Update README: backend required for full app; verified at startup (not optional)
+### Phase 2.5: Backend readiness gate ✅ Complete (2026-09-26)
+1. ~~Add `checkBackendHealth()` in `src/lib/api.ts` (`GET /health`, 3–5s timeout)~~ → probes both Express `/health` + FastAPI `/api/health` (4s AbortController)
+2. ~~Gate app entry in `App.tsx` before Dashboard/workspaces~~ → `BackendGate` wraps `AppShell`, blocks until healthy, auto-retry 5s, `VITE_BACKEND_GATE=off` hatch
+3. ~~Assert the gate in smoke/e2e~~ → `e2e/smoke/backend-gate.spec.ts` (blocked when down, auto-recovery, manual retry) + vitest probe/gate units; Playwright boots all 3 servers on health URLs
+4. ~~Update README: backend required; verified at startup~~ → ghost `backend.py` docs removed, real `backend/` FastAPI documented, health gate section added
 
 ### Phase 2: Foundation (1-2 weeks) ✅ Complete
 1. ~~Extend `ParamSlider` with missing props, delete inline `SliderInput`~~ → Extended ParamSlider; inline SliderInput retained (different UI patterns)
@@ -278,4 +262,4 @@ _No remaining concerns in this category._
 
 ---
 
-*Last updated: 2026-09-23*
+*Last updated: 2026-09-26*

@@ -32,6 +32,7 @@ import { useDatasetStore } from './store/datasetStore';
 import { LandingPage } from './components/LandingPage';
 import { AssetClassPicker } from './components/AssetClassPicker';
 import { A11yProvider } from './components/a11y/A11yProvider';
+import { BackendGate } from './components/BackendGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import type { AssetClass } from './types/marketData';
 // Lazy: pulls the model registry (newModels/modelSearch) — keep the
@@ -799,7 +800,9 @@ function AppShell() {
 export default function App() {
   return (
     <A11yProvider>
-      <AppShell />
+      <BackendGate>
+        <AppShell />
+      </BackendGate>
     </A11yProvider>
   );
 }

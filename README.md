@@ -332,8 +332,19 @@ Model-terminal/
 │       ├── types/                 # Server types
 │       └── ws/                    # WebSocket handlers
 │
+├── backend/                       # FastAPI Python backend (required)
+│   ├── app/
+│   │   ├── main.py               # FastAPI entry — /api/health, /api/models
+│   │   ├── engine.py             # Python port of the math kernel
+│   │   ├── database.py           # SQLite workspace persistence
+│   │   └── routers/              # bs, heston, bl, mc, apt, kf, market, workspace
+│   ├── tests/                    # pytest suite
+│   ├── requirements.txt          # fastapi, uvicorn, aiosqlite, lse-data, …
+│   └── requirements-dev.txt      # + pytest, httpx
+│
 ├── scripts/                       # Build & verification scripts
 │   ├── verify-build.mjs           # Build verification (bundle gates + smoke)
+│   ├── health-probe.mjs           # Backend health probe (release gate / deploy)
 │   ├── analyze-bundle.mjs         # Bundle size analysis & threshold enforcement
 │   ├── validate-model-registry.mjs # Model registry integrity checks
 │   ├── check-encoding.py          # UTF-8 mojibake detector
@@ -345,7 +356,6 @@ Model-terminal/
 ├── .github/workflows/
 │   └── ci.yml                     # CI pipeline (Release Gate)
 │
-├── backend.py                     # FastAPI backend (optional Python API)
 ├── index.html                     # HTML entry point
 ├── package.json                   # Dependencies & scripts
 ├── package-lock.json              # Lock file
@@ -504,25 +514,34 @@ Model-terminal/
 
 ## Backend API
 
-### FastAPI Backend (`backend.py`)
+Both backends are **required**: on boot the app health-checks them and stays
+blocked until they respond (see [Startup Health Gate](#startup-health-gate)).
 
-An optional Python backend exposing the quantitative finance kernel as a thin HTTP API. Run with:
+### FastAPI Backend (`backend/`)
+
+A Python service exposing the quantitative finance models as a thin HTTP API
+(Python port of the math kernel, SQLite workspace persistence, LSE market
+data). Run with:
 
 ```bash
-pip install "fastapi[standard]" numpy
-uvicorn backend:app --reload --port 8000
+pip install -r backend/requirements-dev.txt
+npm run backend          # uvicorn app.main:app --reload --port 8000
 ```
 
-Auto-generated docs at `http://localhost:8000/docs`.
+Auto-generated docs at `http://localhost:8000/docs`. Tests: `npm run test:backend`.
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/bsm` | POST | Black-Scholes-Merton pricing & Greeks |
-| `/api/bsm/implied-vol` | POST | Implied volatility via bisection |
-| `/api/garch` | POST | GARCH(1,1) variance forecast |
-| `/api/var` | POST | Monte Carlo VaR/CVaR |
-| `/api/lattice` | POST | CRR binomial lattice (European & American) |
-| `/api/markowitz` | POST | Minimum-variance Markowitz portfolio |
+| `/api/health` | GET | Readiness probe — `{ "status": "ok" }` |
+| `/api/models` | GET | Model catalog |
+| `/api/bs` | POST | Black-Scholes-Merton pricing & Greeks |
+| `/api/heston` | POST | Heston stochastic volatility |
+| `/api/bl` | POST | Black-Litterman |
+| `/api/mc` | POST | Monte Carlo portfolio simulation |
+| `/api/apt` | POST | Arbitrage pricing theory |
+| `/api/kf` | POST | Kalman filter |
+| `/api/workspace` | GET/POST | Workspace persistence (SQLite) |
+| `/api/market` | GET | LSE market data proxy |
 
 ### Node.js Backend (`server/`)
 
@@ -532,19 +551,40 @@ A full Express + Socket.io backend with:
 - **WebSocket** — Real-time data streaming via Socket.io
 - **Database** — Turso/libSQL for workspace persistence and user data
 - **LSE API** — London Stock Exchange data integration
+- **Health** — `GET /health` → `{ "ok": true, "status": "healthy" }`
 
 ```bash
-cd server
-npm install
-npm run dev
+npm run server           # tsx watch, http://localhost:3001
 ```
 
-Environment variables (see `server/.env.example`):
-- `TURSO_DATABASE_URL` — Turso database URL
-- `TURSO_AUTH_TOKEN` — Turso auth token
+Boots with zero configuration (`file:local.db`, port 3001, CORS for
+localhost:5173/4173). Environment overrides in `server/.env` (see
+`server/.env.example`):
+- `PORT` — server port (default `3001`)
+- `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` — Turso/libSQL (default `file:local.db`)
 - `JWT_SECRET` — JWT signing secret
 - `LSE_API_KEY` — London Stock Exchange API key
-- `CORS_ORIGIN` — Allowed CORS origin
+- `CORS_ORIGIN` — Allowed CORS origins (comma-separated)
+
+### Startup Health Gate
+
+`BackendGate` (`src/components/BackendGate.tsx`) probes both backends before
+the app renders anything:
+
+- `GET {VITE_API_URL}/health` must return `{ ok: true }`
+- `GET {VITE_FASTAPI_URL}/api/health` must return `{ status: "ok" }`
+
+While a backend is unreachable the app is **blocked** with a status screen
+that auto-retries every 5s (plus a manual **Retry now** button). Escape
+hatch: set `VITE_BACKEND_GATE=off` to skip the gate entirely.
+
+Standalone probe (used by `verify:release-gate` and for deployed backends):
+
+```bash
+npm run probe:health                                        # spawn + probe + clean up
+node scripts/health-probe.mjs --wait                        # poll until healthy
+node scripts/health-probe.mjs https://<render-service>/health  # deployed Render URL
+```
 
 ---
 
@@ -553,19 +593,24 @@ Environment variables (see `server/.env.example`):
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) (v18+)
+- [Python](https://python.org/) (v3.11+) — for the FastAPI backend and the health gate
 
 ### Install & Run
 
 ```bash
 # Install dependencies
 npm install
+pip install -r backend/requirements-dev.txt
 
-# Start development server (port 4173)
-npm run dev
+# Start everything (frontend :4173, Express :3001, FastAPI :8000)
+npm run dev:all
 
 # Open in browser
 open http://localhost:4173
 ```
+
+The app health-checks both backends at startup and blocks until they respond
+(`npm run dev` alone leaves the gate blocked — use `npm run dev:all`).
 
 ### Environment Variables
 
@@ -574,6 +619,8 @@ Create a `.env` file (see `.env.example`):
 ```
 VITE_API_URL=http://localhost:3001
 VITE_WS_URL=http://localhost:3001
+VITE_FASTAPI_URL=http://localhost:8000
+# VITE_BACKEND_GATE=off          # escape hatch: skip the startup health gate
 ```
 
 ### Available Scripts
@@ -595,21 +642,27 @@ VITE_WS_URL=http://localhost:3001
 | `npm run build:verify` | Build, then verify bundle gates + boot a preview smoke check |
 | `npm run build:analyze` | Report bundle sizes and enforce size thresholds (`dist/` required) |
 | `npm run analyze` | Full build with interactive treemap report (`ANALYZE=1`) |
-| `npm run verify:release-gate` | Full gate: typecheck → unit tests → build → preview smoke |
-| `npm run server` | Start the Node.js backend server |
+| `npm run verify:release-gate` | Full gate: typecheck → unit tests → build → preview smoke → backend health probe |
+| `npm run server` | Start the Node.js backend server (port 3001) |
 | `npm run server:build` | Build the Node.js backend |
-| `npm run dev:all` | Start both frontend and backend concurrently |
+| `npm run backend` | Start the FastAPI Python backend (port 8000) |
+| `npm run test:backend` | Run the FastAPI backend pytest suite |
+| `npm run probe:health` | Probe backend health (starts them if down, then cleans up) |
+| `npm run dev:all` | Start frontend + both backends concurrently |
 
 ### Release Gate (CI)
 
 Every push to `main` and every PR against `main` runs the **Release Gate & Production Build Verification** workflow (`.github/workflows/ci.yml`), executing in strict order:
 
 1. `npm run typecheck` — TypeScript validation
-2. `npm run test` — unit / math engine tests
+2. `npm run test` — unit / math engine tests (incl. the health-gate tests)
 3. `npm run build` — production compilation (`tsc && vite build`, `NODE_ENV=production`)
 4. `npm run build:analyze` — bundle size report + threshold enforcement
 5. `npm run test:smoke` — Playwright smoke tests booted against `npm run preview` (the
-   compiled `dist/` bundle via `vite preview`), **not** the dev server
+   compiled `dist/` bundle via `vite preview`), **not** the dev server. Playwright's
+   `webServer` list starts all three servers and waits on their health probes —
+   if a backend is unhealthy the run refuses to start
+6. `backend-pytest` job — FastAPI backend tests run in parallel
 
 Any stage failure aborts the pipeline with a non-zero exit code and fails the PR merge
 check. This catches production-only bugs (minification crashes, broken lazy imports /
@@ -631,6 +684,11 @@ npm run build
 
 Output directory: `dist/`. The `vercel.json` handles build configuration automatically.
 
+The startup health gate applies to the deployed site: set `VITE_API_URL` (Render
+Express service), `VITE_FASTAPI_URL` (deployed FastAPI service) at build time, or
+set `VITE_BACKEND_GATE=off` if the site must stay usable while a backend is down.
+Verify a deployed backend with `node scripts/health-probe.mjs <url>`.
+
 ### Render.com (Backend)
 
 The `render.yaml` deploys the Node.js backend to [Render](https://render.com):
@@ -638,6 +696,7 @@ The `render.yaml` deploys the Node.js backend to [Render](https://render.com):
 - Build: `cd server && npm install && npm run build`
 - Start: `cd server && npm run start`
 - Port: 10000
+- Health check: `GET /health` (`healthCheckPath`)
 
 Required environment variables: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `JWT_SECRET`, `LSE_API_KEY`, `CORS_ORIGIN`.
 

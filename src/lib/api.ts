@@ -1,4 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const FASTAPI_BASE = import.meta.env.VITE_FASTAPI_URL || 'http://localhost:8000';
 
 let authToken: string | null = null;
 
@@ -24,6 +25,45 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
   }
 
   return body.data;
+}
+
+// ── Startup health gate ─────────────────────────────────────────────────
+// Backends are not optional: the app stays blocked until every required
+// backend answers its health probe (CONCERNS.md §2.1).
+
+export interface HealthResult {
+  ok: boolean;
+  /** Human-readable failure strings, one per unhealthy backend. */
+  failed: string[];
+}
+
+async function probeOne(
+  url: string,
+  isHealthy: (body: unknown) => boolean,
+  timeoutMs: number,
+): Promise<string | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) return `${url} → HTTP ${res.status}`;
+    const body: unknown = await res.json();
+    if (!isHealthy(body)) return `${url} → unhealthy response`;
+    return null;
+  } catch {
+    return `${url} → unreachable`;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function checkBackendHealth(timeoutMs = 4000): Promise<HealthResult> {
+  const [express, fastapi] = await Promise.all([
+    probeOne(`${API_BASE}/health`, (b) => (b as { ok?: boolean } | null)?.ok === true, timeoutMs),
+    probeOne(`${FASTAPI_BASE}/api/health`, (b) => (b as { status?: string } | null)?.status === 'ok', timeoutMs),
+  ]);
+  const failed = [express, fastapi].filter((f): f is string => f !== null);
+  return { ok: failed.length === 0, failed };
 }
 
 // ── Auth ───────────────────────────────────────────────────────────────

@@ -16,3 +16,10 @@ test-results/
 playwright-report/
 playwright/.cache/
 blob-report/
+
+# Local databases & Python artifacts (Express file:local.db, FastAPI workspace.db, backend/.venv)
+*.db
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

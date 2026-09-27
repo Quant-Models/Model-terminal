@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy, ComponentType } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { Home, Cpu, Zap, Settings, BookText, GitCompareArrows, Clock, GitBranch, Bookmark, Database } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
@@ -81,96 +81,7 @@ function LazyMount({ children, fallback = null }: { children: React.ReactNode; f
 }
 import type { FinancialDomain } from './shared/types/models';
 
-const lazyWorkspace = (importFn: () => Promise<{ default: ComponentType<{ onBack?: () => void }> }>) =>
-  lazy(importFn);
-
-const modelWorkspaceMap: Record<string, React.LazyExoticComponent<ComponentType<{ onBack?: () => void }>>> = {
-  'BLACK_SCHOLES':       lazyWorkspace(() => import('./components/BSMWorkspace').then(m => ({ default: m.BSMWorkspace }))),
-  'CAPM':                lazyWorkspace(() => import('./components/CAPMWorkspace').then(m => ({ default: m.CAPMWorkspace }))),
-  'FAMA_FRENCH':         lazyWorkspace(() => import('./components/FamaFrenchWorkspace').then(m => ({ default: m.FamaFrenchWorkspace }))),
-  'FF3':                 lazyWorkspace(() => import('./components/FamaFrenchWorkspace').then(m => ({ default: m.FamaFrenchWorkspace }))),
-  'FAMA_FRENCH_5':       lazyWorkspace(() => import('./components/FamaFrench5Workspace').then(m => ({ default: m.FamaFrench5Workspace }))),
-  'DDM':                 lazyWorkspace(() => import('./components/DDMWorkspace').then(m => ({ default: m.DDMWorkspace }))),
-  'DCF':                 lazyWorkspace(() => import('./components/DCFWorkspace').then(m => ({ default: m.DCFWorkspace }))),
-  'FCFE':                lazyWorkspace(() => import('./components/FCFEWorkspace').then(m => ({ default: m.FCFEWorkspace }))),
-  'FCFF':                lazyWorkspace(() => import('./components/FCFFWorkspace').then(m => ({ default: m.FCFFWorkspace }))),
-  'ARIMA':               lazyWorkspace(() => import('./components/ARIMAWorkspace').then(m => ({ default: m.ARIMAWorkspace }))),
-  'GARCH':               lazyWorkspace(() => import('./components/GARCHWorkspace').then(m => ({ default: m.GARCHWorkspace }))),
-  'VAR_ECONOMETRIC':     lazyWorkspace(() => import('./components/VARWorkspace').then(m => ({ default: m.VARWorkspace }))),
-  'ECM':                 lazyWorkspace(() => import('./components/ECMWorkspace').then(m => ({ default: m.ECMWorkspace }))),
-  'OU_PROCESS':          lazyWorkspace(() => import('./components/OUWorkspace').then(m => ({ default: m.OUWorkspace }))),
-  'KALMAN_FILTER':       lazyWorkspace(() => import('./components/KalmanWorkspace').then(m => ({ default: m.KalmanWorkspace }))),
-  'GRANGER_CAUSALITY':   lazyWorkspace(() => import('./components/GrangerWorkspace').then(m => ({ default: m.GrangerWorkspace }))),
-  'BOLLINGER_BANDS':     lazyWorkspace(() => import('./components/BollingerWorkspace').then(m => ({ default: m.BollingerWorkspace }))),
-  'BINOMIAL':            lazyWorkspace(() => import('./components/LatticeWorkspace').then(m => ({ default: m.LatticeWorkspace }))),
-  'HESTON':              lazyWorkspace(() => import('./components/HestonWorkspace').then(m => ({ default: m.HestonWorkspace }))),
-  'SABR':                lazyWorkspace(() => import('./components/SabrEngine').then(m => ({ default: m.SabrEngine }))),
-  'LOCAL_VOL':           lazyWorkspace(() => import('./components/LocalVolWorkspace').then(m => ({ default: m.LocalVolWorkspace }))),
-  'VIX_VARIANCE':        lazyWorkspace(() => import('./components/VIXWorkspace').then(m => ({ default: m.VIXWorkspace }))),
-  'GLOSTEN_MILGROM':     lazyWorkspace(() => import('./components/GlostenMilgromWorkspace').then(m => ({ default: m.GlostenMilgromWorkspace }))),
-  'KYLE_LAMBDA':         lazyWorkspace(() => import('./components/KyleLambdaWorkspace').then(m => ({ default: m.KyleLambdaWorkspace }))),
-  'PRICE_IMPACT_AMIHUD': lazyWorkspace(() => import('./components/AmihudIlliquidityWorkspace').then(m => ({ default: m.AmihudIlliquidityWorkspace }))),
-  'ASYMMETRIC_AMIHUD':   lazyWorkspace(() => import('./components/AsymmetricAmihudWorkspace').then(m => ({ default: m.AsymmetricAmihudWorkspace }))),
-  'PIN_MODEL':           lazyWorkspace(() => import('./components/PINWorkspace').then(m => ({ default: m.PINWorkspace }))),
-  'VPIN_MODEL':          lazyWorkspace(() => import('./components/VPINWorkspace').then(m => ({ default: m.VPINWorkspace }))),
-  'MRR_MODEL':           lazyWorkspace(() => import('./components/MRRWorkspace').then(m => ({ default: m.MRRWorkspace }))),
-  'GRADIENT_BOOSTED_TREES': lazyWorkspace(() => import('./components/GBDTWorkspace').then(m => ({ default: m.GBDTWorkspace }))),
-  'RF_SVM':              lazyWorkspace(() => import('./components/RF_SVMWorkspace').then(m => ({ default: m.RF_SVMWorkspace }))),
-  'LSTM_GRU':            lazyWorkspace(() => import('./components/LSTMGRUWorkspace').then(m => ({ default: m.LSTMGRUWorkspace }))),
-  'FIN_BERT':            lazyWorkspace(() => import('./components/FinBERTWorkspace').then(m => ({ default: m.FinBERTWorkspace }))),
-  'SENTIMENT_ANALYSIS':  lazyWorkspace(() => import('./components/LexiconSentimentWorkspace').then(m => ({ default: m.LexiconSentimentWorkspace }))),
-  'LASSO_REGRESSION':    lazyWorkspace(() => import('./components/LassoRegressionWorkspace').then(m => ({ default: m.LassoRegressionWorkspace }))),
-  'RIDGE_REGRESSION':    lazyWorkspace(() => import('./components/RidgeRegressionWorkspace').then(m => ({ default: m.RidgeRegressionWorkspace }))),
-  'ELASTIC_NET':         lazyWorkspace(() => import('./components/ElasticNetWorkspace').then(m => ({ default: m.ElasticNetWorkspace }))),
-  'MAMBA_S4':            lazyWorkspace(() => import('./components/MambaWorkspace').then(m => ({ default: m.MambaWorkspace }))),
-  'DEEP_HEDGING_RL':     lazyWorkspace(() => import('./components/DeepHedgingWorkspace').then(m => ({ default: m.DeepHedgingWorkspace }))),
-  'PPO_ALGORITHM':       lazyWorkspace(() => import('./components/PPOWorkspace').then(m => ({ default: m.PPOWorkspace }))),
-  'DQN_AGENT':           lazyWorkspace(() => import('./components/DQNWorspace').then(m => ({ default: m.DQNWorspace }))),
-  'NELSON_SIEGEL':       lazyWorkspace(() => import('./components/NelsonSiegelWorkspace').then(m => ({ default: m.NelsonSiegelWorkspace }))),
-  'MERTON_CREDIT':       lazyWorkspace(() => import('./components/MertonWorkspace').then(m => ({ default: m.MertonWorkspace }))),
-  'CREDITMETRICS':       lazyWorkspace(() => import('./components/CreditMetricsWorkspace').then(m => ({ default: m.CreditMetricsWorkspace }))),
-  'BLACK_CAP_FLOOR':     lazyWorkspace(() => import('./components/Black76Workspace').then(m => ({ default: m.Black76Workspace }))),
-  'CPMM':                lazyWorkspace(() => import('./components/CPMMWorkspace').then(m => ({ default: m.CPMMWorkspace }))),
-  'CONCENTRATED_LIQUIDITY': lazyWorkspace(() => import('./components/ConcentratedLiquidityWorkspace').then(m => ({ default: m.ConcentratedLiquidityWorkspace }))),
-  'IMPERMANENT_LOSS':    lazyWorkspace(() => import('./components/ImpermanentLossWorkspace').then(m => ({ default: m.ImpermanentLossWorkspace }))),
-  'PERPETUAL_FUNDING':   lazyWorkspace(() => import('./components/PerpetualFundingWorkspace').then(m => ({ default: m.PerpetualFundingWorkspace }))),
-  'OU_JUMP':             lazyWorkspace(() => import('./components/OUJumpWorkspace').then(m => ({ default: m.OUJumpWorkspace }))),
-  'CRACK_SPREAD':        lazyWorkspace(() => import('./components/CrackSpreadWorkspace').then(m => ({ default: m.CrackSpreadWorkspace }))),
-  'SPARK_SPREAD':        lazyWorkspace(() => import('./components/SparkSpreadWorkspace').then(m => ({ default: m.SparkSpreadWorkspace }))),
-  'GIBSON_SCHWARTZ':     lazyWorkspace(() => import('./components/GibsonSchwartzWorkspace').then(m => ({ default: m.GibsonSchwartzWorkspace }))),
-  'SRISK':               lazyWorkspace(() => import('./components/SRISKWorkspace').then(m => ({ default: m.SRISKWorkspace }))),
-  'COVAR':               lazyWorkspace(() => import('./components/CoVaRWorkspace').then(m => ({ default: m.CoVaRWorkspace }))),
-  'CVAR_CLIMATE':        lazyWorkspace(() => import('./components/CVaRClimateWorkspace').then(m => ({ default: m.CVaRClimateWorkspace }))),
-  'NETWORK_CONTAGION':   lazyWorkspace(() => import('./components/NetworkContagionWorkspace').then(m => ({ default: m.NetworkContagionWorkspace }))),
-  'SYSTEMIC_DASHBOARD':  lazyWorkspace(() => import('./components/SystemicRiskDashboard').then(m => ({ default: m.SystemicRiskDashboard }))),
-  'LMM':                 lazyWorkspace(() => import('./components/LMMWorkspace').then(m => ({ default: m.LMMWorkspace }))),
-  'HESTON_NANDI':        lazyWorkspace(() => import('./components/HestonNandiWorkspace').then(m => ({ default: m.HestonNandiWorkspace }))),
-  'ROUGH_BERGOMI':       lazyWorkspace(() => import('./components/RoughBergomiWorkspace').then(m => ({ default: m.RoughBergomiWorkspace }))),
-  'VANNA_VOLGA':         lazyWorkspace(() => import('./components/VannaVolgaWorkspace').then(m => ({ default: m.VannaVolgaWorkspace }))),
-  'HULL_WHITE':          lazyWorkspace(() => import('./components/HullWhiteWorkspace').then(m => ({ default: m.HullWhiteWorkspace }))),
-  'HULL_WHITE_1F':       lazyWorkspace(() => import('./components/HullWhiteWorkspace').then(m => ({ default: m.HullWhiteWorkspace }))),
-  'BLACK_KARASINSKI':    lazyWorkspace(() => import('./components/BlackKarasinskiWorkspace').then(m => ({ default: m.BlackKarasinskiWorkspace }))),
-  'LSV_MODEL':           lazyWorkspace(() => import('./components/LSVWorkspace').then(m => ({ default: m.LSVWorkspace }))),
-  'MVO':                 lazyWorkspace(() => import('./components/MarkowitzWorkspace').then(m => ({ default: m.MarkowitzWorkspace }))),
-  'BLACK_LITTERMAN':     lazyWorkspace(() => import('./components/BlackLittermanWorkspace').then(m => ({ default: m.BlackLittermanWorkspace }))),
-  'HRP':                 lazyWorkspace(() => import('./components/HRPWorkspace').then(m => ({ default: m.HRPWorkspace }))),
-  'RISK_PARITY':         lazyWorkspace(() => import('./components/RiskParityWorkspace').then(m => ({ default: m.RiskParityWorkspace }))),
-  'VAR':                 lazyWorkspace(() => import('./components/ValueAtRiskWorkspace').then(m => ({ default: m.ValueAtRiskWorkspace }))),
-  'CVAR':                lazyWorkspace(() => import('./components/ExpectedShortfallWorkspace').then(m => ({ default: m.ExpectedShortfallWorkspace }))),
-  'KELLY':               lazyWorkspace(() => import('./components/KellyWorkspace').then(m => ({ default: m.KellyWorkspace }))),
-  'MONTE_CARLO_PORTFOLIO': lazyWorkspace(() => import('./components/MonteCarloWorkspace').then(m => ({ default: m.MonteCarloWorkspace }))),
-  'SHARPE_RATIO':        lazyWorkspace(() => import('./components/SharpeRatioWorkspace').then(m => ({ default: m.SharpeRatioWorkspace }))),
-  'SORTINO_RATIO':       lazyWorkspace(() => import('./components/SortinoRatioWorkspace').then(m => ({ default: m.SortinoRatioWorkspace }))),
-  'EVT_POT':             lazyWorkspace(() => import('./components/EVTWorkspace').then(m => ({ default: m.EVTWorkspace }))),
-  'EVT_BLOCK_MAXIMA':    lazyWorkspace(() => import('./components/EVTBlockMaximaWorkspace').then(m => ({ default: m.EVTBlockMaximaWorkspace }))),
-  'ALMGREN_CHRISS':      lazyWorkspace(() => import('./components/AlmgrenChrissWorkspace').then(m => ({ default: m.AlmgrenChrissWorkspace }))),
-  'VWAP_TWAP':           lazyWorkspace(() => import('./components/VWAPTWAPWorkspace').then(m => ({ default: m.VWAPTWAPWorkspace }))),
-  'IMPLEMENTATION_SHORTFALL': lazyWorkspace(() => import('./components/ImplementationShortfallWorkspace').then(m => ({ default: m.ImplementationShortfallWorkspace }))),
-  'LOB_SIMULATION':      lazyWorkspace(() => import('./components/LOBWorkspace').then(m => ({ default: m.LOBWorkspace }))),
-  'TCA':                 lazyWorkspace(() => import('./components/TCAWorkspace').then(m => ({ default: m.TCAWorkspace }))),
-};
-
-export const WORKSPACE_COMPONENT_MAP = modelWorkspaceMap;
+import { WORKSPACE_COMPONENT_MAP } from './registries/workspaceRoutes';
 
 const WorkspaceFallback = () => (
   <div className="h-full w-full flex items-center justify-center" style={{ background: '#0a0b0d' }}>
@@ -239,7 +150,7 @@ function AppShell() {
 
   useEffect(() => {
     const sharedState = decodeShareableHash();
-    if (sharedState && sharedState.modelId && modelWorkspaceMap[sharedState.modelId]) {
+    if (sharedState && sharedState.modelId && WORKSPACE_COMPONENT_MAP[sharedState.modelId]) {
       setSelectedModel(sharedState.modelId);
       setCurrentView('engine');
       useTriPanelStore.getState().setActiveModel(sharedState.modelId);
@@ -260,7 +171,7 @@ function AppShell() {
   useEffect(() => {
     const onSelect = (e: Event) => {
       const modelId = (e as CustomEvent<{ modelId: string }>).detail?.modelId;
-      if (!modelId || !modelWorkspaceMap[modelId]) return;
+      if (!modelId || !WORKSPACE_COMPONENT_MAP[modelId]) return;
       useDiscoveryStore.getState().recordRun(modelId);
       handleSelectModel(modelId);
     };
@@ -518,7 +429,7 @@ function AppShell() {
     setIsEULAOpen(false);
   };
 
-  const WorkspaceComponent = selectedModel ? modelWorkspaceMap[selectedModel] : undefined;
+  const WorkspaceComponent = selectedModel ? WORKSPACE_COMPONENT_MAP[selectedModel] : undefined;
 
   return (
     <div className="min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden flex flex-col font-mono md:overflow-hidden select-none pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" style={{ backgroundColor: '#0a0b0d', color: 'rgba(255,255,255,0.4)' }}>

@@ -19,7 +19,7 @@ import { ExecutionTierBadge } from './ExecutionTierBadge';
 import { WorkspaceTransparencyBar } from './WorkspaceTransparencyBar';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
 import { MODEL_WORKSPACE_MAP } from '../registries/models';
-import type { WorkspaceRoute } from '../registries/models';
+import { WORKSPACE_COMPONENT_MAP } from '../registries/workspaceRoutes';
 import { useDiscoveryStore } from '../store/discoveryStore';
 import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from '../shared/modelSearch';
 import { DiscoveryFacets } from './DiscoveryFacets';
@@ -59,63 +59,6 @@ const MODEL_GUIDES = [
  { title: 'Mean-Variance Optimization (Portfolio)', desc: 'Use for constructing efficient portfolios, risk budgeting, and asset allocation. Input expected returns, covariance matrix, and constraints to find optimal weights.' },
  { title: 'Almgren-Chriss (Execution)', desc: 'Use for optimal trade execution, minimizing market impact and timing risk. Set urgency, participation rate, and horizon to generate VWAP/TWAP schedules.' },
 ];
-
-const lazyWorkspace = (importFn: () => Promise<{ default: React.ComponentType<{ onBack: () => void }> }>) =>
-  lazy(importFn);
-
-const WORKSPACE_COMPONENTS: Record<WorkspaceRoute, React.LazyExoticComponent<React.ComponentType<{ onBack: () => void }>>> = {
- 'fama-french': lazyWorkspace(() => import('./FamaFrenchWorkspace').then(m => ({ default: m.FamaFrenchWorkspace }))),
- 'fama-french-5': lazyWorkspace(() => import('./FamaFrench5Workspace').then(m => ({ default: m.FamaFrench5Workspace }))),
- 'ddm': lazyWorkspace(() => import('./DDMWorkspace').then(m => ({ default: m.DDMWorkspace }))),
- 'dcf': lazyWorkspace(() => import('./DCFWorkspace').then(m => ({ default: m.DCFWorkspace }))),
- 'fcfe': lazyWorkspace(() => import('./FCFEWorkspace').then(m => ({ default: m.FCFEWorkspace }))),
- 'fcff': lazyWorkspace(() => import('./FCFFWorkspace').then(m => ({ default: m.FCFFWorkspace }))),
- 'arima': lazyWorkspace(() => import('./ARIMAWorkspace').then(m => ({ default: m.ARIMAWorkspace }))),
- 'garch': lazyWorkspace(() => import('./GARCHWorkspace').then(m => ({ default: m.GARCHWorkspace }))),
- 'var': lazyWorkspace(() => import('./VARWorkspace').then(m => ({ default: m.VARWorkspace }))),
- 'ecm': lazyWorkspace(() => import('./ECMWorkspace').then(m => ({ default: m.ECMWorkspace }))),
- 'ou': lazyWorkspace(() => import('./OUWorkspace').then(m => ({ default: m.OUWorkspace }))),
- 'kalman': lazyWorkspace(() => import('./KalmanWorkspace').then(m => ({ default: m.KalmanWorkspace }))),
- 'granger': lazyWorkspace(() => import('./GrangerWorkspace').then(m => ({ default: m.GrangerWorkspace }))),
- 'bollinger': lazyWorkspace(() => import('./BollingerWorkspace').then(m => ({ default: m.BollingerWorkspace }))),
- 'bsm': lazyWorkspace(() => import('./BSMWorkspace').then(m => ({ default: m.BSMWorkspace }))),
-   'lattice': lazyWorkspace(() => import('./LatticeWorkspace').then(m => ({ default: m.LatticeWorkspace }))),
-  'local-vol': lazyWorkspace(() => import('./LocalVolWorkspace').then(m => ({ default: m.LocalVolWorkspace }))),
- 'vix': lazyWorkspace(() => import('./VIXWorkspace').then(m => ({ default: m.VIXWorkspace }))),
- 'lmm': lazyWorkspace(() => import('./LMMWorkspace').then(m => ({ default: m.LMMWorkspace }))),
- 'heston-nandi': lazyWorkspace(() => import('./HestonNandiWorkspace').then(m => ({ default: m.HestonNandiWorkspace }))),
- 'rough-bergomi': lazyWorkspace(() => import('./RoughBergomiWorkspace').then(m => ({ default: m.RoughBergomiWorkspace }))),
- 'vanna-volga': lazyWorkspace(() => import('./VannaVolgaWorkspace').then(m => ({ default: m.VannaVolgaWorkspace }))),
- 'hull-white': lazyWorkspace(() => import('./HullWhiteWorkspace').then(m => ({ default: m.HullWhiteWorkspace }))),
- 'hull-white-1f': lazyWorkspace(() => import('./HullWhiteWorkspace').then(m => ({ default: m.HullWhiteWorkspace }))),
- 'black-karasinski': lazyWorkspace(() => import('./BlackKarasinskiWorkspace').then(m => ({ default: m.BlackKarasinskiWorkspace }))),
- 'lsv': lazyWorkspace(() => import('./LSVWorkspace').then(m => ({ default: m.LSVWorkspace }))),
- 'mvo': lazyWorkspace(() => import('./MarkowitzWorkspace').then(m => ({ default: m.MarkowitzWorkspace }))),
- 'black-litterman': lazyWorkspace(() => import('./BlackLittermanWorkspace').then(m => ({ default: m.BlackLittermanWorkspace }))),
- 'hrp': lazyWorkspace(() => import('./HRPWorkspace').then(m => ({ default: m.HRPWorkspace }))),
- 'risk-parity': lazyWorkspace(() => import('./RiskParityWorkspace').then(m => ({ default: m.RiskParityWorkspace }))),
- 'var-risk': lazyWorkspace(() => import('./ValueAtRiskWorkspace').then(m => ({ default: m.ValueAtRiskWorkspace }))),
- 'expected-shortfall': lazyWorkspace(() => import('./ExpectedShortfallWorkspace').then(m => ({ default: m.ExpectedShortfallWorkspace }))),
- 'kelly': lazyWorkspace(() => import('./KellyWorkspace').then(m => ({ default: m.KellyWorkspace }))),
- 'monte-carlo': lazyWorkspace(() => import('./MonteCarloWorkspace').then(m => ({ default: m.MonteCarloWorkspace }))),
- 'sharpe-ratio': lazyWorkspace(() => import('./SharpeRatioWorkspace').then(m => ({ default: m.SharpeRatioWorkspace }))),
- 'sortino-ratio': lazyWorkspace(() => import('./SortinoRatioWorkspace').then(m => ({ default: m.SortinoRatioWorkspace }))),
- 'evt-pot': lazyWorkspace(() => import('./EVTWorkspace').then(m => ({ default: m.EVTWorkspace }))),
- 'evt-block-maxima': lazyWorkspace(() => import('./EVTBlockMaximaWorkspace').then(m => ({ default: m.EVTBlockMaximaWorkspace }))),
-  'almgren-chriss': lazyWorkspace(() => import('./AlmgrenChrissWorkspace').then(m => ({ default: m.AlmgrenChrissWorkspace }))),
-  'implementation-shortfall': lazyWorkspace(() => import('./ImplementationShortfallWorkspace').then(m => ({ default: m.ImplementationShortfallWorkspace }))),
- 'vwap-twap': lazyWorkspace(() => import('./VWAPTWAPWorkspace').then(m => ({ default: m.VWAPTWAPWorkspace }))),
- 'lob-sim': lazyWorkspace(() => import('./LOBWorkspace').then(m => ({ default: m.LOBWorkspace }))),
- 'tca': lazyWorkspace(() => import('./TCAWorkspace').then(m => ({ default: m.TCAWorkspace }))),
-  'rf-svm': lazyWorkspace(() => import('./RF_SVMWorkspace').then(m => ({ default: m.RF_SVMWorkspace }))),
-  'srisk': lazyWorkspace(() => import('./SRISKWorkspace').then(m => ({ default: m.SRISKWorkspace }))),
-  'covar': lazyWorkspace(() => import('./CoVaRWorkspace').then(m => ({ default: m.CoVaRWorkspace }))),
-  'cvar-climate': lazyWorkspace(() => import('./CVaRClimateWorkspace').then(m => ({ default: m.CVaRClimateWorkspace }))),
-  'network-contagion': lazyWorkspace(() => import('./NetworkContagionWorkspace').then(m => ({ default: m.NetworkContagionWorkspace }))),
-  'systemic-dashboard': lazyWorkspace(() => import('./SystemicRiskDashboard').then(m => ({ default: m.SystemicRiskDashboard }))),
-  'heston': lazyWorkspace(() => import('./HestonWorkspace').then(m => ({ default: m.HestonWorkspace }))),
-  'sabr': lazyWorkspace(() => import('./SabrEngine').then(m => ({ default: m.SabrEngine }))),
-};
 
 function getComplexityScore(computeTime: string): number {
  const ms = parseInt(computeTime);
@@ -296,7 +239,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
  const [selectedModelForPanel, setSelectedModelForPanel] = useState<FinancialModel | null>(null);
  const [showAcademy, setShowAcademy] = useState(false);
  const [activeFooterModal, setActiveFooterModal] = useState<string | null>(null);
- const [workspaceMode, setWorkspaceMode] = useState<WorkspaceRoute | null>(null);
+ const [workspaceModelId, setWorkspaceModelId] = useState<string | null>(null);
  const [selectedAssetClass, setSelectedAssetClass] = useState<AssetClass | null>(initialAssetClass ?? null);
   const [isLiveMode, setIsLiveMode] = useState(false);
  const handleFooterModalClose = useCallback(() => setActiveFooterModal(null), []);
@@ -461,9 +404,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   const handleLaunchEngine = (modelId: string) => {
    recordRun(modelId);
    setSelectedModelForPanel(null);
-   const workspace = MODEL_WORKSPACE_MAP[modelId];
-   if (workspace) {
-    setWorkspaceMode(workspace);
+   if (MODEL_WORKSPACE_MAP[modelId]) {
+    setWorkspaceModelId(modelId);
    } else {
     onSelectModel(modelId);
    }
@@ -486,16 +428,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    );
   }, [favorites, compareSelection, toggleFavorite, toggleCompare, handleLaunchEngine, onStudyModel]);
 
- if (workspaceMode) {
-  const Component = WORKSPACE_COMPONENTS[workspaceMode];
+ if (workspaceModelId) {
+  const Component = WORKSPACE_COMPONENT_MAP[workspaceModelId];
   if (Component) {
-   const modelId = Object.keys(MODEL_WORKSPACE_MAP).find(k => MODEL_WORKSPACE_MAP[k] === workspaceMode) || '';
    return (
     <div className="flex flex-col h-screen w-full overflow-hidden" style={{ backgroundColor: '#0a0b0d' }}>
      <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10">
-      {modelId
-       ? <WorkspaceTransparencyBar modelId={modelId} />
-       : <span className="text-[9px] font-mono uppercase tracking-widest text-white/30">EXECUTION WORKSPACE</span>}
+      <WorkspaceTransparencyBar modelId={workspaceModelId} />
      </div>
      <div className="flex-1 min-h-0 overflow-hidden">
       <Suspense fallback={
@@ -506,7 +445,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
         </div>
        </div>
       }>
-       <Component onBack={() => setWorkspaceMode(null)} />
+       <Component onBack={() => setWorkspaceModelId(null)} />
       </Suspense>
      </div>
     </div>

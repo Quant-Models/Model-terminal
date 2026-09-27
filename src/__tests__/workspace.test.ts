@@ -262,7 +262,7 @@ describe('workspace: store restore run', () => {
     useTriPanelStore.setState({ activeModelId: null, params: {}, results: null, isExecuting: false });
   });
 
-  it('restores a run into triPanelStore', () => {
+  it('restores a run without writing to another store', () => {
     useWorkspaceStore.getState().recordExecution({
       modelId: 'SABR',
       scenarioName: 'Restore Test',
@@ -273,8 +273,12 @@ describe('workspace: store restore run', () => {
     const runId = useWorkspaceStore.getState().recentRuns[0].runId;
     useWorkspaceStore.getState().restoreRun(runId);
 
-    expect(useTriPanelStore.getState().activeModelId).toBe('SABR');
+    expect(useWorkspaceStore.getState().activeModelId).toBe('SABR');
+    // Param push is kept for immediate UI feedback...
     expect(useTriPanelStore.getState().params).toEqual({ alpha: 0.42, beta: 0.7 });
+    // ...but activeModelId sync is one-directional via useWorkspaceAutoSave,
+    // not written here (CONCERNS 4.2).
+    expect(useTriPanelStore.getState().activeModelId).toBeNull();
   });
 
   it('does nothing for a nonexistent runId', () => {

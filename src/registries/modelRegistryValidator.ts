@@ -36,7 +36,7 @@ import {
 import { DOC_REGISTRY } from './docs/aggregate';
 import type { AcademyDossier, DossierFailureMode, InputOutputSpec } from './academy';
 import { loadAllAcademyDossiers } from './academy/loaders';
-import { WORKSPACE_COMPONENT_MAP } from '../App';
+import { WORKSPACE_COMPONENT_MAP } from './workspaceRoutes';
 
 export type RegistryRule =
   | 'identity.unique-ids'

@@ -1,16 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, afterAll } from 'vitest';
 import React from 'react';
-import { render, cleanup, act } from '@testing-library/react';
-import { WORKSPACE_COMPONENT_MAP } from '../App';
+import { cleanup, act } from '@testing-library/react';
+import { renderComponent, SKIP_IN_JSDOM } from './workspace-test-utils';
 
 const workspaceFiles = import.meta.glob('../components/*Workspace.tsx');
-
-const SKIP_IN_JSDOM = new Set([
-  'BlackLittermanWorkspace',
-  'MarkowitzWorkspace',
-  'NelsonSiegelWorkspace',
-]);
 
 describe('workspace smoke', () => {
   afterAll(() => cleanup());
@@ -29,16 +23,11 @@ describe('workspace smoke', () => {
         throw new Error(`No React component found in ${path}`);
       }
 
-      let unmount: ReturnType<typeof render>['unmount'];
+      let unmount: (() => void) | undefined;
       await act(async () => {
-        const result = render(
-          <React.Suspense fallback={<div>loading</div>}>
-            <Component />
-          </React.Suspense>,
-        );
-        unmount = result.unmount;
+        unmount = renderComponent(Component).unmount;
       });
-      try { unmount!(); } catch { /* cleanup effects may hit missing browser APIs in jsdom */ }
+      try { unmount?.(); } catch { /* cleanup effects may hit missing browser APIs in jsdom */ }
     });
   });
 });

@@ -10,6 +10,8 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 **Phase 2.5 complete (2026-09-26):** Startup health gate shipped — `BackendGate` blocks the app until both backends (Express `/health`, FastAPI `/api/health`) answer; auto-retry every 5s; escape hatch `VITE_BACKEND_GATE=off`. Full port of the quant-black-box FastAPI service into `backend/`; Express boots zero-config; Playwright/CI boot all three servers and wait on health; `scripts/health-probe.mjs` wired into `verify:release-gate`; `render.yaml` health check path. Removed resolved items from this document.
 
+**Phase 3 complete (2026-09-27):** Architecture refactor. Inline engines extracted from Dashboard (`65f7cb4`, Dashboard 5,368 → 1,195 lines); `workspaceStore` decomposed into 6 Zustand slices under `src/store/workspace/`; component map unified into `src/registries/workspaceRoutes.ts` as the single source of truth (Dashboard's duplicate 51-entry `WORKSPACE_COMPONENTS` and the ID→route→component indirection deleted); `restoreRun` cross-store write regression fixed; smoke test deduped into the shared harness. Removed resolved items from this document.
+
 **Phase 4 complete (2026-09-23):** Migrated remaining Pattern B workspaces (GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary) to Pattern A; fixed smoke/golden tests; added migration-parity snapshots; added slider interaction tests for the 8 migration-set workspaces; raised coverage thresholds to 50/35/45/50. Removed resolved items from this document.
 
 ---
@@ -82,7 +84,11 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 ### 1.5 Hardcoded Model Routing
 
-**Problem:** Dashboard.tsx routes 12 specific model IDs via if/else-if to inline implementations (lines 1694-1714), while App.tsx maintains a separate 70-entry `modelWorkspaceMap`. Two competing routing systems with different ID conventions (`'bsm'` vs `'BLACK_SCHOLES'`).
+**Status:** Resolved (2026-09-27) — Single source of truth is now `src/registries/workspaceRoutes.ts` (`WORKSPACE_COMPONENT_MAP`, 83 UPPER_SNAKE keys). `App.tsx` no longer owns the map; Dashboard's duplicate 51-entry route-keyed `WORKSPACE_COMPONENTS` and the `WorkspaceRoute` → `modelId` reverse lookup are deleted. Dashboard keeps its bare inline mount (51 models) while App keeps its full-chrome engine view (32 models) — the 51/32 split is still decided by `MODEL_WORKSPACE_MAP` membership, so behavior is unchanged.
+
+**Remaining remnant:** `MODEL_WORKSPACE_MAP`'s kebab-case route *values* survive only as `MODEL_MAP[].routePath`, consumed by a uniqueness assertion in `src/test/registry-integrity.test.ts`. No router exists in this app; drop both if that assertion stops earning its keep.
+
+**Original problem:** Dashboard.tsx routed 12 specific model IDs via if/else-if to inline implementations (lines 1694-1714), while App.tsx maintained a separate 70-entry `modelWorkspaceMap`. Two competing routing systems with different ID conventions (`'bsm'` vs `'BLACK_SCHOLES'`).
 
 **Solutions:**
 
@@ -116,7 +122,9 @@ _No remaining concerns in this category._
 
 ### 4.1 workspaceStore God Store (9 fields, 19+ actions)
 
-**Problem:** A single store handles scenarios, presets, favorites, recent runs, persistence, and snapshots. This violates single-responsibility and makes debugging difficult.
+**Status:** Resolved (2026-09-21, `65f7cb4`) — Decomposed with Zustand slices under `src/store/workspace/slices/` (`scenario`, `preset`, `favorite`, `recentRun`, `activeModel`, `persistence`), composed in `src/store/workspace/index.ts`. `src/store/workspaceStore.ts` is a 2-line re-export shim; the 12 consumer files were left untouched.
+
+**Original problem:** A single store handled scenarios, presets, favorites, recent runs, persistence, and snapshots, violating single-responsibility.
 
 **Solutions:**
 
@@ -134,6 +142,8 @@ _No remaining concerns in this category._
 ### 4.2 Circular Cross-Store Coupling
 
 **Status:** Resolved — `workspaceStore.applyPreset`/`restoreRun` no longer call `setActiveModel` on `triPanelStore`. Model sync moved to `useWorkspaceAutoSave` useEffect (one-directional: workspaceStore.activeModelId → triPanelStore). Params push retained for immediate UI update. Removed bidirectional `activeModelId` write-back subscription.
+
+**Regression found and fixed (2026-09-27):** the slice decomposition in `65f7cb4` re-introduced `useTriPanelStore.getState().setActiveModel()` inside `recentRunSlice.restoreRun`. Removed; the `useWorkspaceAutoSave` sync effect covers it. Guarded by `src/__tests__/useWorkspaceAutoSave.test.tsx` and an updated assertion in `workspace.test.ts`.
 
 **Solutions:**
 
@@ -168,7 +178,9 @@ _No remaining concerns in this category._
 
 ### 5.1 Zero Workspace Component Tests (0/78)
 
-**Status:** Partially resolved — Smoke tests added (`src/__tests__/workspaces-smoke.test.tsx`) that dynamically import and mount all workspace components. Covers all81 workspaces for crash detection. Interaction tests added for 8 migration-set workspaces (`workspace-interaction.test.tsx`); full integration coverage still open.
+**Status:** Partially resolved — Smoke tests added (`src/__tests__/workspaces-smoke.test.tsx`) that dynamically import and mount all workspace components, covering all 81 workspaces for crash detection. Interaction tests added for 8 migration-set workspaces (`workspace-interaction.test.tsx`); full integration coverage still open.
+
+**Shared harness:** `src/__tests__/workspace-test-utils.tsx` is now the single mount helper (`renderComponent`/`renderWorkspace`, `ALL_WORKSPACE_IDS`, `SKIP_IN_JSDOM`) consumed by the smoke, integrity, and interaction suites; it reads `WORKSPACE_COMPONENT_MAP` from the registry rather than `App.tsx`. A `testWorkspace()` case generator (option D below) is still unwritten — build it when a second generation of workspace tests appears.
 
 **Solutions:**
 
@@ -223,14 +235,14 @@ _No remaining concerns in this category._
 | Priority | Concern | Impact | Effort | Quick Win? | Status |
 |----------|---------|--------|--------|------------|--------|
 | P0 | Optional backends not gated at startup | High | Low | **Yes** | **Resolved** |
-| P0 | Dashboard monolith | High | High | No | Open |
+| P0 | Dashboard monolith | High | High | No | **Resolved** (5,368 → 1,195 lines) |
 | P0 | 0% workspace testing | High | High | No | Partial (smoke + 8 interaction) |
-| P1 | God Store pattern | High | Medium | No | Open |
-| P1 | Circular cross-store coupling | High | Medium | No | **Resolved** |
+| P1 | God Store pattern | High | Medium | No | **Resolved** (6 Zustand slices) |
+| P1 | Circular cross-store coupling | High | Medium | No | **Resolved** (regression fixed 2026-09-27) |
 | P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |
 | P1 | Inconsistent workspace patterns | Medium | High | No | **Resolved** |
 | P2 | Three slider implementations | Medium | Low | **Yes** | Partial |
-| P2 | Hardcoded model routing | Medium | Medium | No | Open |
+| P2 | Hardcoded model routing | Medium | Medium | No | **Resolved** (single registry map) |
 | P3 | Non-reactive getState() | Low | Low | **Yes** | Open |
 
 ---
@@ -249,11 +261,11 @@ _No remaining concerns in this category._
 3. ~~Add smoke tests for all 78 workspace components~~ → Smoke test file created
 4. ~~Break circular cross-store coupling~~ → One-directional sync via useEffect
 
-### Phase 3: Architecture (2-4 weeks)
-1. Extract 12 inline computation engines from Dashboard to `src/engine/`
-2. Unify model routing through `modelWorkspaceMap`
-3. Decompose `workspaceStore` using Zustand slices
-4. Create shared workspace test harness
+### Phase 3: Architecture (2-4 weeks) ✅ Complete (2026-09-27)
+1. ~~Extract 12 inline computation engines from Dashboard to `src/engine/`~~ → Done in `65f7cb4`; engines now live in their `*Workspace.tsx` components and `src/math/`. Dashboard 5,368 → 1,195 lines
+2. ~~Unify model routing through `modelWorkspaceMap`~~ → `src/registries/workspaceRoutes.ts` is the single map (83 keys); Dashboard's duplicate map and route indirection deleted; both mounts kept
+3. ~~Decompose `workspaceStore` using Zustand slices~~ → `src/store/workspace/slices/` (6 slices), `65f7cb4`
+4. ~~Create shared workspace test harness~~ → `src/__tests__/workspace-test-utils.tsx` (`renderComponent`/`renderWorkspace`, `SKIP_IN_JSDOM`) shared by smoke + integrity + interaction; `testWorkspace()` case generator deferred
 
 ### Phase 4: Scale ✅ Complete (2026-09-23)
 1. ~~Migrate legacy workspaces to `AbstractModelLayout` pattern~~ → GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary migrated; golden tests added
@@ -262,4 +274,4 @@ _No remaining concerns in this category._
 
 ---
 
-*Last updated: 2026-09-26*
+*Last updated: 2026-09-27*

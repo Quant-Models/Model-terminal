@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { ALL_MODELS, MODEL_MAP } from '../registries/models';
 import { DOC_REGISTRY } from '../registries/docs/aggregate';
 import { loadAllAcademyDossiers, type AcademyDossiers } from '../registries/academy/loaders';
-import { WORKSPACE_COMPONENT_MAP } from '../App';
+import { WORKSPACE_COMPONENT_MAP } from '../registries/workspaceRoutes';
 
 const allModelIds = ALL_MODELS.map((m) => m.id);
 

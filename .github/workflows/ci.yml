@@ -51,6 +51,9 @@ jobs:
           cache-dependency-path: backend/requirements-dev.txt
       - name: Install dependencies
         run: npm ci
+      - name: Install Express server deps (Playwright webServer runs `npm run server`)
+        run: npm ci
+        working-directory: server
       - name: Install backend dependencies (health gate needs uvicorn)
         run: pip install -r backend/requirements-dev.txt
       - name: Install Playwright browsers
@@ -88,6 +91,9 @@ jobs:
           cache-dependency-path: backend/requirements-dev.txt
       - name: Install dependencies
         run: npm ci
+      - name: Install Express server deps (Playwright webServer runs `npm run server`)
+        run: npm ci
+        working-directory: server
       - name: Install backend dependencies (health gate needs uvicorn)
         run: pip install -r backend/requirements-dev.txt
       - name: Install Playwright browsers

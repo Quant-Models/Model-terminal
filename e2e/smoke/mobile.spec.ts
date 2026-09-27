@@ -51,7 +51,7 @@ test('mobile: core model workspace opens with responsive layout', async ({ page 
   await launchModel(page, SABR);
 
   await expectWorkspaceLive(page);
-  await expect(page.getByText('SABR Stochastic Volatility Model', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText('SABR Volatility Model', { exact: false }).first()).toBeVisible();
 
   await expectInteractiveParameters(page);
   await expectVisibleChart(page);

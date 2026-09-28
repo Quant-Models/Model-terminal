@@ -7,11 +7,10 @@ import { DEFAULT_INSTRUMENT } from '../shared/assetClassMapping';
  * Add one line in any workspace: useAssetClassPreselect(setSymbol);
  */
 export function useAssetClassPreselect(setSymbol: (s: string) => void) {
+  const pendingAssetClass = useTriPanelStore((s) => s.pendingAssetClass);
   useEffect(() => {
-    const ac = useTriPanelStore.getState().pendingAssetClass;
-    if (ac) {
-      useTriPanelStore.getState().setPendingAssetClass(null);
-      setSymbol(DEFAULT_INSTRUMENT[ac]);
-    }
-  }, [setSymbol]);
+    if (!pendingAssetClass) return;
+    useTriPanelStore.getState().setPendingAssetClass(null);
+    setSymbol(DEFAULT_INSTRUMENT[pendingAssetClass]);
+  }, [pendingAssetClass, setSymbol]);
 }

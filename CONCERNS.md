@@ -160,7 +160,9 @@ _No remaining concerns in this category._
 
 ### 4.3 Non-Reactive getState() in Hooks
 
-**Problem:** `useWorkspaceActions` and `useAssetClassPreselect` read state via `getState()` inside `useCallback`/`useEffect`, potentially reading stale state.
+**Status:** Resolved (2026-09-28) — `useAssetClassPreselect` now subscribes reactively (`useTriPanelStore((s) => s.pendingAssetClass)`) so an asset class set after mount is no longer missed; guarded by `src/__tests__/useAssetClassPreselect.test.tsx`. The other named hook, `useWorkspaceActions`, no longer exists in the codebase. Audit of remaining `getState()` calls in hooks: `useWorkspaceAutoSave` reads reactively via selectors and uses `getState()` only inside subscribers/callbacks (latest-state reads, correct pattern); `useAuditedSlider`, `useAsyncModel`, `useOverlayRegistration` use `getState()` only to dispatch actions, not read state.
+
+**Original problem:** `useWorkspaceActions` and `useAssetClassPreselect` read state via `getState()` inside `useCallback`/`useEffect`, potentially reading stale state.
 
 **Solutions:**
 
@@ -243,7 +245,7 @@ _No remaining concerns in this category._
 | P1 | Inconsistent workspace patterns | Medium | High | No | **Resolved** |
 | P2 | Three slider implementations | Medium | Low | **Yes** | Partial |
 | P2 | Hardcoded model routing | Medium | Medium | No | **Resolved** (single registry map) |
-| P3 | Non-reactive getState() | Low | Low | **Yes** | Open |
+| P3 | Non-reactive getState() | Low | Low | **Yes** | **Resolved** |
 
 ---
 
@@ -274,4 +276,4 @@ _No remaining concerns in this category._
 
 ---
 
-*Last updated: 2026-09-27*
+*Last updated: 2026-09-28*

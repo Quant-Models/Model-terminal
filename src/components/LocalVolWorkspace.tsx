@@ -10,6 +10,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { normCdf } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, PI, max, min, pow } = Math;
 
@@ -139,31 +140,6 @@ function integratePDF(
  return sum;
 }
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color, sub }) => (
  <div className="border border-white/5 p-4 text-center">
@@ -292,21 +268,21 @@ export const LocalVolWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack })
 
       <div className="pb-2 border-b border-white/5">
        <p className="font-mono text-[10px] text-white/60 uppercase tracking-wider mb-2">Market Baseline Vectors</p>
-       <SliderInput symbol="S₀" label="Spot Price" value={S0} min={50} max={200} step={0.5} decimals={2}
+       <ParamSlider symbol="S₀" value={S0} min={50} max={200} step={0.5} decimals={2}
         subtext="Current underlying asset price" onChange={setS0} />
-       <SliderInput symbol="r" label="Risk-Free Rate" value={rPct} min={0} max={15} step={0.1} decimals={1} unit="%"
+       <ParamSlider symbol="r" value={rPct} min={0} max={15} step={0.1} decimals={1} unit="%"
         subtext="Continuous risk-free interest rate" onChange={setRPct} />
-       <SliderInput symbol="q" label="Dividend Yield" value={qPct} min={0} max={10} step={0.1} decimals={1} unit="%"
+       <ParamSlider symbol="q" value={qPct} min={0} max={10} step={0.1} decimals={1} unit="%"
         subtext="Continuous dividend payout yield" onChange={setQPct} />
       </div>
 
       <div>
        <p className="font-mono text-[10px] text-white/60 uppercase tracking-wider mb-2">Volatility Surface Controls</p>
-       <SliderInput symbol="σ_ATM" label="ATM Vol Floor" value={sigmaATMPct} min={10} max={100} step={0.5} decimals={1} unit="%"
+       <ParamSlider symbol="σ_ATM" value={sigmaATMPct} min={10} max={100} step={0.5} decimals={1} unit="%"
         subtext="Baseline at-the-money implied volatility level" onChange={setSigmaATMPct} />
-       <SliderInput symbol="dσ/dK" label="Strike Skew" value={skewDK} min={-0.05} max={0.05} step={0.001} decimals={3}
+       <ParamSlider symbol="dσ/dK" value={skewDK} min={-0.05} max={0.05} step={0.001} decimals={3}
         subtext="Volatility slope across strikes — negative = downside skew" onChange={setSkewDK} />
-       <SliderInput symbol="dσ/dT" label="Term Structure" value={slopeDT} min={-0.1} max={0.1} step={0.001} decimals={3}
+       <ParamSlider symbol="dσ/dT" value={slopeDT} min={-0.1} max={0.1} step={0.001} decimals={3}
         subtext="Volatility slope across maturities — positive = contango" onChange={setSlopeDT} />
       </div>
      </div>

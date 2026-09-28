@@ -10,6 +10,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const ShrinkagePathChart: React.FC<{
  tracePath: { alpha: number; betas: number[] }[];
@@ -236,31 +237,6 @@ const PredictedVsActualChart: React.FC<{
  );
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [alpha, setAlpha] = useState(0.1);
@@ -363,19 +339,19 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="grid grid-cols-2 gap-3">
-       <SliderInput symbol="n" label="Samples" value={nSamples} min={20} max={500} step={10} decimals={0} onChange={setNSamples} />
-       <SliderInput symbol="p" label="Features" value={nFeatures} min={2} max={20} step={1} decimals={0} onChange={setNFeatures} />
+       <ParamSlider symbol="n" value={nSamples} min={20} max={500} step={10} decimals={0} onChange={setNSamples} />
+       <ParamSlider symbol="p" value={nFeatures} min={2} max={20} step={1} decimals={0} onChange={setNFeatures} />
       </div>
 
-      <SliderInput symbol="\u03bb" label="Regularization Penalty" value={alpha} min={0.0001} max={10.0} step={0.01}
+      <ParamSlider symbol="\u03bb" value={alpha} min={0.0001} max={10.0} step={0.01}
        subtext="Primary shrinkage slider. 0.0001 = near-OLS limit; 10.0 = maximum absolute compression."
        onChange={setAlpha} />
 
-      <SliderInput symbol="max_iter" label="Max Iterations" value={maxIter} min={50} max={2000} step={50} decimals={0}
+      <ParamSlider symbol="max_iter" value={maxIter} min={50} max={2000} step={50} decimals={0}
        subtext="Cap threshold for coordinate descent sweeps before solver termination."
        onChange={setMaxIter} />
 
-      <SliderInput symbol="tol" label="Tolerance" value={tol} min={0.00001} max={0.01} step={0.00001} decimals={5}
+      <ParamSlider symbol="tol" value={tol} min={0.00001} max={0.01} step={0.00001} decimals={5}
        subtext="Halts when max parameter change drops below this delta."
        onChange={setTol} />
 

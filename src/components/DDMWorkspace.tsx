@@ -8,35 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; hazard?: boolean; onChange: (v: number) => void;
-}> = ({ symbol, value, min, max, step, unit, decimals = 2, subtext, hazard, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className={`font-mono text-sm ${hazard ? 'text-amber-400' : 'text-white'}`}>{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   {hazard && (
-    <div className="font-mono text-[10px] text-amber-400 uppercase tracking-wider">⚠ SINGULARITY HAZARD — APPROACHING BOUNDARY</div>
-   )}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const BreathingDot: React.FC<{ cx?: number; cy?: number; r?: number }> = ({ cx, cy, r = 5 }) => {
  if (cx == null || cy == null) return null;
@@ -192,18 +165,18 @@ export const DDMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-      <SliderInput symbol="D₀" value={d0} min={0} max={50} step={0.05} decimals={2}
+      <ParamSlider symbol="D₀" value={d0} min={0} max={50} step={0.05} decimals={2}
        subtext="Trailing twelve-month cash distribution per share." onChange={setD0} />
 
-      <SliderInput symbol="r" value={r} min={0.5} max={25} step={0.05} decimals={2} unit="%"
+      <ParamSlider symbol="r" value={r} min={0.5} max={25} step={0.05} decimals={2} unit="%"
        subtext="Minimum investor hurdle rate from CAPM/Fama-French matrix."
-       hazard={narrowSpread && !invalid} onChange={setR} />
+       extreme={narrowSpread && !invalid} onChange={setR} />
 
-      <SliderInput symbol="g" value={g} min={0} max={20} step={0.05} decimals={2} unit="%"
+      <ParamSlider symbol="g" value={g} min={0} max={20} step={0.05} decimals={2} unit="%"
        subtext="Long-term perpetual compound expansion rate of corporate payouts."
-       hazard={narrowSpread && !invalid} onChange={setG} />
+       extreme={narrowSpread && !invalid} onChange={setG} />
 
-      <SliderInput symbol="Pₘ" value={pMarket} min={1} max={500} step={0.5} decimals={2}
+      <ParamSlider symbol="Pₘ" value={pMarket} min={1} max={500} step={0.5} decimals={2}
        subtext="Current public market exchange price for divergence tracking." onChange={setPMarket} />
 
       <div className="flex items-center gap-2">

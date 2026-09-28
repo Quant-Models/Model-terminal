@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
 import { seededRandomSingle as seededRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 function mean(arr: number[]): number {
  return arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -642,43 +643,6 @@ const BellmanLossChart: React.FC<{
 // Slider Component
 // ============================================================
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- subtext?: string; onChange: (v: number) => void; accentColor?: string;
-}> = ({ label, value, min, max, step, subtext, onChange, accentColor = '#10b981' }) => {
- const pct = ((value - min) / (max - min)) * 100;
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-base font-semibold text-white">{label}</label>
-    <span className="text-base font-mono font-bold" style={{ color: accentColor }}>{value}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{
-      background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`,
-      outline: 'none',
-     }}
-    />
-    <input type="text" value={value.toString()}
-     onChange={e => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v) && v >= min && v <= max) onChange(v);
-     }}
-     className="w-[68px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-sm text-white/40 leading-relaxed">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 // ============================================================
 // Main DQNWorspace Component
@@ -786,40 +750,40 @@ export const DQNWorspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
       <div className="space-y-4">
        <div className="grid grid-cols-2 gap-3">
-        <SliderInput label="Episodes" value={nEpisodes} min={5} max={80} step={5}
-         subtext="" onChange={setNEpisodes} accentColor="#3b82f6" />
-        <SliderInput label="Steps/Episode" value={nSteps} min={50} max={300} step={10}
-         subtext="" onChange={setNSteps} accentColor="#a855f7" />
+        <ParamSlider symbol="Episodes" value={nEpisodes} min={5} max={80} step={5}
+         subtext="" onChange={setNEpisodes} accentColor="#3b82f6" editable formatValue={String} />
+        <ParamSlider symbol="Steps/Episode" value={nSteps} min={50} max={300} step={10}
+         subtext="" onChange={setNSteps} accentColor="#a855f7" editable formatValue={String} />
        </div>
        <div className="grid grid-cols-2 gap-3">
-        <SliderInput label="Discount &gamma;" value={gamma} min={0.9} max={0.999} step={0.001}
-         subtext="" onChange={setGamma} accentColor="#14b8a6" />
-        <SliderInput label="Learning Rate" value={lr} min={0.0001} max={0.01} step={0.0001}
-         subtext="" onChange={setLr} accentColor="#f59e0b" />
+        <ParamSlider symbol="Discount &gamma;" value={gamma} min={0.9} max={0.999} step={0.001}
+         subtext="" onChange={setGamma} accentColor="#14b8a6" editable formatValue={String} />
+        <ParamSlider symbol="Learning Rate" value={lr} min={0.0001} max={0.01} step={0.0001}
+         subtext="" onChange={setLr} accentColor="#f59e0b" editable formatValue={String} />
        </div>
        <div className="border-t border-white/5 pt-3">
         <p className="text-xs text-white/40 font-mono mb-3 uppercase tracking-wider">Exploration &amp; Replay Controls</p>
-        <SliderInput label="Initial &epsilon;" value={epsilon} min={0.0} max={1.0} step={0.05}
-         subtext="Starting exploration probability." onChange={setEpsilon} accentColor="#22c55e" />
+        <ParamSlider symbol="Initial &epsilon;" value={epsilon} min={0.0} max={1.0} step={0.05}
+         subtext="Starting exploration probability." onChange={setEpsilon} accentColor="#22c55e" editable formatValue={String} />
         <div className="mt-3">
-         <SliderInput label="&epsilon; Decay Rate" value={epsilonDecay} min={0.9} max={1.0} step={0.001}
-          subtext="Geometric decay per episode." onChange={setEpsilonDecay} accentColor="#f97316" />
+         <ParamSlider symbol="&epsilon; Decay Rate" value={epsilonDecay} min={0.9} max={1.0} step={0.001}
+          subtext="Geometric decay per episode." onChange={setEpsilonDecay} accentColor="#f97316" editable formatValue={String} />
         </div>
         <div className="mt-3">
-         <SliderInput label="Min &epsilon;" value={epsilonMin} min={0.0} max={0.5} step={0.01}
-          subtext="Minimum exploration floor." onChange={setEpsilonMin} accentColor="#ef4444" />
+         <ParamSlider symbol="Min &epsilon;" value={epsilonMin} min={0.0} max={0.5} step={0.01}
+          subtext="Minimum exploration floor." onChange={setEpsilonMin} accentColor="#ef4444" editable formatValue={String} />
         </div>
         <div className="mt-3">
-         <SliderInput label="Target Sync Stride" value={targetSyncStride} min={100} max={2000} step={100}
-          subtext="Steps between &theta;⁻ &larr; &theta; copies." onChange={setTargetSyncStride} accentColor="#8b5cf6" />
+         <ParamSlider symbol="Target Sync Stride" value={targetSyncStride} min={100} max={2000} step={100}
+          subtext="Steps between &theta;⁻ &larr; &theta; copies." onChange={setTargetSyncStride} accentColor="#8b5cf6" editable formatValue={String} />
         </div>
         <div className="mt-3">
-         <SliderInput label="Replay Capacity" value={replayCapacity} min={10000} max={200000} step={10000}
-          subtext="Max |𝒟| memory buffer size." onChange={setReplayCapacity} accentColor="#06b6d4" />
+         <ParamSlider symbol="Replay Capacity" value={replayCapacity} min={10000} max={200000} step={10000}
+          subtext="Max |𝒟| memory buffer size." onChange={setReplayCapacity} accentColor="#06b6d4" editable formatValue={String} />
         </div>
         <div className="mt-3">
-         <SliderInput label="Batch Size" value={batchSize} min={8} max={128} step={8}
-          subtext="Mini-batch sampling size." onChange={setBatchSize} accentColor="#10b981" />
+         <ParamSlider symbol="Batch Size" value={batchSize} min={8} max={128} step={8}
+          subtext="Mini-batch sampling size." onChange={setBatchSize} accentColor="#10b981" editable formatValue={String} />
         </div>
        </div>
 

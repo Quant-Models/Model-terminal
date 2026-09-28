@@ -43,20 +43,9 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 ### 1.2 Three Different Slider Implementations
 
-**Status:** Partially resolved — `ParamSlider` extended with `formatValue` and `accentColor` props. Dashboard and MonteCarlo inline `SliderInput` retained (different UI patterns: text input box, gradient track). 76 workspace inline sliders unchanged (working, deduplication is refactoring not fix).
-- `SliderInput` in Dashboard.tsx (line 229-267)
-- `SliderInput` in MonteCarloWorkspace.tsx (line 13-45)
-- `ParamSlider` (shared component)
+**Status:** Resolved (2026-09-28) — All inline `SliderInput` clones deleted; `ParamSlider` is the single slider component (63 local definitions removed across 63 files, ~364 call sites migrated). `ParamSlider` gained the missing capabilities: `label` header rendering (also un-ignores the `label` prop 47 existing call sites were already passing), `accentColor` gradient track, `editable` numeric text input, and a memo-comparator fix (`label`/`onChange`/`editable` were missing — stale-closure risk for arrow-function handlers). Prop mapping at call sites: `desc`→`subtext`, `suffix`→`unit`, `hazard`→`extreme`, `disabled`→`locked`, `prefix`→`formatValue`, dead `label` dropped where the clone never rendered it, label→symbol where the clone had no symbol, raw-value displays preserved via `formatValue={String}` (DeepHedging, DQN, Mamba, NelsonSiegel, PPO) and integer parity via `decimals={0}` (ARIMA). Dashboard's dead `SliderInput` (orphaned by Phase 3 engine extraction) and SRISK's dead one deleted too. Covered by `src/__tests__/ParamSlider.test.tsx`.
 
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Consolidate to ParamSlider** | Delete both inline `SliderInput` definitions. Update all workspaces to use shared `ParamSlider`. | Low |
-| **B. Extend ParamSlider** | Add missing props (`formatValue`, `symbol`) to `ParamSlider` interface, then consolidate. | Low |
-| **C. Create SliderFactory** | Build a configurable slider factory that all workspaces consume. Eliminates duplication entirely. | Medium |
-
-**Recommended:** **B** — extend `ParamSlider` with the missing props, then delete inline definitions.
+**Original problem:** Three implementations: `SliderInput` in Dashboard.tsx (line 229-267), `SliderInput` in MonteCarloWorkspace.tsx (line 13-45), plus `ParamSlider` (shared component) — later found to be 63 inline clones once Dashboard/MonteCarlo were already migrated.
 
 ---
 
@@ -243,7 +232,7 @@ _No remaining concerns in this category._
 | P1 | Circular cross-store coupling | High | Medium | No | **Resolved** (regression fixed 2026-09-27) |
 | P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |
 | P1 | Inconsistent workspace patterns | Medium | High | No | **Resolved** |
-| P2 | Three slider implementations | Medium | Low | **Yes** | Partial |
+| P2 | Three slider implementations | Medium | Low | **Yes** | **Resolved** (single ParamSlider, 63 clones removed) |
 | P2 | Hardcoded model routing | Medium | Medium | No | **Resolved** (single registry map) |
 | P3 | Non-reactive getState() | Low | Low | **Yes** | **Resolved** |
 
@@ -258,7 +247,7 @@ _No remaining concerns in this category._
 4. ~~Update README: backend required; verified at startup~~ → ghost `backend.py` docs removed, real `backend/` FastAPI documented, health gate section added
 
 ### Phase 2: Foundation (1-2 weeks) ✅ Complete
-1. ~~Extend `ParamSlider` with missing props, delete inline `SliderInput`~~ → Extended ParamSlider; inline SliderInput retained (different UI patterns)
+1. ~~Extend `ParamSlider` with missing props, delete inline `SliderInput`~~ → Done 2026-09-28: all 63 inline clones deleted, ParamSlider extended (label/gradient/editable), ~364 call sites migrated
 2. ~~Move 8 `useState` side effects out of `useMemo` (create `useLatency` hook)~~ → useRef + useEffect pattern, no new hook
 3. ~~Add smoke tests for all 78 workspace components~~ → Smoke test file created
 4. ~~Break circular cross-store coupling~~ → One-directional sync via useEffect

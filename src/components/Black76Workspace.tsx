@@ -9,6 +9,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { normCdf } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sinFn } = Math;
 
@@ -380,31 +381,6 @@ const SmileCanvas: React.FC<{ result: Black76Result; animFrame: number }> = ({ r
  return <canvas ref={canvasRef} className="w-full h-full" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [product, setProduct] = useState<ProductType>('cap');
@@ -530,15 +506,15 @@ d_1 &= \\frac{\\ln(F_0/K) + \\frac{1}{2}\\sigma^2 t}{\\sigma\\sqrt{t}}
        ))}
       </div>
 
-             <SliderInput symbol="F₀" label="Forward Rate" value={forwardRate} min={0.005} max={0.12} step={0.001} decimals={3}
+             <ParamSlider symbol="F₀" value={forwardRate} min={0.005} max={0.12} step={0.001} decimals={3}
        subtext="Current forward LIBOR / swap rate" onChange={setForwardRate} />
-             <SliderInput symbol="K − F" label="Strike Offset" value={strikeOffset} min={-0.02} max={0.02} step={0.001} decimals={3}
+             <ParamSlider symbol="K − F" value={strikeOffset} min={-0.02} max={0.02} step={0.001} decimals={3}
        subtext="Offset from forward rate (-200 to +200 bps)" onChange={setStrikeOffset} />
-             <SliderInput symbol="σ" label="Flat Volatility" value={volBase} min={0.05} max={0.50} step={0.005} decimals={3}
+             <ParamSlider symbol="σ" value={volBase} min={0.05} max={0.50} step={0.005} decimals={3}
        subtext="Baseline log-normal implied volatility" onChange={setVolBase} />
-             <SliderInput symbol="T₀" label="Option Expiry" value={expiry} min={0.25} max={10.0} step={0.25} decimals={2} unit="yr"
+             <ParamSlider symbol="T₀" value={expiry} min={0.25} max={10.0} step={0.25} decimals={2} unit="yr"
        subtext="Time until option fixing / exercise" onChange={setExpiry} />
-             <SliderInput symbol="Tₙ" label="Underlying Tenor" value={tenor} min={0.5} max={30.0} step={0.5} decimals={1} unit="yr"
+             <ParamSlider symbol="Tₙ" value={tenor} min={0.5} max={30.0} step={0.5} decimals={1} unit="yr"
        subtext="Maturity of underlying swap / rate" onChange={setTenor} />
 
       <div className="border border-white/5 p-3">

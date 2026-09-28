@@ -8,40 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
- accentColor?: string; formatValue?: (v: number) => string;
-}> = ({ label, value, min, max, step, unit, decimals = 2, subtext, onChange, accentColor = '#10b981', formatValue }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = formatValue ? formatValue(value) : value.toFixed(decimals) + (unit || '');
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-xs font-semibold text-white">{label}</label>
-    <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{displayVal}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{ background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`, outline: 'none' }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => { const v = parseFloat(e.target.value.replace(/[$,%]/g, '')); if (!isNaN(v) && v >= min && v <= max) onChange(v); }}
-     className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-cyan-400/50 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-[11px] text-white/40 leading-relaxed font-mono">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 function generateVolumeProfile(steps: number): number[] {
  const profile: number[] = [];
@@ -345,39 +313,39 @@ x_j &= \\frac{X}{N}
         Order &amp; Market Microstructure Controls
        </h3>
 
-       <SliderInput label="Total Order Size (X)" value={orderSize} min={10000} max={500000} step={5000} decimals={0}
+       <ParamSlider symbol="Total Order Size (X)" value={orderSize} min={10000} max={500000} step={5000} decimals={0}
         subtext="Total shares/units to execute across the horizon."
         formatValue={v => v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}K` : `${v}`}
-        onChange={setOrderSize} accentColor="#10b981" />
+        onChange={setOrderSize} accentColor="#10b981" editable />
 
-       <SliderInput label="Horizon Time (T / Minutes)" value={horizon} min={1} max={480} step={5} decimals={0}
+       <ParamSlider symbol="Horizon Time (T / Minutes)" value={horizon} min={1} max={480} step={5} decimals={0}
         subtext="Total execution window duration."
         formatValue={v => `${v} min`}
-        onChange={setHorizon} accentColor="#06b6d4" />
+        onChange={setHorizon} accentColor="#06b6d4" editable />
 
-       <SliderInput label="Bin Size (dt / Minutes)" value={binSize} min={1} max={30} step={1} decimals={0}
+       <ParamSlider symbol="Bin Size (dt / Minutes)" value={binSize} min={1} max={30} step={1} decimals={0}
         subtext="Slice frequency — child order interval."
         formatValue={v => `${v} min`}
-        onChange={setBinSize} accentColor="#f59e0b" />
+        onChange={setBinSize} accentColor="#f59e0b" editable />
 
-       <SliderInput label="Benchmark / Decision Price" value={benchmark} min={10} max={500} step={0.50} decimals={2}
+       <ParamSlider symbol="Benchmark / Decision Price" value={benchmark} min={10} max={500} step={0.50} decimals={2}
         subtext="Reference price for slippage computation."
         formatValue={v => `$${v.toFixed(2)}`}
-        onChange={setBenchmark} accentColor="#f59e0b" /> 
+        onChange={setBenchmark} accentColor="#f59e0b" editable /> 
 
-       <SliderInput label="Asset Volatility (σ)" value={volatility} min={0.01} max={0.10} step={0.005} decimals={3}
+       <ParamSlider symbol="Asset Volatility (σ)" value={volatility} min={0.01} max={0.10} step={0.005} decimals={3}
         subtext="Intra-day price variance."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
-        onChange={setVolatility} accentColor="#3b82f6" />
+        onChange={setVolatility} accentColor="#3b82f6" editable />
 
-       <SliderInput label="Impact Slippage Coeff (η)" value={tempImpact} min={0.01} max={0.50} step={0.005} decimals={3}
+       <ParamSlider symbol="Impact Slippage Coeff (η)" value={tempImpact} min={0.01} max={0.50} step={0.005} decimals={3}
         subtext="Temporary liquidity premium per trading rate unit."
-        onChange={setTempImpact} accentColor="#ef4444" /> 
+        onChange={setTempImpact} accentColor="#ef4444" editable /> 
 
-       <SliderInput label="Participation Rate Cap (%)" value={participationCap} min={5} max={50} step={1} decimals={0}
+       <ParamSlider symbol="Participation Rate Cap (%)" value={participationCap} min={5} max={50} step={1} decimals={0}
         subtext="Max % of market volume per slice — prevents predatory exposure."
         formatValue={v => `${v}%`}
-        onChange={setParticipationCap} accentColor="#ef4444" />
+        onChange={setParticipationCap} accentColor="#ef4444" editable />
 
        <div className="flex items-center justify-between pt-2 border-t border-white/5">
         <div>

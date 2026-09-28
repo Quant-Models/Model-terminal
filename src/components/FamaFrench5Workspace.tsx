@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const PILLAR_COLORS = {
  mkt: '#06b6d4',
@@ -164,28 +140,28 @@ export const FamaFrench5Workspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
       <div className="space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider border-l border-white/20 pl-2">Macroeconomic Constants</div>
-       <SliderInput label="Risk-Free Rate" symbol="R_f" value={rf} min={0} max={15} step={0.05} decimals={2} unit="%"
+       <ParamSlider symbol="R_f" value={rf} min={0} max={15} step={0.05} decimals={2} unit="%"
         subtext="Global sovereign risk-free benchmark yield." onChange={setRf} />
-       <SliderInput label="Market Risk Premium" symbol="MKT" value={mktRf} min={0} max={20} step={0.05} decimals={2} unit="%"
+       <ParamSlider symbol="MKT" value={mktRf} min={0} max={20} step={0.05} decimals={2} unit="%"
         subtext="Expected macro return premium of equities over cash." onChange={setMktRf} />
-       <SliderInput label="Size Premium Spread" symbol="SMB" value={smb} min={-5} max={10} step={0.05} decimals={2} unit="%"
+       <ParamSlider symbol="SMB" value={smb} min={-5} max={10} step={0.05} decimals={2} unit="%"
         subtext="Excess return of small-cap over large-cap." onChange={setSmb} />
-       <SliderInput label="Value Premium Spread" symbol="HML" value={hml} min={-5} max={10} step={0.05} decimals={2} unit="%"
+       <ParamSlider symbol="HML" value={hml} min={-5} max={10} step={0.05} decimals={2} unit="%"
         subtext="Excess return of high book-to-market over growth." onChange={setHml} />
-       <SliderInput label="Profitability Premium" symbol="RMW" value={rmw} min={-5} max={10} step={0.05} decimals={2} unit="%"
+       <ParamSlider symbol="RMW" value={rmw} min={-5} max={10} step={0.05} decimals={2} unit="%"
         subtext="Robust Minus Weak Profitability — high-op profit spread." onChange={setRmw} />
-       <SliderInput label="Investment Premium" symbol="CMA" value={cma} min={-5} max={10} step={0.05} decimals={2} unit="%"
+       <ParamSlider symbol="CMA" value={cma} min={-5} max={10} step={0.05} decimals={2} unit="%"
         subtext="Conservative Minus Aggressive — low-investment spread." onChange={setCma} />
       </div>
 
       <div className="space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider border-l border-white/20 pl-2">Factor Loading Coefficients</div>
-       <SliderInput label="Market Beta" symbol="β_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
-       <SliderInput label="Size Beta" symbol="β_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
-       <SliderInput label="Value Beta" symbol="β_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
-       <SliderInput label="Profitability Beta" symbol="β_RMW" value={betaRmw} min={-2} max={2} step={0.01} decimals={2}
+       <ParamSlider symbol="β_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
+       <ParamSlider symbol="β_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
+       <ParamSlider symbol="β_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
+       <ParamSlider symbol="β_RMW" value={betaRmw} min={-2} max={2} step={0.01} decimals={2}
         subtext="Exposure to profitability factor spread." onChange={setBetaRmw} />
-       <SliderInput label="Investment Beta" symbol="β_CMA" value={betaCma} min={-2} max={2} step={0.01} decimals={2}
+       <ParamSlider symbol="β_CMA" value={betaCma} min={-2} max={2} step={0.01} decimals={2}
         subtext="Exposure to investment conservatism factor." onChange={setBetaCma} />
       </div>
 

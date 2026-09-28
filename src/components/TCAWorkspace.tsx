@@ -8,6 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 type BenchmarkType = 'VWAP' | 'TWAP' | 'Arrival';
 type RiskBucket = 'Large Cap' | 'Mid Cap' | 'Small Cap' | 'Illiquid';
@@ -28,39 +29,6 @@ const BUCKET_PARAMS: Record<RiskBucket, { alpha: number; beta: number; spread: n
  'Illiquid': { alpha: 0.75, beta: 0.78, spread: 0.0050 },
 };
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
- accentColor?: string; formatValue?: (v: number) => string;
-}> = ({ label, value, min, max, step, unit, decimals = 2, subtext, onChange, accentColor = '#10b981', formatValue }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = formatValue ? formatValue(value) : value.toFixed(decimals) + (unit || '');
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-xs font-semibold text-white">{label}</label>
-    <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{displayVal}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{ background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`, outline: 'none' }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => { const v = parseFloat(e.target.value.replace(/[$,%,K,M]/g, '')); if (!isNaN(v) && v >= min && v <= max) onChange(v); }}
-     className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-cyan-400/50 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-[11px] text-white/40 leading-relaxed font-mono">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 const VENUES = ['NYSE', 'NASDAQ', 'ARCA', 'DARK_POOL', 'BATS', 'EDGX'] as const;
 
@@ -419,15 +387,15 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
          SELL
         </button>
        </div>
-       <SliderInput label="Order Size (X)" value={orderSize} min={10000} max={5000000} step={10000} decimals={0}
+       <ParamSlider symbol="Order Size (X)" value={orderSize} min={10000} max={5000000} step={10000} decimals={0}
         subtext="Parent order block size in shares."
         formatValue={v => v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : `${(v / 1000).toFixed(0)}K`}
-        onChange={setOrderSize} accentColor="#10b981" />
+        onChange={setOrderSize} accentColor="#10b981" editable />
 
-       <SliderInput label="Participation Rate Cap" value={participationRate} min={1} max={50} step={1} decimals={0}
+       <ParamSlider symbol="Participation Rate Cap" value={participationRate} min={1} max={50} step={1} decimals={0}
         subtext="Max % of market volume the order may consume."
         formatValue={v => `${v}%`}
-        onChange={setParticipationRate} accentColor="#06b6d4" />
+        onChange={setParticipationRate} accentColor="#06b6d4" editable />
 
        <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/40 border-l-2 border-cyan-400 pl-2 pt-3">
         Market Context
@@ -445,20 +413,20 @@ P_{\\text{TWAP}} &= \\frac{1}{M}\\sum_{m=1}^{M} P_m
         </div>
        </div>
 
-       <SliderInput label="Daily Volatility (σ)" value={volatility} min={0.005} max={0.05} step={0.001} decimals={3}
+       <ParamSlider symbol="Daily Volatility (σ)" value={volatility} min={0.005} max={0.05} step={0.001} decimals={3}
         subtext="Historical daily price variance."
         formatValue={v => `${(v * 100).toFixed(1)}%`}
-        onChange={setVolatility} accentColor="#3b82f6" />
+        onChange={setVolatility} accentColor="#3b82f6" editable />
 
-       <SliderInput label="Avg Daily Volume (ADV)" value={adv} min={500000} max={50000000} step={500000} decimals={0}
+       <ParamSlider symbol="Avg Daily Volume (ADV)" value={adv} min={500000} max={50000000} step={500000} decimals={0}
         subtext="Average liquidity depth."
         formatValue={v => v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : `${(v / 1000).toFixed(0)}K`}
-        onChange={setAdv} accentColor="#f59e0b" /> 
+        onChange={setAdv} accentColor="#f59e0b" editable /> 
 
-       <SliderInput label="Bid-Ask Spread" value={spread * 10000} min={0.5} max={50} step={0.5} decimals={1}
+       <ParamSlider symbol="Bid-Ask Spread" value={spread * 10000} min={0.5} max={50} step={0.5} decimals={1}
         subtext="Representative spread in basis points."
         formatValue={v => `${v.toFixed(1)} bps`}
-        onChange={v => setSpread(v / 10000)} accentColor="#ef4444" />
+        onChange={v => setSpread(v / 10000)} accentColor="#ef4444" editable />
 
        <div>
         <label className="text-xs font-semibold text-white mb-1.5 block">Peer Risk Bucket</label>

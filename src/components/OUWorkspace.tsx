@@ -9,47 +9,8 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
-  label: string; value: number; min: number; max: number; step: number;
-  subtext?: string; onChange: (v: number) => void; accentColor?: string;
-  disabled?: boolean; disabledReason?: string; decimals?: number;
-}> = ({ label, value, min, max, step, subtext, onChange, accentColor = '#10b981', disabled, disabledReason, decimals = 2 }) => {
-  const pct = ((value - min) / (max - min)) * 100;
-  const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
-  return (
-   <div className={`space-y-1.5 ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
-    <div className="flex items-center justify-between">
-     <label className="text-base font-semibold text-white">{label}</label>
-     <span className="text-base font-mono font-bold" style={{ color: disabled ? '#64748b' : accentColor }}>{displayVal}</span>
-    </div>
-    <div className="flex items-center gap-3">
-     <input type="range" min={min} max={max} step={step} value={value}
-      onChange={e => onChange(parseFloat(e.target.value))} disabled={disabled}
-      className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-      style={{
-       background: `linear-gradient(to right, ${disabled ? 'rgba(255,255,255,0.2)' : accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`,
-       outline: 'none',
-      }}
-     />
-     <input type="text" value={displayVal}
-      onChange={e => {
-       const v = parseFloat(e.target.value);
-       if (!isNaN(v) && v >= min && v <= max) onChange(v);
-      }} disabled={disabled}
-      className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-      style={{ color: disabled ? '#64748b' : accentColor }}
-     />
-    </div>
-    {subtext && <p className="text-sm text-white/40 leading-relaxed">{subtext}</p>}
-    {disabled && disabledReason && <p className="text-xs text-rose-400 font-mono">{disabledReason}</p>}
-    <style>{`
-     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${disabled ? 'rgba(255,255,255,0.2)' : accentColor}; cursor: ${disabled ? 'not-allowed' : 'pointer'}; border: 2px solid #0a0b0d; }
-     input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${disabled ? 'rgba(255,255,255,0.2)' : accentColor}; cursor: ${disabled ? 'not-allowed' : 'pointer'}; border: 2px solid #0a0b0d; }
-    `}</style>
-   </div>
-  );
-};
 
 function normalRandom(seed: number): number {
  const u1 = seededRandom(seed * 7 + 13);
@@ -276,31 +237,31 @@ function normalRandom(seed: number): number {
       <div className="space-y-4">
        <p className="text-xs text-cyan-400 font-mono uppercase tracking-wider font-semibold">A) Deterministic Mean-Reversion Core</p>
 
-       <SliderInput label="Initial Dislocation (X₀)" value={x0} min={-5.00} max={5.00} step={0.05}
+       <ParamSlider symbol="Initial Dislocation (X₀)" value={x0} min={-5.00} max={5.00} step={0.05}
         subtext="The current tracking spread spot position representing initial dislocation from fair value equilibrium."
-        onChange={setX0} accentColor="#3b82f6" decimals={2} />
+        onChange={setX0} accentColor="#3b82f6" decimals={2} editable />
 
-       <SliderInput label="Long-Term Equilibrium Target (μ)" value={mu} min={-5.00} max={5.00} step={0.05}
+       <ParamSlider symbol="Long-Term Equilibrium Target (μ)" value={mu} min={-5.00} max={5.00} step={0.05}
         subtext="The structural baseline level where the asset spread rests when market innovations dissipate."
-        onChange={setMu} accentColor="#10b981" decimals={2} />
+        onChange={setMu} accentColor="#10b981" decimals={2} editable />
 
-       <SliderInput label="Reversion Velocity Factor (θ)" value={theta} min={-0.50} max={5.00} step={0.05}
+       <ParamSlider symbol="Reversion Velocity Factor (θ)" value={theta} min={-0.50} max={5.00} step={0.05}
         subtext="The continuous speed multiplier governing the contraction rate of out-of-bounds price dislocations."
-        onChange={setTheta} accentColor="#f43f5e" decimals={2} />
+        onChange={setTheta} accentColor="#f43f5e" decimals={2} editable />
 
        <p className="text-xs text-white/40 font-mono uppercase tracking-wider font-semibold pt-1">B) Stochastic Dispersion & Timeline</p>
 
-       <SliderInput label="Instantaneous Volatility (σ)" value={sigma} min={0.01} max={1.00} step={0.01}
+       <ParamSlider symbol="Instantaneous Volatility (σ)" value={sigma} min={0.01} max={1.00} step={0.01}
         subtext="The standard deviation scale of random stochastic white noise introduced into the asset path."
-        onChange={setSigma} accentColor="#a855f7" decimals={2} />
+        onChange={setSigma} accentColor="#a855f7" decimals={2} editable />
 
-       <SliderInput label="Forecast Horizon (T)" value={T} min={0.1} max={5.0} step={0.1}
+       <ParamSlider symbol="Forecast Horizon (T)" value={T} min={0.1} max={5.0} step={0.1}
         subtext="The forward projection timeline window for expected path convergence analysis."
-        onChange={setT} accentColor="#06b6d4" decimals={1} />
+        onChange={setT} accentColor="#06b6d4" decimals={1} editable />
 
-       <SliderInput label="Monte Carlo Paths" value={mcPaths} min={100} max={5000} step={100}
+       <ParamSlider symbol="Monte Carlo Paths" value={mcPaths} min={100} max={5000} step={100}
         subtext="The volume of parallel stochastic trajectories generated to map variance boundaries."
-        onChange={setMcPaths} accentColor="#f59e0b" decimals={0} />
+        onChange={setMcPaths} accentColor="#f59e0b" decimals={0} editable />
 
         <button onClick={handleMleCalibration}
          className="w-full py-2.5 text-xs font-bold uppercase tracking-wider border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 hover:bg-cyan-500/10 transition-all rounded-none">

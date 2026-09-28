@@ -9,6 +9,7 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { seededRandomSingle as seededRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 type TestMethod = 'engle-granger' | 'johansen';
 type SigLevel = '1%' | '5%' | '10%';
@@ -20,33 +21,6 @@ const critValues: Record<SigLevel, { engleGranger: number; johansen: number }> =
   '10%': { engleGranger: 0.10, johansen: 0.08 },
 };
 
-const SliderInput: React.FC<{
-  symbol: string; value: number; min: number; max: number; step: number;
-  subtext?: string; onChange: (v: number) => void;
-  disabled?: boolean; disabledReason?: string; decimals?: number;
-}> = ({ symbol, value, min, max, step, subtext, onChange, disabled, disabledReason, decimals = 2 }) => {
-  const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
-  return (
-    <div className={'space-y-1.5 ' + (disabled ? 'opacity-40 pointer-events-none' : '')}>
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-        <span className="font-mono text-sm text-white">{displayVal}</span>
-      </div>
-      <input type="range" min={min} max={max} step={step} value={value}
-        onChange={e => onChange(parseFloat(e.target.value))} disabled={disabled}
-        className="w-full h-1 appearance-none cursor-pointer"
-        style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-      />
-      {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-      {disabled && disabledReason && <div className="font-mono text-[10px] text-rose-400">{disabledReason}</div>}
-      <style>{`
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-        input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-        input[type=range] { -webkit-appearance: none; appearance: none; }
-      `}</style>
-    </div>
-  );
-};
 
 export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [method, setMethod] = useState<TestMethod>('engle-granger');
@@ -322,19 +296,19 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
             {/* B) System Tracking & Frictions */}
             <div className="space-y-4">
-              <SliderInput symbol="β" value={hedgeBeta} min={0.1} max={5.0} step={0.01}
+              <ParamSlider symbol="β" value={hedgeBeta} min={0.1} max={5.0} step={0.01}
                 subtext="The calculation multiplier required to engineer a stationary, mean-reverting tracking spread."
                 onChange={setHedgeBeta} decimals={2} />
 
-              <SliderInput symbol="γ" value={gammaAdj} min={-0.99} max={-0.01} step={0.01}
+              <ParamSlider symbol="γ" value={gammaAdj} min={-0.99} max={-0.01} step={0.01}
                 subtext="The gravitational velocity coefficient tracking how fast absolute pricing dislocations snap back to parity."
                 onChange={setGammaAdj} decimals={2} />
 
-              <SliderInput symbol="p" value={p} min={1} max={8} step={1}
+              <ParamSlider symbol="p" value={p} min={1} max={8} step={1}
                 subtext="The historical window depth tracking short-run return dependencies and momentum frictions (p for ΔY, q for ΔX)."
                 onChange={setP} decimals={0} />
 
-              <SliderInput symbol="q" value={q} min={1} max={8} step={1}
+              <ParamSlider symbol="q" value={q} min={1} max={8} step={1}
                 subtext="The historical window depth tracking cross-asset lead-lag return mechanics for ΔX."
                 onChange={setQ} decimals={0} />
             </div>
@@ -361,7 +335,7 @@ export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
               </div>
             </div>
 
-            <SliderInput symbol="ε" value={residualDev} min={-5.0} max={5.0} step={0.1}
+            <ParamSlider symbol="ε" value={residualDev} min={-5.0} max={5.0} step={0.1}
               subtext="Manual override of the current tracking residual for scenario testing."
               onChange={setResidualDev} decimals={1} />
 

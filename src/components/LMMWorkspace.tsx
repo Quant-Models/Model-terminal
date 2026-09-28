@@ -9,6 +9,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { boxMuller as gaussianRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -153,31 +154,6 @@ const LINE_COLORS = [
  '#fde68a', '#6b7280', '#9ca3af', '#d1d5db', '#e5e7eb',
 ];
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color, sub }) => (
  <div className="border border-white/5 p-4 text-center">
@@ -312,21 +288,21 @@ export const LMMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
       <div className="pb-2 border-b border-white/5">
        <p className="font-mono text-[10px] text-white/60 uppercase tracking-wider mb-2">Market Baseline Vectors</p>
-       <SliderInput symbol="F_base" label="Base Forward Rate" value={F_base} min={1.0} max={15.0} step={0.1} decimals={2} unit="%"
+       <ParamSlider symbol="F_base" value={F_base} min={1.0} max={15.0} step={0.1} decimals={2} unit="%"
         subtext="Sets the starting point F_i(0) for the entire forward curve" onChange={setF_base} />
       </div>
 
       <div>
        <p className="font-mono text-[10px] text-white/60 uppercase tracking-wider mb-2">Calibration Coefficients</p>
-       <SliderInput symbol="a" label="Base Volatility" value={a} min={0.05} max={0.50} step={0.01} decimals={3}
+       <ParamSlider symbol="a" value={a} min={0.05} max={0.50} step={0.01} decimals={3}
         subtext="Base instantaneous vol level" onChange={setA} />
-       <SliderInput symbol="b" label="Vol Hump Modifier" value={b} min={0.00} max={0.40} step={0.01} decimals={3}
+       <ParamSlider symbol="b" value={b} min={0.00} max={0.40} step={0.01} decimals={3}
         subtext="Drives the humped shape of the volatility term structure" onChange={setB} />
-       <SliderInput symbol="β" label="Correlation Decay" value={beta} min={0.01} max={0.50} step={0.01} decimals={3}
+       <ParamSlider symbol="β" value={beta} min={0.01} max={0.50} step={0.01} decimals={3}
         subtext="Controls how independently tenors move" onChange={setBeta} />
-       <SliderInput symbol="M" label="MC Paths" value={M_paths} min={5} max={50} step={1} decimals={0}
+       <ParamSlider symbol="M" value={M_paths} min={5} max={50} step={1} decimals={0}
         subtext="Number of simulated Monte Carlo path renderings" onChange={setM_paths} />
-       <SliderInput symbol="dt" label="Time Step" value={dt} min={0.01} max={0.25} step={0.01} decimals={2} unit="yr"
+       <ParamSlider symbol="dt" value={dt} min={0.01} max={0.25} step={0.01} decimals={2} unit="yr"
         subtext="Time grid integration step size in years" onChange={setDt} />
       </div>
      </div>

@@ -9,6 +9,7 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { boxMuller as gaussianRandom } from '../math/random';
 import { normCdf as normalCDF } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow } = Math;
 
@@ -502,41 +503,6 @@ const SpreadSplineCanvas: React.FC<{ spreads: { maturities: number[]; spreads: n
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; accentColor?: string; desc?: string;
-}> = ({ label, symbol, value, min, max, step, decimals = 3, suffix = '', onChange, accentColor = '#10b981', desc }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1">
-   <div className="flex items-center justify-between">
-    <span className="text-base font-semibold tracking-wide text-white/40 font-mono">{symbol}</span>
-    <span className="text-sm text-white font-bold font-mono">{displayVal}{suffix}</span>
-   </div>
-   {desc && <p className="text-[10px] text-white/40 font-mono leading-tight">{desc}</p>}
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{
-      background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`,
-      outline: 'none',
-     }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v) && v >= min && v <= max) onChange(v);
-     }}
-     className="w-16 bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   <style>{`input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; } input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }`}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
@@ -695,16 +661,16 @@ export const MertonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
 
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Observable Market Data</p>
-       <SliderInput label="Equity Market Cap" symbol="E&#x2080;" value={E0_val} min={10} max={1000} step={5} decimals={0} onChange={setE0} accentColor="#3b82f6" desc="Total market value of outstanding shares ($M)" />
-       <SliderInput label="Equity Volatility" symbol="&sigma;<sub>E</sub>" value={sigmaE} min={0.10} max={0.80} step={0.01} decimals={2} onChange={setSigmaE} accentColor="#f43f5e" desc="Historical or implied equity vol" />
+       <ParamSlider symbol="E&#x2080;" value={E0_val} min={10} max={1000} step={5} decimals={0} onChange={setE0} accentColor="#3b82f6" subtext="Total market value of outstanding shares ($M)" editable />
+       <ParamSlider symbol="&sigma;<sub>E</sub>" value={sigmaE} min={0.10} max={0.80} step={0.01} decimals={2} onChange={setSigmaE} accentColor="#f43f5e" subtext="Historical or implied equity vol" editable />
       </div>
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Capital Structure &amp; Macro Settings</p>
-       <SliderInput label="Leverage Ratio Anchor" symbol="D/E&#x2080;" value={leverage} min={0.1} max={3.0} step={0.1} decimals={1} onChange={setLeverage} accentColor="#f59e0b" desc="Debt-to-equity ratio; scales the default barrier" />
-       <SliderInput label="Asset Growth Drift" symbol="&mu;" value={mu_pct} min={0.0} max={25.0} step={0.5} decimals={1} suffix="%" onChange={setMu} accentColor="#10b981" desc="Real-world expected return on firm assets" />
-       <SliderInput label="Time-to-Maturity" symbol="T" value={T_years} min={0.25} max={10.0} step={0.25} decimals={2} suffix="yr" onChange={setT_years} accentColor="#8b5cf6" desc="Debt maturity / default evaluation horizon" />
-       <SliderInput label="Risk-Free Rate" symbol="r" value={r_pct} min={0.0} max={10.0} step={0.1} decimals={1} suffix="%" onChange={setR} accentColor="#06b6d4" desc="Continuous compounding discount factor" />
+       <ParamSlider symbol="D/E&#x2080;" value={leverage} min={0.1} max={3.0} step={0.1} decimals={1} onChange={setLeverage} accentColor="#f59e0b" subtext="Debt-to-equity ratio; scales the default barrier" editable />
+       <ParamSlider symbol="&mu;" value={mu_pct} min={0.0} max={25.0} step={0.5} decimals={1} unit="%" onChange={setMu} accentColor="#10b981" subtext="Real-world expected return on firm assets" editable />
+       <ParamSlider symbol="T" value={T_years} min={0.25} max={10.0} step={0.25} decimals={2} unit="yr" onChange={setT_years} accentColor="#8b5cf6" subtext="Debt maturity / default evaluation horizon" editable />
+       <ParamSlider symbol="r" value={r_pct} min={0.0} max={10.0} step={0.1} decimals={1} unit="%" onChange={setR} accentColor="#06b6d4" subtext="Continuous compounding discount factor" editable />
       </div>
 
       <div className="pt-2 border-t border-white/5/60">

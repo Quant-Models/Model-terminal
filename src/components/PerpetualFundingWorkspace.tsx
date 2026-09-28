@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -295,31 +296,6 @@ const LiqRiskCanvas: React.FC<{
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">
@@ -445,21 +421,21 @@ export const PerpetualFundingWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Spot Index Price" symbol="Pindex" value={spotPrice} min={1} max={100000} step={0.1} decimals={1} onChange={setSpotPrice} subtext="Consolidated oracle spot price" />
-       <SliderInput label="Perpetual Mark Price" symbol="Pperp" value={markPrice} min={1} max={100000} step={0.1} decimals={1} onChange={setMarkPrice} subtext="Current derivative contract price" />
-       <SliderInput label="Funding Rate (per hour)" symbol="Ft" value={fundingRate} min={0.000001} max={0.01} step={0.000001} decimals={6} onChange={setFundingRate} subtext="Current epoch funding rate" />
+       <ParamSlider symbol="Pindex" value={spotPrice} min={1} max={100000} step={0.1} decimals={1} onChange={setSpotPrice} subtext="Consolidated oracle spot price" />
+       <ParamSlider symbol="Pperp" value={markPrice} min={1} max={100000} step={0.1} decimals={1} onChange={setMarkPrice} subtext="Current derivative contract price" />
+       <ParamSlider symbol="Ft" value={fundingRate} min={0.000001} max={0.01} step={0.000001} decimals={6} onChange={setFundingRate} subtext="Current epoch funding rate" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Perpetual Leverage" symbol="λ" value={leverage} min={1} max={20} step={0.5} decimals={1} unit="x" onChange={setLeverage} subtext="Execution leverage on perp leg" />
-       <SliderInput label="Position Size" symbol="Q" value={positionSize} min={0.01} max={100} step={0.01} decimals={2} onChange={setPositionSize} subtext="Base currency notional" />
-       <SliderInput label="Min Viable APY" symbol="APYmin" value={thresholdAPY} min={5} max={75} step={1} decimals={0} unit="%" onChange={setThresholdAPY} subtext="Trigger threshold flag" />
+       <ParamSlider symbol="λ" value={leverage} min={1} max={20} step={0.5} decimals={1} unit="x" onChange={setLeverage} subtext="Execution leverage on perp leg" />
+       <ParamSlider symbol="Q" value={positionSize} min={0.01} max={100} step={0.01} decimals={2} onChange={setPositionSize} subtext="Base currency notional" />
+       <ParamSlider symbol="APYmin" value={thresholdAPY} min={5} max={75} step={1} decimals={0} unit="%" onChange={setThresholdAPY} subtext="Trigger threshold flag" />
       </div>
 
       <div className="space-y-3 border-t border-white/5 pt-2">
-       <SliderInput label="Borrow Rate" symbol="rb" value={borrowRate} min={0} max={0.30} step={0.005} decimals={3} onChange={setBorrowRate} />
-       <SliderInput label="Taker Fee" symbol="c" value={feeRate} min={0.0001} max={0.01} step={0.0001} decimals={4} onChange={setFeeRate} />
-       <SliderInput label="Slippage" symbol="δ" value={slippage} min={0} max={0.01} step={0.0001} decimals={4} onChange={setSlippage} />
+       <ParamSlider symbol="rb" value={borrowRate} min={0} max={0.30} step={0.005} decimals={3} onChange={setBorrowRate} />
+       <ParamSlider symbol="c" value={feeRate} min={0.0001} max={0.01} step={0.0001} decimals={4} onChange={setFeeRate} />
+       <ParamSlider symbol="δ" value={slippage} min={0} max={0.01} step={0.0001} decimals={4} onChange={setSlippage} />
       </div>
      </div>
 

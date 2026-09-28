@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 function seededRng(seed: number): () => number {
  let s = seed;
@@ -465,7 +441,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        </div>
        {mode === 'RANDOM_FOREST' && (
         <>
-         <SliderInput label="Tree Estimator Count (B)" symbol="B" value={nTrees} min={10} max={500} step={5} decimals={0} subtext="Total independent decision trees in the bagging ensemble" onChange={setNTrees} />
+         <ParamSlider symbol="B" value={nTrees} min={10} max={500} step={5} decimals={0} subtext="Total independent decision trees in the bagging ensemble" onChange={setNTrees} />
          <div className="space-y-1.5">
           <span className="font-mono text-xs text-white/60">Max Features</span>
           <div className="flex gap-1.5">
@@ -483,7 +459,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
        )}
        {mode === 'SVM' && (
         <>
-         <SliderInput label="Regularization Constraint (C)" symbol="C" value={cValue} min={0.01} max={100} step={0.1} decimals={2} subtext="Soft-margin error penalty — lower = wider margin, higher = stricter boundary" onChange={setCValue} />
+         <ParamSlider symbol="C" value={cValue} min={0.01} max={100} step={0.1} decimals={2} subtext="Soft-margin error penalty — lower = wider margin, higher = stricter boundary" onChange={setCValue} />
          <div className="space-y-1.5">
           <span className="font-mono text-xs text-white/60">Kernel</span>
           <div className="flex gap-1.5">
@@ -497,7 +473,7 @@ export const RF_SVMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
            ))}
           </div>
          </div>
-         <SliderInput label="Kernel Gamma (γ)" symbol="γ" value={gamma} min={0.01} max={10} step={0.1} decimals={2} subtext="Radius of influence for RBF kernel — high values cause localized overfitting" onChange={setGamma} />
+         <ParamSlider symbol="γ" value={gamma} min={0.01} max={10} step={0.1} decimals={2} subtext="Radius of influence for RBF kernel — high values cause localized overfitting" onChange={setGamma} />
         </>
        )}
        <button onClick={() => setSimKey(k => k + 1)} className="w-full py-2 text-[10px] font-mono font-bold uppercase tracking-widest border border-white/10 text-white/60 hover:bg-white/5 transition-all">

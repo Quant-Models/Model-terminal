@@ -7,6 +7,7 @@ import { useChartInstance } from '../hooks/useChartInstance';
 import { sabrATMVol, sabrSmileVol, computeSmileData } from '../math';
 import { useStressModeStore } from '../store/stressModeStore';
 import { applyShockToParams } from '../engine/stressEngine';
+import { ParamSlider } from './ParamSlider';
 
 function fmtNum(n: number, decimals = 2): string {
  if (Math.abs(n) < 0.01 && n !== 0) return n.toFixed(4);
@@ -29,73 +30,7 @@ const PulseValue: React.FC<{ value: string | number; className?: string; style?:
  </AnimatePresence>
 );
 
-interface SliderInputProps {
- label: string;
- symbol: string;
- value: number;
- min: number;
- max: number;
- step: number;
- decimals?: number;
- desc?: string;
- onChange: (v: number) => void;
-}
 
-const SliderInput: React.FC<SliderInputProps> = ({ label, symbol, value, min, max, step, decimals = 3, desc, onChange }) => {
- const pct = ((value - min) / (max - min)) * 100;
- return (
- <div className="space-y-1.5">
-  <div className="flex items-center justify-between">
-  <span className="text-base font-semibold tracking-wide text-white/40 font-mono">{symbol}</span>
-  <span className="text-sm text-white font-bold font-mono">{decimals > 0 ? value.toFixed(decimals) : value}</span>
-  </div>
-  {desc && <p className="text-[10px] text-white/40 font-mono leading-tight -mt-1">{desc}</p>}
-  <div className="flex items-center gap-3">
-  <input
-   type="range"
-   min={min}
-   max={max}
-   step={step}
-   value={value}
-   onChange={e => onChange(parseFloat(e.target.value))}
-   className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-   style={{
-    background: `linear-gradient(to right, #06b6d4 ${pct}%, rgba(255,255,255,0.06) ${pct}%)`,
-    outline: 'none',
-    }}
-   />
-   <input
-    type="text"
-    value={decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString()}
-    onChange={e => {
-    const v = parseFloat(e.target.value);
-    if (!isNaN(v) && v >= min && v <= max) onChange(v);
-    }}
-    className="w-16 bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 text-emerald-400 outline-none focus:border-emerald-400/30 transition-colors"
-   />
-   </div>
-   <style>{`
-   input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 0%;
-    background: rgba(255,255,255,0.5);
-    cursor: pointer;
-    border: none;
-   }
-   input[type=range]::-moz-range-thumb {
-    width: 10px;
-    height: 10px;
-    border-radius: 0%;
-    background: rgba(255,255,255,0.5);
-    cursor: pointer;
-    border: none;
-   }
-   `}</style>
- </div>
- );
-};
 
 const MetricCard: React.FC<{ label: string; value: string; sub?: string; color?: string }> = ({ label, value, sub, color = '#10b981' }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-2.5 flex flex-col gap-1 group hover:border-emerald-400/30 transition-all">
@@ -273,12 +208,12 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
    <span className="text-xs font-mono text-white/40 uppercase">Input Capture</span>
    </div>
 
-   <SliderInput label="Forward Price" symbol="F" value={F} min={10} max={500} step={0.5} decimals={2} onChange={setF} desc="Forward rate of the underlying — center of the smile" />
-   <SliderInput label="Time to Maturity" symbol="T" value={T} min={0.1} max={5.0} step={0.05} decimals={2} onChange={setT} desc="Time to option expiration in years — decay horizon of vol" />
-   <SliderInput label="Initial Volatility" symbol="α" value={alpha} min={0.01} max={1.5} step={0.001} decimals={3} onChange={setAlpha} desc="Base instantaneous vol level — scales the entire smile vertically" />
-   <SliderInput label="Elasticity Exponent" symbol="β" value={beta} min={0} max={1.0} step={0.001} decimals={3} onChange={setBeta} desc="Backbone shape: 0=Normal, 0.5=CEV, 1=Lognormal (Black)" />
-   <SliderInput label="Vol of Volatility" symbol="ν" value={nu} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setNu} desc="Vol of vol — drives wing convexity; higher ν = deeper smile" />
-   <SliderInput label="Correlation" symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} desc="Spot-vol correlation — negative ρ = downside skew (equity), positive ρ = upside skew (FX)" />
+   <ParamSlider symbol="F" value={F} min={10} max={500} step={0.5} decimals={2} onChange={setF} subtext="Forward rate of the underlying — center of the smile" accentColor="#06b6d4" editable />
+   <ParamSlider symbol="T" value={T} min={0.1} max={5.0} step={0.05} decimals={2} onChange={setT} subtext="Time to option expiration in years — decay horizon of vol" accentColor="#06b6d4" editable />
+   <ParamSlider symbol="α" value={alpha} min={0.01} max={1.5} step={0.001} decimals={3} onChange={setAlpha} subtext="Base instantaneous vol level — scales the entire smile vertically" accentColor="#06b6d4" editable />
+   <ParamSlider symbol="β" value={beta} min={0} max={1.0} step={0.001} decimals={3} onChange={setBeta} subtext="Backbone shape: 0=Normal, 0.5=CEV, 1=Lognormal (Black)" accentColor="#06b6d4" editable />
+   <ParamSlider symbol="ν" value={nu} min={0.01} max={2.0} step={0.001} decimals={3} onChange={setNu} subtext="Vol of vol — drives wing convexity; higher ν = deeper smile" accentColor="#06b6d4" editable />
+   <ParamSlider symbol="ρ" value={rho} min={-0.99} max={0.99} step={0.01} decimals={2} onChange={setRho} subtext="Spot-vol correlation — negative ρ = downside skew (equity), positive ρ = upside skew (FX)" accentColor="#06b6d4" editable />
 
    <div className="flex items-center gap-2 pt-3 border-t border-white/5">
    <button

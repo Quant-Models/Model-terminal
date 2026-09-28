@@ -8,6 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 type AssetPair = 'btc-eth' | 'oil-gold' | 'tech-chips';
 type SigLevel = '1%' | '5%' | '10%';
@@ -22,31 +23,6 @@ const pairLabels: Record<AssetPair, [string, string]> = {
  'tech-chips': ['Tech', 'Chips'],
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseInt(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
  export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
@@ -247,11 +223,11 @@ const SliderInput: React.FC<{
       </div>
 
       <div className="space-y-4">
-        <SliderInput label="Lookback Window (T)" symbol="T" value={T} min={50} max={1000} step={10}
+        <ParamSlider symbol="T" value={T} min={50} max={1000} step={10}
          subtext="The historical observation window used to extract continuous concurrent asset streams."
          onChange={setT} />
 
-        <SliderInput label="Lag Horizon Depth (p)" symbol="p" value={p} min={1} max={12} step={1}
+        <ParamSlider symbol="p" value={p} min={1} max={12} step={1}
          subtext="The lookback window depth checked for trailing predictive information transfer."
          onChange={setP} />
 

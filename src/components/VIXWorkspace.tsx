@@ -11,6 +11,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { normCdf } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, PI, pow } = Math;
 
@@ -172,31 +173,6 @@ function computeVIX(
 
 function max(a: number, b: number) { return a > b ? a : b; }
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [mode, setMode] = useState<MarketMode>('SIMULATED');
@@ -328,10 +304,10 @@ export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <div className="pb-2 border-b border-white/5">
         <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Option Chain & Market Environment</p>
         <div className="space-y-2">
-         <SliderInput label="Time to Maturity" symbol="T" value={T_days} min={7} max={60} step={1} decimals={0} unit="d" onChange={setT_days} subtext="Days to expiration for the variance calculation" />
-         <SliderInput label="Number of Strike Tiers" symbol="n" value={nTiers} min={5} max={20} step={1} decimals={0} onChange={setNTiers} subtext="Number of strike nodes across the option strip (simulated only)" />
-         <SliderInput label="Risk-Free Rate" symbol="r" value={rPct} min={0} max={10} step={0.1} decimals={1} unit="%" onChange={setRPct} subtext="Continuous risk-free interest rate" />
-         <SliderInput label="Forward Price" symbol="F" value={F} min={4000} max={5000} step={5} decimals={0} unit="" onChange={setF} subtext="Forward index level (S&P 500 proxy)" />
+         <ParamSlider symbol="T" value={T_days} min={7} max={60} step={1} decimals={0} unit="d" onChange={setT_days} subtext="Days to expiration for the variance calculation" />
+         <ParamSlider symbol="n" value={nTiers} min={5} max={20} step={1} decimals={0} onChange={setNTiers} subtext="Number of strike nodes across the option strip (simulated only)" />
+         <ParamSlider symbol="r" value={rPct} min={0} max={10} step={0.1} decimals={1} unit="%" onChange={setRPct} subtext="Continuous risk-free interest rate" />
+         <ParamSlider symbol="F" value={F} min={4000} max={5000} step={5} decimals={0} unit="" onChange={setF} subtext="Forward index level (S&P 500 proxy)" />
         </div>
        </div>
       </div>

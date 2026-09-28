@@ -13,6 +13,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const GateBar: React.FC<{
  label: string; values: number[]; colors: number[];
@@ -238,31 +239,6 @@ const PriceChart: React.FC<{
  );
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 
 export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
@@ -419,15 +395,15 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
        </div>
       </div>
 
-      <SliderInput symbol="T" label="Lookback Window" value={lookback} min={5} max={200} step={1} decimals={0}
+      <ParamSlider symbol="T" value={lookback} min={5} max={200} step={1} decimals={0}
        subtext="Temporal depth of historical steps fed into the recurrent sequence." onChange={setLookback} />
-      <SliderInput symbol="h_dim" label="Hidden Dimension" value={hiddenDim} min={8} max={128} step={8} decimals={0}
+      <ParamSlider symbol="h_dim" value={hiddenDim} min={8} max={128} step={8} decimals={0}
        subtext="Number of memory nodes inside each recurrent layer cell block." onChange={setHiddenDim} />
-      <SliderInput symbol="drop" label="Dropout" value={dropout} min={0} max={0.5} step={0.05}
+      <ParamSlider symbol="drop" value={dropout} min={0} max={0.5} step={0.05}
        subtext="Probability of dropping cell interconnections to prevent overfitting." onChange={setDropout} />
-      <SliderInput symbol="η" label="Learning Rate" value={learningRate} min={0.0001} max={0.1} step={0.001}
+      <ParamSlider symbol="η" value={learningRate} min={0.0001} max={0.1} step={0.001}
        subtext="Gradient descent multiplier for weight corrections via BPTT." onChange={setLearningRate} />
-      <SliderInput symbol="epochs" label="Training Epochs" value={epochs} min={5} max={100} step={1} decimals={0}
+      <ParamSlider symbol="epochs" value={epochs} min={5} max={100} step={1} decimals={0}
        subtext="Number of full passes through the training sequence." onChange={setEpochs} />
 
       <button onClick={handleTrain} disabled={training}

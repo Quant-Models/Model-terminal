@@ -9,33 +9,8 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
-  label: string; symbol: string; value: number; min: number; max: number; step: number;
-  subtext?: string; onChange: (v: number) => void; locked?: boolean;
-}> = ({ label, symbol, value, min, max, step, subtext, onChange, locked }) => {
-  const displayVal = value.toString();
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-        <span className="font-mono text-sm text-white">{displayVal}</span>
-      </div>
-      <input type="range" min={min} max={max} step={step} value={value}
-        onChange={e => onChange(parseInt(e.target.value))}
-        disabled={locked}
-        className="w-full h-1 appearance-none cursor-pointer"
-        style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-      />
-      {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-      <style>{`
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-        input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-        input[type=range] { -webkit-appearance: none; appearance: none; }
-      `}</style>
-    </div>
-  );
-};
 
 const DEFAULTS = { p: 2, d: 1, q: 1, h: 20 };
 
@@ -426,21 +401,21 @@ export const ARIMAWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
             </div>
 
             <div className="space-y-4">
-              <SliderInput label="Autoregressive Order" symbol="p" value={p} min={0} max={5} step={1}
+              <ParamSlider symbol="p" value={p} min={0} max={5} step={1}
                 subtext="Number of lag observations to capture past momentum or mean-reversion."
-                onChange={setP} locked={locked} />
+                onChange={setP} locked={locked} decimals={0} />
 
-              <SliderInput label="Differencing Degree" symbol="d" value={d} min={0} max={2} step={1}
+              <ParamSlider symbol="d" value={d} min={0} max={2} step={1}
                 subtext="Subtractions to eliminate non-stationarity, unit roots, and trends."
-                onChange={setD} locked={locked} />
+                onChange={setD} locked={locked} decimals={0} />
 
-              <SliderInput label="Moving Average Order" symbol="q" value={q} min={0} max={5} step={1}
+              <ParamSlider symbol="q" value={q} min={0} max={5} step={1}
                 subtext="Window tracking past unexpected forecast errors and shocks."
-                onChange={setQ} locked={locked} />
+                onChange={setQ} locked={locked} decimals={0} />
 
-              <SliderInput label="Forecast Horizon" symbol="h" value={h} min={5} max={60} step={1}
+              <ParamSlider symbol="h" value={h} min={5} max={60} step={1}
                 subtext="Number of forward time steps the engine projects."
-                onChange={setH} locked={locked} />
+                onChange={setH} locked={locked} decimals={0} />
 
               {/* Automation & Utility Row */}
               <div className="flex gap-2 pt-2">

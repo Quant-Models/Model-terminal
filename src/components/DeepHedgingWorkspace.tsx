@@ -9,6 +9,7 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { normCdf as normalCDF } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
 function mean(arr: number[]): number {
  return arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -600,30 +601,6 @@ const PolicyMap: React.FC<{ policyGrid: number[][] }> = ({ policyGrid }) => {
  );
 };
 
-const SliderInput: React.FC<{
- symbol: string; value: number; min: number; max: number; step: number;
- subtext?: string; onChange: (v: number) => void;
-}> = ({ symbol, value, min, max, step, subtext, onChange }) => {
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{value}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [numPaths, setNumPaths] = useState(50);
@@ -745,23 +722,23 @@ export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
       </div>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-         <SliderInput symbol="M" value={numPaths} min={20} max={200} step={10}
-          subtext="" onChange={setNumPaths} />
-         <SliderInput symbol="T" value={numSteps} min={50} max={252} step={10}
-          subtext="" onChange={setNumSteps} />
+         <ParamSlider symbol="M" value={numPaths} min={20} max={200} step={10}
+          subtext="" onChange={setNumPaths} formatValue={String} />
+         <ParamSlider symbol="T" value={numSteps} min={50} max={252} step={10}
+          subtext="" onChange={setNumSteps} formatValue={String} />
         </div>
         <div className="grid grid-cols-2 gap-3">
-         <SliderInput symbol="S₀" value={S0} min={50} max={200} step={5}
-          subtext="" onChange={setS0} />
-         <SliderInput symbol="K" value={K} min={50} max={200} step={5}
-          subtext="" onChange={setK} />
+         <ParamSlider symbol="S₀" value={S0} min={50} max={200} step={5}
+          subtext="" onChange={setS0} formatValue={String} />
+         <ParamSlider symbol="K" value={K} min={50} max={200} step={5}
+          subtext="" onChange={setK} formatValue={String} />
         </div>
-        <SliderInput symbol="σ" value={sigma} min={0.05} max={0.5} step={0.05}
-         subtext="Underlying asset annualized volatility." onChange={setSigma} />
-        <SliderInput symbol="κ" value={kappa} min={0.0005} max={0.005} step={0.0005}
-         subtext="Linear bid-ask spread penalty per turnover." onChange={setKappa} />
-        <SliderInput symbol="λ" value={riskAversion} min={0.1} max={5} step={0.1}
-         subtext="CVaR penalty weight against tracking error." onChange={setRiskAversion} />
+        <ParamSlider symbol="σ" value={sigma} min={0.05} max={0.5} step={0.05}
+         subtext="Underlying asset annualized volatility." onChange={setSigma} formatValue={String} />
+        <ParamSlider symbol="κ" value={kappa} min={0.0005} max={0.005} step={0.0005}
+         subtext="Linear bid-ask spread penalty per turnover." onChange={setKappa} formatValue={String} />
+        <ParamSlider symbol="λ" value={riskAversion} min={0.1} max={5} step={0.1}
+         subtext="CVaR penalty weight against tracking error." onChange={setRiskAversion} formatValue={String} />
        <div className="flex items-center justify-between bg-[#0a0b0d] p-3 rounded-none border border-white/5">
         <span className="text-sm text-white/40 font-medium">Neural Backbone</span>
         <div className="flex gap-1">

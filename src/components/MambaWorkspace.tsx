@@ -8,6 +8,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 function mean(arr: number[]): number {
  return arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -516,43 +517,6 @@ const GatingGrid: React.FC<{
    style={{ height: 260, background: '#0a0b0d' }} />
  );
 };
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- subtext?: string; onChange: (v: number) => void; accentColor?: string;
-}> = ({ label, value, min, max, step, subtext, onChange, accentColor = '#10b981' }) => {
- const pct = ((value - min) / (max - min)) * 100;
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-base font-semibold text-white">{label}</label>
-    <span className="text-base font-mono font-bold" style={{ color: accentColor }}>{value}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{
-      background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`,
-      outline: 'none',
-     }}
-    />
-    <input type="text" value={value.toString()}
-     onChange={e => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v) && v >= min && v <= max) onChange(v);
-     }}
-     className="w-[68px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-sm text-white/40 leading-relaxed">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 const LossChart: React.FC<{ lossHistory: number[] }> = ({ lossHistory }) => {
  const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -747,26 +711,26 @@ export const MambaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
       </div>
       <div className="space-y-4">
        <div className="grid grid-cols-2 gap-3">
-        <SliderInput label="Sequence Length (L)" value={seqLen} min={50} max={500} step={10}
-         subtext="" onChange={setSeqLen} accentColor="#3b82f6" />
-        <SliderInput label="Feature Dim (D)" value={featDim} min={2} max={16} step={1}
-         subtext="" onChange={setFeatDim} accentColor="#a855f7" />
+        <ParamSlider symbol="Sequence Length (L)" value={seqLen} min={50} max={500} step={10}
+         subtext="" onChange={setSeqLen} accentColor="#3b82f6" editable formatValue={String} />
+        <ParamSlider symbol="Feature Dim (D)" value={featDim} min={2} max={16} step={1}
+         subtext="" onChange={setFeatDim} accentColor="#a855f7" editable formatValue={String} />
        </div>
-       <SliderInput label="State Dimension (N)" value={stateDim} min={4} max={48} step={2}
+       <ParamSlider symbol="State Dimension (N)" value={stateDim} min={4} max={48} step={2}
         subtext="Size of the internal hidden state compression buffer per feature channel."
-        onChange={setStateDim} accentColor="#8b5cf6" />
-       <SliderInput label="Block Expansion Factor (E)" value={expansionFactor} min={1} max={4} step={1}
+        onChange={setStateDim} accentColor="#8b5cf6" editable formatValue={String} />
+       <ParamSlider symbol="Block Expansion Factor (E)" value={expansionFactor} min={1} max={4} step={1}
         subtext="Internal channel projection scale relative to input dimension."
-        onChange={setExpansionFactor} accentColor="#f59e0b" />
-       <SliderInput label="Delta Rank Calibration" value={deltaRank} min={1} max={16} step={1}
+        onChange={setExpansionFactor} accentColor="#f59e0b" editable formatValue={String} />
+       <ParamSlider symbol="Delta Rank Calibration" value={deltaRank} min={1} max={16} step={1}
         subtext="Compression capacity of the step-size projection layer."
-        onChange={setDeltaRank} accentColor="#14b8a6" />
-       <SliderInput label="Learning Rate" value={lr} min={0.001} max={0.1} step={0.001}
+        onChange={setDeltaRank} accentColor="#14b8a6" editable formatValue={String} />
+       <ParamSlider symbol="Learning Rate" value={lr} min={0.001} max={0.1} step={0.001}
         subtext="Gradient step magnitude for SSM parameter updates."
-        onChange={setLr} accentColor="#ef4444" />
-       <SliderInput label="Optimization Iterations" value={maxIter} min={5} max={80} step={5}
+        onChange={setLr} accentColor="#ef4444" editable formatValue={String} />
+       <ParamSlider symbol="Optimization Iterations" value={maxIter} min={5} max={80} step={5}
         subtext="Number of training sweeps through the sequence."
-        onChange={setMaxIter} accentColor="#f59e0b" />
+        onChange={setMaxIter} accentColor="#f59e0b" editable formatValue={String} />
        <div className="flex items-center justify-between bg-[#0a0b0d] p-3 rounded-none border border-white/5">
         <span className="text-sm text-white/40 font-medium">Initialization Mode</span>
         <button

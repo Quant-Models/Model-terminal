@@ -9,34 +9,10 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const LINE_COLORS = ['#06b6d4', '#10b981', '#f43f5e', '#8b5cf6', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#14b8a6', '#f97316'];
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
@@ -209,21 +185,21 @@ h_{long} &= (\\omega + \\alpha) / (1 - P)
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Market Environment</p>
        <div className="space-y-2">
-         <SliderInput label="Spot Price" symbol="S_0" value={S0} min={10} max={300} step={1} decimals={2} onChange={setS0} subtext="Current underlying asset price" />
-         <SliderInput label="Strike Price" symbol="K" value={K} min={10} max={300} step={1} decimals={2} onChange={setK} subtext="Option strike price target" />
-         <SliderInput label="Days to Expiry" symbol="T_days" value={T_days} min={10} max={252} step={1} decimals={0} unit="d" onChange={setT_days} subtext="Total option lifespan in days" />
-         <SliderInput label="Daily Risk-Free Rate" symbol="r" value={r_daily} min={0} max={0.0005} step={0.00001} decimals={5} onChange={setR_daily} subtext="Continuously compounded daily rate" />
+         <ParamSlider symbol="S_0" value={S0} min={10} max={300} step={1} decimals={2} onChange={setS0} subtext="Current underlying asset price" />
+         <ParamSlider symbol="K" value={K} min={10} max={300} step={1} decimals={2} onChange={setK} subtext="Option strike price target" />
+         <ParamSlider symbol="T_days" value={T_days} min={10} max={252} step={1} decimals={0} unit="d" onChange={setT_days} subtext="Total option lifespan in days" />
+         <ParamSlider symbol="r" value={r_daily} min={0} max={0.0005} step={0.00001} decimals={5} onChange={setR_daily} subtext="Continuously compounded daily rate" />
        </div>
       </div>
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">GARCH Structural Coefficients</p>
        <div className="space-y-2">
-         <SliderInput label="Initial Variance" symbol="h_1" value={h1} min={0.005} max={0.500} step={0.001} decimals={4} onChange={setH1} subtext="Day-1 starting variance (20% vol = 0.040)" />
-         <SliderInput label="Baseline Variance" symbol="omega" value={omega} min={1e-7} max={1e-5} step={1e-7} decimals={7} onChange={setOmega} subtext="Constant lower-bound variance anchor" />
-         <SliderInput label="Shock Intensity" symbol="alpha" value={alpha} min={1e-7} max={1e-5} step={1e-7} decimals={7} onChange={setAlpha} subtext="How aggressively variance reacts to innovations" />
-         <SliderInput label="Persistence" symbol="beta" value={beta} min={0.10} max={0.95} step={0.01} decimals={3} onChange={setBeta} subtext="Variance clustering memory coefficient" />
-         <SliderInput label="Leverage" symbol="gamma" value={gamma} min={10} max={200} step={1} decimals={1} onChange={setGamma} subtext="Asymmetry factor driving the volatility skew" />
+         <ParamSlider symbol="h_1" value={h1} min={0.005} max={0.500} step={0.001} decimals={4} onChange={setH1} subtext="Day-1 starting variance (20% vol = 0.040)" />
+         <ParamSlider symbol="omega" value={omega} min={1e-7} max={1e-5} step={1e-7} decimals={7} onChange={setOmega} subtext="Constant lower-bound variance anchor" />
+         <ParamSlider symbol="alpha" value={alpha} min={1e-7} max={1e-5} step={1e-7} decimals={7} onChange={setAlpha} subtext="How aggressively variance reacts to innovations" />
+         <ParamSlider symbol="beta" value={beta} min={0.10} max={0.95} step={0.01} decimals={3} onChange={setBeta} subtext="Variance clustering memory coefficient" />
+         <ParamSlider symbol="gamma" value={gamma} min={10} max={200} step={1} decimals={1} onChange={setGamma} subtext="Asymmetry factor driving the volatility skew" />
        </div>
       </div>
      </div>

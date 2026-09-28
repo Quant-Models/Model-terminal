@@ -9,32 +9,8 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { boxMuller } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 function studentT(df: number): number {
  const z = boxMuller();
@@ -302,19 +278,19 @@ y &= x - u
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-      <SliderInput label="Probability Threshold (Quantile)" symbol="q" value={quantile} min={0.90} max={0.999} step={0.005} decimals={3}
+      <ParamSlider symbol="q" value={quantile} min={0.90} max={0.999} step={0.005} decimals={3}
        subtext="Defines the extreme boundary u — the critical tail-entry point."
        onChange={setQuantile} />
 
-      <SliderInput label="Lookback Window (Observations)" symbol="L" value={lookback} min={252} max={2520} step={63} decimals={0} unit="d"
+      <ParamSlider symbol="L" value={lookback} min={252} max={2520} step={63} decimals={0} unit="d"
        subtext="Historical sample size — more data captures rarer events."
        onChange={setLookback} />
 
-      <SliderInput label="Tail Index Sensitivity (ξ_manual)" symbol="ξ" value={xiManual} min={-0.5} max={1.0} step={0.05} decimals={2}
+      <ParamSlider symbol="ξ" value={xiManual} min={-0.5} max={1.0} step={0.05} decimals={2}
        subtext="Manual stress-test override for fat-tail assumptions."
        onChange={setXiManual} />
 
-      <SliderInput label="Confidence Interval (α)" symbol="α" value={confidence} min={95.0} max={99.9} step={0.5} decimals={1} unit="%"
+      <ParamSlider symbol="α" value={confidence} min={95.0} max={99.9} step={0.5} decimals={1} unit="%"
        subtext="Confidence level for VaR and ES calculations."
        onChange={setConfidence} />
 

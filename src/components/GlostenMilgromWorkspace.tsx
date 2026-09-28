@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 interface GlostenMilgromResult {
  priceHistory: { t: number; mid: number; bid: number; ask: number; spread: number; pin: number; informedBelief: number }[];
@@ -274,22 +250,22 @@ P_b &= \\mathbb{E}[V \\mid \\text{Sell}]
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-      <SliderInput label="True Value" symbol="V" value={trueValue} min={50} max={200} step={1} decimals={2}
+      <ParamSlider symbol="V" value={trueValue} min={50} max={200} step={1} decimals={2}
        subtext="Fundamental asset value known only to informed traders." onChange={setTrueValue} />
 
-      <SliderInput label="Simulation Steps" symbol="n" value={nSteps} min={25} max={500} step={25} decimals={0}
+      <ParamSlider symbol="n" value={nSteps} min={25} max={500} step={25} decimals={0}
        subtext="Number of sequential trading rounds." onChange={setNSteps} />
 
-      <SliderInput label="Informed Probability" symbol="α" value={alpha} min={0.01} max={0.95} step={0.01} decimals={2}
+      <ParamSlider symbol="α" value={alpha} min={0.01} max={0.95} step={0.01} decimals={2}
        subtext="Proportion of traders possessing private information." onChange={setAlpha} />
 
-      <SliderInput label="Volatility" symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
+      <ParamSlider symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
        subtext="Information sensitivity — variance of private signal impact." onChange={setSigma} />
 
-      <SliderInput label="Informed Density" symbol="π" value={informedPct} min={0.01} max={0.50} step={0.01} decimals={2}
+      <ParamSlider symbol="π" value={informedPct} min={0.01} max={0.50} step={0.01} decimals={2}
        subtext="Concentration of informed participants in current sample." onChange={setInformedPct} />
 
-      <SliderInput label="Base Spread" symbol="tick" value={baseSpread} min={0.001} max={0.05} step={0.001} decimals={3}
+      <ParamSlider symbol="tick" value={baseSpread} min={0.001} max={0.05} step={0.001} decimals={3}
        subtext="Structural tick size / minimum cost constraint." onChange={setBaseSpread} />
 
       <div className="flex items-center gap-2">

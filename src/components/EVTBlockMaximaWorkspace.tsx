@@ -9,32 +9,8 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { boxMuller } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 function generateReturnSeries(n: number): number[] {
  const returns: number[] = [];
@@ -374,15 +350,15 @@ export const EVTBlockMaximaWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        </div>
       </div>
 
-      <SliderInput label="Lookback Horizon (Years)" symbol="Y" value={lookbackYears} min={5} max={50} step={1} decimals={0} unit="yr"
+      <ParamSlider symbol="Y" value={lookbackYears} min={5} max={50} step={1} decimals={0} unit="yr"
        subtext="Total historical window for block extraction."
        onChange={setLookbackYears} />
 
-      <SliderInput label="Shape Parameter (ξ) Sensitivity" symbol="ξ" value={xiSensitivity ?? engineResult.xi} min={-0.5} max={1.0} step={0.05} decimals={2}
+      <ParamSlider symbol="ξ" value={xiSensitivity ?? engineResult.xi} min={-0.5} max={1.0} step={0.05} decimals={2}
        subtext="Manual override — stress-test fat-tail assumptions."
        onChange={v => { setXiSensitivity(v); setManualXi(v); }} />
 
-      <SliderInput label="Confidence Interval (α)" symbol="α" value={confidence} min={95.0} max={99.9} step={0.5} decimals={1} unit="%"
+      <ParamSlider symbol="α" value={confidence} min={95.0} max={99.9} step={0.5} decimals={1} unit="%"
        subtext="Confidence level for VaR/ES calculations."
        onChange={setConfidence} />
 
@@ -402,7 +378,7 @@ export const EVTBlockMaximaWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        </div>
       </div>
 
-      <SliderInput label="Plotting Window Buffer" symbol="buf" value={bufferPct} min={0} max={10} step={0.5} decimals={1} unit="%"
+      <ParamSlider symbol="buf" value={bufferPct} min={0} max={10} step={0.5} decimals={1} unit="%"
        subtext="Visual spacing around block bands."
        onChange={setBufferPct} />
      </div>

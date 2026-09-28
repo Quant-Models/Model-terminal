@@ -9,6 +9,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { boxMuller as gaussianRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -122,27 +123,6 @@ function runLSVSimulation(
  };
 }
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; desc?: string;
-}> = ({ label, symbol, value, min, max, step, decimals = 3, suffix = '', onChange, desc }) => {
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-widest">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{suffix}</span>
-   </div>
-   {desc && <p className="font-mono text-[10px] text-white/40">{desc}</p>}
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1.5 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   <style>{'input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: #22d3ee; cursor: pointer; border: 2px solid #0a0b0d; } input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: #22d3ee; cursor: pointer; border: 2px solid #0a0b0d; }'}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; sub?: string }> = ({ label, value, sub }) => (
  <div className="border border-white/5 p-4">
@@ -259,12 +239,12 @@ export const LSVWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
        <TrendingUp size={14} className="text-cyan-400" />
        // PARAMETER_CONTROLS // INPUT_VECTORS
       </div>
-      <SliderInput label="Asset Spot Price" symbol="S_0" value={S0} min={50.0} max={250.0} step={1.0} decimals={1} onChange={setS0} desc="Underlying asset spot price baseline" />
-      <SliderInput label="Dupire Local Vol" symbol="sigma_LV" value={sigmaLV} min={0.05} max={1.00} step={0.01} decimals={3} onChange={setSigmaLV} desc="Baseline local volatility from market option smile" />
-      <SliderInput label="Var Mean Reversion" symbol="kappa" value={kappa} min={0.1} max={5.0} step={0.1} decimals={2} onChange={setKappa} desc="Speed of variance pull-back to long-run mean" />
-      <SliderInput label="Long-Run Variance" symbol="theta" value={theta_pct} min={1.0} max={25.0} step={0.5} decimals={1} suffix="%" onChange={setTheta} desc="Long-run variance baseline anchor" />
-      <SliderInput label="Vol-of-Vol" symbol="xi" value={xi} min={0.05} max={1.20} step={0.01} decimals={3} onChange={setXi} desc="Amplitude of variance distribution spread" />
-      <SliderInput label="Spot-Vol Correlation" symbol="rho" value={rho} min={-0.95} max={0.00} step={0.05} decimals={2} onChange={setRho} desc="Leverage correlation between asset and variance" />
+      <ParamSlider symbol="S_0" value={S0} min={50.0} max={250.0} step={1.0} decimals={1} onChange={setS0} subtext="Underlying asset spot price baseline" />
+      <ParamSlider symbol="sigma_LV" value={sigmaLV} min={0.05} max={1.00} step={0.01} decimals={3} onChange={setSigmaLV} subtext="Baseline local volatility from market option smile" />
+      <ParamSlider symbol="kappa" value={kappa} min={0.1} max={5.0} step={0.1} decimals={2} onChange={setKappa} subtext="Speed of variance pull-back to long-run mean" />
+      <ParamSlider symbol="theta" value={theta_pct} min={1.0} max={25.0} step={0.5} decimals={1} unit="%" onChange={setTheta} subtext="Long-run variance baseline anchor" />
+      <ParamSlider symbol="xi" value={xi} min={0.05} max={1.20} step={0.01} decimals={3} onChange={setXi} subtext="Amplitude of variance distribution spread" />
+      <ParamSlider symbol="rho" value={rho} min={-0.95} max={0.00} step={0.05} decimals={2} onChange={setRho} subtext="Leverage correlation between asset and variance" />
      </div>
 
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">

@@ -12,6 +12,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { useFinnhubNews } from '../hooks/useFinnhubNews';
+import { ParamSlider } from './ParamSlider';
 
 const WordStreamCanvas: React.FC<{
  results: SentenceResult[];
@@ -270,31 +271,6 @@ const SentimentOscillator: React.FC<{
  );
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const TextAreaInput: React.FC<{
  label: string; value: string; onChange: (v: string) => void; rows?: number;
@@ -471,13 +447,13 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
        <p className="font-mono text-[10px] text-white/40">{lexiconLabel} &mdash; {lexiconEntries} entries</p>
       </div>
 
-      <SliderInput symbol="k" label="Booster Scale" value={boosterScale} min={0} max={2.0} step={0.1}
+      <ParamSlider symbol="k" value={boosterScale} min={0} max={2.0} step={0.1}
        subtext="Adjusts how aggressively intensifiers magnify underlying valence scores." onChange={setBoosterScale} />
 
-      <SliderInput symbol="neg" label="Negation Window" value={negationWindow} min={1} max={5} step={1} decimals={0}
+      <ParamSlider symbol="neg" value={negationWindow} min={1} max={5} step={1} decimals={0}
        subtext="Token lookback distance across which a negation flips downstream polarity." onChange={setNegationWindow} />
 
-      <SliderInput symbol="ε" label="Neutrality Envelope" value={neutralityEnvelope} min={0.01} max={0.5} step={0.01}
+      <ParamSlider symbol="ε" value={neutralityEnvelope} min={0.01} max={0.5} step={0.01}
        subtext="Upper/lower bounds around zero inside which aggregate score is classified neutral." onChange={setNeutralityEnvelope} />
 
       <button onClick={handleAnalyze} disabled={analyzing}

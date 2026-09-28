@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 interface KyleLambdaResult {
  lambda: number;
@@ -162,16 +138,16 @@ P(y) &= p_0 + \\lambda y
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-      <SliderInput symbol="σ_v" label="Fundamental Uncertainty" value={sigmaV} min={0.01} max={1.00} step={0.01} decimals={2}
+      <ParamSlider symbol="σ_v" value={sigmaV} min={0.01} max={1.00} step={0.01} decimals={2}
        subtext="Std dev of asset's true liquidation value. Higher values = more private information." onChange={setSigmaV} />
 
-      <SliderInput symbol="σ_u" label="Noise Trading Intensity" value={sigmaU} min={50} max={5000} step={50} decimals={0}
+      <ParamSlider symbol="σ_u" value={sigmaU} min={50} max={5000} step={50} decimals={0}
        subtext="Volume variance from uncoordinated retail/institutional allocations." onChange={setSigmaU} />
 
-      <SliderInput symbol="p₀" label="Prior Mid Price" value={p0} min={20} max={500} step={1} decimals={2}
+      <ParamSlider symbol="p₀" value={p0} min={20} max={500} step={1} decimals={2}
        subtext="Starting fair book valuation anchor for the asset." onChange={setP0} />
 
-      <SliderInput symbol="y" label="Simulated Order Imbalance" value={orderImbalance} min={-5000} max={5000} step={100} decimals={0}
+      <ParamSlider symbol="y" value={orderImbalance} min={-5000} max={5000} step={100} decimals={0}
        subtext="Net order size to observe isolated structural price impact." onChange={setOrderImbalance} />
 
       <div className="flex items-center justify-between pt-2 border-t border-white/5">

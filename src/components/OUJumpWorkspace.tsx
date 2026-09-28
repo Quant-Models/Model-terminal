@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -391,31 +392,6 @@ const DistribHistogramCanvas: React.FC<{
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">
@@ -516,24 +492,24 @@ export const OUJumpWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
-       <SliderInput label="Initial Spot Price" symbol="X₀" value={X0} min={1} max={200} step={0.5} decimals={1} onChange={setX0} subtext="Starting asset price level" />
-       <SliderInput label="Long-Term Equilibrium Mean" symbol="μ" value={mu} min={1} max={200} step={0.5} decimals={1} onChange={setMu} subtext="Central economic equilibrium anchor" />
+       <ParamSlider symbol="X₀" value={X0} min={1} max={200} step={0.5} decimals={1} onChange={setX0} subtext="Starting asset price level" />
+       <ParamSlider symbol="μ" value={mu} min={1} max={200} step={0.5} decimals={1} onChange={setMu} subtext="Central economic equilibrium anchor" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Mean Reversion Speed" symbol="θ" value={theta} min={0.1} max={25} step={0.1} decimals={1} onChange={setTheta} subtext="Elasticity of pull toward μ" />
-       <SliderInput label="Diffusion Volatility" symbol="σ" value={sigma} min={0.05} max={0.80} step={0.01} decimals={2} onChange={setSigma} subtext="Continuous baseline market noise" />
+       <ParamSlider symbol="θ" value={theta} min={0.1} max={25} step={0.1} decimals={1} onChange={setTheta} subtext="Elasticity of pull toward μ" />
+       <ParamSlider symbol="σ" value={sigma} min={0.05} max={0.80} step={0.01} decimals={2} onChange={setSigma} subtext="Continuous baseline market noise" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Jump Arrival Intensity" symbol="λ" value={jumpIntensity} min={0} max={12} step={0.1} decimals={1} unit="/yr" onChange={setJumpIntensity} subtext="Annual frequency of discontinuous spikes" />
-       <SliderInput label="Mean Jump Magnitude" symbol="μJ" value={jumpMean} min={-0.50} max={1.00} step={0.01} decimals={2} onChange={setJumpMean} subtext="Directional bias and scale of jumps" />
-       <SliderInput label="Jump Magnitude Volatility" symbol="σJ" value={jumpStd} min={0.01} max={0.50} step={0.01} decimals={2} onChange={setJumpStd} subtext="Dispersion of jump magnitude" />
+       <ParamSlider symbol="λ" value={jumpIntensity} min={0} max={12} step={0.1} decimals={1} unit="/yr" onChange={setJumpIntensity} subtext="Annual frequency of discontinuous spikes" />
+       <ParamSlider symbol="μJ" value={jumpMean} min={-0.50} max={1.00} step={0.01} decimals={2} onChange={setJumpMean} subtext="Directional bias and scale of jumps" />
+       <ParamSlider symbol="σJ" value={jumpStd} min={0.01} max={0.50} step={0.01} decimals={2} onChange={setJumpStd} subtext="Dispersion of jump magnitude" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Time Horizon" symbol="T" value={T} min={0.1} max={5} step={0.1} decimals={1} unit="yr" onChange={setT} subtext="Forecast horizon length" />
-       <SliderInput label="Monte Carlo Paths" symbol="N" value={nPaths} min={100} max={2000} step={100} decimals={0} onChange={setNPaths} subtext="Number of simulated paths" />
+       <ParamSlider symbol="T" value={T} min={0.1} max={5} step={0.1} decimals={1} unit="yr" onChange={setT} subtext="Forecast horizon length" />
+       <ParamSlider symbol="N" value={nPaths} min={100} max={2000} step={100} decimals={0} onChange={setNPaths} subtext="Number of simulated paths" />
       </div>
      </div>
 

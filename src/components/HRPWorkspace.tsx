@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const ASSET_NAMES = ['US Equity', 'Intl Equity', 'EM Equity', 'Treasuries', 'Corp Bonds', 'Gold', 'REITs', 'Commodities', 'Infrastructure', 'Private Equity', 'TIPS', 'Cash'];
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316', '#ec4899', '#64748b', '#06b6d4', '#84cc16'];
@@ -390,11 +366,11 @@ W_{\\text{right}} &= (1-\\alpha) \\, W_p
         Clustering &amp; Allocation Tuning
        </h3>
 
-        <SliderInput label="Number of Investable Assets" symbol="n" value={nAssets} min={4} max={12} step={1} decimals={0}
+        <ParamSlider symbol="n" value={nAssets} min={4} max={12} step={1} decimals={0}
          subtext="Dynamically re-sizes the clustering matrix."
          onChange={setNAssets} />
 
-        <SliderInput label="Base Market Correlation Drift" symbol="ρ" value={corrDrift} min={-0.2} max={0.9} step={0.05} decimals={2}
+        <ParamSlider symbol="ρ" value={corrDrift} min={-0.2} max={0.9} step={0.05} decimals={2}
          subtext="Injects global systemic correlation shifts."
          onChange={setCorrDrift} />
 
@@ -424,11 +400,11 @@ className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
         `}</style>
        </div>
 
-        <SliderInput label="Estimation Lookback Window" symbol="T" value={lookback} min={60} max={504} step={1} decimals={0} unit="d"
+        <ParamSlider symbol="T" value={lookback} min={60} max={504} step={1} decimals={0} unit="d"
          subtext="Rolling horizon for return estimation."
          onChange={setLookback} />
 
-        <SliderInput label="Global Volatility Cap Target" symbol="σ_c" value={volCap} min={5} max={30} step={0.5} decimals={1} unit="%"
+        <ParamSlider symbol="σ_c" value={volCap} min={5} max={30} step={0.5} decimals={1} unit="%"
          subtext="Maximum portfolio volatility ceiling."
          onChange={setVolCap} />
       </div>

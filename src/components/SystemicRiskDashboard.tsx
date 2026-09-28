@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Shield, AlertTriangle, Activity, TrendingUp, BarChart3, Zap, Gauge, Network, DollarSign } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -270,33 +271,8 @@ const RiskContributionCanvas: React.FC<{
  return <canvas ref={canvasRef} className="w-full h-full rounded-none" style={{ background: '#0a0b0d' }} />;
 };
 
-// ── SliderInput (standard) ──────────────────────────────────────────────────
+// ── ParamSlider (standard) ───────────────────────────────────────────────────
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 // ── MetricBlock ──────────────────────────────────────────────────────────────
 
@@ -391,13 +367,13 @@ export const SystemicRiskDashboard: React.FC<{ onBack?: () => void }> = ({ onBac
      <div className="lg:col-span-3 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// WEIGHT_CONTROLS</div>
 
-      <SliderInput label="Lookback Period" symbol="T" value={lookback} min={12} max={60} step={1} decimals={0} unit="mo" onChange={setLookback} subtext="Historical timeline depth" />
+      <ParamSlider symbol="T" value={lookback} min={12} max={60} step={1} decimals={0} unit="mo" onChange={setLookback} subtext="Historical timeline depth" />
 
       <div className="border-t border-white/5 pt-3 space-y-3">
-       <SliderInput label="SRISK Weight" symbol="w₁" value={sriskWeight} min={0} max={1} step={0.05} decimals={2} onChange={setSriskWeight} />
-       <SliderInput label="CoVaR Weight" symbol="w₂" value={covarWeight} min={0} max={1} step={0.05} decimals={2} onChange={setCovarWeight} />
-       <SliderInput label="Contagion Weight" symbol="w₃" value={contagionWeight} min={0} max={1} step={0.05} decimals={2} onChange={setContagionWeight} />
-       <SliderInput label="Climate Weight" symbol="w₄" value={climateWeight} min={0} max={1} step={0.05} decimals={2} onChange={setClimateWeight} />
+       <ParamSlider symbol="w₁" value={sriskWeight} min={0} max={1} step={0.05} decimals={2} onChange={setSriskWeight} />
+       <ParamSlider symbol="w₂" value={covarWeight} min={0} max={1} step={0.05} decimals={2} onChange={setCovarWeight} />
+       <ParamSlider symbol="w₃" value={contagionWeight} min={0} max={1} step={0.05} decimals={2} onChange={setContagionWeight} />
+       <ParamSlider symbol="w₄" value={climateWeight} min={0} max={1} step={0.05} decimals={2} onChange={setClimateWeight} />
       </div>
      </div>
 

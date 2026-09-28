@@ -21,6 +21,7 @@ export interface ParamSliderProps {
   bound?: ParameterBound;
   formatValue?: (value: number) => string;
   accentColor?: string;
+  editable?: boolean;
 }
 
 /** Snaps an arbitrary value onto the slider's step grid within [min, max]. */
@@ -32,6 +33,7 @@ function snapToStep(v: number, min: number, max: number, step: number): number {
 
 export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   symbol,
+  label,
   value,
   min,
   max,
@@ -46,8 +48,10 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   bound,
   formatValue,
   accentColor,
+  editable = false,
 }) => {
   const displayVal = formatValue ? formatValue(value) : (decimals === 0 ? Math.round(value).toString() : value.toFixed(decimals));
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   const reportParam = useParamsTelemetryStore((s) => s.report);
 
   // Live telemetry for the mobile sticky summary bar (presentational only).
@@ -86,6 +90,7 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
     <div className="space-y-1.5">
       <InputRangeTooltip modelId={modelId} symbol={symbol} bound={bound} widgetMin={min} widgetMax={max} unit={unit}>
         <div className="space-y-1.5">
+          {label && <div className="text-base font-semibold text-white">{label}</div>}
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
             <span className={`font-mono text-sm ${extreme ? 'text-amber-400' : 'text-white'}`}
@@ -115,7 +120,9 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
               aria-label={`Scrub ${symbol}`}
               className="param-scrubber flex-1 w-full h-1 appearance-none cursor-pointer md:h-1"
               style={{
-                background: locked ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.08)',
+                background: accentColor && !locked
+                  ? `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.08) ${pct}%)`
+                  : locked ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.08)',
                 outline: 'none',
                 opacity: locked ? 0.5 : 1,
               }}
@@ -129,6 +136,20 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
             >
               +
             </button>
+            {editable && (
+              <input
+                type="text"
+                value={displayVal}
+                onChange={e => {
+                  const v = parseFloat(e.target.value);
+                  if (!isNaN(v) && v >= min && v <= max) onChange(v);
+                }}
+                disabled={locked}
+                aria-label={`Edit ${symbol}`}
+                className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded-none text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
+                style={{ color: accentColor || '#fff' }}
+              />
+            )}
           </div>
           {/* Mobile: single-tap preset chips across the valid domain */}
           {presets.length > 1 && (
@@ -191,6 +212,7 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
 }, (prev, next) =>
   prev.value === next.value &&
   prev.symbol === next.symbol &&
+  prev.label === next.label &&
   prev.min === next.min &&
   prev.max === next.max &&
   prev.step === next.step &&
@@ -202,5 +224,7 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
   prev.modelId === next.modelId &&
   prev.bound === next.bound &&
   prev.formatValue === next.formatValue &&
-  prev.accentColor === next.accentColor
+  prev.accentColor === next.accentColor &&
+  prev.editable === next.editable &&
+  prev.onChange === next.onChange
 );

@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn, cos: cFn, random: rng } = Math;
 
@@ -297,27 +298,6 @@ const HistDistCanvas: React.FC<{
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; desc?: string;
-}> = ({ symbol, value, min, max, step, decimals = 3, suffix = '', onChange, desc }) => {
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{suffix}</span>
-   </div>
-   {desc && <div className="font-mono text-[10px] text-white/40 leading-tight">{desc}</div>}
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   <style>{'input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range] { -webkit-appearance: none; appearance: none; }'}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">
@@ -470,17 +450,17 @@ export const CrackSpreadWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Market Data</p>
-        <SliderInput symbol="P_crude" value={crudePrice} min={20} max={200} step={0.5} decimals={1} suffix="$/bbl" onChange={setCrudePrice} desc="Brent/WTI benchmark crude oil" />
-        <SliderInput symbol="P_gas" value={gasolinePrice} min={0.5} max={8.0} step={0.01} decimals={2} suffix="$/gal" onChange={setGasolinePrice} desc="RBOB gasoline futures price" />
-        <SliderInput symbol="P_dist" value={heatingOilPrice} min={0.5} max={8.0} step={0.01} decimals={2} suffix="$/gal" onChange={setHeatingOilPrice} desc="HO ULSD diesel futures price" />
+        <ParamSlider symbol="P_crude" value={crudePrice} min={20} max={200} step={0.5} decimals={1} unit="$/bbl" onChange={setCrudePrice} subtext="Brent/WTI benchmark crude oil" />
+        <ParamSlider symbol="P_gas" value={gasolinePrice} min={0.5} max={8.0} step={0.01} decimals={2} unit="$/gal" onChange={setGasolinePrice} subtext="RBOB gasoline futures price" />
+        <ParamSlider symbol="P_dist" value={heatingOilPrice} min={0.5} max={8.0} step={0.01} decimals={2} unit="$/gal" onChange={setHeatingOilPrice} subtext="HO ULSD diesel futures price" />
       </div>
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Refinery &amp; Economic Adjustments</p>
-        <SliderInput symbol="OpEx" value={opex} min={1.5} max={12.0} step={0.1} decimals={1} suffix="$/bbl" onChange={setOpex} desc="Per-barrel operating expenditure" />
-        <SliderInput symbol="η" value={yieldEff} min={0.95} max={1.03} step={0.005} decimals={3} suffix="" onChange={setYieldEff} desc="Catalytic efficiency multiplier" />
-        <SliderInput symbol="Q_adj" value={qualityAdj} min={-5} max={15} step={0.5} decimals={1} suffix="$/bbl" onChange={setQualityAdj} desc="API gravity &amp; sulfur penalty/premium" />
-        <SliderInput symbol="T" value={T} min={1} max={18} step={1} decimals={0} suffix="mo" onChange={setT} desc="Forward curve projection window" />
+        <ParamSlider symbol="OpEx" value={opex} min={1.5} max={12.0} step={0.1} decimals={1} unit="$/bbl" onChange={setOpex} subtext="Per-barrel operating expenditure" />
+        <ParamSlider symbol="η" value={yieldEff} min={0.95} max={1.03} step={0.005} decimals={3} unit="" onChange={setYieldEff} subtext="Catalytic efficiency multiplier" />
+        <ParamSlider symbol="Q_adj" value={qualityAdj} min={-5} max={15} step={0.5} decimals={1} unit="$/bbl" onChange={setQualityAdj} subtext="API gravity &amp; sulfur penalty/premium" />
+        <ParamSlider symbol="T" value={T} min={1} max={18} step={1} decimals={0} unit="mo" onChange={setT} subtext="Forward curve projection window" />
       </div>
      </div>
 

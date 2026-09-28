@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -299,31 +300,6 @@ const EfficiencyCanvas: React.FC<{
  return <canvas ref={canvasRef} className="w-full h-full" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#22d3ee', sub }) => (
  <div className="border border-white/5 p-3 text-center">
@@ -431,20 +407,20 @@ P_{\\text{power,BE}} &= HR \\cdot P_{\\text{gas}} + EF \\cdot C_{\\text{em}} + C
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
-       <SliderInput label="Natural Gas Price" symbol="P_gas" value={gasPrice} min={1} max={20} step={0.05} decimals={2} onChange={setGasPrice} subtext="$/MMBtu" />
-       <SliderInput label="Power Price" symbol="P_power" value={powerPrice} min={10} max={200} step={0.5} decimals={1} onChange={setPowerPrice} subtext="$/MWh" />
+       <ParamSlider symbol="P_gas" value={gasPrice} min={1} max={20} step={0.05} decimals={2} onChange={setGasPrice} subtext="$/MMBtu" />
+       <ParamSlider symbol="P_power" value={powerPrice} min={10} max={200} step={0.5} decimals={1} onChange={setPowerPrice} subtext="$/MWh" />
       </div>
 
       <div className="border-t border-white/5 pt-3 space-y-3">
-       <SliderInput label="Heat Rate" symbol="HR" value={heatRate} min={5} max={20} step={0.1} decimals={1} onChange={setHeatRate} subtext="MMBtu/MWh, lower = more efficient" />
-       <SliderInput label="Emission Cost" symbol="C_em" value={emissionCost} min={0} max={100} step={1} decimals={0} onChange={setEmissionCost} subtext="$/ton CO2" />
-       <SliderInput label="Emission Factor" symbol="EF" value={emissionFactor} min={0.3} max={1.0} step={0.01} decimals={2} onChange={setEmissionFactor} subtext="tons/MWh" />
-       <SliderInput label="O&amp;M Cost" symbol="C_om" value={OMCost} min={1} max={15} step={0.5} decimals={1} onChange={setOMCost} subtext="$/MWh" />
+       <ParamSlider symbol="HR" value={heatRate} min={5} max={20} step={0.1} decimals={1} onChange={setHeatRate} subtext="MMBtu/MWh, lower = more efficient" />
+       <ParamSlider symbol="C_em" value={emissionCost} min={0} max={100} step={1} decimals={0} onChange={setEmissionCost} subtext="$/ton CO2" />
+       <ParamSlider symbol="EF" value={emissionFactor} min={0.3} max={1.0} step={0.01} decimals={2} onChange={setEmissionFactor} subtext="tons/MWh" />
+       <ParamSlider symbol="C_om" value={OMCost} min={1} max={15} step={0.5} decimals={1} onChange={setOMCost} subtext="$/MWh" />
       </div>
 
       <div className="border-t border-white/5 pt-3 space-y-3">
-       <SliderInput label="Time Horizon" symbol="T" value={T} min={1} max={24} step={1} decimals={0} unit="mo" onChange={setT} subtext="Forward curve look-ahead" />
-       <SliderInput label="Carbon Price Scenario" symbol="CS" value={carbonScenario} min={-50} max={100} step={5} decimals={0} unit="%" onChange={setCarbonScenario} subtext="Deviation from base carbon price" />
+       <ParamSlider symbol="T" value={T} min={1} max={24} step={1} decimals={0} unit="mo" onChange={setT} subtext="Forward curve look-ahead" />
+       <ParamSlider symbol="CS" value={carbonScenario} min={-50} max={100} step={5} decimals={0} unit="%" onChange={setCarbonScenario} subtext="Deviation from base carbon price" />
       </div>
      </div>
 

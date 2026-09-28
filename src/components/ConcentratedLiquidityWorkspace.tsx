@@ -8,6 +8,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { normCdf } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -302,27 +303,6 @@ const AssetCurveCanvas: React.FC<{
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; desc?: string;
-}> = ({ symbol, value, min, max, step, decimals = 3, suffix = '', onChange, desc }) => {
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{suffix}</span>
-   </div>
-   {desc && <div className="font-mono text-[10px] text-white/40 leading-tight">{desc}</div>}
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   <style>{'input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range] { -webkit-appearance: none; appearance: none; }'}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">
@@ -457,8 +437,8 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
 
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Price Range [P<sub>a</sub>, P<sub>b</sub>]</p>
-        <SliderInput symbol="Pa" value={priceLower} min={0.01} max={currentPrice * 0.95} step={0.001} decimals={3} onChange={setPriceLower} desc="Lower price threshold" />
-        <SliderInput symbol="Pb" value={priceUpper} min={currentPrice * 1.05} max={100} step={0.001} decimals={3} onChange={setPriceUpper} desc="Upper price threshold" />
+        <ParamSlider symbol="Pa" value={priceLower} min={0.01} max={currentPrice * 0.95} step={0.001} decimals={3} onChange={setPriceLower} subtext="Lower price threshold" />
+        <ParamSlider symbol="Pb" value={priceUpper} min={currentPrice * 1.05} max={100} step={0.001} decimals={3} onChange={setPriceUpper} subtext="Upper price threshold" />
        <div className="flex items-center justify-between text-[10px] font-mono mt-1">
         <span className="text-white/40">Width = </span>
         <span className="text-[#8b5cf6] font-bold">{(priceUpper - priceLower).toFixed(3)}</span>
@@ -467,8 +447,8 @@ export const ConcentratedLiquidityWorkspace: React.FC<{ onBack?: () => void }> =
 
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Market State &amp; Capital</p>
-        <SliderInput symbol="P" value={currentPrice} min={0.01} max={100} step={0.001} decimals={3} onChange={setCurrentPrice} desc="Active pool execution price" />
-        <SliderInput symbol="V₀" value={capital} min={100} max={1000000} step={100} decimals={0} suffix="" onChange={setCapital} desc="Total nominal value to deposit" />
+        <ParamSlider symbol="P" value={currentPrice} min={0.01} max={100} step={0.001} decimals={3} onChange={setCurrentPrice} subtext="Active pool execution price" />
+        <ParamSlider symbol="V₀" value={capital} min={100} max={1000000} step={100} decimals={0} unit="" onChange={setCapital} subtext="Total nominal value to deposit" />
        <div className="flex items-center gap-2 mt-2">
         {FeePresets.map(f => (
          <button key={f.value} onClick={() => setFee(f.value)}

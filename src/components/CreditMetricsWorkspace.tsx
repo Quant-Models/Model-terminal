@@ -8,6 +8,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { normCdf } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, cos, sin } = Math;
 
@@ -518,27 +519,6 @@ const MigrationHeatmapCanvas: React.FC<{ result: SimulationResult | null; animFr
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; desc?: string;
-}> = ({ symbol, value, min, max, step, decimals = 3, suffix = '', onChange, desc }) => {
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{suffix}</span>
-   </div>
-   {desc && <div className="font-mono text-[10px] text-white/40 leading-tight">{desc}</div>}
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   <style>{'input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range] { -webkit-appearance: none; appearance: none; }'}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">
@@ -706,15 +686,15 @@ export const CreditMetricsWorkspace: React.FC<{ onBack?: () => void }> = ({ onBa
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Structural Correlation Parameters</p>
-        <SliderInput symbol="ρ" value={rho} min={0.0} max={0.80} step={0.01} decimals={2} onChange={setRho} desc="Systemic linkage between obligor asset returns" />
+        <ParamSlider symbol="ρ" value={rho} min={0.0} max={0.80} step={0.01} decimals={2} onChange={setRho} subtext="Systemic linkage between obligor asset returns" />
       </div>
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Risk &amp; Simulation Control</p>
-        <SliderInput symbol="α" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3} onChange={setAlpha} desc="VaR confidence ceiling (95% - 99.9%)" />
-        <SliderInput symbol="T" value={horizon} min={0.25} max={5.0} step={0.25} decimals={2} suffix="yr" onChange={setHorizon} desc="Forward evaluation window" />
-        <SliderInput symbol="N" value={nTrials} min={500} max={50000} step={500} decimals={0} onChange={setNTrials} desc="Number of simulated portfolio paths" />
-        <SliderInput symbol="σ_R" value={recovScale} min={0.2} max={2.0} step={0.1} decimals={1} onChange={setRecovScale} desc="Beta distribution scale for recovery rates" />
+        <ParamSlider symbol="α" value={alpha} min={0.90} max={0.999} step={0.001} decimals={3} onChange={setAlpha} subtext="VaR confidence ceiling (95% - 99.9%)" />
+        <ParamSlider symbol="T" value={horizon} min={0.25} max={5.0} step={0.25} decimals={2} unit="yr" onChange={setHorizon} subtext="Forward evaluation window" />
+        <ParamSlider symbol="N" value={nTrials} min={500} max={50000} step={500} decimals={0} onChange={setNTrials} subtext="Number of simulated portfolio paths" />
+        <ParamSlider symbol="σ_R" value={recovScale} min={0.2} max={2.0} step={0.1} decimals={1} onChange={setRecovScale} subtext="Beta distribution scale for recovery rates" />
       </div>
 
       <div className="pt-2 border-t border-white/5/60">

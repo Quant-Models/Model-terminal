@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 function seededRng(seed: number): () => number {
  let s = seed;
@@ -336,17 +312,17 @@ h_i &= \\frac{\\partial^2 l}{\\partial (\\hat{y}^{(t-1)})^2}
        </div>
       </div>
 
-      <SliderInput label="Learning Rate (η)" symbol="η" value={learningRate} min={0.001} max={1.0} step={0.01} decimals={3}
+      <ParamSlider symbol="η" value={learningRate} min={0.001} max={1.0} step={0.01} decimals={3}
        subtext="Step-size shrinkage — high values cause instant overfitting" onChange={setLearningRate} />
-      <SliderInput label="Total Estimators (T)" symbol="T" value={nEstimators} min={10} max={500} step={5} decimals={0}
+      <ParamSlider symbol="T" value={nEstimators} min={10} max={500} step={5} decimals={0}
        subtext="Sequential boosting rounds" onChange={setNEstimators} />
-      <SliderInput label="Max Depth" symbol="d" value={maxDepth} min={1} max={15} step={1} decimals={0}
+      <ParamSlider symbol="d" value={maxDepth} min={1} max={15} step={1} decimals={0}
        subtext="Maximum vertical splits per leaf path" onChange={setMaxDepth} />
-      <SliderInput label="L2 Reg / Lambda (λ)" symbol="λ" value={lambdaReg} min={0} max={10} step={0.1} decimals={2}
+      <ParamSlider symbol="λ" value={lambdaReg} min={0} max={10} step={0.1} decimals={2}
        subtext="Ridge penalty on Hessian leaf weights" onChange={setLambdaReg} />
-      <SliderInput label="L1 Reg / Alpha (α)" symbol="α" value={alphaReg} min={0} max={10} step={0.1} decimals={2}
+      <ParamSlider symbol="α" value={alphaReg} min={0} max={10} step={0.1} decimals={2}
        subtext="Lasso sparsity penalty on leaf weights" onChange={setAlphaReg} />
-      <SliderInput label="Row Subsample" symbol="s" value={subsample} min={0.1} max={1.0} step={0.05} decimals={2}
+      <ParamSlider symbol="s" value={subsample} min={0.1} max={1.0} step={0.05} decimals={2}
        subtext="Stochastic variance per iteration" onChange={setSubsample} />
 
       <div className="flex items-center justify-between pt-2 border-t border-white/5">

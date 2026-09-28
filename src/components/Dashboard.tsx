@@ -170,45 +170,6 @@ const ModelGridCard: React.FC<ModelGridCardProps> = ({
  );
 };
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- subtext?: string; onChange: (v: number) => void; accentColor?: string;
- decimals?: number; suffix?: string;
-}> = ({ label, value, min, max, step, subtext, onChange, accentColor = '#10b981', decimals = 2, suffix = '' }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-base font-semibold text-white">{label}</label>
-    <span className="text-base font-mono font-bold" style={{ color: accentColor }}>{displayVal}{suffix}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{
-      background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`,
-      outline: 'none',
-     }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v) && v >= min && v <= max) onChange(v);
-     }}
-     className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded-none text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-sm text-white/60 leading-relaxed">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 const WaitingFallback: React.FC<{ label?: string }> = ({ label }) => (
  <div className="flex flex-col items-center justify-center h-full w-full min-h-[80px]">

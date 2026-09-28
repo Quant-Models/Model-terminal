@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -556,31 +557,6 @@ const DeltaCoVaRHeatmap: React.FC<{
  return <canvas ref={canvasRef} className="w-full h-full rounded-none" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [quantile, setQuantile] = useState(0.05);
@@ -713,17 +689,17 @@ export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =>
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
       <div className="space-y-3 border-b border-white/5 pb-4">
-       <SliderInput label="Tail Quantile Level" symbol="q" value={quantile} min={0.01} max={0.10} step={0.005} decimals={3} onChange={setQuantile} subtext="Extreme tail event severity" />
-       <SliderInput label="Look-back Window" symbol="T" value={lookback} min={250} max={2500} step={50} decimals={0} unit="d" onChange={setLookback} subtext="Temporal depth of training data" />
-       <SliderInput label="Systemic Threshold (τ)" symbol="τ" value={threshold} min={0.05} max={0.50} step={0.01} decimals={2} onChange={setThreshold} subtext="ΔCoVaR cutoff for high-risk classification" />
-       <SliderInput label="Lagged State Weight (γ)" symbol="γ" value={gamma} min={0.0} max={2.0} step={0.05} decimals={2} onChange={setGamma} subtext="Macro-environment influence weight" />
+       <ParamSlider symbol="q" value={quantile} min={0.01} max={0.10} step={0.005} decimals={3} onChange={setQuantile} subtext="Extreme tail event severity" />
+       <ParamSlider symbol="T" value={lookback} min={250} max={2500} step={50} decimals={0} unit="d" onChange={setLookback} subtext="Temporal depth of training data" />
+       <ParamSlider symbol="τ" value={threshold} min={0.05} max={0.50} step={0.01} decimals={2} onChange={setThreshold} subtext="ΔCoVaR cutoff for high-risk classification" />
+       <ParamSlider symbol="γ" value={gamma} min={0.0} max={2.0} step={0.05} decimals={2} onChange={setGamma} subtext="Macro-environment influence weight" />
       </div>
       <div className="space-y-3 border-b border-white/5 pb-4">
-       <SliderInput label="VIX Stress Level" symbol="VIX" value={vix} min={10} max={60} step={1} decimals={0} onChange={setVix} subtext="Market volatility stress input" />
-       <SliderInput label="TED Spread" symbol="TED" value={tedSpread} min={0.1} max={3.0} step={0.05} decimals={2} unit="%" onChange={setTedSpread} subtext="Funding liquidity indicator" />
+       <ParamSlider symbol="VIX" value={vix} min={10} max={60} step={1} decimals={0} onChange={setVix} subtext="Market volatility stress input" />
+       <ParamSlider symbol="TED" value={tedSpread} min={0.1} max={3.0} step={0.05} decimals={2} unit="%" onChange={setTedSpread} subtext="Funding liquidity indicator" />
       </div>
       <div>
-       <SliderInput label="Number of Institutions" symbol="N" value={nFirms} min={10} max={50} step={5} decimals={0} onChange={setNFirms} subtext="Firms in systemic panel" />
+       <ParamSlider symbol="N" value={nFirms} min={10} max={50} step={5} decimals={0} onChange={setNFirms} subtext="Firms in systemic panel" />
       </div>
      </div>
 

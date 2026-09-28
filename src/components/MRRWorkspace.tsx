@@ -8,40 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
- accentColor?: string; formatValue?: (v: number) => string;
-}> = ({ label, value, min, max, step, unit, decimals = 2, subtext, onChange, accentColor = '#10b981', formatValue }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = formatValue ? formatValue(value) : value.toFixed(decimals) + (unit || '');
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-xs font-semibold text-white">{label}</label>
-    <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{displayVal}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{ background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`, outline: 'none' }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => { const v = parseFloat(e.target.value.replace(/[$,%]/g, '')); if (!isNaN(v) && v >= min && v <= max) onChange(v); }}
-     className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-[11px] text-white/40 leading-relaxed font-mono">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 function seededRng(seed: number): () => number {
  let s = seed;
@@ -245,30 +213,30 @@ export const MRRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         Spread Decomposition Controls
        </h3>
 
-       <SliderInput label="Adverse Selection ($\\theta$)" value={theta} min={0} max={0.5} step={0.002} decimals={3}
+       <ParamSlider symbol="Adverse Selection ($\\theta$)" value={theta} min={0} max={0.5} step={0.002} decimals={3}
         subtext="Permanent price impact per trade from informed flow."
-        onChange={setTheta} accentColor="#ef4444" />
+        onChange={setTheta} accentColor="#ef4444" editable />
 
-       <SliderInput label="Inventory Premium ($\\phi$)" value={phi} min={0} max={0.3} step={0.002} decimals={3}
+       <ParamSlider symbol="Inventory Premium ($\\phi$)" value={phi} min={0} max={0.3} step={0.002} decimals={3}
         subtext="MM inventory imbalance compensation."
-        onChange={setPhi} accentColor="#f59e0b" />
+        onChange={setPhi} accentColor="#f59e0b" editable />
 
-       <SliderInput label="Processing Fee ($\\gamma$)" value={gamma} min={0} max={0.15} step={0.001} decimals={3}
+       <ParamSlider symbol="Processing Fee ($\\gamma$)" value={gamma} min={0} max={0.15} step={0.001} decimals={3}
         subtext="Transient execution and clearing friction."
-        onChange={setGamma} accentColor="#06b6d4" />
+        onChange={setGamma} accentColor="#06b6d4" editable />
 
-       <SliderInput label="Flow Persistence ($\\rho$)" value={rho} min={-1} max={1} step={0.01} decimals={2}
+       <ParamSlider symbol="Flow Persistence ($\\rho$)" value={rho} min={-1} max={1} step={0.01} decimals={2}
         subtext="Order flow autocorrelation (+1 = persistent institutional chains)."
-        onChange={setRho} accentColor="#a855f7" />
+        onChange={setRho} accentColor="#a855f7" editable />
 
-       <SliderInput label="Base Price ($P_0$)" value={p0} min={20} max={500} step={1} decimals={2}
+       <ParamSlider symbol="Base Price ($P_0$)" value={p0} min={20} max={500} step={1} decimals={2}
         subtext="Initial pricing anchor."
         formatValue={v => `$${v.toFixed(2)}`}
-        onChange={setP0} accentColor="#10b981" />
+        onChange={setP0} accentColor="#10b981" editable />
 
-       <SliderInput label="Trade Count ($N$)" value={nTrades} min={20} max={300} step={5} decimals={0}
+       <ParamSlider symbol="Trade Count ($N$)" value={nTrades} min={20} max={300} step={5} decimals={0}
         subtext="Sequential trades in the simulation window."
-        onChange={setNTrades} accentColor="#10b981" />
+        onChange={setNTrades} accentColor="#10b981" editable />
 
        <div className="flex items-center justify-between pt-2 border-t border-white/5/60">
         <span className="text-xs font-mono text-white/40">Simulation Engine</span>

@@ -12,6 +12,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { useFinnhubNews } from '../hooks/useFinnhubNews';
+import { ParamSlider } from './ParamSlider';
 
 const LinguisticSaliencyMap: React.FC<{
  results: SentimentResult[];
@@ -240,31 +241,6 @@ const SentimentTimeline: React.FC<{
  );
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const TextAreaInput: React.FC<{
  label: string; value: string; onChange: (v: string) => void; rows?: number;
@@ -409,15 +385,15 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         </span>
        </div>
 
-       <SliderInput label="Sentiment Confidence Threshold" symbol="τ" value={threshold} min={0.1} max={0.95} step={0.05}
+       <ParamSlider symbol="τ" value={threshold} min={0.1} max={0.95} step={0.05}
         subtext="Minimum Softmax probability to classify as positive/negative before defaulting to neutral."
         onChange={setThreshold} />
 
-       <SliderInput label="Max Sequence Length" symbol="L" value={maxSeqLen} min={16} max={512} step={16}
+       <ParamSlider symbol="L" value={maxSeqLen} min={16} max={512} step={16}
         subtext="Maximum token length allocation per transformer evaluation pass. Longer segments truncated."
         onChange={setMaxSeqLen} />
 
-       <SliderInput label="Temperature Adjustment (T)" symbol="T" value={temperature} min={0.1} max={2.0} step={0.1}
+       <ParamSlider symbol="T" value={temperature} min={0.1} max={2.0} step={0.1}
         subtext="Scales logit entropy. Low values sharpen decisive splits; high values smooth across classes."
         onChange={setTemperature} />
 

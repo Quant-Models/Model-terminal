@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 interface AsymmetricAmihudResult {
  iPlus: number;
@@ -232,27 +208,27 @@ R_i &= \\gamma^+ (DV_i^+)^{\\alpha_1} - \\gamma^- (DV_i^-)^{\\alpha_2} + \\varep
         Market Structure Parameters
        </h3>
 
-        <SliderInput label="Order Imbalance" symbol="ξ" value={xi} min={-1} max={1} step={0.05} decimals={2}
+        <ParamSlider symbol="ξ" value={xi} min={-1} max={1} step={0.05} decimals={2}
          subtext="-1 = pure selling, 0 = symmetric, +1 = pure buying."
          onChange={setXi} />
 
-        <SliderInput label="Gamma Ratio" symbol="γ⁺/γ⁻" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
+        <ParamSlider symbol="γ⁺/γ⁻" value={gammaRatio} min={0.2} max={3.0} step={0.1} decimals={1}
          subtext="Relative slope resistance: buys vs sells."
          onChange={setGammaRatio} />
 
-        <SliderInput label="Replenish Rate" symbol="ρ" value={replenishRate} min={0} max={1} step={0.05} decimals={2}
+        <ParamSlider symbol="ρ" value={replenishRate} min={0} max={1} step={0.05} decimals={2}
          subtext="Speed of LOB queue healing post-exhaustion."
          onChange={setReplenishRate} />
 
-        <SliderInput label="Initial Price" symbol="P₀" value={p0} min={20} max={500} step={1} decimals={2}
+        <ParamSlider symbol="P₀" value={p0} min={20} max={500} step={1} decimals={2}
          subtext="Initial pricing anchor."
          onChange={setP0} />
 
-        <SliderInput label="Volatility" symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
+        <ParamSlider symbol="σ" value={sigma} min={0.001} max={0.15} step={0.001} decimals={3}
          subtext="Background variance of asset returns."
          onChange={setSigma} />
 
-        <SliderInput label="Intervals" symbol="N" value={nSteps} min={20} max={500} step={10} decimals={0}
+        <ParamSlider symbol="N" value={nSteps} min={20} max={500} step={10} decimals={0}
          subtext="Discrete intervals along the testing horizon."
          onChange={setNSteps} />
 

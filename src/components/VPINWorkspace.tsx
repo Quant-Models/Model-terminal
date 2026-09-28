@@ -9,40 +9,8 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { normCdf as normalCdf } from '../math/normal';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
- accentColor?: string; formatValue?: (v: number) => string;
-}> = ({ label, value, min, max, step, unit, decimals = 2, subtext, onChange, accentColor = '#10b981', formatValue }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = formatValue ? formatValue(value) : value.toFixed(decimals) + (unit || '');
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-xs font-semibold text-white">{label}</label>
-    <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{displayVal}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{ background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`, outline: 'none' }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => { const v = parseFloat(e.target.value.replace(/[$,%]/g, '')); if (!isNaN(v) && v >= min && v <= max) onChange(v); }}
-     className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-[11px] text-white/40 leading-relaxed font-mono">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 function seededRng(seed: number): () => number {
  let s = seed;
@@ -340,26 +308,26 @@ V &= \\text{const}
         Bucket &amp; Flow Controls
        </h3>
 
-       <SliderInput label="Bucket Volume (V)" value={bucketSize} min={500} max={50000} step={500} decimals={0}
+       <ParamSlider symbol="Bucket Volume (V)" value={bucketSize} min={500} max={50000} step={500} decimals={0}
         subtext="Shares per volume bucket — smaller = more granular."
         onChange={setBucketSize} accentColor="#f59e0b"
-        formatValue={v => `${(v / 1000).toFixed(1)}K`} />
+        formatValue={v => `${(v / 1000).toFixed(1)}K`} editable />
 
-       <SliderInput label="Rolling Window (N)" value={windowN} min={5} max={200} step={5} decimals={0}
+       <ParamSlider symbol="Rolling Window (N)" value={windowN} min={5} max={200} step={5} decimals={0}
         subtext="Number of buckets in the VPIN rolling window."
-        onChange={setWindowN} accentColor="#06b6d4" />
+        onChange={setWindowN} accentColor="#06b6d4" editable />
 
-       <SliderInput label="Price Volatility ($\\sigma$)" value={volatility} min={0.0001} max={0.01} step={0.0001} decimals={4}
+       <ParamSlider symbol="Price Volatility ($\\sigma$)" value={volatility} min={0.0001} max={0.01} step={0.0001} decimals={4}
         subtext="Standard deviation of per-tick returns."
-        onChange={setVolatility} accentColor="#a855f7" />
+        onChange={setVolatility} accentColor="#a855f7" editable />
 
-       <SliderInput label="Base Tick Volume" value={baseVolume} min={20} max={2000} step={10} decimals={0}
+       <ParamSlider symbol="Base Tick Volume" value={baseVolume} min={20} max={2000} step={10} decimals={0}
         subtext="Mean transaction size (exponential draws)."
-        onChange={setBaseVolume} accentColor="#10b981" />
+        onChange={setBaseVolume} accentColor="#10b981" editable />
 
-       <SliderInput label="Shock Intensity" value={shockIntensity} min={0} max={20} step={0.5} decimals={1}
+       <ParamSlider symbol="Shock Intensity" value={shockIntensity} min={0} max={20} step={0.5} decimals={1}
         subtext="Multiplier: 0 = no shock, 10+ = extreme toxic burst."
-        onChange={setShockIntensity} accentColor="#ef4444" />
+        onChange={setShockIntensity} accentColor="#ef4444" editable />
 
        <div className="flex items-center gap-2 pt-1">
         <button onClick={() => setIsBuyShock(true)}
@@ -376,9 +344,9 @@ V &= \\text{const}
         </button>
        </div>
 
-       <SliderInput label="Total Buckets" value={nBuckets} min={30} max={300} step={10} decimals={0}
+       <ParamSlider symbol="Total Buckets" value={nBuckets} min={30} max={300} step={10} decimals={0}
         subtext="Total volume buckets to simulate."
-        onChange={setNBuckets} accentColor="#10b981" />
+        onChange={setNBuckets} accentColor="#10b981" editable />
 
        <div className="flex items-center justify-between pt-2 border-t border-white/5/60">
         <span className="text-xs font-mono text-white/40">Simulation Engine</span>

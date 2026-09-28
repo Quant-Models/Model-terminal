@@ -8,40 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
-  label: string; value: number; min: number; max: number; step: number;
-  unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-  accentColor?: string; formatValue?: (v: number) => string;
-}> = ({ label, value, min, max, step, unit, decimals = 2, subtext, onChange, accentColor = '#10b981', formatValue }) => {
-  const pct = ((value - min) / (max - min)) * 100;
-  const displayVal = formatValue ? formatValue(value) : value.toFixed(decimals) + (unit || '');
-  return (
-   <div className="space-y-1.5">
-    <div className="flex items-center justify-between">
-     <label className="text-xs font-semibold text-white">{label}</label>
-     <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{displayVal}</span>
-    </div>
-    <div className="flex items-center gap-3">
-     <input type="range" min={min} max={max} step={step} value={value}
-      onChange={e => onChange(parseFloat(e.target.value))}
-      className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-      style={{ background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`, outline: 'none' }}
-     />
-     <input type="text" value={displayVal}
-      onChange={e => { const v = parseFloat(e.target.value.replace(/[$,%,K]/g, '')); if (!isNaN(v) && v >= min && v <= max) onChange(v); }}
-      className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-cyan-400/50 transition-colors"
-      style={{ color: accentColor }}
-     />
-    </div>
-    {subtext && <p className="text-[11px] text-white/40 leading-relaxed font-mono">{subtext}</p>}
-    <style>{`
-     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-     input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    `}</style>
-   </div>
-  );
-};
 
 interface ISFill {
   t: number; price: number; shares: number; isFavorable: boolean;
@@ -294,51 +262,51 @@ export const ImplementationShortfallWorkspace: React.FC<{ onBack?: () => void }>
           Order Details
          </h3>
 
-         <SliderInput label="Total Order Size (Q)" value={orderQty} min={10000} max={1000000} step={10000} decimals={0}
+         <ParamSlider symbol="Total Order Size (Q)" value={orderQty} min={10000} max={1000000} step={10000} decimals={0}
           subtext="Total shares to execute against arrival benchmark."
           formatValue={v => `${(v / 1000).toFixed(0)}K`}
-          onChange={setOrderQty} accentColor="#10b981" />
+          onChange={setOrderQty} accentColor="#10b981" editable />
 
-         <SliderInput label="Time Horizon (T / Minutes)" value={horizon} min={1} max={480} step={5} decimals={0}
+         <ParamSlider symbol="Time Horizon (T / Minutes)" value={horizon} min={1} max={480} step={5} decimals={0}
           subtext="Active trading window duration."
           formatValue={v => `${v} min`}
-          onChange={setHorizon} accentColor="#06b6d4" />
+          onChange={setHorizon} accentColor="#06b6d4" editable />
 
-         <SliderInput label="Arrival Benchmark ($P_{arrival}$)" value={arrivalPrice} min={10} max={500} step={0.5} decimals={2}
+         <ParamSlider symbol="Arrival Benchmark ($P_{arrival}$)" value={arrivalPrice} min={10} max={500} step={0.5} decimals={2}
           subtext="Decision price at order entry — all slippage measured against this."
           formatValue={v => `$${v.toFixed(2)}`}
-          onChange={setArrivalPrice} accentColor="#f59e0b" />
+          onChange={setArrivalPrice} accentColor="#f59e0b" editable />
 
          <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/40 border-l-2 border-cyan-400 pl-2 pt-3">
           Market Microstructure
          </h3>
 
-         <SliderInput label="Asset Volatility (σ)" value={volatility} min={0.01} max={0.10} step={0.001} decimals={3}
+         <ParamSlider symbol="Asset Volatility (σ)" value={volatility} min={0.01} max={0.10} step={0.001} decimals={3}
           subtext="Price variance per unit time."
           formatValue={v => `${(v * 100).toFixed(1)}%`}
-          onChange={setVolatility} accentColor="#3b82f6" />
+          onChange={setVolatility} accentColor="#3b82f6" editable />
 
-         <SliderInput label="Temporary Impact Coeff (η)" value={impact} min={0.01} max={0.50} step={0.005} decimals={3}
+         <ParamSlider symbol="Temporary Impact Coeff (η)" value={impact} min={0.01} max={0.50} step={0.005} decimals={3}
           subtext="Order-book depth penalty on slice fills."
-          onChange={setImpact} accentColor="#ef4444" />
+          onChange={setImpact} accentColor="#ef4444" editable />
 
          <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/40 border-l-2 border-white/40 pl-2 pt-3">
           Adaptive Control
          </h3>
 
-         <SliderInput label="Base Participation (v_base)" value={vBase} min={0.01} max={0.50} step={0.01} decimals={2}
+         <ParamSlider symbol="Base Participation (v_base)" value={vBase} min={0.01} max={0.50} step={0.01} decimals={2}
           subtext="Default fraction of interval volume targeted."
           formatValue={v => `${(v * 100).toFixed(0)}%`}
-          onChange={setVBase} accentColor="#a855f7" />
+          onChange={setVBase} accentColor="#a855f7" editable />
 
-         <SliderInput label="Participation Cap (v_max)" value={vMax} min={0.05} max={0.80} step={0.05} decimals={2}
+         <ParamSlider symbol="Participation Cap (v_max)" value={vMax} min={0.05} max={0.80} step={0.05} decimals={2}
           subtext="Maximum participation rate to prevent information leakage."
           formatValue={v => `${(v * 100).toFixed(0)}%`}
-          onChange={setVMax} accentColor="#10b981" />
+          onChange={setVMax} accentColor="#10b981" editable />
 
-         <SliderInput label="Adaptation Sensitivity (κ)" value={kappa} min={0} max={5} step={0.1} decimals={1}
+         <ParamSlider symbol="Adaptation Sensitivity (κ)" value={kappa} min={0} max={5} step={0.1} decimals={1}
           subtext="0 = naive VWAP slicing, 5 = hyper-aggressive tracking error correction."
-          onChange={setKappa} accentColor="#06b6d4" />
+          onChange={setKappa} accentColor="#06b6d4" editable />
         </div>
        </div>
 

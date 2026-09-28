@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 interface Order {
  id: number; price: number; qty: number; side: 'bid' | 'ask'; timestamp: number; placedAtStep: number;
@@ -323,19 +299,19 @@ S_t &= p(A_1) - p(B_1)
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-      <SliderInput symbol="S₀" label="Seed Mid Price" value={seedMid} min={50} max={500} step={1} decimals={2} unit="$"
+      <ParamSlider symbol="S₀" value={seedMid} min={50} max={500} step={1} decimals={2} unit="$"
        subtext="Initial fair value reference for order book construction." onChange={setSeedMid} />
-      <SliderInput symbol="tick" label="Tick Size" value={tickSize} min={0.01} max={0.50} step={0.01} decimals={2} unit="$"
+      <ParamSlider symbol="tick" value={tickSize} min={0.01} max={0.50} step={0.01} decimals={2} unit="$"
        subtext="Minimum price increment for all orders." onChange={setTickSize} />
-      <SliderInput symbol="lot" label="Lot Size" value={lotSize} min={10} max={1000} step={10} decimals={0}
+      <ParamSlider symbol="lot" value={lotSize} min={10} max={1000} step={10} decimals={0}
        subtext="Quantity multiplier — structural discretization unit." onChange={setLotSize} />
-      <SliderInput symbol="steps" label="Simulation Steps" value={simSteps} min={50} max={500} step={10} decimals={0}
+      <ParamSlider symbol="steps" value={simSteps} min={50} max={500} step={10} decimals={0}
        subtext="Number of discrete event processing cycles." onChange={setSimSteps} />
-      <SliderInput symbol="α" label="Order Ingress Intensity" value={alpha} min={0.5} max={10} step={0.5} decimals={1}
+      <ParamSlider symbol="α" value={alpha} min={0.5} max={10} step={0.5} decimals={1}
        subtext="Poisson arrival rate — frequency of new order submissions." onChange={setAlpha} />
-      <SliderInput symbol="θ" label="Cancellation Probability" value={theta} min={0} max={0.50} step={0.01} decimals={2}
+      <ParamSlider symbol="θ" value={theta} min={0} max={0.50} step={0.01} decimals={2}
        subtext="Rate at which resting limit orders are canceled before matching." onChange={setTheta} />
-      <SliderInput symbol="mkt%" label="Market-to-Limit Ratio" value={marketRatio} min={0} max={1} step={0.05} decimals={2}
+      <ParamSlider symbol="mkt%" value={marketRatio} min={0} max={1} step={0.05} decimals={2}
        subtext="% of aggressive Market Orders vs passive Limit Orders." onChange={setMarketRatio} />
 
       <div className="flex items-center justify-between pt-2 border-t border-white/5">

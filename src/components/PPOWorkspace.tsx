@@ -8,6 +8,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 function mean(arr: number[]): number {
  return arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -782,43 +783,6 @@ const MetricsChart: React.FC<{
 // Slider Component
 // ============================================================
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- subtext?: string; onChange: (v: number) => void; accentColor?: string;
-}> = ({ label, value, min, max, step, subtext, onChange, accentColor = '#10b981' }) => {
- const pct = ((value - min) / (max - min)) * 100;
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-base font-semibold text-white">{label}</label>
-    <span className="text-base font-mono font-bold" style={{ color: accentColor }}>{value}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{
-      background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`,
-      outline: 'none',
-     }}
-    />
-    <input type="text" value={value.toString()}
-     onChange={e => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v) && v >= min && v <= max) onChange(v);
-     }}
-     className="w-[68px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-sm text-white/40 leading-relaxed">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 // ============================================================
 // Main PPOWorkspace Component
@@ -947,36 +911,36 @@ export const PPOWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       </div>
       <div className="space-y-4">
        <div className="grid grid-cols-2 gap-3">
-        <SliderInput label="Episodes" value={nEpisodes} min={10} max={100} step={5}
-         subtext="" onChange={setNEpisodes} accentColor="#3b82f6" />
-        <SliderInput label="Steps/Episode" value={nSteps} min={20} max={200} step={10}
-         subtext="" onChange={setNSteps} accentColor="#a855f7" />
+        <ParamSlider symbol="Episodes" value={nEpisodes} min={10} max={100} step={5}
+         subtext="" onChange={setNEpisodes} accentColor="#3b82f6" editable formatValue={String} />
+        <ParamSlider symbol="Steps/Episode" value={nSteps} min={20} max={200} step={10}
+         subtext="" onChange={setNSteps} accentColor="#a855f7" editable formatValue={String} />
        </div>
        <div className="grid grid-cols-2 gap-3">
-        <SliderInput label="Num Assets" value={nAssets} min={2} max={8} step={1}
-         subtext="" onChange={setNAssets} accentColor="#14b8a6" />
-        <SliderInput label="Learning Rate" value={lr} min={0.001} max={0.05} step={0.001}
-         subtext="" onChange={setLr} accentColor="#f59e0b" />
+        <ParamSlider symbol="Num Assets" value={nAssets} min={2} max={8} step={1}
+         subtext="" onChange={setNAssets} accentColor="#14b8a6" editable formatValue={String} />
+        <ParamSlider symbol="Learning Rate" value={lr} min={0.001} max={0.05} step={0.001}
+         subtext="" onChange={setLr} accentColor="#f59e0b" editable formatValue={String} />
        </div>
        <div className="border-t border-white/5 pt-3">
         <p className="text-xs text-white/40 font-mono mb-3 uppercase tracking-wider">Trust Region Controls</p>
-        <SliderInput label="Clip &epsilon;" value={clipEpsilon} min={0.1} max={0.3} step={0.01}
-         subtext="Policy ratio safety constraint." onChange={setClipEpsilon} accentColor="#ef4444" />
+        <ParamSlider symbol="Clip &epsilon;" value={clipEpsilon} min={0.1} max={0.3} step={0.01}
+         subtext="Policy ratio safety constraint." onChange={setClipEpsilon} accentColor="#ef4444" editable formatValue={String} />
         <div className="mt-3">
-         <SliderInput label="Entropy c₂" value={entropyCoef} min={0.0} max={0.5} step={0.01}
-          subtext="Exploration bonus coefficient." onChange={setEntropyCoef} accentColor="#8b5cf6" />
+         <ParamSlider symbol="Entropy c₂" value={entropyCoef} min={0.0} max={0.5} step={0.01}
+          subtext="Exploration bonus coefficient." onChange={setEntropyCoef} accentColor="#8b5cf6" editable formatValue={String} />
         </div>
         <div className="mt-3">
-         <SliderInput label="GAE &lambda;" value={gaeLambda} min={0.9} max={1.0} step={0.01}
-          subtext="Bias-variance tradeoff in advantage." onChange={setGaeLambda} accentColor="#06b6d4" />
+         <ParamSlider symbol="GAE &lambda;" value={gaeLambda} min={0.9} max={1.0} step={0.01}
+          subtext="Bias-variance tradeoff in advantage." onChange={setGaeLambda} accentColor="#06b6d4" editable formatValue={String} />
         </div>
         <div className="mt-3">
-         <SliderInput label="Minibatch Epochs" value={nEpochs} min={1} max={20} step={1}
-          subtext="Optimization passes per buffer." onChange={setNEpochs} accentColor="#10b981" />
+         <ParamSlider symbol="Minibatch Epochs" value={nEpochs} min={1} max={20} step={1}
+          subtext="Optimization passes per buffer." onChange={setNEpochs} accentColor="#10b981" editable formatValue={String} />
         </div>
        </div>
-       <SliderInput label="Discount &gamma;" value={gamma} min={0.9} max={0.999} step={0.001}
-        subtext="Reward discount factor." onChange={setGamma} accentColor="#f97316" />
+       <ParamSlider symbol="Discount &gamma;" value={gamma} min={0.9} max={0.999} step={0.001}
+        subtext="Reward discount factor." onChange={setGamma} accentColor="#f97316" editable formatValue={String} />
 
        <button
         onClick={handleRun}

@@ -9,34 +9,10 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 type Kinematics = 'constant' | 'velocity';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 function normalRandom(seed: number): number {
  const u1 = seededRandom(seed * 7 + 13);
@@ -252,19 +228,19 @@ function normalRandom(seed: number): number {
       </div>
 
       <div className="space-y-4">
-        <SliderInput label="Process Noise Covariance (Q)" symbol="Q" value={Q} min={0.000001} max={0.010000} step={0.000001}
+        <ParamSlider symbol="Q" value={Q} min={0.000001} max={0.010000} step={0.000001}
          subtext="The system variance representing structural drift rate of the hidden state. Higher allows rapid adaptation."
          onChange={setQ} decimals={6} />
 
-        <SliderInput label="Measurement Noise Covariance (R)" symbol="R" value={R} min={0.0001} max={1.0000} step={0.0001}
+        <ParamSlider symbol="R" value={R} min={0.0001} max={1.0000} step={0.0001}
          subtext="The estimated variance of pure market microstructure noise. Higher forces the filter to smooth out tracks."
          onChange={setR} decimals={4} />
 
-        <SliderInput label="Initial State Uncertainty (P₀)" symbol="P₀" value={P0} min={0.1} max={10.0} step={0.1}
+        <ParamSlider symbol="P₀" value={P0} min={0.1} max={10.0} step={0.1}
          subtext="The baseline uncertainty error variance envelope surrounding the system's initial coefficient state guess."
          onChange={setP0} decimals={1} />
 
-        <SliderInput label="Lookback Window" symbol="L" value={lookback} min={50} max={500} step={10}
+        <ParamSlider symbol="L" value={lookback} min={50} max={500} step={10}
          subtext="The total historical data length the recursive engine processes to calibrate its tracking coefficients."
          onChange={setLookback} decimals={0} />
 

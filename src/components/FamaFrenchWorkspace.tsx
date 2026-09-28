@@ -8,32 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const HoverTelemetryTooltip: React.FC<{ active?: boolean; payload?: any[]; label?: string }> = ({ active, payload, label }) => {
  if (!active || !payload?.length) return null;
@@ -202,21 +178,21 @@ export const FamaFrenchWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
 
       <div className="space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider border-l border-white/20 pl-2">Macroeconomic Constants</div>
-        <SliderInput label="Risk-Free Rate" symbol="R_f" value={rf} min={0} max={15} step={0.05} decimals={2} unit="%"
+        <ParamSlider symbol="R_f" value={rf} min={0} max={15} step={0.05} decimals={2} unit="%"
          subtext="Global sovereign risk-free benchmark yield." onChange={setRf} />
-        <SliderInput label="Market Risk Premium" symbol="E(Rm)−Rf" value={mktRf} min={0} max={20} step={0.05} decimals={2} unit="%"
+        <ParamSlider symbol="E(Rm)−Rf" value={mktRf} min={0} max={20} step={0.05} decimals={2} unit="%"
          subtext="Expected macro return premium of equities over sovereign cash yield." onChange={setMktRf} />
-        <SliderInput label="Size Premium Spread" symbol="SMB" value={smb} min={-5} max={10} step={0.05} decimals={2} unit="%"
+        <ParamSlider symbol="SMB" value={smb} min={-5} max={10} step={0.05} decimals={2} unit="%"
          subtext="Excess return of small-cap over large-cap assets." onChange={setSmb} />
-        <SliderInput label="Value Premium Spread" symbol="HML" value={hml} min={-5} max={10} step={0.05} decimals={2} unit="%"
+        <ParamSlider symbol="HML" value={hml} min={-5} max={10} step={0.05} decimals={2} unit="%"
          subtext="Excess return of high book-to-market over growth assets." onChange={setHml} />
       </div>
 
       <div className="space-y-3">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-wider border-l border-white/20 pl-2">Asset Exposure Coefficients</div>
-        <SliderInput label="Market Factor Beta" symbol="β_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
-        <SliderInput label="Size Factor Beta" symbol="β_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
-        <SliderInput label="Value Factor Beta" symbol="β_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
+        <ParamSlider symbol="β_MKT" value={betaMkt} min={0} max={3} step={0.01} decimals={2} onChange={setBetaMkt} />
+        <ParamSlider symbol="β_SMB" value={betaSmb} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaSmb} />
+        <ParamSlider symbol="β_HML" value={betaHml} min={-2} max={2} step={0.01} decimals={2} onChange={setBetaHml} />
       </div>
 
       <button onClick={() => { setComputing(true); requestAnimationFrame(() => setComputing(false)); }}

@@ -8,6 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -167,41 +168,6 @@ function computeVannaVolga(
 
 const LINE_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f43f5e'];
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; accentColor?: string; desc?: string;
-}> = ({ label, symbol, value, min, max, step, decimals = 3, suffix = '', onChange, accentColor = '#10b981', desc }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1">
-   <div className="flex items-center justify-between">
-    <span className="text-base font-semibold tracking-wide text-white/40 font-mono">{symbol}</span>
-    <span className="text-sm text-white font-bold font-mono">{displayVal}{suffix}</span>
-   </div>
-   {desc && <p className="text-[10px] text-white/40 font-mono leading-tight">{desc}</p>}
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{
-      background: 'linear-gradient(to right, ' + accentColor + ' ' + pct + '%, rgba(255,255,255,0.06) ' + pct + '%)',
-      outline: 'none',
-     }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v) && v >= min && v <= max) onChange(v);
-     }}
-     className="w-16 bg-[#0a0b0d] border border-white/5 rounded-none text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   <style>{'input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ' + accentColor + '; cursor: pointer; border: 2px solid #0a0b0d; } input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ' + accentColor + '; cursor: pointer; border: 2px solid #0a0b0d; }'}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
@@ -320,20 +286,20 @@ export const VannaVolgaWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Core Contract Metrics</p>
        <div className="space-y-2">
-        <SliderInput label="Spot Price" symbol="S_0" value={S0} min={50} max={200} step={1} decimals={2} onChange={setS0} accentColor="#3b82f6" desc="Current underlying asset price" />
-        <SliderInput label="Strike Price" symbol="K" value={K} min={50} max={200} step={1} decimals={2} onChange={setK} accentColor="#f59e0b" desc="Target option strike price" />
-        <SliderInput label="Time to Expiry" symbol="T_yrs" value={T} min={0.1} max={2.0} step={0.05} decimals={2} suffix="yr" onChange={setT} accentColor="#10b981" desc="Annualized time to expiration" />
-        <SliderInput label="Domestic Rate" symbol="r_d" value={r_d} min={0} max={0.12} step={0.001} decimals={3} onChange={setR_d} accentColor="#10b981" desc="Domestic risk-free rate" />
-        <SliderInput label="Foreign Rate / Div" symbol="r_f" value={r_f} min={0} max={0.12} step={0.001} decimals={3} onChange={setR_f} accentColor="#8b5cf6" desc="Foreign risk-free rate or dividend yield" />
+        <ParamSlider symbol="S_0" value={S0} min={50} max={200} step={1} decimals={2} onChange={setS0} accentColor="#3b82f6" subtext="Current underlying asset price" editable />
+        <ParamSlider symbol="K" value={K} min={50} max={200} step={1} decimals={2} onChange={setK} accentColor="#f59e0b" subtext="Target option strike price" editable />
+        <ParamSlider symbol="T_yrs" value={T} min={0.1} max={2.0} step={0.05} decimals={2} unit="yr" onChange={setT} accentColor="#10b981" subtext="Annualized time to expiration" editable />
+        <ParamSlider symbol="r_d" value={r_d} min={0} max={0.12} step={0.001} decimals={3} onChange={setR_d} accentColor="#10b981" subtext="Domestic risk-free rate" editable />
+        <ParamSlider symbol="r_f" value={r_f} min={0} max={0.12} step={0.001} decimals={3} onChange={setR_f} accentColor="#8b5cf6" subtext="Foreign risk-free rate or dividend yield" editable />
        </div>
       </div>
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Volatility Surface Quotes</p>
        <div className="space-y-2">
-        <SliderInput label="ATM Vol" symbol="sigma_ATM" value={sigmaATM} min={0.05} max={0.80} step={0.01} decimals={3} onChange={setSigmaATM} accentColor="#f43f5e" desc="At-the-money implied volatility anchor" />
-        <SliderInput label="25-Delta RR" symbol="RR_25" value={RR25} min={-0.10} max={0.10} step={0.001} decimals={3} onChange={setRR25} accentColor="#06b6d4" desc="Risk reversal - controls asymmetry / directional skew" />
-        <SliderInput label="25-Delta BF" symbol="BF_25" value={BF25} min={0} max={0.05} step={0.001} decimals={3} onChange={setBF25} accentColor="#ec4899" desc="Butterfly - controls curvature / kurtosis smile amplitude" />
+        <ParamSlider symbol="sigma_ATM" value={sigmaATM} min={0.05} max={0.80} step={0.01} decimals={3} onChange={setSigmaATM} accentColor="#f43f5e" subtext="At-the-money implied volatility anchor" editable />
+        <ParamSlider symbol="RR_25" value={RR25} min={-0.10} max={0.10} step={0.001} decimals={3} onChange={setRR25} accentColor="#06b6d4" subtext="Risk reversal - controls asymmetry / directional skew" editable />
+        <ParamSlider symbol="BF_25" value={BF25} min={0} max={0.05} step={0.001} decimals={3} onChange={setBF25} accentColor="#ec4899" subtext="Butterfly - controls curvature / kurtosis smile amplitude" editable />
        </div>
       </div>
      </div>

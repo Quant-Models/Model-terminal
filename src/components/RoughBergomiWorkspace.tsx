@@ -8,6 +8,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -62,31 +63,6 @@ function computeRoughBergomi(
  return { skewFactor: skew1w, antiPersistence, curvatureIntensity, isRough, smileData };
 }
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; desc?: string;
-}> = ({ label, symbol, value, min, max, step, decimals = 2, suffix = '', onChange, desc }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{suffix}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {desc && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{desc}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
@@ -168,12 +144,12 @@ export const RoughBergomiWorkspace: React.FC<{ onBack?: () => void }> = ({ onBac
      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full max-w-full box-border">
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/60 uppercase tracking-widest">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
-       <SliderInput label="Spot Price" symbol="S₀" value={S0} min={50} max={250} step={1} decimals={2} onChange={setS0} desc="Baseline asset valuation target" />
-       <SliderInput label="Base Vol Floor" symbol="σ/ξ₀" value={xi0} min={0.05} max={1.0} step={0.01} decimals={3} onChange={setXi0} desc="Baseline implied volatility / forward variance floor" />
-       <SliderInput label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.15} step={0.001} decimals={3} onChange={setR} desc="Continuous macro funding rate" />
-       <SliderInput label="Hurst Exponent" symbol="H" value={H} min={0.02} max={0.49} step={0.01} decimals={3} onChange={setH} desc="Lower = rougher, modeling real-world high-frequency clustering" />
-       <SliderInput label="Vol-of-Vol" symbol="η" value={eta} min={0.10} max={2.50} step={0.01} decimals={2} onChange={setEta} desc="Regulates the overall amplitude of the volatility smile" />
-       <SliderInput label="Leverage Correlation" symbol="ρ" value={rho} min={-0.99} max={0.00} step={0.01} decimals={2} onChange={setRho} desc="Deeply negative for index asset skew profiles" />
+       <ParamSlider symbol="S₀" value={S0} min={50} max={250} step={1} decimals={2} onChange={setS0} subtext="Baseline asset valuation target" />
+       <ParamSlider symbol="σ/ξ₀" value={xi0} min={0.05} max={1.0} step={0.01} decimals={3} onChange={setXi0} subtext="Baseline implied volatility / forward variance floor" />
+       <ParamSlider symbol="r" value={r} min={0} max={0.15} step={0.001} decimals={3} onChange={setR} subtext="Continuous macro funding rate" />
+       <ParamSlider symbol="H" value={H} min={0.02} max={0.49} step={0.01} decimals={3} onChange={setH} subtext="Lower = rougher, modeling real-world high-frequency clustering" />
+       <ParamSlider symbol="η" value={eta} min={0.10} max={2.50} step={0.01} decimals={2} onChange={setEta} subtext="Regulates the overall amplitude of the volatility smile" />
+       <ParamSlider symbol="ρ" value={rho} min={-0.99} max={0.00} step={0.01} decimals={2} onChange={setRho} subtext="Deeply negative for index asset skew profiles" />
       </div>
 
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">

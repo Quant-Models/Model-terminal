@@ -8,40 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- label: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
- accentColor?: string; formatValue?: (v: number) => string;
-}> = ({ label, value, min, max, step, unit, decimals = 2, subtext, onChange, accentColor = '#10b981', formatValue }) => {
- const pct = ((value - min) / (max - min)) * 100;
- const displayVal = formatValue ? formatValue(value) : value.toFixed(decimals) + (unit || '');
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <label className="text-xs font-semibold text-white">{label}</label>
-    <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{displayVal}</span>
-   </div>
-   <div className="flex items-center gap-3">
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => onChange(parseFloat(e.target.value))}
-     className="flex-1 h-1.5 appearance-none rounded-none cursor-pointer"
-     style={{ background: `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.06) ${pct}%)`, outline: 'none' }}
-    />
-    <input type="text" value={displayVal}
-     onChange={e => { const v = parseFloat(e.target.value.replace(/[$,%]/g, '')); if (!isNaN(v) && v >= min && v <= max) onChange(v); }}
-     className="w-[80px] bg-[#0a0b0d] border border-white/5 rounded text-sm font-mono text-right px-2 py-1.5 outline-none focus:border-emerald-400/30 transition-colors"
-     style={{ color: accentColor }}
-    />
-   </div>
-   {subtext && <p className="text-[11px] text-white/40 leading-relaxed font-mono">{subtext}</p>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0%; background: ${accentColor}; cursor: pointer; border: 2px solid #0a0b0d; }
-   `}</style>
-  </div>
- );
-};
 
 function poisson(lambda: number, rng: () => number): number {
  if (lambda <= 0) return 0;
@@ -319,25 +287,25 @@ export const PINWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
         Information Event &amp; Flow Controls
        </h3>
 
-       <SliderInput label="Event Probability ($\\alpha$)" value={alpha} min={0.01} max={0.99} step={0.01} decimals={2}
+       <ParamSlider symbol="Event Probability ($\\alpha$)" value={alpha} min={0.01} max={0.99} step={0.01} decimals={2}
         subtext="Frequency of structural information shocks across the daily horizon."
-        onChange={setAlpha} accentColor="#a855f7" />
+        onChange={setAlpha} accentColor="#a855f7" editable />
 
-       <SliderInput label="Bad News Skew ($\\delta$)" value={delta} min={0.01} max={0.99} step={0.01} decimals={2}
+       <ParamSlider symbol="Bad News Skew ($\\delta$)" value={delta} min={0.01} max={0.99} step={0.01} decimals={2}
         subtext="Conditional probability that an event carries negative private information."
-        onChange={setDelta} accentColor="#ef4444" />
+        onChange={setDelta} accentColor="#ef4444" editable />
 
-       <SliderInput label="Informed Ingress ($\\mu$)" value={mu} min={50} max={5000} step={10} decimals={0}
+       <ParamSlider symbol="Informed Ingress ($\\mu$)" value={mu} min={50} max={5000} step={10} decimals={0}
         subtext="Informed order arrival intensity during an information event."
-        onChange={setMu} accentColor="#06b6d4" />
+        onChange={setMu} accentColor="#06b6d4" editable />
 
-       <SliderInput label="Noise Base Rate ($\\epsilon$)" value={eps} min={50} max={5000} step={10} decimals={0}
+       <ParamSlider symbol="Noise Base Rate ($\\epsilon$)" value={eps} min={50} max={5000} step={10} decimals={0}
         subtext="Baseline uninformed liquidity arrival rate ($\\epsilon_b = \\epsilon_s$)."
-        onChange={setEps} accentColor="#f59e0b" />
+        onChange={setEps} accentColor="#f59e0b" editable />
 
-       <SliderInput label="Simulation Days ($N$)" value={nDays} min={50} max={1000} step={10} decimals={0}
+       <ParamSlider symbol="Simulation Days ($N$)" value={nDays} min={50} max={1000} step={10} decimals={0}
         subtext="Number of discrete daily intervals in the simulated horizon."
-        onChange={setNDays} accentColor="#10b981" />
+        onChange={setNDays} accentColor="#10b981" editable />
 
        <div className="flex items-center justify-between pt-2 border-t border-white/5/60">
         <span className="text-xs font-mono text-white/40">Simulation Engine</span>

@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -489,31 +490,6 @@ const SectorDecompCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number
  return <canvas ref={canvasRef} className="w-full h-full rounded-none" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; colorClass: string }> = ({ label, value, colorClass }) => (
  <div className="border border-white/5 p-3 space-y-1">
@@ -609,14 +585,14 @@ export const CVaRClimateWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
       <div className="space-y-3">
-       <SliderInput label="Portfolio Value" symbol="V0" value={portfolioValue} min={100} max={10000} step={50} decimals={0} unit="M" onChange={setPortfolioValue} subtext="Current portfolio notional" />
-       <SliderInput label="Carbon Price Shock" symbol="dPCO2" value={carbonShock} min={25} max={250} step={5} decimals={0} unit="$/t" onChange={setCarbonShock} subtext="Regulatory carbon tax impact" />
-       <SliderInput label="Physical Risk Weight" symbol="lphys" value={lambdaPhys} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaPhys} subtext="Location hazard sensitivity" />
-       <SliderInput label="Transition Risk Weight" symbol="ltrans" value={lambdaTrans} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaTrans} subtext="Carbon beta exposure" />
-       <SliderInput label="Climate Risk Premium" symbol="phi" value={phi} min={0} max={0.05} step={0.005} decimals={3} onChange={setPhi} subtext="Climate-alpha hurdle rate (bps)" />
-       <SliderInput label="Scenario Impact Factor" symbol="S" value={scenarioImpact} min={0} max={0.5} step={0.01} decimals={2} onChange={setScenarioImpact} subtext="NGFS scenario damage severity" />
-       <SliderInput label="Time Horizon" symbol="T" value={horizon} min={5} max={30} step={1} decimals={0} unit="yr" onChange={setHorizon} />
-       <SliderInput label="Discount Rate" symbol="r" value={discountRate} min={0.01} max={0.10} step={0.005} decimals={3} onChange={setDiscountRate} />
+       <ParamSlider symbol="V0" value={portfolioValue} min={100} max={10000} step={50} decimals={0} unit="M" onChange={setPortfolioValue} subtext="Current portfolio notional" />
+       <ParamSlider symbol="dPCO2" value={carbonShock} min={25} max={250} step={5} decimals={0} unit="$/t" onChange={setCarbonShock} subtext="Regulatory carbon tax impact" />
+       <ParamSlider symbol="lphys" value={lambdaPhys} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaPhys} subtext="Location hazard sensitivity" />
+       <ParamSlider symbol="ltrans" value={lambdaTrans} min={0} max={1} step={0.05} decimals={2} onChange={setLambdaTrans} subtext="Carbon beta exposure" />
+       <ParamSlider symbol="phi" value={phi} min={0} max={0.05} step={0.005} decimals={3} onChange={setPhi} subtext="Climate-alpha hurdle rate (bps)" />
+       <ParamSlider symbol="S" value={scenarioImpact} min={0} max={0.5} step={0.01} decimals={2} onChange={setScenarioImpact} subtext="NGFS scenario damage severity" />
+       <ParamSlider symbol="T" value={horizon} min={5} max={30} step={1} decimals={0} unit="yr" onChange={setHorizon} />
+       <ParamSlider symbol="r" value={discountRate} min={0.01} max={0.10} step={0.005} decimals={3} onChange={setDiscountRate} />
       </div>
 
       <div className="border border-white/5 p-3 space-y-2">

@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -351,31 +352,6 @@ const PathEvolutionCanvas: React.FC<{ result: GSResult; S0: number; animFrame: n
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">
@@ -474,24 +450,24 @@ export const GibsonSchwartzWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
-       <SliderInput label="Spot Price" symbol="S₀" value={S0} min={10} max={200} step={0.5} decimals={1} onChange={setS0} subtext="Current commodity spot price" />
-       <SliderInput label="Initial Convenience Yield" symbol="δ₀" value={delta0} min={-0.1} max={0.5} step={0.005} decimals={3} onChange={setDelta0} subtext="Initial net convenience yield" />
+       <ParamSlider symbol="S₀" value={S0} min={10} max={200} step={0.5} decimals={1} onChange={setS0} subtext="Current commodity spot price" />
+       <ParamSlider symbol="δ₀" value={delta0} min={-0.1} max={0.5} step={0.005} decimals={3} onChange={setDelta0} subtext="Initial net convenience yield" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Mean Reversion Speed" symbol="κ" value={kappa} min={0.05} max={5} step={0.05} decimals={2} onChange={setKappa} subtext="Speed of yield mean reversion" />
-       <SliderInput label="Long-Term Yield" symbol="α" value={alpha} min={-0.05} max={0.3} step={0.005} decimals={3} onChange={setAlpha} subtext="Long-run mean convenience yield" />
+       <ParamSlider symbol="κ" value={kappa} min={0.05} max={5} step={0.05} decimals={2} onChange={setKappa} subtext="Speed of yield mean reversion" />
+       <ParamSlider symbol="α" value={alpha} min={-0.05} max={0.3} step={0.005} decimals={3} onChange={setAlpha} subtext="Long-run mean convenience yield" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Spot Volatility" symbol="σ₁" value={sigmaS} min={0.1} max={1} step={0.01} decimals={2} onChange={setSigmaS} subtext="Annualized spot price volatility" />
-       <SliderInput label="Yield Volatility" symbol="σ₂" value={sigmaDelta} min={0.05} max={0.5} step={0.01} decimals={2} onChange={setSigmaDelta} subtext="Annualized convenience yield volatility" />
-       <SliderInput label="Spot/Yield Correlation" symbol="ρ" value={rho} min={-1} max={1} step={0.05} decimals={2} onChange={setRho} subtext="Correlation between spot and yield shocks" />
+       <ParamSlider symbol="σ₁" value={sigmaS} min={0.1} max={1} step={0.01} decimals={2} onChange={setSigmaS} subtext="Annualized spot price volatility" />
+       <ParamSlider symbol="σ₂" value={sigmaDelta} min={0.05} max={0.5} step={0.01} decimals={2} onChange={setSigmaDelta} subtext="Annualized convenience yield volatility" />
+       <ParamSlider symbol="ρ" value={rho} min={-1} max={1} step={0.05} decimals={2} onChange={setRho} subtext="Correlation between spot and yield shocks" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Risk-Free Rate" symbol="r" value={r} min={0} max={0.15} step={0.005} decimals={3} onChange={setR} subtext="Annualized risk-free interest rate" />
-       <SliderInput label="Maturity" symbol="T" value={T} min={0.25} max={5} step={0.25} decimals={2} unit="yr" onChange={setT} subtext="Time horizon for simulation" />
+       <ParamSlider symbol="r" value={r} min={0} max={0.15} step={0.005} decimals={3} onChange={setR} subtext="Annualized risk-free interest rate" />
+       <ParamSlider symbol="T" value={T} min={0.25} max={5} step={0.25} decimals={2} unit="yr" onChange={setT} subtext="Time horizon for simulation" />
       </div>
      </div>
 

@@ -8,34 +8,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
-  label: string; symbol: string; value: number; min: number; max: number; step: number;
-  unit?: string; decimals?: number; prefix?: string; subtext?: string; locked?: boolean; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, prefix, subtext, locked, onChange }) => {
-  const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
-  return (
-   <div className={`space-y-1.5 ${locked ? 'opacity-50' : ''}`}>
-    <div className="flex items-center justify-between">
-     <span className="font-mono text-xs text-white/40 uppercase tracking-wider">{symbol}</span>
-     <span className="font-mono text-sm text-white">{prefix || ''}{displayVal}{unit || ''}</span>
-    </div>
-    <input type="range" min={min} max={max} step={step} value={value}
-     onChange={e => { if (!locked) onChange(parseFloat(e.target.value)); }}
-     className="w-full h-1 appearance-none cursor-pointer"
-     disabled={locked}
-     style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-    />
-    {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-    <style>{`
-     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-     input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-     input[type=range] { -webkit-appearance: none; appearance: none; }
-     input[type=range]:disabled { opacity: 0.3; cursor: not-allowed; }
-    `}</style>
-   </div>
-  );
-};
 
 const CustomTooltip: React.FC<{ active?: boolean; payload?: any[]; label?: string }> = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
@@ -241,25 +215,25 @@ export const FCFEWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
        <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
-        <SliderInput label="Base FCFE" symbol="FCFE₀" value={fcfe0} min={10} max={5000} step={5} decimals={1} unit="M"
+        <ParamSlider symbol="FCFE₀" value={fcfe0} min={10} max={5000} step={5} decimals={1} unit="M"
          subtext="Trailing twelve-month FCF to equity after debt servicing." locked={locked} onChange={setFcfe0} />
 
-        <SliderInput label="Forecast Growth" symbol="g" value={gForecast} min={-10} max={50} step={0.1} decimals={1} unit="%"
+        <ParamSlider symbol="g" value={gForecast} min={-10} max={50} step={0.1} decimals={1} unit="%"
          subtext="Annualized compound expansion rate for equity cash flows." locked={locked} onChange={setGForecast} />
 
-        <SliderInput label="Forecast Horizon" symbol="N" value={n} min={3} max={15} step={1} decimals={0} unit=" yr"
+        <ParamSlider symbol="N" value={n} min={3} max={15} step={1} decimals={0} unit=" yr"
          subtext="Number of discrete periods in explicit forecasting phase." locked={locked} onChange={setN} />
 
-        <SliderInput label="Cost of Equity" symbol="rₑ" value={re} min={2} max={25} step={0.05} decimals={2} unit="%"
+        <ParamSlider symbol="rₑ" value={re} min={2} max={25} step={0.05} decimals={2} unit="%"
          subtext="Equity-specific investor hurdle rate (CAPM-derived)." locked={locked} onChange={setRe} />
 
-        <SliderInput label="Terminal Growth" symbol="gₙ" value={gTerminal} min={0} max={6} step={0.05} decimals={2} unit="%"
+        <ParamSlider symbol="gₙ" value={gTerminal} min={0} max={6} step={0.05} decimals={2} unit="%"
          subtext="Steady-state perpetual growth rate anchor." locked={locked} onChange={setGTerminal} />
 
-        <SliderInput label="Shares Outstanding" symbol="Shares" value={shares} min={1} max={1000} step={1} decimals={1} unit="M"
+        <ParamSlider symbol="Shares" value={shares} min={1} max={1000} step={1} decimals={1} unit="M"
          subtext="Total diluted share count for per-share conversion." locked={locked} onChange={setShares} />
 
-        <SliderInput label="Market Spot Price" symbol="P_mkt" value={pMarket} min={1} max={500} step={0.5} decimals={2} prefix="$"
+        <ParamSlider symbol="P_mkt" value={pMarket} min={1} max={500} step={0.5} decimals={2} formatValue={v => `$${v.toFixed(2)}`}
          subtext="Real-time transactional pricing reference." locked={locked} onChange={setPMarket} />
 
         <div className="flex items-center gap-2">

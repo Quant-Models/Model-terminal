@@ -9,6 +9,7 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { boxMuller as gaussianRandom } from '../math/random';
+import { ParamSlider } from './ParamSlider';
 
 const { abs, exp, log, sqrt, pow, max, min, PI } = Math;
 
@@ -97,27 +98,6 @@ const LINE_COLORS = [
  '#fde68a', '#6b7280', '#9ca3af', '#d1d5db', '#e5e7eb',
 ];
 
-const SliderInput: React.FC<{
- symbol: string; value: number; min: number; max: number; step: number;
- decimals?: number; suffix?: string; onChange: (v: number) => void; desc?: string;
-}> = ({ symbol, value, min, max, step, decimals = 3, suffix = '', onChange, desc }) => {
- const displayVal = decimals === 0 ? value.toString() : value.toFixed(decimals);
- return (
-  <div className="space-y-1">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{suffix}</span>
-   </div>
-   {desc && <div className="font-mono text-[10px] text-white/40 leading-tight">{desc}</div>}
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   <style>{'input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; } input[type=range] { -webkit-appearance: none; appearance: none; }'}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">
@@ -267,18 +247,18 @@ export const BlackKarasinskiWorkspace: React.FC<{ onBack?: () => void }> = ({ on
       <div className="pb-2 border-b border-white/5">
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Market Curve Layer</p>
        <div className="space-y-2">
-        <SliderInput symbol="r₀" value={r0_pct} min={0.5} max={15.0} step={0.1} decimals={2} suffix="%" onChange={setR0} desc="Starting instantaneous short rate baseline" />
-        <SliderInput symbol="R_flat" value={R_flat_pct} min={1.0} max={12.0} step={0.1} decimals={2} suffix="%" onChange={setR_flat} desc="Target forward curve for theta(t) calibration" />
+        <ParamSlider symbol="r₀" value={r0_pct} min={0.5} max={15.0} step={0.1} decimals={2} unit="%" onChange={setR0} subtext="Starting instantaneous short rate baseline" />
+        <ParamSlider symbol="R_flat" value={R_flat_pct} min={1.0} max={12.0} step={0.1} decimals={2} unit="%" onChange={setR_flat} subtext="Target forward curve for theta(t) calibration" />
        </div>
       </div>
 
       <div>
        <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider font-mono mb-2">Structural Coefficients</p>
        <div className="space-y-2">
-        <SliderInput symbol="a" value={a} min={0.01} max={0.80} step={0.01} decimals={3} onChange={setA} desc="Velocity of pull-back toward the forward curve" />
-        <SliderInput symbol="σ" value={sigma} min={0.05} max={0.50} step={0.01} decimals={3} onChange={setSigma} desc="Amplitude of exponential rate shocks" />
-        <SliderInput symbol="T" value={T_years} min={1.0} max={10.0} step={0.5} decimals={1} suffix="yr" onChange={setT_years} desc="Total Monte Carlo timeline in years" />
-        <SliderInput symbol="M_paths" value={M_paths} min={5} max={50} step={1} decimals={0} onChange={setM_paths} desc="Number of simulated short-rate path tracks" />
+        <ParamSlider symbol="a" value={a} min={0.01} max={0.80} step={0.01} decimals={3} onChange={setA} subtext="Velocity of pull-back toward the forward curve" />
+        <ParamSlider symbol="σ" value={sigma} min={0.05} max={0.50} step={0.01} decimals={3} onChange={setSigma} subtext="Amplitude of exponential rate shocks" />
+        <ParamSlider symbol="T" value={T_years} min={1.0} max={10.0} step={0.5} decimals={1} unit="yr" onChange={setT_years} subtext="Total Monte Carlo timeline in years" />
+        <ParamSlider symbol="M_paths" value={M_paths} min={5} max={50} step={1} decimals={0} onChange={setM_paths} subtext="Number of simulated short-rate path tracks" />
        </div>
       </div>
      </div>

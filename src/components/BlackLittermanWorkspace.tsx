@@ -9,32 +9,8 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
-const SliderInput: React.FC<{
- symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = value.toFixed(decimals);
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const ASSET_NAMES = ['US Equity', 'Intl Equity', 'Emerging Markets', 'Treasury Bonds', 'Corp Bonds', 'Gold', 'REITs', 'Commodities'];
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316'];
@@ -261,23 +237,23 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
         Market &amp; View Parameters
        </h3>
 
-        <SliderInput symbol="λ" value={lambda} min={1} max={5} step={0.1} decimals={1}
+        <ParamSlider symbol="λ" value={lambda} min={1} max={5} step={0.1} decimals={1}
          subtext="Governs global market risk aversion scaling."
          onChange={setLambda} />
 
-        <SliderInput symbol="τ" value={tau} min={0.001} max={0.1} step={0.001} decimals={3}
+        <ParamSlider symbol="τ" value={tau} min={0.001} max={0.1} step={0.001} decimals={3}
          subtext="Weight given to the baseline prior estimate."
          onChange={setTau} />
 
-        <SliderInput symbol="Q" value={qTarget} min={-0.1} max={0.15} step={0.005} decimals={3}
+        <ParamSlider symbol="Q" value={qTarget} min={-0.1} max={0.15} step={0.005} decimals={3}
          subtext="Localized absolute bet on Asset 1."
          onChange={setQTarget} />
 
-        <SliderInput symbol="Ω" value={confidence} min={0} max={100} step={1} decimals={0} unit="%"
+        <ParamSlider symbol="Ω" value={confidence} min={0} max={100} step={1} decimals={0} unit="%"
          subtext="Maps to the Ω matrix diagonal element."
          onChange={setConfidence} />
 
-        <SliderInput symbol="n" value={nAssets} min={4} max={8} step={1} decimals={0}
+        <ParamSlider symbol="n" value={nAssets} min={4} max={8} step={1} decimals={0}
          subtext="Size of the global asset universe."
          onChange={setNAssets} />
       </div>

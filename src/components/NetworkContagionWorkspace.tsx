@@ -7,6 +7,7 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { ParamSlider } from './ParamSlider';
 
 const { exp, log, sqrt, abs, max, min, PI, pow, floor, round, sin: sFn } = Math;
 
@@ -344,31 +345,6 @@ const CascadeCanvas: React.FC<{ result: ContagionResult; animFrame: number }> = 
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
 
-const SliderInput: React.FC<{
- label: string; symbol: string; value: number; min: number; max: number; step: number;
- unit?: string; decimals?: number; subtext?: string; onChange: (v: number) => void;
-}> = ({ label, symbol, value, min, max, step, unit, decimals = 2, subtext, onChange }) => {
- const displayVal = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
- return (
-  <div className="space-y-1.5">
-   <div className="flex items-center justify-between">
-    <span className="font-mono text-xs text-white/60 uppercase tracking-wider">{symbol}</span>
-    <span className="font-mono text-sm text-white">{displayVal}{unit || ''}</span>
-   </div>
-   <input type="range" min={min} max={max} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value))}
-    className="w-full h-1 appearance-none cursor-pointer"
-    style={{ background: 'rgba(255,255,255,0.08)', outline: 'none' }}
-   />
-   {subtext && <div className="font-mono text-[10px] text-white/40 leading-relaxed">{subtext}</div>}
-   <style>{`
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range]::-moz-range-thumb { width: 10px; height: 10px; background: rgba(255,255,255,0.5); cursor: pointer; border: none; }
-    input[type=range] { -webkit-appearance: none; appearance: none; }
-   `}</style>
-  </div>
- );
-};
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">
@@ -458,19 +434,19 @@ export const NetworkContagionWorkspace: React.FC<{ onBack?: () => void }> = ({ o
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// PARAMETER_CONTROLS // INPUT_VECTORS</div>
 
       <div className="space-y-3">
-       <SliderInput label="Number of Banks" symbol="N" value={nBanks} min={10} max={50} step={5} decimals={0} onChange={setNBanks} />
-       <SliderInput label="Interbank Connectivity" symbol="k" value={interbankRatio} min={0.1} max={1.0} step={0.05} decimals={2} onChange={setInterbankRatio} subtext="Network density (0=fragmented, 1=fully connected)" />
-       <SliderInput label="Capital Ratio" symbol="κ" value={capitalRatio} min={0.04} max={0.15} step={0.005} decimals={3} onChange={setCapitalRatio} subtext="Regulatory capital buffer" />
+       <ParamSlider symbol="N" value={nBanks} min={10} max={50} step={5} decimals={0} onChange={setNBanks} />
+       <ParamSlider symbol="k" value={interbankRatio} min={0.1} max={1.0} step={0.05} decimals={2} onChange={setInterbankRatio} subtext="Network density (0=fragmented, 1=fully connected)" />
+       <ParamSlider symbol="κ" value={capitalRatio} min={0.04} max={0.15} step={0.005} decimals={3} onChange={setCapitalRatio} subtext="Regulatory capital buffer" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Initial Shock Magnitude" symbol="Δ" value={shockMagnitude} min={0} max={1} step={0.05} decimals={2} onChange={setShockMagnitude} subtext="External asset impairment at trigger bank" />
-       <SliderInput label="Loss Given Default" symbol="LGD" value={lossGivenDefault} min={0} max={0.6} step={0.05} decimals={2} onChange={setLossGivenDefault} subtext="Recovery rate on interbank exposures" />
-       <SliderInput label="Fire Sale Discount" symbol="φ" value={fireSaleDiscount} min={0} max={0.15} step={0.01} decimals={2} onChange={setFireSaleDiscount} subtext="Asset liquidation penalty" />
+       <ParamSlider symbol="Δ" value={shockMagnitude} min={0} max={1} step={0.05} decimals={2} onChange={setShockMagnitude} subtext="External asset impairment at trigger bank" />
+       <ParamSlider symbol="LGD" value={lossGivenDefault} min={0} max={0.6} step={0.05} decimals={2} onChange={setLossGivenDefault} subtext="Recovery rate on interbank exposures" />
+       <ParamSlider symbol="φ" value={fireSaleDiscount} min={0} max={0.15} step={0.01} decimals={2} onChange={setFireSaleDiscount} subtext="Asset liquidation penalty" />
       </div>
 
       <div className="space-y-3">
-       <SliderInput label="Trigger Bank Index" symbol="T" value={triggerBank} min={0} max={max(0, nBanks - 1)} step={1} decimals={0} onChange={setTriggerBank} subtext="Patient zero institution" />
+       <ParamSlider symbol="T" value={triggerBank} min={0} max={max(0, nBanks - 1)} step={1} decimals={0} onChange={setTriggerBank} subtext="Patient zero institution" />
       </div>
      </div>
 

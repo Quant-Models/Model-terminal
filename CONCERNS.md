@@ -169,21 +169,19 @@ _No remaining concerns in this category._
 
 ### 5.1 Zero Workspace Component Tests (0/78)
 
-**Status:** Partially resolved — Smoke tests added (`src/__tests__/workspaces-smoke.test.tsx`) that dynamically import and mount all workspace components, covering all 81 workspaces for crash detection. Interaction tests added for 8 migration-set workspaces (`workspace-interaction.test.tsx`); full integration coverage still open.
+**Status:** Resolved (2026-09-29) — three layers, all green:
 
-**Shared harness:** `src/__tests__/workspace-test-utils.tsx` is now the single mount helper (`renderComponent`/`renderWorkspace`, `ALL_WORKSPACE_IDS`, `SKIP_IN_JSDOM`) consumed by the smoke, integrity, and interaction suites; it reads `WORKSPACE_COMPONENT_MAP` from the registry rather than `App.tsx`. A `testWorkspace()` case generator (option D below) is still unwritten — build it when a second generation of workspace tests appears.
+| Layer | File | What it proves |
+|-------|------|----------------|
+| Smoke (75) | `workspaces-smoke.test.tsx` | every `*Workspace.tsx` mounts without throwing |
+| Parametric (83) | `workspace-parametric.test.tsx` | a slider change moves some numeric output *outside* the sliders, for every ID in `WORKSPACE_COMPONENT_MAP` |
+| Labels (8) | `workspace-interaction.test.tsx` | specific output labels/values recompute for the migration set |
 
-**Solutions:**
+**Generator:** `testWorkspace(modelId, opts?)` in `src/__tests__/workspace-test-utils.tsx`. Zero per-workspace config: it finds enabled `Scrub …` sliders (`ParamSlider` renders `aria-label="Scrub ${symbol}"`), picks an in-range step-aligned target, and compares numeric text nodes with every `[data-testid="param-slider"]` subtree excluded (the slider echoes its own value). Two escape hatches cover the real shapes here: up to 3 sliders are tried (some only drive chart-only outputs), and a Run/Execute click is tried last (run-on-demand workspaces only mark results stale). `opts.outputLabel` is the slot for the stronger label assertions — the 8 hand-written cases use it; fill it workspace-by-workspace as labels get pinned down (the 20 `useQuantModel` workspaces expose labels via `result.outputs`).
 
-| Approach | Description | Effort | Coverage |
-|----------|-------------|--------|----------|
-| **A. Component snapshot tests** | Add snapshot tests for each workspace's rendered output. | Low | Visual only |
-| **B. Interaction tests** | Test slider changes trigger correct computation and output updates. | High | Functional |
-| **C. Integration tests** | Test full workspace flow: mount → set params → compute → verify output. | High | End-to-end |
-| **D. Abstract test harness** | Create a shared `testWorkspace(WorkspaceComponent, testCases)` utility that auto-generates tests for all workspaces. | Medium | Systematic |
-| **E. Smoke tests only** | Verify each workspace mounts without crashing. | Low | Minimal |
+**Not covered:** end-to-end mount → param → compute → verify against fixtures (option C below); snapshot/visual tests (option A).
 
-**Recommended:** Start with **E** (smoke tests for all 78), then **D** (shared harness for systematic coverage). **B** done for migration set; **C**/full **D** still open.
+**Original problem:** no workspace component had any test; smoke coverage alone could not detect a parameter wired to nothing.
 
 ---
 
@@ -227,7 +225,7 @@ _No remaining concerns in this category._
 |----------|---------|--------|--------|------------|--------|
 | P0 | Optional backends not gated at startup | High | Low | **Yes** | **Resolved** |
 | P0 | Dashboard monolith | High | High | No | **Resolved** (5,368 → 1,195 lines) |
-| P0 | 0% workspace testing | High | High | No | Partial (smoke + 8 interaction) |
+| P0 | 0% workspace testing | High | High | No | **Resolved** (smoke 75 + parametric 83 + 8 label cases) |
 | P1 | God Store pattern | High | Medium | No | **Resolved** (6 Zustand slices) |
 | P1 | Circular cross-store coupling | High | Medium | No | **Resolved** (regression fixed 2026-09-27) |
 | P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |
@@ -256,7 +254,7 @@ _No remaining concerns in this category._
 1. ~~Extract 12 inline computation engines from Dashboard to `src/engine/`~~ → Done in `65f7cb4`; engines now live in their `*Workspace.tsx` components and `src/math/`. Dashboard 5,368 → 1,195 lines
 2. ~~Unify model routing through `modelWorkspaceMap`~~ → `src/registries/workspaceRoutes.ts` is the single map (83 keys); Dashboard's duplicate map and route indirection deleted; both mounts kept
 3. ~~Decompose `workspaceStore` using Zustand slices~~ → `src/store/workspace/slices/` (6 slices), `65f7cb4`
-4. ~~Create shared workspace test harness~~ → `src/__tests__/workspace-test-utils.tsx` (`renderComponent`/`renderWorkspace`, `SKIP_IN_JSDOM`) shared by smoke + integrity + interaction; `testWorkspace()` case generator deferred
+4. ~~Create shared workspace test harness~~ → `src/__tests__/workspace-test-utils.tsx` (`renderComponent`/`renderWorkspace`, `SKIP_IN_JSDOM`) shared by smoke + integrity + interaction; `testWorkspace()` case generator deferred → shipped
 
 ### Phase 4: Scale ✅ Complete (2026-09-23)
 1. ~~Migrate legacy workspaces to `AbstractModelLayout` pattern~~ → GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary migrated; golden tests added

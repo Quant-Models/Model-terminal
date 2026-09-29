@@ -187,17 +187,17 @@ _No remaining concerns in this category._
 
 ### 5.2 Near-Zero Hook Coverage (1/25)
 
-**Problem:** Only `useAsyncModel` has a test. Critical hooks like `usePriceStream`, `useCandleData`, `useQuantModel`, `useWorkspaceAutoSave` are untested.
+**Status:** Resolved (2026-09-29) — 16 of 21 hooks tested across three grouped files (grouped rather than one file per hook, since every data hook shares the same shape):
 
-**Solutions:**
+| File | Hooks |
+|------|-------|
+| `hooks-compute.test.ts` | `useAuditedSlider`, `useQuantModel`, `useDatasetFeed` |
+| `hooks-data.test.ts` | `useCandleData`, `useTimeSeriesData`, `useReferenceData`, `useCryptoData`, `useOptionsData`, `useOptionsFlowData`, `useInstrumentCatalog`, `useInstrumentSnapshot`, `useFinnhubNews` |
+| `hooks-dom.test.tsx` | `useIsMobileViewport`, `useFocusTrap`, `useOverlayRegistration`, `useExport`, `useChartInstance` |
 
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Unit test each hook** | Write dedicated test files for all 25 hooks using `renderHook` from Testing Library. | High |
-| **B. Test hooks via workspaces** | Coverage comes automatically from workspace component tests. | Medium |
-| **C. Custom hook test factory** | Create a factory that generates tests for hooks with similar patterns (data-fetching hooks, UI hooks). | Medium |
+All nine network hooks are covered by a single `vi.mock('../lib/api')` (+ `../lib/liveData`, `../lib/finnhub`): disabled short-circuit, payload mapping, error propagation, module-level caches. Untested: `useAsyncModel`, `useWorkspaceAutoSave`, `useAssetClassPreselect` (covered elsewhere), `useModelData` (thin aggregator over the tested data hooks).
 
-**Recommended:** **B** (leverage workspace tests) + **C** (factory for common patterns).
+**Original problem:** only `useAsyncModel` had a test; `useCandleData` and `useQuantModel` — the two highest-traffic hooks — had none.
 
 ---
 
@@ -226,6 +226,7 @@ _No remaining concerns in this category._
 | P0 | Optional backends not gated at startup | High | Low | **Yes** | **Resolved** |
 | P0 | Dashboard monolith | High | High | No | **Resolved** (5,368 → 1,195 lines) |
 | P0 | 0% workspace testing | High | High | No | **Resolved** (smoke 75 + parametric 83 + 8 label cases) |
+| P0 | Near-zero hook coverage | Medium | Medium | No | **Resolved** (16/21 hooks, 3 grouped files) |
 | P1 | God Store pattern | High | Medium | No | **Resolved** (6 Zustand slices) |
 | P1 | Circular cross-store coupling | High | Medium | No | **Resolved** (regression fixed 2026-09-27) |
 | P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |

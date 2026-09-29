@@ -14,6 +14,8 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 **Phase 4 complete (2026-09-23):** Migrated remaining Pattern B workspaces (GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary) to Pattern A; fixed smoke/golden tests; added migration-parity snapshots; added slider interaction tests for the 8 migration-set workspaces; raised coverage thresholds to 50/35/45/50. Removed resolved items from this document.
 
+**Phase 5 complete (2026-09-29):** Closed the last three open concerns. `testWorkspace()` generator shipped — one parametric slider-recompute test per registered workspace (`src/__tests__/workspace-parametric.test.tsx`, 83/83 green) on top of the existing smoke + 8 hand-written label cases. Hook coverage went 3 → 16 hooks across three grouped files (`hooks-compute`, `hooks-data`, `hooks-dom`), all network hooks covered through one `lib/api` mock. Coverage thresholds raised 50/35/45/50 → 64/42/53/65 against a measured 66.45/44.19/55.72/67.92. Removed resolved items from this document.
+
 ---
 
 ## 1. CODE QUALITY CONCERNS
@@ -75,7 +77,7 @@ Model Terminal is a large-scale React + TypeScript quantitative finance platform
 
 **Status:** Resolved (2026-09-27) — Single source of truth is now `src/registries/workspaceRoutes.ts` (`WORKSPACE_COMPONENT_MAP`, 83 UPPER_SNAKE keys). `App.tsx` no longer owns the map; Dashboard's duplicate 51-entry route-keyed `WORKSPACE_COMPONENTS` and the `WorkspaceRoute` → `modelId` reverse lookup are deleted. Dashboard keeps its bare inline mount (51 models) while App keeps its full-chrome engine view (32 models) — the 51/32 split is still decided by `MODEL_WORKSPACE_MAP` membership, so behavior is unchanged.
 
-**Remaining remnant:** `MODEL_WORKSPACE_MAP`'s kebab-case route *values* survive only as `MODEL_MAP[].routePath`, consumed by a uniqueness assertion in `src/test/registry-integrity.test.ts`. No router exists in this app; drop both if that assertion stops earning its keep.
+**Remaining remnant (checked 2026-09-29, kept):** `MODEL_WORKSPACE_MAP`'s kebab-case route *values* are live — they drive dead-workspace detection (`modelRegistryValidator.ts:295,337`) and duplicate-route detection (`src/__tests__/registryIntegrity.test.ts:113`, `src/test/registry-integrity.test.ts:45`). Only the `MODEL_MAP[].routePath` mirror field is redundant, and it exists to feed that duplicate-route check. Dropping the field would require repointing the assertion at `MODEL_WORKSPACE_MAP` for ~3 lines of churn; not worth it.
 
 **Original problem:** Dashboard.tsx routed 12 specific model IDs via if/else-if to inline implementations (lines 1694-1714), while App.tsx maintained a separate 70-entry `modelWorkspaceMap`. Two competing routing systems with different ID conventions (`'bsm'` vs `'BLACK_SCHOLES'`).
 
@@ -177,7 +179,7 @@ _No remaining concerns in this category._
 | Parametric (83) | `workspace-parametric.test.tsx` | a slider change moves some numeric output *outside* the sliders, for every ID in `WORKSPACE_COMPONENT_MAP` |
 | Labels (8) | `workspace-interaction.test.tsx` | specific output labels/values recompute for the migration set |
 
-**Generator:** `testWorkspace(modelId, opts?)` in `src/__tests__/workspace-test-utils.tsx`. Zero per-workspace config: it finds enabled `Scrub …` sliders (`ParamSlider` renders `aria-label="Scrub ${symbol}"`), picks an in-range step-aligned target, and compares numeric text nodes with every `[data-testid="param-slider"]` subtree excluded (the slider echoes its own value). Two escape hatches cover the real shapes here: up to 3 sliders are tried (some only drive chart-only outputs), and a Run/Execute click is tried last (run-on-demand workspaces only mark results stale). `opts.outputLabel` is the slot for the stronger label assertions — the 8 hand-written cases use it; fill it workspace-by-workspace as labels get pinned down (the 20 `useQuantModel` workspaces expose labels via `result.outputs`).
+**Generator:** `testWorkspace(modelId, opts?)` in `src/__tests__/workspace-test-utils.tsx`. Zero per-workspace config: it finds enabled `Scrub …` sliders (`ParamSlider.tsx` renders `aria-label="Scrub ${symbol}"`), picks an in-range step-aligned target, and compares numeric text nodes with every `[data-testid="param-slider"]` subtree excluded (the slider echoes its own value). Two escape hatches cover the real shapes here: up to 3 sliders are tried (some only drive chart-only outputs), and a Run/Execute click is tried last (run-on-demand workspaces only mark results stale). `opts.outputLabel` is the slot for the stronger label assertions — the 8 hand-written cases use it; fill it workspace-by-workspace as labels get pinned down (the 20 `useQuantModel` workspaces expose labels via `result.outputs`).
 
 **Not covered:** end-to-end mount → param → compute → verify against fixtures (option C below); snapshot/visual tests (option A).
 
@@ -195,7 +197,7 @@ _No remaining concerns in this category._
 | `hooks-data.test.ts` | `useCandleData`, `useTimeSeriesData`, `useReferenceData`, `useCryptoData`, `useOptionsData`, `useOptionsFlowData`, `useInstrumentCatalog`, `useInstrumentSnapshot`, `useFinnhubNews` |
 | `hooks-dom.test.tsx` | `useIsMobileViewport`, `useFocusTrap`, `useOverlayRegistration`, `useExport`, `useChartInstance` |
 
-All nine network hooks are covered by a single `vi.mock('../lib/api')` (+ `../lib/liveData`, `../lib/finnhub`): disabled short-circuit, payload mapping, error propagation, module-level caches. Untested: `useAsyncModel`, `useWorkspaceAutoSave`, `useAssetClassPreselect` (covered elsewhere), `useModelData` (thin aggregator over the tested data hooks).
+All nine network hooks are covered by a single `vi.mock('../lib/api')` (+ `../lib/liveData`, `../lib/finnhub`): disabled short-circuit, payload mapping, error propagation, module-level caches. Untested: `useAsyncModel`, `useWorkspaceAutoSave`, `useAssetClassPreselect` (already covered elsewhere), `useModelData` (thin aggregator over the tested data hooks).
 
 **Original problem:** only `useAsyncModel` had a test; `useCandleData` and `useQuantModel` — the two highest-traffic hooks — had none.
 
@@ -203,19 +205,11 @@ All nine network hooks are covered by a single `vi.mock('../lib/api')` (+ `../li
 
 ### 5.3 No Coverage Thresholds
 
-**Problem:** `vitest.config.ts` has no `coverage` configuration — no thresholds, reporters, or CI gates.
+**Status:** Resolved (2026-09-29) — coverage config (`v8`, `text`+`lcov` reporters) with thresholds enforced in CI (`npx vitest run --coverage` in `ci.yml`). Raised 50/35/45/50 → **64/42/53/65** against measured **66.45/44.19/55.72/67.92**.
 
-**Solutions:**
+**Bump policy:** threshold = `floor(measured) − 2`; raise only when `measured − threshold ≥ 3`. Record the measured numbers next to the thresholds in `vitest.config.ts` whenever they move.
 
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Add coverage config** | Configure Vitest with `v8` provider, set 80% threshold for branches/functions. | Low |
-| **B. Add CI gate** | Add coverage check to `ci.yml` workflow. Fail PR if coverage drops. | Low |
-| **C. Progressive thresholds** | Start with 30% threshold, increase by 5% per month until target reached. | Low |
-
-**Status:** Partially resolved — coverage config present (`v8`, CI runs `--coverage`); thresholds progressive from 30% baseline. Current: 50/35/45/50 (2026-09-23). Raise +5% steps when measured coverage allows headroom.
-
-**Recommended:** **A** + **B** together — enforce coverage in CI immediately.
+**Original problem:** no `coverage` block at all — no thresholds, no reporters, no CI gate.
 
 ---
 
@@ -227,6 +221,7 @@ All nine network hooks are covered by a single `vi.mock('../lib/api')` (+ `../li
 | P0 | Dashboard monolith | High | High | No | **Resolved** (5,368 → 1,195 lines) |
 | P0 | 0% workspace testing | High | High | No | **Resolved** (smoke 75 + parametric 83 + 8 label cases) |
 | P0 | Near-zero hook coverage | Medium | Medium | No | **Resolved** (16/21 hooks, 3 grouped files) |
+| P1 | Coverage thresholds static | Medium | Low | **Yes** | **Resolved** (64/42/53/65, policy documented) |
 | P1 | God Store pattern | High | Medium | No | **Resolved** (6 Zustand slices) |
 | P1 | Circular cross-store coupling | High | Medium | No | **Resolved** (regression fixed 2026-09-27) |
 | P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |
@@ -255,13 +250,20 @@ All nine network hooks are covered by a single `vi.mock('../lib/api')` (+ `../li
 1. ~~Extract 12 inline computation engines from Dashboard to `src/engine/`~~ → Done in `65f7cb4`; engines now live in their `*Workspace.tsx` components and `src/math/`. Dashboard 5,368 → 1,195 lines
 2. ~~Unify model routing through `modelWorkspaceMap`~~ → `src/registries/workspaceRoutes.ts` is the single map (83 keys); Dashboard's duplicate map and route indirection deleted; both mounts kept
 3. ~~Decompose `workspaceStore` using Zustand slices~~ → `src/store/workspace/slices/` (6 slices), `65f7cb4`
-4. ~~Create shared workspace test harness~~ → `src/__tests__/workspace-test-utils.tsx` (`renderComponent`/`renderWorkspace`, `SKIP_IN_JSDOM`) shared by smoke + integrity + interaction; `testWorkspace()` case generator deferred → shipped
+4. ~~Create shared workspace test harness~~ → `src/__tests__/workspace-test-utils.tsx` (`renderComponent`/`renderWorkspace`, `SKIP_IN_JSDOM`) shared by smoke + integrity + interaction; `testWorkspace()` case generator deferred → shipped Phase 5
 
 ### Phase 4: Scale ✅ Complete (2026-09-23)
 1. ~~Migrate legacy workspaces to `AbstractModelLayout` pattern~~ → GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary migrated; golden tests added
 2. ~~Add interaction/integration tests for high-traffic workspaces~~ → `workspace-interaction.test.tsx` covers 8 migration-set workspaces (slider change → output recompute)
-3. ~~Progressive coverage threshold increases~~ → thresholds raised to 50/35/45/50 (actual ~52/39/47/54); next step 55/40/50/55 when coverage allows
+3. ~~Progressive coverage threshold increases~~ → thresholds raised to 50/35/45/50 (actual ~52/39/47/54); superseded by Phase 5
+
+### Phase 5: Test depth ✅ Complete (2026-09-29)
+1. ~~Build the `testWorkspace()` case generator (option D)~~ → `testWorkspace(modelId, opts?)` in `workspace-test-utils.tsx`; `workspace-parametric.test.tsx` runs it for all 83 registered workspaces (multi-slider fallback + Run/Execute click for run-on-demand engines). `data-testid="param-slider"` added to `ParamSlider` so slider value echoes can be excluded from the output snapshot
+2. ~~Cover the critical hooks~~ → 3 grouped files, 16/21 hooks, one `lib/api` mock for all 9 network hooks
+3. ~~Raise coverage thresholds~~ → 64/42/53/65 against measured 66.45/44.19/55.72/67.92; policy = `floor(measured) − 2`, raise when gap ≥ 3
+
+**Deliberately not done:** `MODEL_MAP[].routePath` + its uniqueness assertion stay — those route *values* are live dead-workspace validation (`modelRegistryValidator.ts:295,337`) and duplicate-route detection (`registryIntegrity.test.ts:113`), so the earlier "remnant" note in 1.5 was wrong; deleting them would remove a real check for ~2 lines.
 
 ---
 
-*Last updated: 2026-09-28*
+*Last updated: 2026-09-29*

@@ -29,7 +29,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
 
 // ── Startup health gate ─────────────────────────────────────────────────
 // Backends are not optional: the app stays blocked until every required
-// backend answers its health probe (CONCERNS.md §2.1).
+// backend answers its health probe.
 
 export interface HealthResult {
   ok: boolean;

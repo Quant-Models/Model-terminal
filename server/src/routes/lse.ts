@@ -20,20 +20,6 @@ function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   };
 }
 
-// Error handler MUST be before route handlers
-router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof ZodError) {
-    res.status(400).json({ ok: false, error: 'Invalid query parameters', status: 400 });
-    return;
-  }
-  if (err instanceof LSEError) {
-    res.status(err.status).json({ ok: false, error: err.message, status: err.status });
-    return;
-  }
-  console.error('[LSE]', err);
-  res.status(502).json({ ok: false, error: 'LSE proxy error', status: 502 });
-});
-
 const catalogSchema = z.object({
   class: z.string().optional(),
   exchange: z.string().optional(),
@@ -114,5 +100,21 @@ router.get('/reference/:dataset', asyncHandler(async (req, res) => {
   const data = await getReference(dataset, query);
   res.json({ ok: true, data });
 }));
+
+// Error middleware registered AFTER all routes: Express resolves next(err)
+// forward from the failing layer, so a handler placed above the routes
+// would never fire (Zod 400s would surface as default-500s).
+router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof ZodError) {
+    res.status(400).json({ ok: false, error: 'Invalid query parameters', status: 400 });
+    return;
+  }
+  if (err instanceof LSEError) {
+    res.status(err.status).json({ ok: false, error: err.message, status: err.status });
+    return;
+  }
+  console.error('[LSE]', err);
+  res.status(502).json({ ok: false, error: 'LSE proxy error', status: 502 });
+});
 
 export default router;

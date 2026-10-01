@@ -14,15 +14,6 @@ function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   };
 }
 
-router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof z.ZodError) {
-    res.status(400).json({ ok: false, error: 'Invalid request body', status: 400 });
-    return;
-  }
-  console.error('[Models]', err);
-  res.status(500).json({ ok: false, error: 'Internal error', status: 500 });
-});
-
 // ── POST /models/execute ──────────────────────────────────────────────────
 
 const executeSchema = z.object({
@@ -57,6 +48,18 @@ router.get('/:modelId/check', (req, res) => {
     ok: true,
     data: { modelId, hasExecutor: hasExecutor(modelId) },
   });
+});
+
+// Error middleware registered AFTER all routes: Express resolves next(err)
+// forward from the failing layer, so a handler placed above the routes
+// would never fire (Zod 400s would surface as default-500s).
+router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof z.ZodError) {
+    res.status(400).json({ ok: false, error: 'Invalid request body', status: 400 });
+    return;
+  }
+  console.error('[Models]', err);
+  res.status(500).json({ ok: false, error: 'Internal error', status: 500 });
 });
 
 export default router;

@@ -136,11 +136,11 @@ SHIPPING — Vercel (frontend), render.yaml (Express ONLY — gate also requires
 
 | Priority | ID | Concern | Effort | Status |
 |----------|----|---------|--------|--------|
-| P0 | #1 | VaR/CVaR inverted alpha → negative VaR | Low | **Open** |
-| P0 | #2 | Portfolio IDOR (delete/metrics/holdings) | Low | **Open** |
-| P0 | #3 | Express error handlers never fire (400→500) | Low | **Open** |
-| P0 | #4 | `JWT_SECRET` dev default in production | Low | **Open** |
-| P0 | #9 | `render.yaml` missing FastAPI while gate requires it | Medium | **Open** |
+| P0 | #1 | VaR/CVaR inverted alpha → negative VaR | Low | **Fixed (issue #24) — tests green, pending push** |
+| P0 | #2 | Portfolio IDOR (delete/metrics/holdings) | Low | **Fixed (issue #25) — tests green, pending push** |
+| P0 | #3 | Express error handlers never fire (400→500) | Low | **Fixed (issue #26) — tests green, pending push** |
+| P0 | #4 | `JWT_SECRET` dev default in production | Low | **Fixed (issue #27) — tests green, pending push** |
+| P0 | #9 | `render.yaml` missing FastAPI while gate requires it | Medium | **Fixed (issue #28) — gate probes FastAPI only when `VITE_FASTAPI_URL` set; pending push** |
 | P0 | #11 | FastAPI/WS unauthenticated, CORS `*`+creds, spoofable rate limit | Medium | **Open** |
 | P0 | D3 | Socket.IO pipeline with zero consumers | Medium | **Open** |
 | P1 | #5 | Stuck `loading` on cache-hit (4 hooks) | Low | **Open** |
@@ -169,6 +169,7 @@ SHIPPING — Vercel (frontend), render.yaml (Express ONLY — gate also requires
 ## 7. References
 
 - **Issue #4** — https://github.com/Quant-Models/Model-terminal/issues/4 (wire up dormant server-side compute: `executeServerModel()` + FastAPI endpoints)
+- P0 fixes filed as **issues #24–#28** (VaR alpha, portfolio IDOR, Express error handlers, `JWT_SECRET`, health-gate/render mismatch); implementations live on `test/coverage-thresholds`, pending push.
 - Prior `CONCERNS.md` content (Phases 1–5, 12 concerns all resolved 2026-09-19 → 2026-09-29) was cleared from this document on 2026-09-30 and replaced by this audit. Its deferred opt-ins (E2E fixtures, visual snapshots, 5 untested hooks) live on as T10 above.
 - Findings sourced from a 6-slice full-codebase read (shell/components, compute, state/data, registries/shared, backends, tests/config).
 

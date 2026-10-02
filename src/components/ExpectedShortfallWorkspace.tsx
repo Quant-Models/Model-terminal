@@ -54,9 +54,9 @@ export const ExpectedShortfallWorkspace: React.FC<{ onBack?: () => void }> = ({ 
  const { data: candles, loading: candlesLoading } = useCandleData(symbol, { enabled: dataMode === 'live' });
  const { liveParams } = useModelData('CVAR', symbol, dataMode === 'live');
 
- const compute = useCallback((p: Record<string, number>) => {
-  const dt = p.horizon / 252;
-  const zAlpha = zScore(p.alpha);
+  const compute = useCallback((p: Record<string, number>) => {
+   const dt = p.horizon / 252;
+   const zAlpha = zScore(1 - p.alpha);
   const periodReturn = p.mu * dt;
   const periodVol = p.sigma * Math.sqrt(dt);
 

@@ -33,7 +33,18 @@ describe('checkBackendHealth', () => {
       express: () => json({ ok: true, status: 'healthy' }),
       fastapi: () => json({ status: 'ok' }),
     });
-    await expect(checkBackendHealth()).resolves.toEqual({ ok: true, failed: [] });
+    await expect(checkBackendHealth(4000, { requireFastApi: true })).resolves.toEqual({ ok: true, failed: [] });
+  });
+
+  it('skips the FastAPI probe when it is not configured (#28)', async () => {
+    const mock = stubFetch({
+      express: () => json({ ok: true }),
+      fastapi: () => json({ status: 'error' }),
+    });
+    const res = await checkBackendHealth();
+    expect(res).toEqual({ ok: true, failed: [] });
+    const fastApiCalls = mock.mock.calls.filter((c) => String(c[0]).includes('/api/health'));
+    expect(fastApiCalls).toHaveLength(0);
   });
 
   it('reports the Express backend when it is unreachable', async () => {
@@ -51,7 +62,7 @@ describe('checkBackendHealth', () => {
       express: () => json({ ok: true }),
       fastapi: () => json({ status: 'error' }),
     });
-    const res = await checkBackendHealth();
+    const res = await checkBackendHealth(4000, { requireFastApi: true });
     expect(res.ok).toBe(false);
     expect(res.failed).toEqual([`${FASTAPI} → unhealthy response`]);
   });
@@ -93,7 +104,7 @@ describe('checkBackendHealth', () => {
       express: () => Promise.reject(new TypeError('fetch failed')),
       fastapi: () => Promise.reject(new TypeError('fetch failed')),
     });
-    const res = await checkBackendHealth();
+    const res = await checkBackendHealth(4000, { requireFastApi: true });
     expect(res.ok).toBe(false);
     expect(res.failed).toHaveLength(2);
   });

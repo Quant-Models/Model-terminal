@@ -35,7 +35,7 @@ export const createRecentRunSlice = (set: any, get: any): RecentRunSlice => ({
       lastUpdated: nowISO(),
     });
     // activeModelId → triPanelStore sync lives in useWorkspaceAutoSave;
-    // the store must not reach into other stores (CONCERNS 4.2).
+    // the store must not reach into other stores.
     useTriPanelStore.getState().setParams(run.inputs as Record<string, number>);
   },
 

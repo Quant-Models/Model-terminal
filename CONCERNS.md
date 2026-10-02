@@ -1,267 +1,178 @@
-# Model Terminal - Architectural Concerns & Solutions
+# Model Terminal — Architectural Concerns (2026-09-30 Audit)
 
 ## Executive Summary
 
-Model Terminal is a large-scale React + TypeScript quantitative finance platform with 80+ financial models. While the math engine and infrastructure are solid, the codebase has accumulated significant technical debt in the UI layer. This document catalogs all identified concerns and proposes concrete solutions.
+Full-codebase read of `Model-terminal` on 2026-09-30 (all 6 slices: shell/components, compute, state/data, registries/shared, backends, tests/config/docs). Every finding below is **Status: Open**. The prior content of this document (Phases 1–5, 12 resolved concerns) was cleared on 2026-09-30; only the deferred opt-ins carried forward, now merged into the open list. Related tracked work: **issue #4** (dormant server-side compute paths).
 
-**Phase 1 complete (2026-09-19):** Fixed setTimeout leak in workspaceStore, added Vitest coverage config. Removed resolved items from this document.
-
-**Phase 2 complete (2026-09-20):** Fixed useMemo side effects (useRef + useEffect), extended ParamSlider with formatValue/accentColor, broke circular cross-store coupling, added workspace smoke tests. Removed resolved items from this document.
-
-**Phase 2.5 complete (2026-09-26):** Startup health gate shipped — `BackendGate` blocks the app until both backends (Express `/health`, FastAPI `/api/health`) answer; auto-retry every 5s; escape hatch `VITE_BACKEND_GATE=off`. Full port of the quant-black-box FastAPI service into `backend/`; Express boots zero-config; Playwright/CI boot all three servers and wait on health; `scripts/health-probe.mjs` wired into `verify:release-gate`; `render.yaml` health check path. Removed resolved items from this document.
-
-**Phase 3 complete (2026-09-27):** Architecture refactor. Inline engines extracted from Dashboard (`65f7cb4`, Dashboard 5,368 → 1,195 lines); `workspaceStore` decomposed into 6 Zustand slices under `src/store/workspace/`; component map unified into `src/registries/workspaceRoutes.ts` as the single source of truth (Dashboard's duplicate 51-entry `WORKSPACE_COMPONENTS` and the ID→route→component indirection deleted); `restoreRun` cross-store write regression fixed; smoke test deduped into the shared harness. Removed resolved items from this document.
-
-**Phase 4 complete (2026-09-23):** Migrated remaining Pattern B workspaces (GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary) to Pattern A; fixed smoke/golden tests; added migration-parity snapshots; added slider interaction tests for the 8 migration-set workspaces; raised coverage thresholds to 50/35/45/50. Removed resolved items from this document.
+**Scale:** ~1,184 files (474 are `coverage/` artifacts) · ~98.5k lines TS/TSX/PY · 81 models · React 19 + Vite 6, Express (`server/`), FastAPI (`backend/`), Vitest (914 cases), Playwright (36 specs × 2 viewports).
 
 ---
 
-## 1. CODE QUALITY CONCERNS
+## 1. Architecture Map
 
-### 1.1 Dashboard.tsx Monolith (5,368 lines)
+```
+main.tsx → App.tsx = A11yProvider → BackendGate (probes :3001/health + :8000/api/health) → AppShell
+   └─ no router; useState view machine: landing → asset-select → dashboard → engine → academy
+   └─ model → component: WORKSPACE_COMPONENT_MAP (registries/workspaceRoutes.ts:19, 83 lazy entries)
+        ├─ Dashboard inline mount (models with MODEL_WORKSPACE_MAP route key, 51)
+        └─ App engine view w/ full chrome (escalates the other 32)  [duplicate topbar App.tsx:473≡507]
 
-**Problem:** A single component contains 12+ inline computation engines, 23 `useMemo` blocks, 18 standalone math functions, and duplicated complex-number arithmetic. It handles model routing, filtering, computation, and rendering — violating single-responsibility.
+WORKSPACE (81 modules)
+   ├─ 20 Pattern A: AbstractModelLayout + useQuantModel + useModelData triad
+   └─ 61 Pattern B: own chrome — 38 copy the identical shell (lg:grid-cols-12 + ENGINE LATENCY)
 
-**Affected areas:**
-- Lines 269-1533: 18 inline math functions (normCdf, normPdf, calculateLattice, etc.)
-- Lines 569-1622: 12 computation engine `useMemo` blocks
-- Lines 842-861 vs 1290-1297: Duplicated complex-number library
-- Lines 1694-1716: Hardcoded if/else-if routing for 12 model IDs
+COMPUTE (all client-side, 3 concentric layers)
+   src/math         20 pure modules (bsm, markowitz, sabr, garch, risk, systemicRisk…)
+   src/modelRunner  31 runners + ValidationBuilder + tiers + audit → compliance/auditStore
+   src/engine       registry + 7 first-class runners + legacy-adapter (bridges the 31) + stressEngine
+        two parallel pipelines, bridged only at engine/models/legacy-adapter.ts:23
 
-**Solutions:**
+STATE (8 Zustand stores)
+   workspaceStore = 6 slices → IndexedDB/localStorage (persistenceSlice, 300ms debounce)
+   useWorkspaceAutoSave: hydrate + workspace→triPanel one-way sync (no triPanel→workspace write)
+   triPanel / stressMode / discovery / auth / dataset / mobile / commandPalette
 
-| Approach | Description | Effort | Risk |
-|----------|-------------|--------|------|
-| **A. Extract computation engines** | Move each inline engine (BSM, Heston, SABR, etc.) into `src/engine/runners/` as standalone modules. Dashboard becomes a pure UI shell. | Medium | Low |
-| **B. Full decomposition** | Extract Dashboard into: `ModelCatalog`, `ModelFilter`, `InlineEngineRouter`, `WorkspaceLauncher`. Each under 500 lines. | High | Medium |
-| **C. Incremental extraction** | Move engines one at a time to `src/engine/legacy/`. Start with the most complex (Heston, SABR, Lattice). | Low | Low |
-| **D. Delete inline engines** | Remove all 12 inline engines. Route ALL models through workspace components. Delete ~1,200 lines. | Low | High (behavior change) |
+DATA
+   lib/api.ts {ok,data,error} envelope → Express :3001 (LSE/Yahoo/Binance data, auth, instruments)
+   9 network hooks → useModelData → liveParams → workspace
+   datasets: FileImportModal → parse/map/schema → datasetStore → useDatasetFeed
 
-**Recommended:** Start with **C** (incremental extraction), then graduate to **B** (full decomposition) once risk is reduced.
+REGISTRIES (5 id-lists kept in parity by tests)
+   ALL_MODELS 81 | MODEL_MAP 81 | WORKSPACE_COMPONENT_MAP 83 | DOC_REGISTRY 82 | academy 81
+   + MODEL_GRADES 82 + MODEL_METADATA 82 + MODEL_DATA_REQUIREMENTS 81 + validator (9 rules)
 
----
+BACKENDS
+   Express  :3001 — live: /lse/*, /crypto/ticker, /instruments, auth, health. WS hub emits to void
+              (socket.io-client never imported). Dead: /workspaces*, /stocks*, /portfolios*,
+              /models/execute, all 6 executors, model_runs table.
+   FastAPI  :8000 — compute + workspace persistence. UI calls ONLY /api/health (issue #4)
 
-### 1.2 Three Different Slider Implementations
+SHIPPING — Vercel (frontend), render.yaml (Express ONLY — gate also requires FastAPI), CI 4 jobs
+```
 
-**Status:** Resolved (2026-09-28) — All inline `SliderInput` clones deleted; `ParamSlider` is the single slider component (63 local definitions removed across 63 files, ~364 call sites migrated). `ParamSlider` gained the missing capabilities: `label` header rendering (also un-ignores the `label` prop 47 existing call sites were already passing), `accentColor` gradient track, `editable` numeric text input, and a memo-comparator fix (`label`/`onChange`/`editable` were missing — stale-closure risk for arrow-function handlers). Prop mapping at call sites: `desc`→`subtext`, `suffix`→`unit`, `hazard`→`extreme`, `disabled`→`locked`, `prefix`→`formatValue`, dead `label` dropped where the clone never rendered it, label→symbol where the clone had no symbol, raw-value displays preserved via `formatValue={String}` (DeepHedging, DQN, Mamba, NelsonSiegel, PPO) and integer parity via `decimals={0}` (ARIMA). Dashboard's dead `SliderInput` (orphaned by Phase 3 engine extraction) and SRISK's dead one deleted too. Covered by `src/__tests__/ParamSlider.test.tsx`.
+**Slice inventory:**
 
-**Original problem:** Three implementations: `SliderInput` in Dashboard.tsx (line 229-267), `SliderInput` in MonteCarloWorkspace.tsx (line 13-45), plus `ParamSlider` (shared component) — later found to be 63 inline clones once Dashboard/MonteCarlo were already migrated.
-
----
-
-### 1.3 Inconsistent Workspace Architecture
-
-**Status:** Resolved — All remaining Pattern B workspaces migrated to Pattern A (`AbstractModelLayout` + `useQuantModel`): GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary. Verified by migration-parity golden tests. No Pattern B workspaces remain in the migration batch.
-
----
-
-### 1.4 Side Effects Inside useMemo
-
-**Status:** Resolved — 8 latency-tracking `useState` setters moved to `useRef` + `useEffect` pattern. Also fixed MonteCarloWorkspace `setComputeTime` side effect. No new hooks created.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Move to useEffect** | Extract computation from `useMemo`. Use `useEffect` to track latency after computation completes. | Low |
-| **B. Use useRef + flushSync** | Track start time in `useRef`. After `useMemo` completes, set latency via `useRef` (no re-render). | Low |
-| **C. Custom useLatency hook** | Create `useLatency(computeFn, deps)` that wraps computation and tracks timing safely. | Medium |
-
-**Recommended:** **C** — creates a reusable abstraction that all engines can adopt.
-
----
-
-### 1.5 Hardcoded Model Routing
-
-**Status:** Resolved (2026-09-27) — Single source of truth is now `src/registries/workspaceRoutes.ts` (`WORKSPACE_COMPONENT_MAP`, 83 UPPER_SNAKE keys). `App.tsx` no longer owns the map; Dashboard's duplicate 51-entry route-keyed `WORKSPACE_COMPONENTS` and the `WorkspaceRoute` → `modelId` reverse lookup are deleted. Dashboard keeps its bare inline mount (51 models) while App keeps its full-chrome engine view (32 models) — the 51/32 split is still decided by `MODEL_WORKSPACE_MAP` membership, so behavior is unchanged.
-
-**Remaining remnant:** `MODEL_WORKSPACE_MAP`'s kebab-case route *values* survive only as `MODEL_MAP[].routePath`, consumed by a uniqueness assertion in `src/test/registry-integrity.test.ts`. No router exists in this app; drop both if that assertion stops earning its keep.
-
-**Original problem:** Dashboard.tsx routed 12 specific model IDs via if/else-if to inline implementations (lines 1694-1714), while App.tsx maintained a separate 70-entry `modelWorkspaceMap`. Two competing routing systems with different ID conventions (`'bsm'` vs `'BLACK_SCHOLES'`).
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Unify routing** | Remove inline routing from Dashboard. Use `modelWorkspaceMap` exclusively for all 80+ models. | Medium |
-| **B. Create route registry** | Centralize all routing in `src/registries/workspaceRoutes.ts`. Both Dashboard and App.tsx consume from one source. | Medium |
-| **C. Delete inline engines** | Remove all 12 inline engines entirely. All models go through workspace components. | Low |
-
-**Recommended:** **A** — unify routing through `modelWorkspaceMap` after extracting inline engines.
+| Slice | Contents |
+|---|---|
+| Shell & components | `App.tsx` (719 L view state machine), 147 component files (81 workspaces, panels, modals, a11y, mobile), `src/docs/` shims |
+| Compute | `src/math` (20 modules + 19 test files), `src/modelRunner` (31 runners), `src/engine` (7 runners + 31 bridged + `stressEngine`) |
+| State & data | 8 Zustand stores, 21 hooks, `src/lib` (api, dataAdapters, finnhub, liveData, datasets/) |
+| Registries & shared | 5 catalog registries + validator + grades/metadata/data-requirements/search/crashGuard |
+| Backends | `server/` Express (auth, data proxies, WS hub, 6 executors), `backend/` FastAPI (6 model endpoints + workspace SQLite) |
+| Tests & config | 914 Vitest cases, 36 Playwright specs, 4-job CI, scripts/, README |
 
 ---
 
-## 2. BACKEND / DEPLOYMENT CONCERNS
+## 2. Correctness & Security (P0)
 
-### 2.1 Optional Backends Are Not Gated at Startup
-
-**Status:** Resolved — `BackendGate` (`src/components/BackendGate.tsx`, wrapped in `src/App.tsx`) probes `GET {VITE_API_URL}/health` and `GET {VITE_FASTAPI_URL}/api/health` on boot (`checkBackendHealth()` in `src/lib/api.ts`, 4s AbortController timeout) and blocks the app until both respond. Down screen auto-retries every 5s + manual retry; escape hatch `VITE_BACKEND_GATE=off` (default on). CI/e2e: Playwright `webServer` starts all three servers and waits on their health URLs (fails if unhealthy); `backend-pytest` job added; `npm run probe:health` (`scripts/health-probe.mjs`) appended to `verify:release-gate`; `render.yaml` gained `healthCheckPath: /health`. The FastAPI service is a full port of quant-black-box's backend in `backend/` (53 pytest green); Express boots zero-config. README updated: backends documented as required.
-
-**Original problem:** Backends were documented and treated as optional (`server/`, optional FastAPI). The app booted fully interactive with no health probe: if `VITE_API_URL` was unreachable, auth, workspace persistence, LSE/crypto/stocks, and live feeds failed late or silently.
-
----
-
-## 3. PERFORMANCE CONCERNS
-
-_No remaining concerns in this category._
-
----
-
-## 4. STATE MANAGEMENT CONCERNS
-
-### 4.1 workspaceStore God Store (9 fields, 19+ actions)
-
-**Status:** Resolved (2026-09-21, `65f7cb4`) — Decomposed with Zustand slices under `src/store/workspace/slices/` (`scenario`, `preset`, `favorite`, `recentRun`, `activeModel`, `persistence`), composed in `src/store/workspace/index.ts`. `src/store/workspaceStore.ts` is a 2-line re-export shim; the 12 consumer files were left untouched.
-
-**Original problem:** A single store handled scenarios, presets, favorites, recent runs, persistence, and snapshots, violating single-responsibility.
-
-**Solutions:**
-
-| Approach | Description | Effort | Risk |
-|----------|-------------|--------|------|
-| **A. Decompose into domain stores** | Split into `scenarioStore`, `presetStore`, `favoritesStore`, `recentRunsStore`, `workspacePersistenceStore`. | High | Medium |
-| **B. Keep store, extract actions** | Move action logic to separate files. Store holds only state. Actions imported as utility functions. | Medium | Low |
-| **C. Use Zustand slices** | Use Zustand's slice pattern to split the store into logical sections while keeping a single store. | Medium | Low |
-| **D. Do nothing** | Accept the God Store pattern. Document the coupling clearly. | None | Low |
-
-**Recommended:** **C** (Zustand slices) — maintains single store for simplicity but organizes code logically.
+| # | Finding | Location | Severity |
+|---|---|---|---|
+| 1 | **VaR/CVaR inverted alpha**: runners pass `0.95` as "confidence level" but `math/risk.ts` treats alpha as tail probability (`invNormCdf(alpha)`, `idx = floor(alpha * nSims)`) → negative dollar VaR. Every test passes `0.05`, so suite stays green. | `src/modelRunner/runners/portfolio.ts:204,261` vs `src/math/risk.ts:24,45` | P0 |
+| 2 | **IDOR on portfolios**: holding delete and metrics lack `user_id` predicate; portfolio delete wipes all holdings *before* the ownership-scoped delete → any authed user can destroy/read another's data. | `server/src/routes/portfolio.ts:128,201,211` | P0 |
+| 3 | **6 Express error handlers never fire**: router-level error middleware registered *before* its routes (Express scans forward) → Zod validation failures return 500 instead of 400; comments claim the opposite of Express semantics. | `server/src/routes/{models,lse,crypto,stocks,instruments,portfolio}.ts` (`:17,:24,:28,:17,:23,:19`) | P0 |
+| 4 | **`JWT_SECRET` defaults to dev literal** `'dev-jwt-secret-change-in-production'` — production silently signs tokens with it if env unset. | `server/src/config.ts:16` | P0 |
+| 5 | **Stuck `loading: true`**: cache-hit early return skips `setLoading(false)` when a prior fetch is in flight; symbol switch lands on cached key forever. | `src/hooks/useCandleData.ts:40-43` + same pattern `useTimeSeriesData.ts:37`, `useReferenceData.ts:31`, `useCryptoData.ts:39` | P1 |
+| 6 | **Dual favorites stores**: Dashboard toggles `discoveryStore`, sidebar/mobile toggle `workspaceStore`; `App.tsx:189` overwrites discovery from workspace → starring in Dashboard silently reverts. | `src/components/Dashboard.tsx:210`, `src/App.tsx:189-196` | P1 |
+| 7 | **`workspaceStore.activeModelId` never written on model select**: only triPanel is updated; autosave subscription list omits it → persisted value stays `''`, and `ScenarioCompare`'s `modelId` filter never applies. | `src/hooks/useWorkspaceAutoSave.ts:79-102`, `src/components/ScenarioCompare.tsx:63` | P1 |
+| 8 | **Seeds ignored / fabricated outputs**: VAR/CVAR/MC route to `Math.random` despite seed params; LSTM dropout/weight-init/shuffle and ridge SAG use `Math.random`; CVaR `visualization_data.distribution` = 20 hardcoded zeros; sharpe/kelly validate `nDays`/`rf` then discard; header claims "seeded and deterministic". | `runners/portfolio.ts:216,261,282,350,368`, `engine/models/lstm-gru.ts:60,284,580`, `ridge-regression.ts:399` | P1 |
+| 9 | **`render.yaml` deploys Express only** but `BackendGate` hard-requires FastAPI → a production deploy from this manifest gates the UI on an unreachable host. | `render.yaml:1`, `src/lib/api.ts:63` | P0 |
+| 10 | **Portfolio metrics always null**: `computePortfolioMetrics` called with no `priceHistory`/`benchmarkReturns` → sharpe/sortino/DD/VaR/beta all null by construction. | `server/src/routes/portfolio.ts:243`, `portfolioCalc.ts:70,123` | P2 |
+| 11 | **Auth/transport gaps**: FastAPI no auth + CORS `*` with credentials + single global workspace record; Socket.IO attaches with no JWT and bypasses rate limiter; rate limiter keyed on spoofable `x-forwarded-for` and its `hits` map never prunes; `lseStream` connects with literal `undefined` api key when env unset; `.env` carries a plaintext Finnhub key. | `backend/app/main.py:19,30`, `server/src/ws/clientHub.ts:38`, `middleware/rateLimiter.ts:3,12`, `ws/lseStream.ts:17`, `.env:6` | P0 |
 
 ---
 
-### 4.2 Circular Cross-Store Coupling
+## 3. Dead Code
 
-**Status:** Resolved — `workspaceStore.applyPreset`/`restoreRun` no longer call `setActiveModel` on `triPanelStore`. Model sync moved to `useWorkspaceAutoSave` useEffect (one-directional: workspaceStore.activeModelId → triPanelStore). Params push retained for immediate UI update. Removed bidirectional `activeModelId` write-back subscription.
-
-**Regression found and fixed (2026-09-27):** the slice decomposition in `65f7cb4` re-introduced `useTriPanelStore.getState().setActiveModel()` inside `recentRunSlice.restoreRun`. Removed; the `useWorkspaceAutoSave` sync effect covers it. Guarded by `src/__tests__/useWorkspaceAutoSave.test.tsx` and an updated assertion in `workspace.test.ts`.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Break the cycle** | Remove `triPanelStore` mutation from `workspaceStore`. Let hooks handle cross-store coordination. | Medium |
-| **B. Event bus** | Use a lightweight event emitter for cross-store communication. Stores emit events, hooks subscribe. | Medium |
-| **C. Middleware approach** | Create a Zustand middleware that handles cross-store sync with cycle detection. | High |
-| **D. Accept debounce** | The 300ms debounce already prevents loops. Document the coupling and move on. | None |
-
-**Recommended:** **A** — cleanest separation. `workspaceStore` should not know about `triPanelStore`.
+| # | Finding | Location | Status |
+|---|---|---|---|
+| D1 | **FastAPI compute + persistence surface never called** — only `/api/health` is probed; `/api/{bs,heston,bl,mc,apt,kf,workspace,market}` have zero frontend consumers. Tracked as **issue #4**. | `backend/app/main.py:36-43` vs `src/lib/api.ts:60-67` | Open (issue #4) |
+| D2 | **`executeServerModel` + 6 Express executors + `POST /models/execute`** — zero callers; frontend `src/modelRunner/*` has no "server" concept. Part of issue #4. | `src/lib/api.ts:443`, `server/src/routes/models.ts:33`, `server/src/services/modelExecutors/*` | Open (issue #4) |
+| D3 | **Socket.IO pipeline emits into the void**: `socket.io-client` declared in `package.json` but never imported in `src/`; hub + pricePoller + cryptoWs + lseStream have no consumer; CoinGecko 30s poller defined but never scheduled. | `server/src/ws/clientHub.ts`, `package.json:46`, `services/pricePoller.ts:85` | Open |
+| D4 | **21 `lib/api.ts` functions with zero call sites**: all `/workspaces*` CRUD, `/stocks*`, `/portfolios*` (PortfolioPanel reimplements its own client), `fetchCatalog/Meta/Usage`, 4 crypto helpers, `executeServerModel`. | `src/lib/api.ts:96,101,141,163-194,206-240,353-370,412-455` | Open |
+| D5 | **7 orphan components** (zero importers): `AuthModal` (also `.js` import specifier bug — makes `authStore` login/signup/logout unreachable), `DataSourceSelector`, `DomainTabs`, `ModelCard`, `ModelRowMobile`, `MonteCarloCanvas`, `docs/docRegistry.ts`. README still advertises two of them. | `src/components/*`, `README.md:84-85` | Open |
+| D6 | **`math/systemicRisk.ts` production-dead** (765 L, 10 exports): no production importer; UI reimplements locally in SRISK/CoVaR/NetworkContagion workspaces instead of importing. | `src/math/systemicRisk.ts:41-724` vs `components/SRISKWorkspace.tsx:36`, `CoVaRWorkspace.tsx:59` | Open |
+| D7 | **Registry orphans**: `desks.ts` exports 392 ids of which 340 have no model (incl. typo `CLrQUET_OPTION`) and no app code imports it; `MODEL_ALIAS_MAP` and `DOCS_ONLY_MODEL_IDS` are empty, making validator rules `identity.aliases` / `docs-only-mismatch` unreachable; 8 grouped doc exports unused. | `src/registries/models/desks.ts:6,233`, `aliases.ts:9`, `workspaces.ts:86`, `docs/index.ts:53-60` | Open |
+| D8 | **Other orphans**: whole hook `useReferenceData` (tests only); `model_runs` table created never read/written; `supabase/migrations/001_initial.sql` for a backend nothing imports; `VITE_WS_URL` declared never referenced; `types/workspace.ts:11 SOFT_DELETE_WINDOW_MS` never used (soft-deleted scenarios never purged); `storageProvider` factory fns `get/resetStorageProvider` uncalled; `triPanelStore.results/isExecuting` and `stressModeStore.modelResults` never written in prod (panels read always-empty state); `RecentRunsPanel` always empty (`recordExecution` has no caller). | listed refs | Open |
+| D9 | **Dead math exports**: `sde.ts` (whole module), `stressTesting.generateStressReport`, `fixedIncome.vasicekYield/cirYield`, `numerical.fdmPrice`, `timeSeries.generateARIMA`, `valuation.cpmmSwapInput` — test-only or fully unreferenced. | `src/math/*` | Open |
 
 ---
 
-### 4.3 Non-Reactive getState() in Hooks
+## 4. Duplication
 
-**Status:** Resolved (2026-09-28) — `useAssetClassPreselect` now subscribes reactively (`useTriPanelStore((s) => s.pendingAssetClass)`) so an asset class set after mount is no longer missed; guarded by `src/__tests__/useAssetClassPreselect.test.tsx`. The other named hook, `useWorkspaceActions`, no longer exists in the codebase. Audit of remaining `getState()` calls in hooks: `useWorkspaceAutoSave` reads reactively via selectors and uses `getState()` only inside subscribers/callbacks (latest-state reads, correct pattern); `useAuditedSlider`, `useAsyncModel`, `useOverlayRegistration` use `getState()` only to dispatch actions, not read state.
-
-**Original problem:** `useWorkspaceActions` and `useAssetClassPreselect` read state via `getState()` inside `useCallback`/`useEffect`, potentially reading stale state.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Use reactive selectors** | Replace `getState()` with `useStore(selector)` for reactive reads. | Low |
-| **B. Pass as parameters** | Accept state values as hook parameters instead of reading from stores. | Medium |
-| **C. Use store subscriptions** | Subscribe to store changes inside hooks with `store.subscribe()`. | Low |
-
-**Recommended:** **A** — standard Zustand pattern, ensures fresh state reads.
-
----
-
-## 5. TESTING CONCERNS
-
-### 5.1 Zero Workspace Component Tests (0/78)
-
-**Status:** Resolved (2026-09-29) — three layers, all green:
-
-| Layer | File | What it proves |
-|-------|------|----------------|
-| Smoke (75) | `workspaces-smoke.test.tsx` | every `*Workspace.tsx` mounts without throwing |
-| Parametric (83) | `workspace-parametric.test.tsx` | a slider change moves some numeric output *outside* the sliders, for every ID in `WORKSPACE_COMPONENT_MAP` |
-| Labels (8) | `workspace-interaction.test.tsx` | specific output labels/values recompute for the migration set |
-
-**Generator:** `testWorkspace(modelId, opts?)` in `src/__tests__/workspace-test-utils.tsx`. Zero per-workspace config: it finds enabled `Scrub …` sliders (`ParamSlider` renders `aria-label="Scrub ${symbol}"`), picks an in-range step-aligned target, and compares numeric text nodes with every `[data-testid="param-slider"]` subtree excluded (the slider echoes its own value). Two escape hatches cover the real shapes here: up to 3 sliders are tried (some only drive chart-only outputs), and a Run/Execute click is tried last (run-on-demand workspaces only mark results stale). `opts.outputLabel` is the slot for the stronger label assertions — the 8 hand-written cases use it; fill it workspace-by-workspace as labels get pinned down (the 20 `useQuantModel` workspaces expose labels via `result.outputs`).
-
-**Not covered:** end-to-end mount → param → compute → verify against fixtures (option C below); snapshot/visual tests (option A).
-
-**Original problem:** no workspace component had any test; smoke coverage alone could not detect a parameter wired to nothing.
+| # | What | Copies |
+|---|---|---|
+| U1 | **Φ / Black-Scholes**: Numerical-Recipes erfc (TS) vs Abramowitz-Stegun (Express) vs Hart rational (Python) — three different prices/greeks for identical inputs, two response vocabularies (`call/put` vs `C/P`). | `src/math/normal.ts:32`, `server/src/services/modelExecutors/bsm.ts:5`, `backend/app/engine.py:17` |
+| U2 | **Heston** implemented 3× with 3 different algorithms (LKJ CF / hand-rolled CF / Python `_cf`), none shared; Express copy self-documents "simplified approximation" with Simpson off-by-one. | `modelRunner/runners/options.ts:230`, `modelExecutors/heston.ts:90`, `engine.py:166` |
+| U3 | **Black-Litterman 2×, GARCH 2×** (`valuation.garchForecast` vs `garch.ts` recursion), **mulberry32 3×** (twice inside `engine.py` alone), **`normCdf` pasted 4× within Express**. | refs in §2/§3 |
+| U4 | **Matrix/linear-algebra ×3**: `math/matrix.ts` vs local reimplementation in `engine/models/ridge-regression.ts` (different `matInv` signature) vs `lstm-gru.ts`; plus `math/systemicRisk.ts` re-implements `random.ts` PRNG byte-identically. | `src/math/matrix.ts`, `engine/models/ridge-regression.ts:20-47`, `lstm-gru.ts:33` |
+| U5 | **Stats helpers ×3** in ML models (`mean/std/mse/mae/r²` + `softThreshold` + `standardize` identical across lasso/ridge/elastic-net). | `engine/models/{lasso,ridge,elastic-net}.ts` |
+| U6 | **Two stress systems**: `engine/stressEngine.ts` (6-axis shock, 8 presets, 21 model overrides) vs `math/stressTesting.ts` (6 historical scenarios, contagion, tornado) — overlapping, different crisis tables (GFC twice with different magnitudes). | `engine/stressEngine.ts:54-68`, `math/stressTesting.ts:23-37` |
+| U7 | **Two parallel runner pipelines**: `engine/runner-registry` vs `modelRunner/registry`, two incompatible `ModelRunner` interfaces with the same name, two validation-error unions, two mode/tier meta tables with identical hex colors — bridged only by `legacy-adapter.ts`. | `types/execution.ts:60` vs `modelRunner/types.ts:83`, `engine/types.ts:32` vs `tiers.ts:31` |
+| U8 | **UI chrome ×40**: Pattern-B workspace shell copy-pasted across 38 workspaces (identical wrapper/latency/grid markup already present in `AbstractModelLayout`); App engine topbar byte-identical across its two branches; `LazyMount` ≡ `Dashboard OverlayMount`; loading spinner ×4. | `App.tsx:473-491≡507-525`, 38 workspace files |
+| U9 | **`PortfolioPanel` re-implements the API client** (own `API_BASE`, own `apiFetch`, own Portfolio types) bypassing `lib/api.ts`. | `components/PortfolioPanel.tsx:47-62` |
+| U10 | **4 near-identical fetch hooks** (candle/series/reference/crypto) — same boilerplate, all four carry the same stuck-loading bug (§2.5). | `src/hooks/use*.ts` |
 
 ---
 
-### 5.2 Near-Zero Hook Coverage (1/25)
+## 5. Tests & Config
 
-**Status:** Resolved (2026-09-29) — 16 of 21 hooks tested across three grouped files (grouped rather than one file per hook, since every data hook shares the same shape):
-
-| File | Hooks |
-|------|-------|
-| `hooks-compute.test.ts` | `useAuditedSlider`, `useQuantModel`, `useDatasetFeed` |
-| `hooks-data.test.ts` | `useCandleData`, `useTimeSeriesData`, `useReferenceData`, `useCryptoData`, `useOptionsData`, `useOptionsFlowData`, `useInstrumentCatalog`, `useInstrumentSnapshot`, `useFinnhubNews` |
-| `hooks-dom.test.tsx` | `useIsMobileViewport`, `useFocusTrap`, `useOverlayRegistration`, `useExport`, `useChartInstance` |
-
-All nine network hooks are covered by a single `vi.mock('../lib/api')` (+ `../lib/liveData`, `../lib/finnhub`): disabled short-circuit, payload mapping, error propagation, module-level caches. Untested: `useAsyncModel`, `useWorkspaceAutoSave`, `useAssetClassPreselect` (covered elsewhere), `useModelData` (thin aggregator over the tested data hooks).
-
-**Original problem:** only `useAsyncModel` had a test; `useCandleData` and `useQuantModel` — the two highest-traffic hooks — had none.
-
----
-
-### 5.3 No Coverage Thresholds
-
-**Problem:** `vitest.config.ts` has no `coverage` configuration — no thresholds, reporters, or CI gates.
-
-**Solutions:**
-
-| Approach | Description | Effort |
-|----------|-------------|--------|
-| **A. Add coverage config** | Configure Vitest with `v8` provider, set 80% threshold for branches/functions. | Low |
-| **B. Add CI gate** | Add coverage check to `ci.yml` workflow. Fail PR if coverage drops. | Low |
-| **C. Progressive thresholds** | Start with 30% threshold, increase by 5% per month until target reached. | Low |
-
-**Status:** Partially resolved — coverage config present (`v8`, CI runs `--coverage`); thresholds progressive from 30% baseline. Current: 50/35/45/50 (2026-09-23). Raise +5% steps when measured coverage allows headroom.
-
-**Recommended:** **A** + **B** together — enforce coverage in CI immediately.
+| # | Finding | Location |
+|---|---|---|
+| T1 | **Untested critical modules**: `engine/stressEngine.ts` (421 L, 55.8% cov, zero test file) — the module `stressModeStore` + 5 components depend on; `modelRunner/validation.ts` `ValidationBuilder` (every runner depends on it, 58.5%); all 6 ML solvers/trainers; no dedicated `stressTesting.test.ts` / `valuation.test.ts` (`capmBeta`, `dcfValue`, `kellyContinuous`, `nelsonSiegelCurve` unasserted). | refs |
+| T2 | **Contradictory skip lists**: `SKIP_IN_JSDOM` drops 3 workspaces from glob smoke (75 of 78) while `SKIP_PARAMETRIC` is empty and runs all 83 — one is wrong; skip comment cites "plotly" which isn't in the repo. | `src/__tests__/workspace-test-utils.tsx:25-26`, `workspace-parametric.test.tsx:13` |
+| T3 | **3 overlapping registry suites** (29 tests across `src/__tests__/registryIntegrity`, `src/test/registry-integrity`, `src/test/model-registry-integrity`). | refs |
+| T4 | **`lint` is a byte-identical alias of `typecheck`** — no ESLint exists. `dev:all` shells `npx concurrently` which is not a dependency. Build-time packages (`vite`, plugins, `@types/*`) declared as runtime `dependencies`. | `package.json:8-9,28,31-47` |
+| T5 | **CI diverges from `verify:release-gate`**: no workflow calls the script; CI hand-writes its own superset (adds coverage, encoding, backend pytest) and omits `probe:health`; local `npm run test` skips coverage thresholds entirely so local gate can pass while CI fails. | `package.json:15,22`, `.github/workflows/ci.yml:66` |
+| T6 | **Encoding gate irony**: `ci.yml` job name contains 4 literal `U+FFFD` replacement characters while job 1 is the mojibake check — which doesn't scan `.yml` or `.html` (where more `U+FFFD` live). | `.github/workflows/ci.yml:38`, `scripts/check-encoding.py:26` |
+| T7 | **Flake patterns**: `retries: 2` in CI masks intermittent failures; `networkidle` waits against a streaming app; fixed `waitForTimeout(1000)` before screenshots; 1.2s-settle heuristic recompute detector passes if *any* number changes. | `playwright.config.ts:10`, `e2e/helpers.ts:66`, `visual-regression.spec.ts:42`, `workspace-test-utils.tsx:120-192` |
+| T8 | **Orphaned visual baselines**: 3 committed PNGs whose generating test doesn't exist (`visual: workspace` referenced in a comment only). | `e2e/visual-regression.spec.ts-snapshots/`, spec `:73-75` |
+| T9 | **README drift**: documents non-existent `scripts/validate-model-registry.mjs` and `scripts/archive/` (which hygiene tests assert must NOT exist); "79 model specs" vs 80 files; "push to `main`" vs CI also runs `master`; CI step list omits coverage/encoding/backend jobs; advertises 2 dead components (`ModelRowMobile`, `DomainTabs`). | `README.md:84-85,296,298,349,352,655-665,738` |
+| T10 | **Deferred from prior doc**: no E2E fixture verification (mount→param→compute vs fixtures), no snapshot/visual tests for workspaces; 5 hooks untested (`useAsyncModel`, `useWorkspaceAutoSave`, `useAssetClassPreselect` covered elsewhere, `useModelData` thin aggregator). | carried forward |
+| T11 | **Deploy/config gaps**: `render.yaml` five env vars `sync:false` with no defaults (missing `CORS_ORIGIN` → localhost origins in prod); dead CORS allowlist entry `:5173`; dev and preview both hard-code port 4173 (can never run concurrently). | `render.yaml:14-22`, `server/src/config.ts:18`, `vite.config.ts:74` |
 
 ---
 
-## 6. PRIORITY MATRIX
+## 6. Priority Matrix
 
-| Priority | Concern | Impact | Effort | Quick Win? | Status |
-|----------|---------|--------|--------|------------|--------|
-| P0 | Optional backends not gated at startup | High | Low | **Yes** | **Resolved** |
-| P0 | Dashboard monolith | High | High | No | **Resolved** (5,368 → 1,195 lines) |
-| P0 | 0% workspace testing | High | High | No | **Resolved** (smoke 75 + parametric 83 + 8 label cases) |
-| P0 | Near-zero hook coverage | Medium | Medium | No | **Resolved** (16/21 hooks, 3 grouped files) |
-| P1 | God Store pattern | High | Medium | No | **Resolved** (6 Zustand slices) |
-| P1 | Circular cross-store coupling | High | Medium | No | **Resolved** (regression fixed 2026-09-27) |
-| P1 | Side effects in useMemo | Medium | Low | **Yes** | **Resolved** |
-| P1 | Inconsistent workspace patterns | Medium | High | No | **Resolved** |
-| P2 | Three slider implementations | Medium | Low | **Yes** | **Resolved** (single ParamSlider, 63 clones removed) |
-| P2 | Hardcoded model routing | Medium | Medium | No | **Resolved** (single registry map) |
-| P3 | Non-reactive getState() | Low | Low | **Yes** | **Resolved** |
-
----
-
-## 7. RECOMMENDED IMPLEMENTATION ORDER
-
-### Phase 2.5: Backend readiness gate ✅ Complete (2026-09-26)
-1. ~~Add `checkBackendHealth()` in `src/lib/api.ts` (`GET /health`, 3–5s timeout)~~ → probes both Express `/health` + FastAPI `/api/health` (4s AbortController)
-2. ~~Gate app entry in `App.tsx` before Dashboard/workspaces~~ → `BackendGate` wraps `AppShell`, blocks until healthy, auto-retry 5s, `VITE_BACKEND_GATE=off` hatch
-3. ~~Assert the gate in smoke/e2e~~ → `e2e/smoke/backend-gate.spec.ts` (blocked when down, auto-recovery, manual retry) + vitest probe/gate units; Playwright boots all 3 servers on health URLs
-4. ~~Update README: backend required; verified at startup~~ → ghost `backend.py` docs removed, real `backend/` FastAPI documented, health gate section added
-
-### Phase 2: Foundation (1-2 weeks) ✅ Complete
-1. ~~Extend `ParamSlider` with missing props, delete inline `SliderInput`~~ → Done 2026-09-28: all 63 inline clones deleted, ParamSlider extended (label/gradient/editable), ~364 call sites migrated
-2. ~~Move 8 `useState` side effects out of `useMemo` (create `useLatency` hook)~~ → useRef + useEffect pattern, no new hook
-3. ~~Add smoke tests for all 78 workspace components~~ → Smoke test file created
-4. ~~Break circular cross-store coupling~~ → One-directional sync via useEffect
-
-### Phase 3: Architecture (2-4 weeks) ✅ Complete (2026-09-27)
-1. ~~Extract 12 inline computation engines from Dashboard to `src/engine/`~~ → Done in `65f7cb4`; engines now live in their `*Workspace.tsx` components and `src/math/`. Dashboard 5,368 → 1,195 lines
-2. ~~Unify model routing through `modelWorkspaceMap`~~ → `src/registries/workspaceRoutes.ts` is the single map (83 keys); Dashboard's duplicate map and route indirection deleted; both mounts kept
-3. ~~Decompose `workspaceStore` using Zustand slices~~ → `src/store/workspace/slices/` (6 slices), `65f7cb4`
-4. ~~Create shared workspace test harness~~ → `src/__tests__/workspace-test-utils.tsx` (`renderComponent`/`renderWorkspace`, `SKIP_IN_JSDOM`) shared by smoke + integrity + interaction; `testWorkspace()` case generator deferred → shipped
-
-### Phase 4: Scale ✅ Complete (2026-09-23)
-1. ~~Migrate legacy workspaces to `AbstractModelLayout` pattern~~ → GARCH, Heston, MonteCarlo, AlmgrenChriss, SRISK, Markowitz, VAR + HullWhite canary migrated; golden tests added
-2. ~~Add interaction/integration tests for high-traffic workspaces~~ → `workspace-interaction.test.tsx` covers 8 migration-set workspaces (slider change → output recompute)
-3. ~~Progressive coverage threshold increases~~ → thresholds raised to 50/35/45/50 (actual ~52/39/47/54); next step 55/40/50/55 when coverage allows
+| Priority | ID | Concern | Effort | Status |
+|----------|----|---------|--------|--------|
+| P0 | #1 | VaR/CVaR inverted alpha → negative VaR | Low | **Fixed (issue #24) — tests green, pending push** |
+| P0 | #2 | Portfolio IDOR (delete/metrics/holdings) | Low | **Fixed (issue #25) — tests green, pending push** |
+| P0 | #3 | Express error handlers never fire (400→500) | Low | **Fixed (issue #26) — tests green, pending push** |
+| P0 | #4 | `JWT_SECRET` dev default in production | Low | **Fixed (issue #27) — tests green, pending push** |
+| P0 | #9 | `render.yaml` missing FastAPI while gate requires it | Medium | **Fixed (issue #28) — gate probes FastAPI only when `VITE_FASTAPI_URL` set; pending push** |
+| P0 | #11 | FastAPI/WS unauthenticated, CORS `*`+creds, spoofable rate limit | Medium | **Open** |
+| P0 | D3 | Socket.IO pipeline with zero consumers | Medium | **Open** |
+| P1 | #5 | Stuck `loading` on cache-hit (4 hooks) | Low | **Open** |
+| P1 | #6 | Dual favorites stores (star reverts) | Low | **Open** |
+| P1 | #7 | `activeModelId` never persisted, ScenarioCompare filter dead | Low | **Open** |
+| P1 | #8 | Seeds ignored / fabricated chart data in runners | Medium | **Open** |
+| P1 | D1/D2 | Dormant server-side compute (FastAPI + Express execute) | Medium | **Open — issue #4** |
+| P1 | D5 | 7 orphan components (+ README advertising them) | Low | **Open** |
+| P1 | U7 | Two parallel runner pipelines / duplicate `ModelRunner` contracts | High | **Open** |
+| P1 | U6 | Two stress systems | Medium | **Open** |
+| P1 | T1 | `stressEngine` + `ValidationBuilder` untested | Medium | **Open** |
+| P2 | #10 | Portfolio metrics always null | Medium | **Open** |
+| P2 | D4 | 21 dead `api.ts` functions + unreachable Express endpoints | Low | **Open** |
+| P2 | D6 | `systemicRisk.ts` prod-dead; UI reimplements it | Medium | **Open** |
+| P2 | D7/D8/D9 | Registry + hook + math orphans | Low | **Open** |
+| P2 | U1-U5,U8-U10 | Duplication (Φ/Heston/matrix/stats/chrome/api-client/fetch hooks) | Medium | **Open** |
+| P2 | T2/T3 | Contradictory skip lists; 3 overlapping registry suites | Low | **Open** |
+| P2 | T4/T5/T6 | lint≠lint, CI/release-gate divergence, U+FFFD gate irony | Low | **Open** |
+| P2 | T9/T11 | README drift; deploy/env config gaps | Low | **Open** |
+| P3 | T7/T8 | Flake patterns; orphan visual baselines | Low | **Open** |
+| P3 | T10 | Deferred: E2E fixtures, workspace visual tests, 5 hooks | Medium | **Open** |
+| P3 | U1-U10 | (duplication rows tracked above) | — | — |
 
 ---
 
-*Last updated: 2026-09-28*
+## 7. References
+
+- **Issue #4** — https://github.com/Quant-Models/Model-terminal/issues/4 (wire up dormant server-side compute: `executeServerModel()` + FastAPI endpoints)
+- P0 fixes filed as **issues #24–#28** (VaR alpha, portfolio IDOR, Express error handlers, `JWT_SECRET`, health-gate/render mismatch); implementations live on `test/coverage-thresholds`, pending push.
+- Prior `CONCERNS.md` content (Phases 1–5, 12 concerns all resolved 2026-09-19 → 2026-09-29) was cleared from this document on 2026-09-30 and replaced by this audit. Its deferred opt-ins (E2E fixtures, visual snapshots, 5 untested hooks) live on as T10 above.
+- Findings sourced from a 6-slice full-codebase read (shell/components, compute, state/data, registries/shared, backends, tests/config).
+
+---
+
+*Last updated: 2026-09-30*

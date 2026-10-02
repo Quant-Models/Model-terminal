@@ -211,23 +211,28 @@ const varRunner: ModelRunner = {
     const horizon = vb.optionalNumber(params, 'horizon', 10, 'Horizon (days)', { integer: true, clamp: true, min: 1, max: 250 });
     const nSims = vb.optionalNumber(params, 'nSims', 5000, 'Simulations', { integer: true, clamp: true, min: 1000, max: 100000 });
     const mu = vb.optionalNumber(params, 'mu', 0.0005, 'Daily drift', { clamp: true, min: -0.1, max: 0.1 });
-    const alpha = vb.optionalNumber(params, 'alpha', 0.95, 'Confidence level', { clamp: true, min: 0.5, max: 0.995 });
+    const confidence = vb.optionalNumber(params, 'alpha', 0.95, 'Confidence level', { clamp: true, min: 0.5, max: 0.995 });
+    // math/risk.ts takes the *tail probability* and annualized vol/mu (see
+    // risk-benchmarks.test.ts); params are a confidence level and daily units.
+    const tail = 1 - confidence;
+    const volAnnual = vol * Math.sqrt(252);
+    const muAnnual = mu * 252;
 
-    const { var_, cvar, distribution, labels } = simulateVaR(portfolio, vol, mu, horizon, nSims, alpha);
-    const gaussVar = analyticGaussianVaR(mu, vol, horizon, alpha) * portfolio;
-    const gaussES = analyticGaussianES(mu, vol, horizon, alpha) * portfolio;
+    const { var_, cvar, distribution, labels } = simulateVaR(portfolio, volAnnual, muAnnual, horizon, nSims, tail);
+    const gaussVar = analyticGaussianVaR(muAnnual, volAnnual, horizon / 252, tail) * portfolio;
+    const gaussES = analyticGaussianES(muAnnual, volAnnual, horizon / 252, tail) * portfolio;
 
     return {
       metrics: {
-        primary: r2(var_),
-        label: `VaR (${Math.round(alpha * 100)}%)`,
+        primary: r2(-var_),
+        label: `VaR (${Math.round(confidence * 100)}%)`,
         unit: 'USD',
-        cvar: r2(cvar),
+        cvar: r2(-cvar),
         analytic_gaussian_var: r2(gaussVar),
         analytic_gaussian_cvar: r2(gaussES),
         horizon,
         n_sims: nSims,
-        confidence: alpha,
+        confidence,
       },
       visualization_data: {
         modelType: 'bar',
@@ -258,28 +263,31 @@ const cvarRunner: ModelRunner = {
   run(params) {
     const vb = new ValidationBuilder();
     const portfolio = vb.requireNumber(params, 'portfolio_value', 'Portfolio value', { min: 1e-6 });
-    const alpha = vb.optionalNumber(params, 'alpha', 0.95, 'Confidence level', { clamp: true, min: 0.5, max: 0.995 });
+    const confidence = vb.optionalNumber(params, 'alpha', 0.95, 'Confidence level', { clamp: true, min: 0.5, max: 0.995 });
     const nSims = vb.optionalNumber(params, 'nSims', 5000, 'Simulations', { integer: true, clamp: true, min: 1000, max: 100000 });
     const horizon = vb.optionalNumber(params, 'horizon', 10, 'Horizon (days)', { integer: true, clamp: true, min: 1, max: 250 });
     const vol = vb.optionalNumber(params, 'volatility', 0.015, 'Daily volatility', { clamp: true, min: 1e-6, max: 1 });
     const mu = vb.optionalNumber(params, 'mu', 0.0005, 'Daily drift', { clamp: true, min: -0.1, max: 0.1 });
-
-    const { var_, cvar } = simulateVaR(portfolio, vol, mu, horizon, nSims, alpha);
+    // Tail probability + annualized units, same convention as the VAR runner.
+    const tail = 1 - confidence;
+    const { var_, cvar, distribution, labels } = simulateVaR(
+      portfolio, vol * Math.sqrt(252), mu * 252, horizon, nSims, tail,
+    );
 
     return {
       metrics: {
-        primary: r2(cvar),
-        label: `CVaR (${Math.round(alpha * 100)}%)`,
+        primary: r2(-cvar),
+        label: `CVaR (${Math.round(confidence * 100)}%)`,
         unit: 'USD',
-        var: r2(var_),
+        var: r2(-var_),
         horizon,
         n_sims: nSims,
-        confidence: alpha,
+        confidence,
       },
       visualization_data: {
         modelType: 'bar',
-        bins: Array.from({ length: 20 }, (_, i) => `${i * 5}%`),
-        distribution: Array.from({ length: 20 }, () => 0),
+        bins: labels,
+        distribution,
       },
     };
   },

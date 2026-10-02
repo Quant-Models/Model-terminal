@@ -22,12 +22,12 @@ HTMLCanvasElement.prototype.getContext = (() => {
 
 export const ALL_WORKSPACE_IDS = Object.keys(WORKSPACE_COMPONENT_MAP) as string[];
 
-/** Workspace components that throw in jsdom (canvas/plotly-only paths). */
-export const SKIP_IN_JSDOM = new Set([
-  'BlackLittermanWorkspace',
-  'MarkowitzWorkspace',
-  'NelsonSiegelWorkspace',
-]);
+/**
+ * Workspace components that throw in jsdom. Empty by design: the canvas stub
+ * above covers the ECharts/canvas paths, and parametric coverage runs every
+ * registered workspace (see SKIP_PARAMETRIC) — the two lists must agree.
+ */
+export const SKIP_IN_JSDOM = new Set<string>([]);
 
 /** Shared mount: every workspace renders inside Suspense because all entries are React.lazy. */
 export function renderComponent(

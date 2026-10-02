@@ -66,7 +66,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
 
  const compute = useCallback((p: Record<string, number>) => {
   const dt = p.horizon / 252;
-  const zAlpha = zScore(p.alpha);
+  const zAlpha = zScore(1 - p.alpha);
 
   const portfolioReturn = p.mu * dt;
   const portfolioVol = p.sigma * Math.sqrt(dt);
@@ -132,7 +132,7 @@ export const ValueAtRiskWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack
  const handleExplain = useCallback(() => {
   const modelFn = (p: Record<string, number>) => {
    const dt = p.horizon / 252;
-   const z = zScore(p.alpha);
+   const z = zScore(1 - p.alpha);
    const pReturn = p.mu * dt;
    const pVol = p.sigma * Math.sqrt(dt);
    const varP = -(pReturn + z * pVol) * p.v0;

@@ -165,3 +165,48 @@ describe('modelRunner: every registered runner executes with defaults', () => {
     expect(Number.isFinite(outcome.result!.metrics.primary)).toBe(true);
   });
 });
+
+// Regression: confidence level (0.95) must be converted to tail probability
+// before reaching math/risk.ts, which expects alpha = P(loss beyond VaR).
+describe('modelRunner: VaR/CVaR confidence-level convention', () => {
+  const base = { portfolio_value: 1_000_000, volatility: 0.015, horizon: 10, nSims: 20000, mu: 0.0005 };
+
+  it('VAR reports a positive dollar loss at 95% confidence', async () => {
+    const outcome = await runModel('VAR', { ...base, alpha: 0.95 }, { emitAudit: false });
+    expect(outcome.status).toBe('SUCCESS');
+    const m = outcome.result!.metrics as Record<string, number>;
+    expect(m.primary).toBeGreaterThan(0);
+    expect(m.cvar).toBeGreaterThanOrEqual(m.primary);
+    expect(m.analytic_gaussian_var).toBeGreaterThan(0);
+    expect(m.analytic_gaussian_cvar).toBeGreaterThanOrEqual(m.analytic_gaussian_var);
+    expect(m.confidence).toBe(0.95);
+  });
+
+  it('Monte-Carlo VaR agrees with the analytic Gaussian value', async () => {
+    const outcome = await runModel('VAR', { ...base, alpha: 0.95 }, { emitAudit: false });
+    const m = outcome.result!.metrics as Record<string, number>;
+    expect(Math.abs(m.primary - m.analytic_gaussian_var) / m.analytic_gaussian_var).toBeLessThan(0.15);
+    expect(Math.abs(m.cvar - m.analytic_gaussian_cvar) / m.analytic_gaussian_cvar).toBeLessThan(0.15);
+  });
+
+  it('VaR grows as confidence rises (99% > 95%)', async () => {
+    const r95 = await runModel('VAR', { ...base, alpha: 0.95 }, { emitAudit: false });
+    const r99 = await runModel('VAR', { ...base, alpha: 0.99 }, { emitAudit: false });
+    const v95 = r95.result!.metrics.primary as number;
+    const v99 = r99.result!.metrics.primary as number;
+    expect(v95).toBeGreaterThan(0);
+    expect(v99).toBeGreaterThan(v95);
+  });
+
+  it('CVAR reports positive loss, ES >= VaR, and a non-empty tail histogram', async () => {
+    const outcome = await runModel('CVAR', { ...base, alpha: 0.95 }, { emitAudit: false });
+    expect(outcome.status).toBe('SUCCESS');
+    const m = outcome.result!.metrics as Record<string, number>;
+    expect(m.primary).toBeGreaterThan(0);
+    expect(m.var).toBeGreaterThan(0);
+    expect(m.primary).toBeGreaterThanOrEqual(m.var);
+    const dist = outcome.result!.visualization_data.distribution as number[];
+    expect(dist).toHaveLength(20);
+    expect(dist.reduce((s, v) => s + v, 0)).toBeGreaterThan(0);
+  });
+});

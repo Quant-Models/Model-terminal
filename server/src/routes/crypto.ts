@@ -23,20 +23,6 @@ import { cryptoCacheGet, cryptoCacheSet, cryptoCacheKey } from '../services/cryp
 
 const router = Router();
 
-// ── Error handler (must be before route handlers) ──────────────────────
-
-router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof ZodError) {
-    res.status(400).json({ ok: false, error: 'Invalid query parameters', status: 400 });
-    return;
-  }
-  if (err instanceof BinanceError || err instanceof BybitError) {
-    res.status(err.status).json({ ok: false, error: err.message, status: err.status });
-    return;
-  }
-  console.error('[Crypto]', err);
-  res.status(502).json({ ok: false, error: 'Upstream exchange error', status: 502 });
-});
 
 // ── Schemas ────────────────────────────────────────────────────────────
 
@@ -260,5 +246,21 @@ router.get(
     res.json({ ok: true, data });
   }),
 );
+
+// Error middleware registered AFTER all routes: Express resolves next(err)
+// forward from the failing layer, so a handler placed above the routes
+// would never fire (Zod 400s would surface as default-500s).
+router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof ZodError) {
+    res.status(400).json({ ok: false, error: 'Invalid query parameters', status: 400 });
+    return;
+  }
+  if (err instanceof BinanceError || err instanceof BybitError) {
+    res.status(err.status).json({ ok: false, error: err.message, status: err.status });
+    return;
+  }
+  console.error('[Crypto]', err);
+  res.status(502).json({ ok: false, error: 'Upstream exchange error', status: 502 });
+});
 
 export default router;

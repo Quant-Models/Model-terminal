@@ -2,7 +2,7 @@
 // BackendGate — Startup Readiness Gate
 //
 // Blocks the entire app until every required backend answers its health
-// probe (CONCERNS.md §2.1). While a backend is down the screen auto-retries
+// probe. While a backend is down the screen auto-retries
 // every RETRY_MS and offers a manual retry. Escape hatch: VITE_BACKEND_GATE=off.
 // ============================================================================
 

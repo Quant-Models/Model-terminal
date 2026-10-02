@@ -20,19 +20,6 @@ function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   };
 }
 
-router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof z.ZodError) {
-    res.status(400).json({ ok: false, error: 'Invalid query parameters', status: 400 });
-    return;
-  }
-  if (err instanceof YahooError || err instanceof BinanceError || err instanceof CoinGeckoError) {
-    res.status(err.status).json({ ok: false, error: err.message, status: err.status });
-    return;
-  }
-  console.error('[Instruments]', err);
-  res.status(500).json({ ok: false, error: 'Internal error', status: 500 });
-});
-
 // ── Types ────────────────────────────────────────────────────────────────
 
 export type AssetClass = 'stock' | 'index' | 'etf' | 'crypto' | 'commodity' | 'bond';
@@ -357,5 +344,21 @@ router.get('/:symbol/snapshot', asyncHandler(async (req, res) => {
 
   res.status(404).json({ ok: false, error: `Symbol not found: ${symbol}`, status: 404 });
 }));
+
+// Error middleware registered AFTER all routes: Express resolves next(err)
+// forward from the failing layer, so a handler placed above the routes
+// would never fire (Zod 400s would surface as default-500s).
+router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof z.ZodError) {
+    res.status(400).json({ ok: false, error: 'Invalid query parameters', status: 400 });
+    return;
+  }
+  if (err instanceof YahooError || err instanceof BinanceError || err instanceof CoinGeckoError) {
+    res.status(err.status).json({ ok: false, error: err.message, status: err.status });
+    return;
+  }
+  console.error('[Instruments]', err);
+  res.status(500).json({ ok: false, error: 'Internal error', status: 500 });
+});
 
 export default router;

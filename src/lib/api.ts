@@ -1,4 +1,9 @@
 export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+// FastAPI is probed only when it is explicitly configured. render.yaml deploys
+// the Express service alone, and the gate must not block that deploy on an
+// unreachable host (issue #28) — FastAPI's only live endpoint is its health
+// probe (issue #4), so requiring it by default bought nothing.
+const FASTAPI_CONFIGURED = Boolean(import.meta.env.VITE_FASTAPI_URL);
 const FASTAPI_BASE = import.meta.env.VITE_FASTAPI_URL || 'http://localhost:8000';
 
 let authToken: string | null = null;
@@ -29,12 +34,17 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
 
 // ── Startup health gate ─────────────────────────────────────────────────
 // Backends are not optional: the app stays blocked until every required
-// backend answers its health probe (CONCERNS.md §2.1).
+// backend answers its health probe.
 
 export interface HealthResult {
   ok: boolean;
   /** Human-readable failure strings, one per unhealthy backend. */
   failed: string[];
+}
+
+export interface HealthProbeOptions {
+  /** Override whether the FastAPI backend must answer (defaults to: configured). */
+  requireFastApi?: boolean;
 }
 
 async function probeOne(
@@ -57,10 +67,16 @@ async function probeOne(
   }
 }
 
-export async function checkBackendHealth(timeoutMs = 4000): Promise<HealthResult> {
+export async function checkBackendHealth(
+  timeoutMs = 4000,
+  options: HealthProbeOptions = {},
+): Promise<HealthResult> {
+  const requireFastApi = options.requireFastApi ?? FASTAPI_CONFIGURED;
   const [express, fastapi] = await Promise.all([
     probeOne(`${API_BASE}/health`, (b) => (b as { ok?: boolean } | null)?.ok === true, timeoutMs),
-    probeOne(`${FASTAPI_BASE}/api/health`, (b) => (b as { status?: string } | null)?.status === 'ok', timeoutMs),
+    requireFastApi
+      ? probeOne(`${FASTAPI_BASE}/api/health`, (b) => (b as { status?: string } | null)?.status === 'ok', timeoutMs)
+      : Promise.resolve(null),
   ]);
   const failed = [express, fastapi].filter((f): f is string => f !== null);
   return { ok: failed.length === 0, failed };

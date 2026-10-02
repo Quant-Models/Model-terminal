@@ -1,4 +1,4 @@
-// Backend readiness gate (CONCERNS.md §2.1): the app must stay blocked while
+// Backend readiness gate: the app must stay blocked while
 // a backend is down, and recover via the gate's auto-retry once it returns.
 // Uses the base test (not the smoke fixture) — aborting /health intentionally
 // produces console network errors.

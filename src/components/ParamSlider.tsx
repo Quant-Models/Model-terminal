@@ -87,7 +87,7 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
     'w-11 h-11 flex-shrink-0 flex items-center justify-center border border-white/8 bg-white/[0.03] text-white/60 text-lg font-mono leading-none active:bg-cyan-400/15 active:text-cyan-300 disabled:opacity-25 md:hidden';
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-testid="param-slider">
       <InputRangeTooltip modelId={modelId} symbol={symbol} bound={bound} widgetMin={min} widgetMax={max} unit={unit}>
         <div className="space-y-1.5">
           {label && <div className="text-base font-semibold text-white">{label}</div>}

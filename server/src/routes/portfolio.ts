@@ -16,14 +16,19 @@ function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   };
 }
 
-router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof z.ZodError) {
-    res.status(400).json({ ok: false, error: 'Invalid request body', status: 400 });
-    return;
-  }
-  console.error('[Portfolios]', err);
-  res.status(500).json({ ok: false, error: 'Internal error', status: 500 });
-});
+/** Ownership gate for every portfolio-scoped read/write (prevents IDOR). */
+async function ownsPortfolio(userId: string, portfolioId: string): Promise<boolean> {
+  const result = await db.execute({
+    sql: 'SELECT id FROM portfolios WHERE id = ? AND user_id = ?',
+    args: [portfolioId, userId],
+  });
+  return result.rows.length > 0;
+}
+
+function portfolioNotFound(res: Response): void {
+  // 404 (not 403) so non-owners cannot enumerate ids.
+  res.status(404).json({ ok: false, error: 'Portfolio not found', status: 404 });
+}
 
 // ── GET /portfolios — list all portfolios ─────────────────────────────────
 
@@ -117,7 +122,14 @@ router.put('/:id', asyncHandler(async (req, res) => {
     args,
   });
 
-  const result = await db.execute({ sql: 'SELECT * FROM portfolios WHERE id = ?', args: [id] });
+  const result = await db.execute({
+    sql: 'SELECT * FROM portfolios WHERE id = ? AND user_id = ?',
+    args: [id, req.user!.id],
+  });
+  if (result.rows.length === 0) {
+    portfolioNotFound(res);
+    return;
+  }
   res.json({ ok: true, data: result.rows[0] });
 }));
 
@@ -125,6 +137,12 @@ router.put('/:id', asyncHandler(async (req, res) => {
 
 router.delete('/:id', asyncHandler(async (req, res) => {
   const id = String(req.params.id);
+  // Ownership check FIRST — cascading the holdings wipe for a non-owned id
+  // would destroy another user's data before the scoped DELETE rejects.
+  if (!(await ownsPortfolio(req.user!.id, id))) {
+    portfolioNotFound(res);
+    return;
+  }
   await db.execute({
     sql: 'DELETE FROM portfolio_holdings WHERE portfolio_id = ?',
     args: [id],
@@ -149,6 +167,11 @@ const addHoldingSchema = z.object({
 router.post('/:id/holdings', asyncHandler(async (req, res) => {
   const portfolioId = String(req.params.id);
   const { symbol, name, assetClass, quantity, avgCostBasis } = addHoldingSchema.parse(req.body);
+
+  if (!(await ownsPortfolio(req.user!.id, portfolioId))) {
+    portfolioNotFound(res);
+    return;
+  }
 
   // Fetch current price
   let currentPrice = avgCostBasis;
@@ -179,8 +202,8 @@ router.post('/:id/holdings', asyncHandler(async (req, res) => {
   const totalCostBasis = allHoldings.rows.reduce((s, h) => s + Number(h.quantity) * Number(h.avg_cost_basis), 0);
 
   await db.execute({
-    sql: 'UPDATE portfolios SET updated_at = ? WHERE id = ?',
-    args: [now, portfolioId],
+    sql: 'UPDATE portfolios SET updated_at = ? WHERE id = ? AND user_id = ?',
+    args: [now, portfolioId, req.user!.id],
   });
 
   res.status(201).json({
@@ -199,9 +222,14 @@ router.post('/:id/holdings', asyncHandler(async (req, res) => {
 // ── DELETE /portfolios/:portfolioId/holdings/:holdingId ────────────────────
 
 router.delete('/:portfolioId/holdings/:holdingId', asyncHandler(async (req, res) => {
+  const portfolioId = String(req.params.portfolioId);
+  if (!(await ownsPortfolio(req.user!.id, portfolioId))) {
+    portfolioNotFound(res);
+    return;
+  }
   await db.execute({
     sql: 'DELETE FROM portfolio_holdings WHERE id = ? AND portfolio_id = ?',
-    args: [String(req.params.holdingId), String(req.params.portfolioId)],
+    args: [String(req.params.holdingId), portfolioId],
   });
   res.json({ ok: true });
 }));
@@ -210,6 +238,10 @@ router.delete('/:portfolioId/holdings/:holdingId', asyncHandler(async (req, res)
 
 router.get('/:id/metrics', asyncHandler(async (req, res) => {
   const id = String(req.params.id);
+  if (!(await ownsPortfolio(req.user!.id, id))) {
+    portfolioNotFound(res);
+    return;
+  }
   const holdingsResult = await db.execute({
     sql: 'SELECT * FROM portfolio_holdings WHERE portfolio_id = ?',
     args: [id],
@@ -245,5 +277,17 @@ router.get('/:id/metrics', asyncHandler(async (req, res) => {
 
   res.json({ ok: true, data: metrics });
 }));
+
+// Error middleware registered AFTER all routes: Express resolves next(err)
+// forward from the failing layer, so a handler placed above the routes
+// would never fire (Zod 400s would surface as default-500s).
+router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof z.ZodError) {
+    res.status(400).json({ ok: false, error: 'Invalid request body', status: 400 });
+    return;
+  }
+  console.error('[Portfolios]', err);
+  res.status(500).json({ ok: false, error: 'Internal error', status: 500 });
+});
 
 export default router;

@@ -8,7 +8,7 @@
 //                                                  then stop what it started
 //
 // Default targets: ${VITE_API_URL||http://127.0.0.1:3001}/health
-//                  ${VITE_FASTAPI_URL||http://127.0.0.1:8000}/api/health
+//                  ${VITE_FASTAPI_URL}/api/health   (only when VITE_FASTAPI_URL is set)
 // Deployed usage:  node scripts/health-probe.mjs <deployed-health-url>
 
 import { spawn } from 'node:child_process';
@@ -36,7 +36,11 @@ const targets = urls.length
   ? urls
   : [
       `${process.env.VITE_API_URL || 'http://127.0.0.1:3001'}/health`,
-      `${process.env.VITE_FASTAPI_URL || 'http://127.0.0.1:8000'}/api/health`,
+      // Same rule as the in-app gate (#28): FastAPI is optional unless
+      // VITE_FASTAPI_URL is configured.
+      ...(process.env.VITE_FASTAPI_URL
+        ? [`${process.env.VITE_FASTAPI_URL}/api/health`]
+        : []),
     ];
 
 const WAIT_MS = 60_000;
@@ -128,7 +132,9 @@ async function main() {
   if (failures.length && spawnMode) {
     console.log('backends down — starting them…');
     startBackend('npm', ['run', 'server']);
-    startBackend('npm', ['run', 'backend']);
+    if (targets.some((u) => u.includes('/api/health'))) {
+      startBackend('npm', ['run', 'backend']);
+    }
     failures = await waitForHealthy(WAIT_MS);
   } else if (failures.length && waitMode) {
     failures = await waitForHealthy(WAIT_MS);

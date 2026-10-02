@@ -277,7 +277,7 @@ describe('workspace: store restore run', () => {
     // Param push is kept for immediate UI feedback...
     expect(useTriPanelStore.getState().params).toEqual({ alpha: 0.42, beta: 0.7 });
     // ...but activeModelId sync is one-directional via useWorkspaceAutoSave,
-    // not written here (CONCERNS 4.2).
+    // not written here.
     expect(useTriPanelStore.getState().activeModelId).toBeNull();
   });
 

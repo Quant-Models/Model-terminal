@@ -332,7 +332,7 @@ Model-terminal/
 │       ├── types/                 # Server types
 │       └── ws/                    # WebSocket handlers
 │
-├── backend/                       # FastAPI Python backend (required)
+├── backend/                       # FastAPI Python backend (optional)
 │   ├── app/
 │   │   ├── main.py               # FastAPI entry — /api/health, /api/models
 │   │   ├── engine.py             # Python port of the math kernel
@@ -514,8 +514,12 @@ Model-terminal/
 
 ## Backend API
 
-Both backends are **required**: on boot the app health-checks them and stays
-blocked until they respond (see [Startup Health Gate](#startup-health-gate)).
+The Express backend is **required**: on boot the app health-checks it and stays
+blocked until it responds (see [Startup Health Gate](#startup-health-gate)).
+The FastAPI backend is **optional** — it is probed only when `VITE_FASTAPI_URL`
+is set (its compute endpoints are not yet consumed by the UI; see issue #4), so
+deploys that ship Express alone (e.g. `render.yaml`) are not gated on an
+unreachable host.
 
 ### FastAPI Backend (`backend/`)
 
@@ -568,11 +572,12 @@ localhost:5173/4173). Environment overrides in `server/.env` (see
 
 ### Startup Health Gate
 
-`BackendGate` (`src/components/BackendGate.tsx`) probes both backends before
+`BackendGate` (`src/components/BackendGate.tsx`) probes the backends before
 the app renders anything:
 
-- `GET {VITE_API_URL}/health` must return `{ ok: true }`
-- `GET {VITE_FASTAPI_URL}/api/health` must return `{ status: "ok" }`
+- `GET {VITE_API_URL}/health` must return `{ ok: true }` (always probed)
+- `GET {VITE_FASTAPI_URL}/api/health` must return `{ status: "ok" }` — probed
+  **only when `VITE_FASTAPI_URL` is set** (unset → FastAPI is not required)
 
 While a backend is unreachable the app is **blocked** with a status screen
 that auto-retries every 5s (plus a manual **Retry now** button). Escape
@@ -609,8 +614,9 @@ npm run dev:all
 open http://localhost:4173
 ```
 
-The app health-checks both backends at startup and blocks until they respond
-(`npm run dev` alone leaves the gate blocked — use `npm run dev:all`).
+The app health-checks Express at startup (and FastAPI when `VITE_FASTAPI_URL`
+is set) and blocks until they respond — `npm run dev` alone leaves the gate
+blocked; use `npm run dev:all`.
 
 ### Environment Variables
 
@@ -619,6 +625,7 @@ Create a `.env` file (see `.env.example`):
 ```
 VITE_API_URL=http://localhost:3001
 VITE_WS_URL=http://localhost:3001
+# Optional: enables the FastAPI health probe in the startup gate
 VITE_FASTAPI_URL=http://localhost:8000
 # VITE_BACKEND_GATE=off          # escape hatch: skip the startup health gate
 ```
@@ -685,8 +692,9 @@ npm run build
 Output directory: `dist/`. The `vercel.json` handles build configuration automatically.
 
 The startup health gate applies to the deployed site: set `VITE_API_URL` (Render
-Express service), `VITE_FASTAPI_URL` (deployed FastAPI service) at build time, or
-set `VITE_BACKEND_GATE=off` if the site must stay usable while a backend is down.
+Express service) at build time. Set `VITE_FASTAPI_URL` too **only if** the
+deploy also ships a FastAPI service — otherwise the gate skips it. Set
+`VITE_BACKEND_GATE=off` if the site must stay usable while a backend is down.
 Verify a deployed backend with `node scripts/health-probe.mjs <url>`.
 
 ### Render.com (Backend)

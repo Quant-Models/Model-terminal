@@ -50,7 +50,7 @@ export default defineConfig({
     },
   ],
   // All three servers must answer their health probe before tests start —
-  // if a backend is down, Playwright refuses to boot (CONCERNS.md §2.1/B).
+  // if a backend is down, Playwright refuses to boot.
   webServer: [
     {
       command: process.env.CI ? 'npm run preview' : 'npm run dev',

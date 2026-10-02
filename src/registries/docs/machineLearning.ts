@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const MACHINE_LEARNING_DOCS: Record<string, ModelDoc> = {
 
-
   GRADIENT_BOOSTED_TREES: {
     modelId: 'GRADIENT_BOOSTED_TREES',
     title: 'Gradient Boosted Trees',
@@ -58,7 +57,6 @@ class SimpleGBM:
     ],
   },
 
-
   RF_SVM: {
     modelId: 'RF_SVM',
     title: 'Random Forest / SVM Ensemble',
@@ -92,7 +90,6 @@ ensemble = VotingClassifier([('rf', rf), ('svm', svm)], voting='soft')`,
       },
     ],
   },
-
 
   LSTM_GRU: {
     modelId: 'LSTM_GRU',
@@ -130,7 +127,6 @@ class LSTMModel(nn.Module):
       },
     ],
   },
-
 
   FIN_BERT: {
     modelId: 'FIN_BERT',
@@ -173,7 +169,6 @@ def predict_sentiment(text):
     ],
   },
 
-
   SENTIMENT_ANALYSIS: {
     modelId: 'SENTIMENT_ANALYSIS',
     title: 'Financial Sentiment Analysis Pipeline',
@@ -212,7 +207,6 @@ def analyze_batch(texts):
     ],
   },
 
-
   LASSO_REGRESSION: {
     modelId: 'LASSO_REGRESSION',
     title: 'LASSO Regression (L1 Regularized)',
@@ -246,7 +240,6 @@ def lasso_fit(X_train, y_train, alpha=0.1):
     ],
   },
 
-
   RIDGE_REGRESSION: {
     modelId: 'RIDGE_REGRESSION',
     title: 'Ridge Regression (L2 Regularized)',
@@ -278,7 +271,6 @@ def ridge_fit(X, y, alpha=1.0):
       },
     ],
   },
-
 
   ELASTIC_NET: {
     modelId: 'ELASTIC_NET',
@@ -312,7 +304,6 @@ def elastic_net_fit(X_train, y_train, alpha=0.1, l1_ratio=0.5):
       },
     ],
   },
-
 
   MAMBA_S4: {
     modelId: 'MAMBA_S4',

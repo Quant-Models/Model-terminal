@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { TrendingUp, Sigma, Activity, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';

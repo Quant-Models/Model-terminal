@@ -78,12 +78,4 @@ router.post('/logout', (_req, res) => {
   res.json({ ok: true });
 });
 
-router.get('/me', (req, res) => {
-  if (!req.user) {
-    res.status(401).json({ ok: false, error: 'Not authenticated', status: 401 });
-    return;
-  }
-  res.json({ ok: true, data: { user: req.user } });
-});
-
 export default router;

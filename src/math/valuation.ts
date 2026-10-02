@@ -309,12 +309,3 @@ export function cpmmSwapOutput(
  const effectiveIn = amountIn * (1 - fee);
  return (reserveOut * effectiveIn) / (reserveIn + effectiveIn);
 }
-
-/** Inverse of cpmmSwapOutput: input needed to receive `amountOut`. */
-export function cpmmSwapInput(
- reserveIn: number, reserveOut: number, amountOut: number, fee: number = 0.003
-): number {
- if (reserveIn <= 0 || reserveOut <= 0 || amountOut <= 0 || amountOut >= reserveOut) return NaN;
- return (reserveIn * amountOut) / ((reserveOut - amountOut) * (1 - fee));
-}
-

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Shuffle, ToggleLeft } from 'lucide-react';
+import { ArrowLeft, Sigma, Shuffle } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { type RidgeResult } from '../engine/models/ridge-regression';
 import { useAsyncModel } from '../hooks/useAsyncModel';
@@ -159,7 +159,6 @@ const PredictedVsActualChart: React.FC<{ yPred: number[]; yActual: number[] }> =
 
  return <canvas ref={canvasRef} className="w-full rounded-none border border-white/5" style={{ height: 200, background: '#0a0b0d' }} />;
 };
-
 
 export const RidgeRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [alpha, setAlpha] = useState(0.1);

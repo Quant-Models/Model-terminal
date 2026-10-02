@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
+import { BlockMath } from './math/MathRenderer';
+import { ArrowLeft, Sigma } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -62,7 +62,6 @@ function computeRoughBergomi(
 
  return { skewFactor: skew1w, antiPersistence, curvatureIntensity, isRough, smileData };
 }
-
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">

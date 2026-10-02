@@ -10,7 +10,6 @@ export const ECONOMETRICS_DESK_MAP: ModelDeskAssignment = {
 
   GARCH: 'Desk 1: Stochastic',
 
-
   // Desk 8: Time-Series & Stats
   ARIMA: 'Desk 8: Time-Series & Stats',
 
@@ -32,7 +31,6 @@ export const ECONOMETRICS_DEFAULT_PARAMS: Record<string, Record<string, number |
 
   GARCH: { omega: 0.0001, alpha: 0.15, beta: 0.82, nDays: 30 },
 
-
   // ========== Desk 8: Time-Series & Stats ==========
   ARIMA: { p: 1, d: 1, q: 1, nDays: 20 },
 
@@ -53,7 +51,6 @@ export const ECONOMETRICS_DEFAULT_PARAMS: Record<string, Record<string, number |
 export const ECONOMETRICS_FORMULA_MAP: Record<string, string> = {
 
   GARCH: '\\\\sigma_t^2 = \\\\omega + \\\\alpha u_{t-1}^2 + \\\\beta \\\\sigma_{t-1}^2',
-
 
   // Desk 8: Time-Series & Stats
   ARIMA: '\\\\Phi(L)(1-L)^d X_t = \\\\Theta(L)\\\\varepsilon_t',

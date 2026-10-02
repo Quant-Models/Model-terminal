@@ -4,7 +4,7 @@
 // ============================================================================
 
 import { cryptoCacheGet, cryptoCacheSet, cryptoCacheKey } from './cryptoCache.js';
-import type { NormalizedPerpTicker, NormalizedFundingHistory, NormalizedOrderBook } from '../types/crypto.js';
+import type { NormalizedPerpTicker } from '../types/crypto.js';
 
 const BASE = 'https://fapi.binance.com';
 
@@ -48,18 +48,6 @@ interface BinancePremiumIndex {
   time: number;
 }
 
-interface BinanceFundingRate {
-  symbol: string;
-  fundingRate: string;
-  fundingTime: number;
-}
-
-interface BinanceDepth {
-  lastUpdateId: number;
-  bids: [string, string][];
-  asks: [string, string][];
-}
-
 interface BinanceTicker24h {
   symbol: string;
   lastPrice: string;
@@ -82,39 +70,6 @@ export async function fetchBinancePremiumIndex(symbol: string): Promise<Normaliz
     fundingRatePercentage: parseFloat(raw.lastFundingRate) * 100,
     nextFundingTime: raw.nextFundingTime,
     timeToNextFundingMs: Math.max(0, raw.nextFundingTime - now),
-  };
-}
-
-export async function fetchBinanceFundingRate(
-  symbol: string,
-  limit: number = 100,
-): Promise<NormalizedFundingHistory[]> {
-  const raw = await binanceFetch<BinanceFundingRate[]>('/fapi/v1/fundingRate', {
-    symbol,
-    limit: String(Math.min(limit, 1000)),
-  });
-  return raw.map((r) => ({
-    exchange: 'binance' as const,
-    symbol: r.symbol,
-    fundingRate: parseFloat(r.fundingRate),
-    fundingTime: r.fundingTime,
-  }));
-}
-
-export async function fetchBinanceOrderBook(
-  symbol: string,
-  limit: number = 20,
-): Promise<NormalizedOrderBook> {
-  const raw = await binanceFetch<BinanceDepth>('/fapi/v1/depth', {
-    symbol,
-    limit: String(Math.min(limit, 1000)),
-  });
-  return {
-    exchange: 'binance',
-    symbol,
-    timestamp: Date.now(),
-    bids: raw.bids.map(([p, q]) => [parseFloat(p), parseFloat(q)]),
-    asks: raw.asks.map(([p, q]) => [parseFloat(p), parseFloat(q)]),
   };
 }
 

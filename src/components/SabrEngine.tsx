@@ -30,8 +30,6 @@ const PulseValue: React.FC<{ value: string | number; className?: string; style?:
  </AnimatePresence>
 );
 
-
-
 const MetricCard: React.FC<{ label: string; value: string; sub?: string; color?: string }> = ({ label, value, sub, color = '#10b981' }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-2.5 flex flex-col gap-1 group hover:border-emerald-400/30 transition-all">
  <span className="text-xs text-white/40 font-mono uppercase tracking-wider">{label}</span>

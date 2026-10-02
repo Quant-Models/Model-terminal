@@ -9,7 +9,7 @@ import { defaultWorkspaceState } from '../types/workspace';
 describe('useWorkspaceAutoSave: activeModelId sync', () => {
   beforeEach(() => {
     useWorkspaceStore.setState(defaultWorkspaceState());
-    useTriPanelStore.setState({ activeModelId: null, params: {}, results: null, isExecuting: false });
+    useTriPanelStore.setState({ activeModelId: null, params: {}, });
   });
 
   afterEach(() => {

@@ -37,14 +37,6 @@ async function lseFetch(path: string, params: Record<string, string>): Promise<u
   return data;
 }
 
-export async function getCatalog(params: Record<string, string> = {}) {
-  return lseFetch('/catalog', params);
-}
-
-export async function getMeta() {
-  return lseFetch('/meta', {});
-}
-
 export async function getCandles(params: {
   symbol: string;
   timeframe?: string;
@@ -76,10 +68,6 @@ export async function getOptionsFlow(params: {
   limit?: string;
 }) {
   return lseFetch('/options/flow', params);
-}
-
-export async function getUsage() {
-  return lseFetch('/usage', {});
 }
 
 export async function getReference(dataset: string, params: Record<string, string> = {}) {

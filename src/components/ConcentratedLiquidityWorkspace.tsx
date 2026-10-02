@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, Activity, Settings2, DollarSign, Sigma, TrendingUp, BarChart3, Zap, Percent, Droplet, Shuffle, GanttChartSquare } from 'lucide-react';
+import { BlockMath } from './math/MathRenderer';
+import { ArrowLeft, Activity, Settings2, TrendingUp, BarChart3, Zap, Droplet, GanttChartSquare } from 'lucide-react';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
@@ -302,7 +302,6 @@ const AssetCurveCanvas: React.FC<{
  useEffect(() => { draw(); }, [draw, animFrame]);
  return <canvas ref={canvasRef} className="w-full h-full rounded" style={{ background: '#0a0b0d' }} />;
 };
-
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-3 text-center">

@@ -3,7 +3,7 @@
 // ============================================================================
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Trash2, TrendingUp, TrendingDown, BarChart3, X } from 'lucide-react';
+import { Plus, Trash2, BarChart3, X } from 'lucide-react';
 
 interface Holding {
   id: string;

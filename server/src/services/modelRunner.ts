@@ -156,10 +156,6 @@ export function executeModel<T = unknown>(
   }
 }
 
-export function hasExecutor(modelId: string): boolean {
-  return executors.has(modelId);
-}
-
 export function listExecutors(): string[] {
   return [...executors.keys()];
 }

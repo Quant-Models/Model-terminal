@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Activity, ShieldAlert, Zap, Binary, GitBranch } from 'lucide-react';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, AreaChart, Area } from 'recharts';
+import { ArrowLeft, GitBranch } from 'lucide-react';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, AreaChart, Area } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -172,7 +172,6 @@ function calculateLattice(
  { fallback: { rootValue: 0, europeanEquivalent: 0, delta: 0, gamma: 0, earlyExerciseCount: 0, treeNodes: [] } }
 ).result!;
 }
-
 
 export const LatticeWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [isCall, setIsCall] = useState(false);

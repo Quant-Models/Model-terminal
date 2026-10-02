@@ -109,15 +109,6 @@ export async function logout() {
 
 // ── LSE Data ───────────────────────────────────────────────────────────
 
-export async function fetchCatalog(params?: { class?: string; exchange?: string }) {
-  const qs = new URLSearchParams(params).toString();
-  return apiFetch<unknown[]>(`/lse/catalog${qs ? `?${qs}` : ''}`);
-}
-
-export async function fetchMeta() {
-  return apiFetch<unknown>('/lse/meta');
-}
-
 export async function fetchCandles(params: {
   symbol: string;
   timeframe?: string;
@@ -154,59 +145,9 @@ export async function fetchOptionsFlow(params?: {
   return apiFetch<unknown[]>(`/lse/options/flow${qs ? `?${qs}` : ''}`);
 }
 
-export async function fetchUsage() {
-  return apiFetch<unknown>('/lse/usage');
-}
-
 export async function getReference(dataset: string, params?: Record<string, string>) {
   const qs = params ? new URLSearchParams(params).toString() : '';
   return apiFetch<unknown[]>(`/lse/reference/${dataset}${qs ? `?${qs}` : ''}`);
-}
-
-// ── Workspaces ─────────────────────────────────────────────────────────
-
-export interface Workspace {
-  id: string;
-  user_id: string;
-  name: string;
-  model_id: string;
-  parameters: Record<string, unknown>;
-  scenarios: Record<string, unknown>;
-  created_at: string;
-  updated_at: string;
-}
-
-export async function listWorkspaces() {
-  return apiFetch<Workspace[]>('/workspaces');
-}
-
-export async function getWorkspace(id: string) {
-  return apiFetch<Workspace>(`/workspaces/${id}`);
-}
-
-export async function createWorkspace(data: {
-  name: string;
-  model_id: string;
-  parameters?: Record<string, unknown>;
-}) {
-  return apiFetch<Workspace>('/workspaces', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
-}
-
-export async function updateWorkspace(
-  id: string,
-  data: Partial<Pick<Workspace, 'name' | 'parameters' | 'scenarios'>>,
-) {
-  return apiFetch<Workspace>(`/workspaces/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  });
-}
-
-export async function deleteWorkspace(id: string) {
-  return apiFetch<void>(`/workspaces/${id}`, { method: 'DELETE' });
 }
 
 // ── Crypto ─────────────────────────────────────────────────────────────
@@ -217,42 +158,6 @@ export async function fetchCryptoTicker(params: {
 }) {
   const qs = new URLSearchParams(params).toString();
   return apiFetch<unknown>(`/crypto/ticker?${qs}`);
-}
-
-export async function fetchCryptoAllTickers(params?: {
-  exchange?: string;
-}) {
-  const qs = new URLSearchParams(params || {}).toString();
-  return apiFetch<unknown[]>(`/crypto/ticker/all${qs ? `?${qs}` : ''}`);
-}
-
-export async function fetchCryptoFunding(params: {
-  symbol: string;
-  exchange?: string;
-  limit?: number;
-}) {
-  const qs = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]),
-  ).toString();
-  return apiFetch<unknown[]>(`/crypto/funding?${qs}`);
-}
-
-export async function fetchCryptoOrderbook(params: {
-  symbol: string;
-  exchange?: string;
-  limit?: number;
-}) {
-  const qs = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]),
-  ).toString();
-  return apiFetch<unknown[]>(`/crypto/orderbook?${qs}`);
-}
-
-export async function fetchCryptoCompare(params: {
-  symbol: string;
-}) {
-  const qs = new URLSearchParams(params).toString();
-  return apiFetch<unknown>(`/crypto/compare?${qs}`);
 }
 
 // ── Instruments ─────────────────────────────────────────────────────────
@@ -362,27 +267,6 @@ export function getFallbackSnapshot(symbol: string): InstrumentSnapshot | null {
     change24hPct: null,
     fundingRate: entry.assetClass === 'crypto' ? 0.01 : null,
   };
-}
-
-// ── Stocks ────────────────────────────────────────────────────────────────
-
-export async function fetchStockQuote(symbols: string[]) {
-  const qs = new URLSearchParams({ symbols: symbols.join(',') }).toString();
-  return apiFetch<unknown[]>(`/stocks/quote?${qs}`);
-}
-
-export async function fetchStockChart(
-  symbol: string,
-  range: string = '1mo',
-  interval: string = '1d',
-) {
-  const qs = new URLSearchParams({ range, interval }).toString();
-  return apiFetch<unknown>(`/stocks/chart/${encodeURIComponent(symbol)}?${qs}`);
-}
-
-export async function fetchStockSearch(q: string, limit: number = 20) {
-  const qs = new URLSearchParams({ q, limit: String(limit) }).toString();
-  return apiFetch<unknown[]>(`/stocks/search?${qs}`);
 }
 
 // ── Portfolios ────────────────────────────────────────────────────────────

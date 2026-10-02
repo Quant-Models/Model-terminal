@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const FACTOR_DOCS: Record<string, ModelDoc> = {
 
-
   DDM: {
     modelId: 'DDM',
     title: 'Dividend Discount Model (Gordon Growth)',
@@ -35,7 +34,6 @@ export const FACTOR_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
 
   DCF: {
     modelId: 'DCF',
@@ -69,7 +67,6 @@ export const FACTOR_DOCS: Record<string, ModelDoc> = {
     ],
   },
 
-
   CAPM: {
     modelId: 'CAPM',
     title: 'Capital Asset Pricing Model',
@@ -97,7 +94,6 @@ export const FACTOR_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
 
   FF3: {
     modelId: 'FF3',
@@ -127,7 +123,6 @@ export const FACTOR_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
 
   FAMA_FRENCH_5: {
     modelId: 'FAMA_FRENCH_5',
@@ -159,7 +154,6 @@ export const FACTOR_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
 
   FCFE: {
     modelId: 'FCFE',
@@ -194,7 +188,6 @@ export const FACTOR_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
 
   FCFF: {
     modelId: 'FCFF',
@@ -231,8 +224,6 @@ export const FACTOR_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
-
 
   FAMA_FRENCH: {
     modelId: 'FAMA_FRENCH',

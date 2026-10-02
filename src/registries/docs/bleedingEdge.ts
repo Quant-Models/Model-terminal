@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const BLEEDING_EDGE_DOCS: Record<string, ModelDoc> = {
 
-
   DEEP_HEDGING_RL: {
     modelId: 'DEEP_HEDGING_RL',
     title: 'Deep Hedging with Reinforcement Learning',
@@ -50,7 +49,6 @@ class HedgingAgent(nn.Module):
     ],
   },
 
-
   PPO_ALGORITHM: {
     modelId: 'PPO_ALGORITHM',
     title: 'Proximal Policy Optimization',
@@ -86,7 +84,6 @@ def ppo_clip_loss(ratio, advantages, clip_eps=0.2):
       },
     ],
   },
-
 
   DQN_AGENT: {
     modelId: 'DQN_AGENT',

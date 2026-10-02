@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { ArrowLeft, Shield, AlertTriangle, Activity, TrendingUp, BarChart3, Zap, Gauge, Network, DollarSign } from 'lucide-react';
+import { ArrowLeft, Shield, AlertTriangle, Activity, Network } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { ParamSlider } from './ParamSlider';
 
@@ -272,7 +272,6 @@ const RiskContributionCanvas: React.FC<{
 };
 
 // ── ParamSlider (standard) ───────────────────────────────────────────────────
-
 
 // ── MetricBlock ──────────────────────────────────────────────────────────────
 

@@ -15,7 +15,6 @@ export const DERIVATIVES_DESK_MAP: ModelDeskAssignment = {
 
   ROUGH_BERGOMI: 'Desk 1: Stochastic',
 
-
   // Desk 5: Option Pricing
   BLACK_SCHOLES: 'Desk 5: Option Pricing',
 
@@ -24,7 +23,6 @@ export const DERIVATIVES_DESK_MAP: ModelDeskAssignment = {
   HULL_WHITE: 'Desk 6: Fixed Income',
 
   LMM: 'Desk 6: Fixed Income',
-
 
   // Desk 7: Advanced Volatility
   SABR: 'Desk 7: Advanced Volatility',
@@ -50,7 +48,6 @@ export const DERIVATIVES_DEFAULT_PARAMS: Record<string, Record<string, number | 
 
   ROUGH_BERGOMI: { S0: 100, K: 100, T: 1.0, r: 0.05, v0: 0.04, nu: 0.3, rho: -0.5, H: 0.1, lambda: 0.5 },
 
-
   // ========== Desk 5: Option Pricing ==========
   BLACK_SCHOLES: { S0: 100, K: 100, T: 0.25, r: 0.04, sigma: 0.22 },
 
@@ -59,7 +56,6 @@ export const DERIVATIVES_DEFAULT_PARAMS: Record<string, Record<string, number | 
   HULL_WHITE: { r0: 0.05, a: 0.1, sigma: 0.015, T: 30 },
 
   LMM: { r0: 0.05, sigma_f: 0.01, nFactors: 3, nTenors: 10, T: 10.0 },
-
 
   // ========== Desk 7: Advanced Volatility ==========
   SABR: { F: 100, T: 1.0, alpha: 0.25, beta: 0.5, nu: 0.3, rho: -0.3 },
@@ -85,7 +81,6 @@ export const DERIVATIVES_FORMULA_MAP: Record<string, string> = {
 
   ROUGH_BERGOMI: 'dS_t = \\\\mu S_t dt + \\\\sqrt{v_t} S_t dW_t^s, \\\\quad v_t = \\\\xi e^{\\\\lambda t} \\\\exp\\\\left(\\\\nu \\\\int_0^t e^{-\\\\lambda (t-s)} dW_s^v\\\\right)',
 
-
   // Desk 5: Option Pricing
   BLACK_SCHOLES: 'C(S,t) = S N(d_1) - K e^{-rt} N(d_2), \\\\quad d_{1,2} = \\\\frac{\\\\ln(S/K) + (r \\\\pm \\\\sigma^2/2)t}{\\\\sigma \\\\sqrt{t}}',
 
@@ -94,7 +89,6 @@ export const DERIVATIVES_FORMULA_MAP: Record<string, string> = {
   HULL_WHITE: 'dr_t = (\\\\theta(t) - a r_t)dt + \\\\sigma dW_t',
 
   LMM: 'dF_k(t) = \\\\sigma_k(t) F_k(t) dW_t^k, \\\\quad \\\\sigma_k(t) = \\\\gamma_k(t) \\\\frac{1 - \\\\rho_k}{1 - F_k(t)}',
-
 
   // Desk 7: Advanced Volatility
   SABR: 'dF_t = \\\\sigma_t F_t^\\\\beta dW_1, \\\\quad d\\\\sigma_t = \\\\alpha \\\\sigma_t dW_2, \\\\quad dW_1 dW_2 = \\\\rho dt',

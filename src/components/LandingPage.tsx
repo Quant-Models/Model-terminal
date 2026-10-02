@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { m as motion, AnimatePresence } from 'motion/react';
-import { Sigma, Box, Grid3X3, Cpu, ChevronRight, Zap, Sparkles, ArrowRight } from 'lucide-react';
+import { Sigma, Box, Grid3X3, ChevronRight, Zap, Sparkles } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { ErrorBoundary } from './ErrorBoundary';
 import type { FinancialDomain } from '../shared/types/models';
@@ -18,7 +18,6 @@ const ChartSkeleton = () => (
     <span className="text-[9px] font-mono text-white/25 tracking-widest">RENDERING SIMULATION…</span>
   </div>
 );
-
 
 const MATH_SYMBOLS = [
  '∑', '∫', '∂', '∇', 'λ', 'μ', 'σ', 'π', 'θ', 'ω',

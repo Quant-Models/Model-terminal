@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const FIXED_INCOME_DOCS: Record<string, ModelDoc> = {
 
-
   NELSON_SIEGEL: {
     modelId: 'NELSON_SIEGEL',
     title: 'Nelson-Siegel Yield Curve Model',
@@ -36,7 +35,6 @@ export const FIXED_INCOME_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
 
   MERTON_CREDIT: {
     modelId: 'MERTON_CREDIT',
@@ -73,7 +71,6 @@ export const FIXED_INCOME_DOCS: Record<string, ModelDoc> = {
     ],
   },
 
-
   BLACK_CAP_FLOOR: {
     modelId: 'BLACK_CAP_FLOOR',
     title: 'Black-76 Interest Rate Options Model',
@@ -109,7 +106,6 @@ export const FIXED_INCOME_DOCS: Record<string, ModelDoc> = {
     ],
   },
 
-
   HULL_WHITE_1F: {
     modelId: 'HULL_WHITE_1F',
     title: 'Hull-White One-Factor Short Rate',
@@ -143,7 +139,6 @@ def hull_white_zero_coupon(r0, a, sigma, t, T):
       },
     ],
   },
-
 
   CREDITMETRICS: {
     modelId: 'CREDITMETRICS',

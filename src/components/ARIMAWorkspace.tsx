@@ -11,7 +11,6 @@ import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
 
-
 const DEFAULTS = { p: 2, d: 1, q: 1, h: 20 };
 
 function simulateAIC(p: number, d: number, q: number): number {

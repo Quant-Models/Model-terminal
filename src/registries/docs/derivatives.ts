@@ -67,7 +67,6 @@ double bsmCall(double S, double K, double T, double r, double sigma) {
     ],
   },
 
-
   HESTON: {
     modelId: 'HESTON',
     title: 'Heston Stochastic Volatility Model',
@@ -104,7 +103,6 @@ def heston_price(S, K, T, r, v0, kappa, theta, sigma, rho):
       },
     ],
   },
-
 
   BINOMIAL: {
     modelId: 'BINOMIAL',
@@ -146,7 +144,6 @@ def heston_price(S, K, T, r, v0, kappa, theta, sigma, rho):
     ],
   },
 
-
   SABR: {
     modelId: 'SABR',
     title: 'SABR Stochastic Volatility Model',
@@ -184,7 +181,6 @@ def heston_price(S, K, T, r, v0, kappa, theta, sigma, rho):
     ],
   },
 
-
   LOCAL_VOL: {
     modelId: 'LOCAL_VOL',
     title: 'Local Volatility Model (Dupire)',
@@ -216,7 +212,6 @@ def heston_price(S, K, T, r, v0, kappa, theta, sigma, rho):
       },
     ],
   },
-
 
   VIX_VARIANCE: {
     modelId: 'VIX_VARIANCE',
@@ -252,7 +247,6 @@ def heston_price(S, K, T, r, v0, kappa, theta, sigma, rho):
       },
     ],
   },
-
 
   LMM: {
     modelId: 'LMM',
@@ -290,7 +284,6 @@ def lmm_simulate(F0, sigma, n_tenors, T, n_paths=10000, n_steps=100):
       },
     ],
   },
-
 
   HESTON_NANDI: {
     modelId: 'HESTON_NANDI',
@@ -334,7 +327,6 @@ def heston_nandi_garch(S0, K, T, r, omega, alpha, beta, gamma, lam, n_sims=10000
       },
     ],
   },
-
 
   ROUGH_BERGOMI: {
     modelId: 'ROUGH_BERGOMI',
@@ -380,7 +372,6 @@ def rough_bergomi_mc(S0, v0, nu, rho, H, T, n_steps=100, n_sims=5000):
     ],
   },
 
-
   VANNA_VOLGA: {
     modelId: 'VANNA_VOLGA',
     title: 'Vanna-Volga Pricing',
@@ -413,7 +404,6 @@ def vanna_volga_adjustment(S, K, T, r, sigma, skew):
       },
     ],
   },
-
 
   HULL_WHITE: {
     modelId: 'HULL_WHITE',
@@ -448,7 +438,6 @@ def hull_white_bond(r0, a, sigma, t, T):
       },
     ],
   },
-
 
   BLACK_KARASINSKI: {
     modelId: 'BLACK_KARASINSKI',
@@ -486,7 +475,6 @@ def black_karasinski_sim(r0, a, sigma, T, n_steps=500, n_paths=5000):
       },
     ],
   },
-
 
   LSV_MODEL: {
     modelId: 'LSV_MODEL',

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Shield, ShieldAlert, X, FileText } from 'lucide-react';
+import { Shield, ShieldAlert, FileText } from 'lucide-react';
 
 const EULA_STORAGE_KEY = 'qnt_eula_accepted_v2';
 

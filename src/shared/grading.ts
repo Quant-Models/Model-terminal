@@ -1261,7 +1261,7 @@ export const MODEL_TRANSPARENCY: Record<string, ModelTransparency> = {
     ],
     validationReferences: [
       'Eisenberg, L. & Noe, T. (2001), "Systemic Risk in Financial Systems", Mgmt. Sci. 47(2).',
-      'eisenbergNoeClearing validated on textbook 2-bank and 3-bank cases (systemicRisk.test.ts).',
+      'eisenbergNoeClearing validated on textbook 2-bank and 3-bank cases.',
     ],
   },
   FAMA_FRENCH: {

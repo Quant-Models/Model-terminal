@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Activity, Filter, Eye, Zap, BarChart3 } from 'lucide-react';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
 
@@ -642,7 +642,6 @@ const BellmanLossChart: React.FC<{
 // ============================================================
 // Slider Component
 // ============================================================
-
 
 // ============================================================
 // Main DQNWorspace Component

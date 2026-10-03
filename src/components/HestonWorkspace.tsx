@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { guardComputation, makeOptionParams, numFallback } from '../shared/crashGuard';
+import { hestonPrice } from '../math';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
@@ -13,85 +14,6 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
-
-const { abs, exp, log, sqrt, sin, cos, atan2, PI, pow } = Math;
-
-type Complex = [number, number];
-
-function cadd(a: Complex, b: Complex): Complex { return [numFallback(a[0] + b[0], 0), numFallback(a[1] + b[1], 0)]; }
-function csub(a: Complex, b: Complex): Complex { return [numFallback(a[0] - b[0], 0), numFallback(a[1] - b[1], 0)]; }
-function cmul(a: Complex, b: Complex): Complex { return [numFallback(a[0] * b[0] - a[1] * b[1], 0), numFallback(a[0] * b[1] + a[1] * b[0], 0)]; }
-function cdiv(a: Complex, b: Complex): Complex {
- const d = b[0] * b[0] + b[1] * b[1];
- if (d < 1e-300) return [0, 0];
- return [numFallback((a[0] * b[0] + a[1] * b[1]) / d, 0), numFallback((a[1] * b[0] - a[0] * b[1]) / d, 0)];
-}
-function cexp(a: Complex): Complex {
- const r = exp(a[0]);
- return [numFallback(r * cos(a[1]), 0), numFallback(r * sin(a[1]), 0)];
-}
-function clog(a: Complex): Complex {
- const r2 = a[0] * a[0] + a[1] * a[1];
- return [numFallback(log(Math.max(r2, 1e-300)) / 2, -100), numFallback(atan2(a[1], a[0]), 0)];
-}
-function csqrt(a: Complex): Complex {
- const r = sqrt(a[0] * a[0] + a[1] * a[1]);
- return [numFallback(sqrt((r + a[0]) / 2), 0), numFallback((a[1] >= 0 ? 1 : -1) * sqrt(Math.max((r - a[0]) / 2, 0)), 0)];
-}
-const creal = (a: Complex): number => a[0];
-const cimag = (a: Complex): number => a[1];
-
-function hestonCF_w(
- w: Complex, T: number, r: number,
- v0: number, kappa: number, theta: number, sigma_v: number, rho: number,
- logS0_rT: number
-): Complex {
- const kC: Complex = [kappa, 0];
- const sv2: Complex = [sigma_v * sigma_v, 0];
- const th: Complex = [theta, 0];
- const v0C: Complex = [v0, 0];
- const TC: Complex = [T, 0];
- const rho_sv: Complex = [rho * sigma_v, 0];
-
- const diff = csub(cmul(rho_sv, w), kC);
- const w_plus_w2 = cadd(w, cmul(w, w));
- const inner = cadd(cmul(diff, diff), cmul(sv2, w_plus_w2));
- const d = csqrt(inner);
-
- const g_num = csub(csub(kC, cmul(rho_sv, w)), d);
- const g_den = cadd(csub(kC, cmul(rho_sv, w)), d);
- const g = cdiv(g_num, g_den);
-
- const exp_dT = cexp(cmul(d, [-T, 0]));
- const one_minus_g_exp = csub([1, 0], cmul(g, exp_dT));
- const one_minus_g = csub([1, 0], g);
-
- const D = cdiv(
-  cmul(csub(csub(kC, cmul(rho_sv, w)), d), csub([1, 0], exp_dT)),
-  cmul(sv2, one_minus_g_exp)
- );
-
- const C = cmul(
-  cdiv(cmul(kC, th), sv2),
-  csub(cmul(csub(csub(kC, cmul(rho_sv, w)), d), TC), cmul([2, 0], clog(cdiv(one_minus_g_exp, one_minus_g))))
- );
-
- return cexp(cadd(cadd(cmul(w, [logS0_rT, 0]), C), cmul(D, v0C)));
-}
-
-function phi_P2(
- u: number, logS0_rT: number, T: number, r: number,
- v0: number, kappa: number, theta: number, sigma_v: number, rho: number
-): Complex {
- return hestonCF_w([0, u], T, r, v0, kappa, theta, sigma_v, rho, logS0_rT);
-}
-
-function phi_P1(
- u: number, logS0_rT: number, T: number, r: number,
- v0: number, kappa: number, theta: number, sigma_v: number, rho: number
-): Complex {
- return hestonCF_w([1, u], T, r, v0, kappa, theta, sigma_v, rho, logS0_rT);
-}
 
 const hestonPriceCache = new Map<string, { call: number; put: number; P1: number; P2: number }>();
 
@@ -110,42 +32,12 @@ function hestonPrices(
    return { call: Math.max(S0 - K, 0), put: Math.max(K - S0, 0), P1: 0, P2: 0 };
   }
 
-  const N = 200;
-  const du = 50 / N;
-  let sum1 = 0;
-  let sum2 = 0;
-
-  const logS0_rT = log(S0) + r * T;
-  const logK = log(K);
-  const phi_neg_i = hestonCF_w([1, 0], T, r, v0, kappa, theta, sigma_v, rho, logS0_rT);
-
-  for (let j = 1; j < N; j++) {
-   const u_real = j * du;
-   const phi2 = phi_P2(u_real, logS0_rT, T, r, v0, kappa, theta, sigma_v, rho);
-   const phi1 = phi_P1(u_real, logS0_rT, T, r, v0, kappa, theta, sigma_v, rho);
-
-   const exp_iulnK: Complex = [cos(u_real * logK), -sin(u_real * logK)];
-   const iu: Complex = [0, u_real];
-
-   const f2 = cdiv(cmul(exp_iulnK, phi2), iu);
-   const f1 = cdiv(cdiv(cmul(exp_iulnK, phi1), iu), phi_neg_i);
-
-   const w = (j % 2 === 0) ? 2 : 4;
-   sum1 += w * f1[0];
-   sum2 += w * f2[0];
-  }
-
-  const P1 = 0.5 + (du / 3) * sum1 / PI;
-  const P2 = 0.5 + (du / 3) * sum2 / PI;
-
-  const call = Math.max(S0 * P1 - K * exp(-r * T) * P2, 0);
-  const put = Math.max(call + K * exp(-r * T) - S0, 0);
-
+  const p = hestonPrice(S0, K, T, r, v0, kappa, theta, sigma_v, rho);
   return {
-   call: numFallback(call, 0),
-   put: numFallback(put, 0),
-   P1: numFallback(P1, 0),
-   P2: numFallback(P2, 0),
+   call: numFallback(p.call, 0),
+   put: numFallback(p.put, 0),
+   P1: numFallback(p.p1, 0),
+   P2: numFallback(p.p2, 0),
   };
  }, params, { fallback }).result ?? fallback;
 

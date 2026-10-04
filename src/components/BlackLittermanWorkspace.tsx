@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { EChartsLite as ReactECharts } from './EChartsLite';
-import { ArrowLeft, TrendingUp, Sigma, BarChart3, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Sigma } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { matMul, matVecMul, vecMul, matScale, matAdd, matInv, generateBLUniverse } from '../math';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -10,7 +10,6 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { ParamSlider } from './ParamSlider';
-
 
 const ASSET_NAMES = ['US Equity', 'Intl Equity', 'Emerging Markets', 'Treasury Bonds', 'Corp Bonds', 'Gold', 'REITs', 'Commodities'];
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316'];
@@ -393,8 +392,6 @@ export const BlackLittermanWorkspace: React.FC<{ onBack?: () => void }> = ({ onB
        </div>
       </div>
      </div>
-
-
 
      {/* ─── PILLAR 4: LIVE OUTPUT ANIMATION (RIGHT) ─── */}
      <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">

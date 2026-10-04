@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, DollarSign, BarChart3 } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, BarChart3 } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -782,7 +782,6 @@ const MetricsChart: React.FC<{
 // ============================================================
 // Slider Component
 // ============================================================
-
 
 // ============================================================
 // Main PPOWorkspace Component

@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
-import { BlockMath, InlineMath } from './math/MathRenderer';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { BlockMath } from './math/MathRenderer';
 import { cAdd, cSub, cMul, cDiv, cExp, cLog, cSqrt, cFromReal, hnCharFunc, hnOptionPrice } from '../math';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -12,7 +12,6 @@ import { useModelData } from '../hooks/useModelData';
 import { ParamSlider } from './ParamSlider';
 
 const LINE_COLORS = ['#06b6d4', '#10b981', '#f43f5e', '#8b5cf6', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#14b8a6', '#f97316'];
-
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">

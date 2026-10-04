@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Sigma, BarChart3, Network } from 'lucide-react';
-import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
+import { ArrowLeft, TrendingUp, Network } from 'lucide-react';
+import { ResponsiveContainer, ComposedChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -9,7 +9,6 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { ParamSlider } from './ParamSlider';
-
 
 const ASSET_NAMES = ['US Equity', 'Intl Equity', 'EM Equity', 'Treasuries', 'Corp Bonds', 'Gold', 'REITs', 'Commodities', 'Infrastructure', 'Private Equity', 'TIPS', 'Cash'];
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316', '#ec4899', '#64748b', '#06b6d4', '#84cc16'];
@@ -348,7 +347,7 @@ W_{\\text{right}} &= (1-\\alpha) \\, W_p
       <span>α: Bisection Factor</span>
       <span>W: Capital Allocation</span>
      </div>
-    
+
        </div>
      </div>
 

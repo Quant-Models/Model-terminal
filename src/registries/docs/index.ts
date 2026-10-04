@@ -44,17 +44,3 @@ export interface CodeSnippet {
   label: string;
   code: string;
 }
-
-// ============================================================================
-// Grouped domain views (re-exported for discoverability; tree-shaken unless
-// explicitly imported — they are NOT part of any runtime chunk by default)
-// ============================================================================
-
-export { OPTIONS_DOCS } from './options-docs';
-export { RISK_DOCS } from './risk-docs';
-export { PORTFOLIO_DOC_GROUP } from './portfolio-docs';
-export { ML_DOCS } from './ml-docs';
-export { ECONOMETRICS_DOC_GROUP } from './econometrics-docs';
-export { MICROSTRUCTURE_DOC_GROUP } from './microstructure-docs';
-export { DEFI_DOC_GROUP } from './defi-docs';
-export { COMMODITIES_DOC_GROUP } from './commodities-docs';

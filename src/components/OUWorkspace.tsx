@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Sigma, Zap, Activity } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Zap, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
+import { ResponsiveContainer, ComposedChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
@@ -10,7 +10,6 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
-
 
 function normalRandom(seed: number): number {
  const u1 = seededRandom(seed * 7 + 13);

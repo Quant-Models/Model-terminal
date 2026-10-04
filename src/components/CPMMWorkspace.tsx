@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { BlockMath } from './math/MathRenderer';
-import { Activity, Settings2, DollarSign, TrendingUp, Zap, Droplet, Shuffle } from 'lucide-react';
+import { Activity, Shuffle } from 'lucide-react';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';

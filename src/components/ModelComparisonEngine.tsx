@@ -15,9 +15,18 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  X, GitCompareArrows, SlidersHorizontal, BookOpen, Activity,
-  Target, AlertTriangle, ChevronDown, ChevronRight, CheckCircle2,
-  AlertCircle, MinusCircle, Zap, ArrowLeft, Layers,
+  X,
+  GitCompareArrows,
+  SlidersHorizontal,
+  BookOpen,
+  Activity,
+  Target,
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  CheckCircle2,
+  Zap,
+  Layers,
 } from 'lucide-react';
 import type {
   ComparisonEngineOutput,

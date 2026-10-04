@@ -620,7 +620,6 @@ Create a `.env` file (see `.env.example`):
 
 ```
 VITE_API_URL=http://localhost:3001
-VITE_WS_URL=http://localhost:3001
 # Optional: enables the FastAPI health probe in the startup gate
 VITE_FASTAPI_URL=http://localhost:8000
 # VITE_BACKEND_GATE=off          # escape hatch: skip the startup health gate

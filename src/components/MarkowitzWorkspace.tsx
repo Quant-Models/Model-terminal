@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useCallback, Suspense } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { EChartsLite as ReactECharts } from './EChartsLite';
-import { TrendingUp, Sigma, PieChart, Zap, Brain } from 'lucide-react';
+import { TrendingUp, Sigma, Brain } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { generateAssetUniverse, projectWeights, optimizePortfolio, generateFrontier } from '../math';
 import { useDatasetFeed } from '../hooks/useDatasetFeed';

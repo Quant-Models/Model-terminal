@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -12,7 +12,6 @@ import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
 
 type Kinematics = 'constant' | 'velocity';
-
 
 function normalRandom(seed: number): number {
  const u1 = seededRandom(seed * 7 + 13);

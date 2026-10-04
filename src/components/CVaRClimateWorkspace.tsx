@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft } from 'lucide-react';
-import { BlockMath, InlineMath } from './math/MathRenderer';
+import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
@@ -489,7 +489,6 @@ const SectorDecompCanvas: React.FC<{ result: ClimateVaRResult; animFrame: number
  useEffect(() => { draw(); }, [draw, animFrame]);
  return <canvas ref={canvasRef} className="w-full h-full rounded-none" style={{ background: '#0a0b0d' }} />;
 };
-
 
 const MetricBlock: React.FC<{ label: string; value: string; colorClass: string }> = ({ label, value, colorClass }) => (
  <div className="border border-white/5 p-3 space-y-1">

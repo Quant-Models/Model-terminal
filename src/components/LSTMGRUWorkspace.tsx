@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, Cpu, Sigma, Activity, Brain, Zap, Eye } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import {
   type TrainResult,
@@ -238,8 +238,6 @@ const PriceChart: React.FC<{
   />
  );
 };
-
-
 
 export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [modelType, setModelType] = useState<'LSTM' | 'GRU'>('LSTM');

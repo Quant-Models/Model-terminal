@@ -1,13 +1,10 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { z, ZodError } from 'zod';
 import {
-  getCatalog,
-  getMeta,
   getCandles,
   getSeries,
   getOptionsChain,
   getOptionsFlow,
-  getUsage,
   getReference,
   LSEError,
 } from '../services/lseClient.js';
@@ -19,23 +16,6 @@ function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
     fn(req, res).catch(next);
   };
 }
-
-const catalogSchema = z.object({
-  class: z.string().optional(),
-  exchange: z.string().optional(),
-  currency: z.string().optional(),
-});
-
-router.get('/catalog', asyncHandler(async (req, res) => {
-  const params = catalogSchema.parse(req.query);
-  const data = await getCatalog(params as Record<string, string>);
-  res.json({ ok: true, data });
-}));
-
-router.get('/meta', asyncHandler(async (_req, res) => {
-  const data = await getMeta();
-  res.json({ ok: true, data });
-}));
 
 const candlesSchema = z.object({
   symbol: z.string().min(1),
@@ -83,11 +63,6 @@ const optionsFlowSchema = z.object({
 router.get('/options/flow', asyncHandler(async (req, res) => {
   const params = optionsFlowSchema.parse(req.query);
   const data = await getOptionsFlow(params);
-  res.json({ ok: true, data });
-}));
-
-router.get('/usage', asyncHandler(async (_req, res) => {
-  const data = await getUsage();
   res.json({ ok: true, data });
 }));
 

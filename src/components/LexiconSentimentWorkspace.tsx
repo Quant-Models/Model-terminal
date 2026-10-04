@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, BookOpen, Sigma, Activity, Filter, Eye, ToggleLeft, Type } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { computeGlobalMetrics, getLexicon, DEFAULT_CORPUS } from '../engine/models/lexicon-sentiment';
 import type { SentenceResult } from '../engine/models/lexicon-sentiment';
@@ -270,7 +270,6 @@ const SentimentOscillator: React.FC<{
   />
  );
 };
-
 
 const TextAreaInput: React.FC<{
  label: string; value: string; onChange: (v: string) => void; rows?: number;

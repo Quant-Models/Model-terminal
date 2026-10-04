@@ -24,22 +24,6 @@ CREATE TABLE IF NOT EXISTS workspaces (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS model_runs (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  workspace_id TEXT,
-  model_id TEXT NOT NULL,
-  inputs TEXT NOT NULL DEFAULT '{}',
-  outputs TEXT,
-  execution_mode TEXT NOT NULL DEFAULT 'client',
-  execution_time_ms INTEGER,
-  status TEXT NOT NULL DEFAULT 'completed',
-  error_message TEXT,
-  created_at TEXT NOT NULL,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE SET NULL
-);
-
 CREATE TABLE IF NOT EXISTS portfolios (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,

@@ -8,7 +8,6 @@
 export const WORKSPACE_VERSION = '1.0.0';
 export const MAX_RECENT_RUNS = 50;
 export const STORAGE_KEY = 'qnt_workspace_state';
-export const SOFT_DELETE_WINDOW_MS = 72 * 60 * 60 * 1000; // 72 hours
 
 // ---------------------------------------------------------------------------
 // Core State

@@ -65,30 +65,3 @@ export function crrBinomialPrice(
  }
  return { price: tree[0][0], tree };
 }
-
-export function fdmPrice(
- S0: number, K: number, T: number, r: number, sigma: number, M: number, Nsteps: number
-): { price: number; surface: number[][] } {
- const dt = T / Nsteps;
- const ds = S0 * 3 / M;
- const grid: number[][] = Array.from({ length: M + 1 }, () => new Array(Nsteps + 1).fill(0));
-
- for (let i = 0; i <= M; i++) {
-  const s = i * ds;
-  grid[i][Nsteps] = max(s - K, 0);
- }
-
- for (let j = Nsteps - 1; j >= 0; j--) {
-  for (let i = 1; i < M; i++) {
-   const a = 0.5 * dt * (sigma * sigma * i * i - r * i);
-   const b = 1 - dt * (sigma * sigma * i * i + r);
-   const c = 0.5 * dt * (sigma * sigma * i * i + r * i);
-   grid[i][j] = a * grid[i - 1][j + 1] + b * grid[i][j + 1] + c * grid[i + 1][j + 1];
-  }
-  grid[0][j] = grid[0][j + 1] * exp(-r * dt);
-  grid[M][j] = M * ds - K * exp(-r * (Nsteps - j) * dt);
- }
-
- const sIdx = Math.round(S0 / ds);
- return { price: grid[sIdx]?.[0] || 0, surface: grid };
-}

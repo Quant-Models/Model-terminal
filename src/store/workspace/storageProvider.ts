@@ -245,16 +245,6 @@ export async function createStorageProvider(): Promise<WorkspaceStorageProvider>
   return cachedProvider;
 }
 
-/** Synchronous getter for the cached provider (after first async init). */
-export function getStorageProvider(): WorkspaceStorageProvider | null {
-  return cachedProvider;
-}
-
-/** Reset cached provider (for testing). */
-export function resetStorageProvider(): void {
-  cachedProvider = null;
-}
-
 // ---------------------------------------------------------------------------
 // Dataset Storage Provider — shares same backend selection
 // ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
+import { BlockMath } from './math/MathRenderer';
+import { ArrowLeft, Sigma, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -153,7 +153,6 @@ const LINE_COLORS = [
  '#fcd34d', '#5eead4', '#fca5a5', '#a7f3d0', '#93c5fd',
  '#fde68a', '#6b7280', '#9ca3af', '#d1d5db', '#e5e7eb',
 ];
-
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color, sub }) => (
  <div className="border border-white/5 p-4 text-center">

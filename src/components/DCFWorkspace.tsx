@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { TrendingUp, Sigma, AlertTriangle, Repeat, Save, Printer } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { AbstractModelLayout } from './AbstractModelLayout';

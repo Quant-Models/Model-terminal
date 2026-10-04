@@ -24,8 +24,10 @@ if hasattr(sys.stdout, "reconfigure"):
 # so writes always stay inside the checkout regardless of the caller's cwd.
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-TARGET_EXTENSIONS = {".md", ".txt", ".ts", ".tsx", ".py", ".json"}
-IGNORE_DIRS = {".git", "node_modules", "dist", "build", ".next", "__pycache__", ".agents", ".gemini"}
+TARGET_EXTENSIONS = {".md", ".txt", ".ts", ".tsx", ".py", ".json", ".yml", ".yaml", ".html"}
+IGNORE_DIRS = {".git", "node_modules", "dist", "build", ".next", "__pycache__", ".agents", ".gemini",
+               "coverage", "playwright-report", "test-results", "blob-report",
+               ".venv", ".pytest_cache", ".vercel"}
 # These files intentionally contain literal mojibake samples (pattern docs)
 # and must never be "repaired".
 SKIP_FILES = {"check-encoding.py", "repair-encoding.py"}

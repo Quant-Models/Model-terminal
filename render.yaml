@@ -10,13 +10,20 @@ services:
         value: production
       - key: PORT
         value: 10000
+      # REQUIRED in production: comma-separated allowed browser origins.
+      # Without it the server falls back to the localhost dev allowlist and
+      # every deployed frontend request is CORS-rejected. Set to the deployed
+      # frontend origin(s), e.g. https://<your-site>.vercel.app
       - key: CORS_ORIGIN
         sync: false
+      # REQUIRED in production (file:local.db fallback is dev-only).
       - key: TURSO_DATABASE_URL
         sync: false
       - key: TURSO_AUTH_TOKEN
         sync: false
+      # REQUIRED in production — server exits at boot without it (config.ts).
       - key: JWT_SECRET
         sync: false
+      # Optional — only needed for the /lse/* routes.
       - key: LSE_API_KEY
         sync: false

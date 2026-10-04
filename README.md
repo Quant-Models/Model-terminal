@@ -81,8 +81,6 @@ Model-terminal/
 │   │   ├── ParamInput.tsx         # Reusable parameter input control
 │   │   ├── ParamSlider.tsx        # Slider-based parameter control
 │   │   ├── ModelCard.tsx          # Model selection card
-│   │   ├── ModelRowMobile.tsx     # Mobile model list row
-│   │   ├── DomainTabs.tsx         # Domain filter tabs
 │   │   ├── AnalyticsPanel.tsx     # Results display panel
 │   │   ├── ExecutionGradeBadge.tsx# Grade badge (EDU/SIM/R&D/PROD)
 │   │   ├── ModelTransparencyPanel.tsx # Assumptions/limitations dossier panel
@@ -295,7 +293,7 @@ Model-terminal/
 │   └── test/                      # Test infrastructure
 │       └── model-registry-integrity.test.ts
 │
-├── docs/                          # 79 model specification documents
+├── docs/                          # 79 model specs + shared technical spec
 │   ├── technical-specification.md # LOB simulation & Almgren-Chriss specs
 │   ├── black-scholes-spec.md
 │   ├── heston-spec.md
@@ -346,10 +344,8 @@ Model-terminal/
 │   ├── verify-build.mjs           # Build verification (bundle gates + smoke)
 │   ├── health-probe.mjs           # Backend health probe (release gate / deploy)
 │   ├── analyze-bundle.mjs         # Bundle size analysis & threshold enforcement
-│   ├── validate-model-registry.mjs # Model registry integrity checks
 │   ├── check-encoding.py          # UTF-8 mojibake detector
-│   ├── repair-encoding.py         # Encoding repair utility
-│   └── archive/                   # Archived scripts
+│   └── repair-encoding.py         # Encoding repair utility
 │
 ├── dist-check/                    # Build verification artifacts
 │
@@ -359,7 +355,7 @@ Model-terminal/
 ├── index.html                     # HTML entry point
 ├── package.json                   # Dependencies & scripts
 ├── package-lock.json              # Lock file
-├── vite.config.ts                 # Vite config (React + Tailwind, port 4173)
+├── vite.config.ts                 # Vite config (React + Tailwind, dev port 5173)
 ├── tsconfig.json                  # TypeScript config (ES2022, React JSX)
 ├── vitest.config.ts               # Vitest test config
 ├── playwright.config.ts           # Playwright E2E config
@@ -607,11 +603,11 @@ node scripts/health-probe.mjs https://<render-service>/health  # deployed Render
 npm install
 pip install -r backend/requirements-dev.txt
 
-# Start everything (frontend :4173, Express :3001, FastAPI :8000)
+# Start everything (frontend :5173, Express :3001, FastAPI :8000)
 npm run dev:all
 
 # Open in browser
-open http://localhost:4173
+open http://localhost:5173
 ```
 
 The app health-checks Express at startup (and FastAPI when `VITE_FASTAPI_URL`
@@ -633,12 +629,12 @@ VITE_FASTAPI_URL=http://localhost:8000
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start Vite dev server on port 4173 |
+| `npm run dev` | Start Vite dev server on port 5173 |
 | `npm run typecheck` | TypeScript type checking (`tsc --noEmit`) |
 | `npm run build` | Typecheck + production build to `dist/` (`NODE_ENV=production`) |
 | `npm run preview` | Preview the production build on port 4173 |
-| `npm run lint` | TypeScript type checking (alias for `typecheck`) |
 | `npm run test` | Run Vitest unit/math tests |
+| `npm run test:cov` | Run Vitest with coverage thresholds (same gate as CI) |
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:registry` | Run model registry integrity tests |
 | `npm run test:smoke` | Playwright smoke tests against the served app |
@@ -648,7 +644,7 @@ VITE_FASTAPI_URL=http://localhost:8000
 | `npm run build:verify` | Build, then verify bundle gates + boot a preview smoke check |
 | `npm run build:analyze` | Report bundle sizes and enforce size thresholds (`dist/` required) |
 | `npm run analyze` | Full build with interactive treemap report (`ANALYZE=1`) |
-| `npm run verify:release-gate` | Full gate: typecheck → unit tests → build → preview smoke → backend health probe |
+| `npm run verify:release-gate` | Full gate: typecheck → unit tests with coverage → build → preview smoke → backend health probe |
 | `npm run server` | Start the Node.js backend server (port 3001) |
 | `npm run server:build` | Build the Node.js backend |
 | `npm run backend` | Start the FastAPI Python backend (port 8000) |
@@ -658,23 +654,25 @@ VITE_FASTAPI_URL=http://localhost:8000
 
 ### Release Gate (CI)
 
-Every push to `main` and every PR against `main` runs the **Release Gate & Production Build Verification** workflow (`.github/workflows/ci.yml`), executing in strict order:
+Every push to `main` or `master` and every PR against them runs the **Release Gate & Production Build Verification** workflow (`.github/workflows/ci.yml`) as four parallel jobs:
 
-1. `npm run typecheck` — TypeScript validation
-2. `npm run test` — unit / math engine tests (incl. the health-gate tests)
-3. `npm run build` — production compilation (`tsc && vite build`, `NODE_ENV=production`)
-4. `npm run build:analyze` — bundle size report + threshold enforcement
-5. `npm run test:smoke` — Playwright smoke tests booted against `npm run preview` (the
-   compiled `dist/` bundle via `vite preview`), **not** the dev server. Playwright's
-   `webServer` list starts all three servers and waits on their health probes —
-   if a backend is unhealthy the run refuses to start
-6. `backend-pytest` job — FastAPI backend tests run in parallel
+1. **Encoding / Mojibake check** — `python scripts/check-encoding.py` (`.md/.txt/.ts/.tsx/.py/.json/.yml/.yaml/.html`)
+2. **`backend-pytest`** — FastAPI backend tests
+3. **Release gate (production build)**:
+   1. `npm run typecheck` — TypeScript validation
+   2. `npx vitest run --coverage` — unit / math engine tests with coverage thresholds (incl. the health-gate tests)
+   3. `npm run build` — production compilation (`tsc && vite build`, `NODE_ENV=production`)
+   4. `npm run build:analyze` — bundle size report + threshold enforcement
+   5. `npm run test:smoke` — Playwright smoke tests booted against `npm run preview` (the
+      compiled `dist/` bundle via `vite preview`), **not** the dev server. Playwright's
+      `webServer` list starts all three servers and waits on their health probes —
+      if a backend is unhealthy the run refuses to start
+4. **E2E + visual regression** — full Playwright suite against the production preview
 
 Any stage failure aborts the pipeline with a non-zero exit code and fails the PR merge
 check. This catches production-only bugs (minification crashes, broken lazy imports /
 `ChunkLoadError`, asset path resolution failures, and bundle size regressions) that a
-dev-server run would miss. A full E2E + visual regression job also runs against the
-production preview in parallel. An encoding/mojibake check also runs to catch Unicode corruption.
+dev-server run would miss.
 
 ---
 

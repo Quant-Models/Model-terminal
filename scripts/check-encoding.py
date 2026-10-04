@@ -21,8 +21,10 @@ MOJIBAKE_PATTERNS = [
     "â\x80\x9d",
 ]
 
-TARGET_EXTENSIONS = {".md", ".txt", ".ts", ".tsx", ".py", ".json"}
-IGNORE_DIRS = {".git", "node_modules", "dist", "build", ".next", "__pycache__"}
+TARGET_EXTENSIONS = {".md", ".txt", ".ts", ".tsx", ".py", ".json", ".yml", ".yaml", ".html"}
+IGNORE_DIRS = {".git", "node_modules", "dist", "build", ".next", "__pycache__",
+               "coverage", "playwright-report", "test-results", "blob-report",
+               ".venv", ".pytest_cache", ".vercel"}
 SELF_NAME = "check-encoding.py"
 
 # Resolve the repository root relative to this script, never process.cwd(),

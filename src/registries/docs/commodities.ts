@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const COMMODITIES_DOCS: Record<string, ModelDoc> = {
 
-
   OU_JUMP: {
     modelId: 'OU_JUMP',
     title: 'Ornstein-Uhlenbeck Jump Diffusion',
@@ -48,7 +47,6 @@ def ou_jump_simulate(S0, theta, mu, sigma, jump_int, jump_mean, jump_std, dt, n_
     ],
   },
 
-
   CRACK_SPREAD: {
     modelId: 'CRACK_SPREAD',
     title: 'Crack Spread (Refining Margin)',
@@ -79,7 +77,6 @@ def ou_jump_simulate(S0, theta, mu, sigma, jump_int, jump_mean, jump_std, dt, n_
     ],
   },
 
-
   SPARK_SPREAD: {
     modelId: 'SPARK_SPREAD',
     title: 'Spark Spread (Power Generation Margin)',
@@ -109,7 +106,6 @@ def ou_jump_simulate(S0, theta, mu, sigma, jump_int, jump_mean, jump_std, dt, n_
       },
     ],
   },
-
 
   GIBSON_SCHWARTZ: {
     modelId: 'GIBSON_SCHWARTZ',

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine } from 'recharts';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -22,7 +22,6 @@ const pairLabels: Record<AssetPair, [string, string]> = {
  'oil-gold': ['Oil', 'Gold'],
  'tech-chips': ['Tech', 'Chips'],
 };
-
 
  export const GrangerWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');

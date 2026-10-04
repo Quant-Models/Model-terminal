@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const ECONOMETRICS_DOCS: Record<string, ModelDoc> = {
 
-
   GARCH: {
     modelId: 'GARCH',
     title: 'GARCH(1,1) Volatility Model',
@@ -41,7 +40,6 @@ export const ECONOMETRICS_DOCS: Record<string, ModelDoc> = {
     ],
   },
 
-
   ARIMA: {
     modelId: 'ARIMA',
     title: 'ARIMA Time Series Model',
@@ -74,7 +72,6 @@ def arima_forecast(data, p, d, q, steps):
       },
     ],
   },
-
 
   OU_PROCESS: {
     modelId: 'OU_PROCESS',
@@ -113,7 +110,6 @@ def arima_forecast(data, p, d, q, steps):
     ],
   },
 
-
   BOLLINGER_BANDS: {
     modelId: 'BOLLINGER_BANDS',
     title: 'Bollinger Bands Technical Indicator',
@@ -146,7 +142,6 @@ def arima_forecast(data, p, d, q, steps):
       },
     ],
   },
-
 
   VAR_ECONOMETRIC: {
     modelId: 'VAR_ECONOMETRIC',
@@ -185,7 +180,6 @@ def var_forecast(Y, A_list, steps=5):
     ],
   },
 
-
   ECM: {
     modelId: 'ECM',
     title: 'Error Correction Model',
@@ -216,7 +210,6 @@ def var_forecast(Y, A_list, steps=5):
       },
     ],
   },
-
 
   KALMAN_FILTER: {
     modelId: 'KALMAN_FILTER',
@@ -252,7 +245,6 @@ def kalman_step(F, H, Q, R, x, P, y):
       },
     ],
   },
-
 
   GRANGER_CAUSALITY: {
     modelId: 'GRANGER_CAUSALITY',

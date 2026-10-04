@@ -1,7 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
-import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, TrendingUp, Zap, AlertTriangle, Binary, GitBranch, Sigma, Star, GitCompareArrows, SlidersHorizontal, History } from 'lucide-react';
-import { ResponsiveContainer, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ScatterChart, Scatter, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
-import { BlockMath, InlineMath } from './math/MathRenderer';
+import { Search, ShieldAlert, Activity, ChevronRight, ArrowLeft, BookOpen, GraduationCap, X, Terminal, FileText, Clock, Server, Code2, Star, GitCompareArrows, SlidersHorizontal, History } from 'lucide-react';
 
 import { ALL_MODELS, DOMAINS, DOMAIN_SHORT_LABELS } from '../shared/types/models';
 import type { FinancialDomain, FinancialModel } from '../shared/types/models';
@@ -169,7 +167,6 @@ const ModelGridCard: React.FC<ModelGridCardProps> = ({
   </div>
  );
 };
-
 
 const WaitingFallback: React.FC<{ label?: string }> = ({ label }) => (
  <div className="flex flex-col items-center justify-center h-full w-full min-h-[80px]">
@@ -371,7 +368,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
     onSelectModel(modelId);
    }
   };
-
 
   const renderDiscoveryCard = useCallback((model: FinancialModel) => {
    return (

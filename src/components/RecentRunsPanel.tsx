@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { m as motion, AnimatePresence } from 'motion/react';
-import { RotateCcw, Clock, Trash2, Cpu } from 'lucide-react';
+import { RotateCcw, Clock, Cpu } from 'lucide-react';
 import { useWorkspaceStore } from '../store/workspaceStore';
 
 interface Props {

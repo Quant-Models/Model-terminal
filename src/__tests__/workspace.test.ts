@@ -68,7 +68,7 @@ describe('workspace: migrations', () => {
 describe('workspace: store scenario CRUD', () => {
   beforeEach(() => {
     useWorkspaceStore.setState(defaultWorkspaceState());
-    useTriPanelStore.setState({ activeModelId: null, params: {}, results: null, isExecuting: false });
+    useTriPanelStore.setState({ activeModelId: null, params: {}, });
   });
 
   it('creates a scenario and sets it active', () => {
@@ -259,7 +259,7 @@ describe('workspace: store recent runs', () => {
 describe('workspace: store restore run', () => {
   beforeEach(() => {
     useWorkspaceStore.setState(defaultWorkspaceState());
-    useTriPanelStore.setState({ activeModelId: null, params: {}, results: null, isExecuting: false });
+    useTriPanelStore.setState({ activeModelId: null, params: {}, });
   });
 
   it('restores a run without writing to another store', () => {

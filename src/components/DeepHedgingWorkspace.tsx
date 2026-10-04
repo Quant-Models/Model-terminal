@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, Waves, DollarSign } from 'lucide-react';
+import { ArrowLeft, Sigma, Activity, Filter, Eye, Zap, Waves } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -600,7 +600,6 @@ const PolicyMap: React.FC<{ policyGrid: number[][] }> = ({ policyGrid }) => {
    style={{ height: 160, background: '#0a0b0d' }} />
  );
 };
-
 
 export const DeepHedgingWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [numPaths, setNumPaths] = useState(50);

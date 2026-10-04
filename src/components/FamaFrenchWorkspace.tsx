@@ -10,7 +10,6 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { ParamSlider } from './ParamSlider';
 
-
 const HoverTelemetryTooltip: React.FC<{ active?: boolean; payload?: any[]; label?: string }> = ({ active, payload, label }) => {
  if (!active || !payload?.length) return null;
  const total = payload.reduce((s: number, p: any) => s + (typeof p.value === 'number' ? p.value : 0), 0);

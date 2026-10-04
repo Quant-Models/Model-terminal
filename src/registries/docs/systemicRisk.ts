@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const SYSTEMIC_RISK_DOCS: Record<string, ModelDoc> = {
 
-
   SRISK: {
     modelId: 'SRISK',
     title: 'Systemic Risk (SRISK)',
@@ -36,7 +35,6 @@ def srisk(debt, equity_market, k=0.08, crisis_drawdown=-0.4):
       },
     ],
   },
-
 
   COVAR: {
     modelId: 'COVAR',
@@ -74,7 +72,6 @@ def delta_covar(returns_i, returns_j, quantile=0.05):
     ],
   },
 
-
   CVAR_CLIMATE: {
     modelId: 'CVAR_CLIMATE',
     title: 'Climate Value at Risk',
@@ -110,7 +107,6 @@ def delta_covar(returns_i, returns_j, quantile=0.05):
       },
     ],
   },
-
 
   NETWORK_CONTAGION: {
     modelId: 'NETWORK_CONTAGION',

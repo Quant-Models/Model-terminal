@@ -8,7 +8,6 @@ import type { ModelDeskAssignment, ParamField } from '../index';
 
 export const BLEEDING_EDGE_DESK_MAP: ModelDeskAssignment = {
 
-
   // Desk 10: Bleeding Edge
   DEEP_HEDGING_RL: 'Desk 10: Bleeding Edge',
 
@@ -19,7 +18,6 @@ export const BLEEDING_EDGE_DESK_MAP: ModelDeskAssignment = {
 
 export const BLEEDING_EDGE_DEFAULT_PARAMS: Record<string, Record<string, number | string>> = {
 
-
   // ========== Desk 10: Bleeding Edge ==========
   DEEP_HEDGING_RL: { S0: 100, K: 100, T: 1.0, r: 0.05, sigma: 0.2, nSteps: 50, episodes: 200, lr: 0.001, transactionCost: 0.001 },
 
@@ -29,7 +27,6 @@ export const BLEEDING_EDGE_DEFAULT_PARAMS: Record<string, Record<string, number 
 };
 
 export const BLEEDING_EDGE_FORMULA_MAP: Record<string, string> = {
-
 
   // Desk 10: Bleeding Edge
   DEEP_HEDGING_RL: '\\\\min_{\\\\theta} \\\\mathbb{E}\\\\left[\\\\sum_{t=0}^T \\\\beta^t \\\\text{PnL}_t(\\\\delta_\\\\theta)\\\\right], \\\\quad \\\\pi_\\\\theta(s_t) = \\\\delta_t',

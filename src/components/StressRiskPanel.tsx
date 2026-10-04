@@ -7,8 +7,6 @@
 
 import React from 'react';
 import {
-  TrendingDown,
-  TrendingUp,
   ChevronDown,
   ChevronRight,
   AlertTriangle,
@@ -32,20 +30,10 @@ export const StressRiskPanel: React.FC<Props> = ({ className = '' }) => {
   const activePreset = useStressModeStore((s) => s.activePreset);
   const activeShock = useStressModeStore((s) => s.activeShock);
   const liquidityStatus = useStressModeStore((s) => s.liquidityStatus);
-  const modelResults = useStressModeStore((s) => s.modelResults);
   const setShowRiskPanel = useStressModeStore((s) => s.setShowRiskPanel);
   const setRiskPanelCollapsed = useStressModeStore((s) => s.setRiskPanelCollapsed);
 
   if (!enabled || !showRiskPanel || !activePreset) return null;
-
-  const modelEntries = Object.entries(modelResults);
-  const totalModelsStressed = modelEntries.length;
-
-  const avgDeltaPnl =
-    modelEntries.length > 0
-      ? modelEntries.reduce((sum, [, r]) => sum + (r.deltaPnl ?? 0), 0) /
-        modelEntries.length
-      : 0;
 
   return (
     <div
@@ -84,31 +72,6 @@ export const StressRiskPanel: React.FC<Props> = ({ className = '' }) => {
             <span className="text-[10px] font-mono text-white/60 uppercase tracking-wider">
               {activePreset.shortLabel}
             </span>
-            <span className="text-[10px] font-mono text-white/20">
-              {totalModelsStressed} model{totalModelsStressed !== 1 ? 's' : ''} stressed
-            </span>
-          </div>
-
-          {/* Net P&L Impact */}
-          <div className="border border-white/5 p-3">
-            <div className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-1">
-              Net P&L Impact
-            </div>
-            <div className="flex items-center gap-2">
-              {avgDeltaPnl >= 0 ? (
-                <TrendingUp size={14} className="text-emerald-400" />
-              ) : (
-                <TrendingDown size={14} className="text-rose-400" />
-              )}
-              <span
-                className={`text-lg font-bold font-mono ${
-                  avgDeltaPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                }`}
-              >
-                {avgDeltaPnl >= 0 ? '+' : ''}
-                {avgDeltaPnl.toFixed(2)}
-              </span>
-            </div>
           </div>
 
           {/* Greek Sensitivity Summary */}
@@ -190,37 +153,6 @@ export const StressRiskPanel: React.FC<Props> = ({ className = '' }) => {
               </span>
             </div>
           </div>
-
-          {/* Per-Model Results */}
-          {modelEntries.length > 0 && (
-            <div className="border border-white/5 p-3">
-              <div className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-2">
-                Model-Level Impact
-              </div>
-              <div className="space-y-1.5 max-h-[120px] overflow-y-auto">
-                {modelEntries.map(([modelId, comparison]) => (
-                  <div
-                    key={modelId}
-                    className="flex items-center justify-between text-[10px] font-mono"
-                  >
-                    <span className="text-white/50 truncate max-w-[120px]">
-                      {modelId}
-                    </span>
-                    <span
-                      className={
-                        comparison.deltaPnl >= 0
-                          ? 'text-emerald-400'
-                          : 'text-rose-400'
-                      }
-                    >
-                      {comparison.deltaPnl >= 0 ? '+' : ''}
-                      {comparison.deltaPnl.toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
     </div>

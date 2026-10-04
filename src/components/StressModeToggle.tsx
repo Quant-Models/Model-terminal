@@ -6,7 +6,7 @@
 // ============================================================================
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Zap, ChevronDown, Settings, AlertTriangle } from 'lucide-react';
+import { Zap, ChevronDown, Settings } from 'lucide-react';
 import { useStressModeStore } from '../store/stressModeStore';
 import {
   SCENARIO_PRESETS,

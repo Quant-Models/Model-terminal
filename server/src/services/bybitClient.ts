@@ -4,7 +4,7 @@
 // ============================================================================
 
 import { cryptoCacheGet, cryptoCacheSet, cryptoCacheKey } from './cryptoCache.js';
-import type { NormalizedPerpTicker, NormalizedFundingHistory, NormalizedOrderBook } from '../types/crypto.js';
+import type { NormalizedPerpTicker } from '../types/crypto.js';
 
 const BASE = 'https://api.bybit.com';
 
@@ -58,24 +58,6 @@ interface BybitTickerResult {
   }>;
 }
 
-interface BybitFundingResult {
-  category: string;
-  list: Array<{
-    symbol: string;
-    fundingRate: string;
-    fundingRateTimestamp: string;
-  }>;
-  nextPageCursor?: string;
-}
-
-interface BybitOrderBookResult {
-  category: string;
-  s: string;
-  b: [string, string][];
-  a: [string, string][];
-  ts: string;
-}
-
 // ── Public API ──────────────────────────────────────────────────────────
 
 export async function fetchBybitTicker(symbol: string): Promise<NormalizedPerpTicker> {
@@ -100,37 +82,3 @@ export async function fetchBybitTicker(symbol: string): Promise<NormalizedPerpTi
   };
 }
 
-export async function fetchBybitFundingHistory(
-  symbol: string,
-  limit: number = 100,
-): Promise<NormalizedFundingHistory[]> {
-  const raw = await bybitFetch<BybitFundingResult>('/v5/market/funding/history', {
-    category: 'linear',
-    symbol,
-    limit: String(Math.min(limit, 200)),
-  });
-  return raw.list.map((r) => ({
-    exchange: 'bybit' as const,
-    symbol: r.symbol,
-    fundingRate: parseFloat(r.fundingRate),
-    fundingTime: parseInt(r.fundingRateTimestamp, 10),
-  }));
-}
-
-export async function fetchBybitOrderBook(
-  symbol: string,
-  limit: number = 20,
-): Promise<NormalizedOrderBook> {
-  const raw = await bybitFetch<BybitOrderBookResult>('/v5/market/orderbook', {
-    category: 'linear',
-    symbol,
-    limit: String(Math.min(limit, 500)),
-  });
-  return {
-    exchange: 'bybit',
-    symbol,
-    timestamp: parseInt(raw.ts, 10) || Date.now(),
-    bids: raw.b.map(([p, q]) => [parseFloat(p), parseFloat(q)]),
-    asks: raw.a.map(([p, q]) => [parseFloat(p), parseFloat(q)]),
-  };
-}

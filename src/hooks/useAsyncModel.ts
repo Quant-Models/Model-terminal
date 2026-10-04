@@ -4,6 +4,7 @@ import type { ModelExecutionMode, ValidationError } from '../engine';
 import { getModelExecutionAvailability } from '../modelRunner';
 import type { ExecutionStatus, ModelExecutionAudit, ModelExecutionTier } from '../modelRunner';
 import { useExecutionTelemetry } from '../shared/executionTelemetry';
+import { useWorkspaceStore } from '../store/workspace';
 
 export type JobStatus = 'IDLE' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 
@@ -135,6 +136,26 @@ export function useAsyncModel<T = any>() {
       mode: outcome.mode,
       executionTimeMs: outcome.executionTimeMs,
     });
+
+    if (outcome.success) {
+      const ws = useWorkspaceStore.getState();
+      const data = outcome.data as unknown;
+      const outputsSummary: Record<string, number> = {};
+      if (data !== null && typeof data === 'object' && !Array.isArray(data)) {
+        for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
+          if (typeof v === 'number' && Number.isFinite(v)) outputsSummary[k] = v;
+          if (Object.keys(outputsSummary).length >= 6) break;
+        }
+      }
+      ws.recordExecution({
+        modelId,
+        scenarioName:
+          (ws.activeScenarioId && ws.scenarios[ws.activeScenarioId]?.name) || 'Default',
+        inputs: { ...(params ?? {}) },
+        outputsSummary,
+        runtimeMs: outcome.executionTimeMs,
+      });
+    }
 
     setWarnings(outcome.warnings);
     setMode(outcome.mode);

@@ -12,7 +12,6 @@ export const PORTFOLIO_DESK_MAP: ModelDeskAssignment = {
   // Desk 4: Risk & Factor
   VAR: 'Desk 4: Risk & Factor',
 
-
   // Desk 9: Portfolio Optimization
   KELLY: 'Desk 9: Portfolio Optimization',
 
@@ -74,7 +73,6 @@ export const PORTFOLIO_FORMULA_MAP: Record<string, string> = {
   // ML models from ALL_MODELS not in original engine config
   // Desk 4: Risk & Factor
   VAR: '\\\\text{CVaR}_\\\\alpha = -\\\\mathbb{E}[R \\\\mid R \\\\le -\\\\text{VaR}_\\\\alpha]',
-
 
   // Desk 9: Portfolio Optimization
   KELLY: 'f^* = \\\\frac{p}{a} - \\\\frac{q}{b}',

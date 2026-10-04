@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const PORTFOLIO_DOCS: Record<string, ModelDoc> = {
 
-
   MVO: {
     modelId: 'MVO',
     title: 'Mean-Variance Optimization',
@@ -43,7 +42,6 @@ def mvo_weights(mu, Sigma, lam=2.5):
     ],
   },
 
-
   BLACK_LITTERMAN: {
     modelId: 'BLACK_LITTERMAN',
     title: 'Black-Litterman Model',
@@ -80,7 +78,6 @@ def black_litterman(Sigma, P, Q, Omega, tau=0.05, delta=2.5):
       },
     ],
   },
-
 
   HRP: {
     modelId: 'HRP',
@@ -121,7 +118,6 @@ def hrp_weights(returns, linkage_method='single'):
     ],
   },
 
-
   RISK_PARITY: {
     modelId: 'RISK_PARITY',
     title: 'Risk Parity',
@@ -161,7 +157,6 @@ def risk_parity_weights(Sigma, tol=1e-8, max_iter=1000):
     ],
   },
 
-
   VAR: {
     modelId: 'VAR',
     title: 'Value at Risk (Parametric)',
@@ -196,7 +191,6 @@ def parametric_var(portfolio_value, daily_vol, horizon, alpha=0.95):
     ],
   },
 
-
   CVAR: {
     modelId: 'CVAR',
     title: 'Conditional Value at Risk (CVaR)',
@@ -228,7 +222,6 @@ def cvar(returns, alpha=0.95):
     ],
   },
 
-
   KELLY: {
     modelId: 'KELLY',
     title: 'Kelly Criterion',
@@ -258,7 +251,6 @@ def cvar(returns, alpha=0.95):
       },
     ],
   },
-
 
   MONTE_CARLO_PORTFOLIO: {
     modelId: 'MONTE_CARLO_PORTFOLIO',
@@ -296,7 +288,6 @@ def mc_portfolio(mu, Sigma, n_sims=10000, horizon=252):
     ],
   },
 
-
   SHARPE_RATIO: {
     modelId: 'SHARPE_RATIO',
     title: 'Sharpe Ratio',
@@ -327,7 +318,6 @@ def sharpe_ratio(returns, rf=0.04, periods=252):
       },
     ],
   },
-
 
   SORTINO_RATIO: {
     modelId: 'SORTINO_RATIO',
@@ -361,7 +351,6 @@ def sortino_ratio(returns, mar=0.0, periods=252):
       },
     ],
   },
-
 
   EVT_POT: {
     modelId: 'EVT_POT',
@@ -399,7 +388,6 @@ def fit_gpd(data, threshold):
       },
     ],
   },
-
 
   EVT_BLOCK_MAXIMA: {
     modelId: 'EVT_BLOCK_MAXIMA',

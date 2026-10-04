@@ -10,7 +10,6 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { ParamSlider } from './ParamSlider';
 
-
 interface KyleLambdaResult {
  lambda: number;
  beta: number;

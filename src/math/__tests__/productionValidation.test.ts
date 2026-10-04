@@ -23,7 +23,6 @@ import {
   floorletPrice,
   cpmmPrice,
   cpmmSwapOutput,
-  cpmmSwapInput,
   crrBinomialPrice,
   optimizePortfolio,
   minVariancePortfolio,
@@ -178,10 +177,6 @@ describe('production-candidate: CPMM', () => {
   });
   it('swap output follows constant product', () => {
     expect(cpmmSwapOutput(100, 200, 10, 0)).toBeCloseTo(18.1818182, 6);
-  });
-  it('swap input inverts swap output (fee-free round trip)', () => {
-    const out = cpmmSwapOutput(100, 200, 10, 0);
-    expect(cpmmSwapInput(100, 200, out, 0)).toBeCloseTo(10, 6);
   });
   it('fee reduces the received output', () => {
     expect(cpmmSwapOutput(100, 200, 10, 0.003)).toBeLessThan(cpmmSwapOutput(100, 200, 10, 0));

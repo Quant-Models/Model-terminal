@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft } from 'lucide-react';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
-import { BlockMath, InlineMath } from './math/MathRenderer';
+import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
@@ -380,7 +380,6 @@ const SmileCanvas: React.FC<{ result: Black76Result; animFrame: number }> = ({ r
  useEffect(() => { draw(); }, [draw, animFrame]);
  return <canvas ref={canvasRef} className="w-full h-full" style={{ background: '#0a0b0d' }} />;
 };
-
 
 export const Black76Workspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [product, setProduct] = useState<ProductType>('cap');

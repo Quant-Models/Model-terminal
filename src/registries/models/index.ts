@@ -40,7 +40,6 @@ import { DEFI_MODEL_IDS } from './defi';
 import { COMMODITIES_MODEL_IDS } from './commodities';
 
 import { MODEL_ALIAS_MAP } from './aliases';
-import { DESKS } from './desks';
 import { MODEL_WORKSPACE_MAP, WORKSPACE_ROUTES, NON_MODEL_WORKSPACE_IDS, DOCS_ONLY_MODEL_IDS } from './workspaces';
 import type { WorkspaceRoute } from './workspaces';
 
@@ -166,7 +165,6 @@ export const MODEL_MAP: Record<string, ModelConfigEntry> = Object.fromEntries(
 );
 
 export { MODEL_ALIAS_MAP };
-export { DESKS };
 export { MODEL_WORKSPACE_MAP, WORKSPACE_ROUTES, NON_MODEL_WORKSPACE_IDS, DOCS_ONLY_MODEL_IDS };
 export type { WorkspaceRoute };
 

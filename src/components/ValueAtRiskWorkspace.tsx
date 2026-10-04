@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback, Suspense } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { TrendingUp, ShieldAlert, Brain } from 'lucide-react';
+import { ShieldAlert, Brain } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { explainResult, type ExplainResult } from '../math/explainResultEngine';

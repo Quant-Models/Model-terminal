@@ -1,7 +1,14 @@
 import React, { useCallback, useRef, useState } from 'react';
 import {
-  Download, FileDown, Image, FileText, Share2, Link2,
-  ChevronDown, Copy, Check, Upload, Code2
+  FileDown,
+  Image,
+  FileText,
+  Share2,
+  ChevronDown,
+  Copy,
+  Check,
+  Upload,
+  Code2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useExport, type UseExportOptions } from '../hooks/useExport';

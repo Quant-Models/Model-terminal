@@ -6,7 +6,7 @@ import { Router, type Request, type Response, type NextFunction } from 'express'
 import { z } from 'zod';
 import { db } from '../db.js';
 import { computePortfolioMetrics } from '../services/portfolioCalc.js';
-import { fetchYahooQuotes } from '../services/yahooClient.js';
+import { fetchYahooQuotes, fetchYahooChart } from '../services/yahooClient.js';
 
 const router = Router();
 
@@ -28,6 +28,26 @@ async function ownsPortfolio(userId: string, portfolioId: string): Promise<boole
 function portfolioNotFound(res: Response): void {
   // 404 (not 403) so non-owners cannot enumerate ids.
   res.status(404).json({ ok: false, error: 'Portfolio not found', status: 404 });
+}
+
+/** 1y daily closes per unique symbol; symbols that fail simply drop out. */
+async function fetchPortfolioPriceHistory(
+  holdings: Array<{ symbol: string }>,
+): Promise<Record<string, number[]>> {
+  const symbols = [...new Set(holdings.map((h) => h.symbol))];
+  const priceHistory: Record<string, number[]> = {};
+  await Promise.all(
+    symbols.map(async (symbol) => {
+      try {
+        const chart = await fetchYahooChart(symbol, '1y', '1d');
+        const closes = chart.closes.filter((c): c is number => typeof c === 'number' && c > 0);
+        if (closes.length > 2) priceHistory[symbol] = closes;
+      } catch {
+        // no history → history-dependent metrics stay null
+      }
+    }),
+  );
+  return priceHistory;
 }
 
 // ── GET /portfolios — list all portfolios ─────────────────────────────────
@@ -272,7 +292,7 @@ router.get('/:id/metrics', asyncHandler(async (req, res) => {
     h.weight = totalValue > 0 ? h.marketValue / totalValue : 0;
   }
 
-  const metrics = computePortfolioMetrics(holdings);
+  const metrics = computePortfolioMetrics(holdings, await fetchPortfolioPriceHistory(holdings));
   metrics.portfolioId = id;
 
   res.json({ ok: true, data: metrics });

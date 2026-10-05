@@ -30,7 +30,6 @@ export {
  floorletPrice,
  cpmmPrice,
  cpmmSwapOutput,
- cpmmSwapInput,
 } from './valuation';
 
 // Complex arithmetic
@@ -63,43 +62,26 @@ export { projectWeights, optimizePortfolio, generateFrontier, generateAssetUnive
 export { generateBLUniverse, blackLitterman } from './blackLitterman';
 
 // Fixed income yield curves
-export { vasicekYield, cirYield, hwYield } from './fixedIncome';
+export { hwYield } from './fixedIncome';
 
 // Risk metrics
 export { simulateVaR, analyticGaussianVaR, analyticGaussianES } from './risk';
 
 // Numerical methods
-export { mcSimulate, crrBinomialPrice, fdmPrice } from './numerical';
+export { mcSimulate, crrBinomialPrice } from './numerical';
 
 // GARCH models
 export { garchOmega, garchPersistence, garchUnconditionalVol, garchVarianceRecursion } from './garch';
 
 // Time series
-export { generateARIMA, hurstExponent } from './timeSeries';
-
-// Stochastic differential equations
-export { simulateGBM, simulateGBMPaths, simulateOU, simulateOUPaths } from './sde';
-
-// Systemic risk mathematics
-export {
-  computeMES, computeLRMES, computeSRISKAnalytical,
-  rollingQuantileRegression, eisenbergNoeClearing,
-  computeNetworkCentrality, computeFireSaleAmplification,
-  reverseStressTest, computeTailDependence, computeSystemicRiskComposite,
-} from './systemicRisk';
-export type {
-  MESResult, LRMESResult, SRISKFirmResult, SRISKSystemResult,
-  RollingQuantileResult, ClearingResult, CentralityResult,
-  FireSaleResult, ReverseStressResult, TailDependenceResult,
-  SystemicRiskComposite,
-} from './systemicRisk';
+export { hurstExponent } from './timeSeries';
 
 // Stress testing engine
 export {
   HISTORICAL_SCENARIOS, applyScenario,
-  crossModelContagion, sensitivityTornado, generateStressReport,
+  crossModelContagion, sensitivityTornado,
 } from './stressTesting';
 export type {
   CrisisScenario, StressedParams, CrossModelResult,
-  TornadoResult, StressTestReport,
+  TornadoResult,
 } from './stressTesting';

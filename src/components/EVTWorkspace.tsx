@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Sigma, ShieldAlert, AlertTriangle, Cpu, GitFork, Gauge, BarChart3 } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ScatterChart, Scatter, Line, ComposedChart, Legend } from 'recharts';
+import { ArrowLeft } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, Scatter, Line, ComposedChart } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -10,7 +10,6 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { boxMuller } from '../math/random';
 import { ParamSlider } from './ParamSlider';
-
 
 function studentT(df: number): number {
  const z = boxMuller();

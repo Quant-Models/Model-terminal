@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Activity, Sigma, Zap } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -167,7 +167,6 @@ function computeVannaVolga(
 }
 
 const LINE_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f43f5e'];
-
 
 const MetricBlock: React.FC<{ label: string; value: string; color?: string; sub?: string }> = ({ label, value, color = '#10b981', sub }) => (
  <div className="bg-[#0a0b0d] border border-white/5 rounded-none p-4 text-center">

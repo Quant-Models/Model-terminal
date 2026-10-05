@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, Play, Pause, RefreshCw, Crosshair, ShieldAlert } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, BarChart, Bar, Legend, Line, ComposedChart } from 'recharts';
+import { ArrowLeft, Play, Pause, RefreshCw } from 'lucide-react';
+import { XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, BarChart, Bar, Line, ComposedChart } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -9,7 +9,6 @@ import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { ParamSlider } from './ParamSlider';
-
 
 interface Order {
  id: number; price: number; qty: number; side: 'bid' | 'ask'; timestamp: number; placedAtStep: number;

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, DollarSign, Brain } from 'lucide-react';
+import { BlockMath } from './math/MathRenderer';
+import { ArrowLeft, TrendingUp, Sigma, Activity, Filter, Eye, Zap, BarChart3, Brain } from 'lucide-react';
 import { useDatasetFeed } from '../hooks/useDatasetFeed';
 import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { NELSON_SIEGEL_CONFIG, explainNelsonSiegel, NELSON_SIEGEL_INSIGHT } from '../math/modelExplanations';
@@ -476,7 +476,6 @@ const FactorLoadingCanvas: React.FC<{
 // ============================================================
 // Slider Component
 // ============================================================
-
 
 // ============================================================
 // Main NelsonSiegelWorkspace

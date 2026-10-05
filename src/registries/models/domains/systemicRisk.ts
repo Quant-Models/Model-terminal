@@ -8,7 +8,6 @@ import type { ModelDeskAssignment, ParamField } from '../index';
 
 export const SYSTEMIC_RISK_DESK_MAP: ModelDeskAssignment = {
 
-
   // Desk 14: Climate Risk & Systemic Contagion
   SRISK: 'Desk 14: Climate & Contagion',
 
@@ -20,7 +19,6 @@ export const SYSTEMIC_RISK_DESK_MAP: ModelDeskAssignment = {
 };
 
 export const SYSTEMIC_RISK_DEFAULT_PARAMS: Record<string, Record<string, number | string>> = {
-
 
   // ========== Desk 14: Climate & Contagion ==========
   SRISK: { debtBook: 1000, equityMarket: 200, threshold: 0.4, nFirms: 50 },
@@ -34,7 +32,6 @@ export const SYSTEMIC_RISK_DEFAULT_PARAMS: Record<string, Record<string, number 
 
 export const SYSTEMIC_RISK_FORMULA_MAP: Record<string, string> = {
 
-
   // Desk 14: Climate & Contagion
   SRISK: '\\text{SRISK}_i = \\\\mathbb{E}[k(D_i + E_i) - E_i | \\\\text{Crisis}], \\\\quad k = \\\\text{capital requirement}',
 
@@ -46,7 +43,6 @@ export const SYSTEMIC_RISK_FORMULA_MAP: Record<string, string> = {
 };
 
 export const SYSTEMIC_RISK_PARAM_FIELDS: Record<string, ParamField[]> = {
-
 
   // Desk 14: Climate & Contagion
   SRISK: [

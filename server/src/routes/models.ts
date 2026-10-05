@@ -4,7 +4,7 @@
 
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { z } from 'zod';
-import { executeModel, hasExecutor, listExecutors } from '../services/modelRunner.js';
+import { executeModel, listExecutors } from '../services/modelRunner.js';
 
 const router = Router();
 
@@ -37,16 +37,6 @@ router.get('/executors', (_req, res) => {
       modelId: id,
       hasExecutor: true,
     })),
-  });
-});
-
-// ── GET /models/:modelId/check — check if server executor exists ──────────
-
-router.get('/:modelId/check', (req, res) => {
-  const modelId = req.params.modelId;
-  res.json({
-    ok: true,
-    data: { modelId, hasExecutor: hasExecutor(modelId) },
   });
 });
 

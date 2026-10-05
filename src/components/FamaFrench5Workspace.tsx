@@ -10,7 +10,6 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { ParamSlider } from './ParamSlider';
 
-
 const PILLAR_COLORS = {
  mkt: '#06b6d4',
  smb: '#f59e0b',

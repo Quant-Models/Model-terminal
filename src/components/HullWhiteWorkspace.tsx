@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { Activity, Zap, DollarSign, BarChart3, Play, Settings2 } from 'lucide-react';
+import { Zap, DollarSign, BarChart3, Play, Settings2 } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';

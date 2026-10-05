@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_FORMULA_MAP, MODEL_PARAM_FIELDS, MODEL_ALIAS_MAP, MODEL_WORKSPACE_MAP, WORKSPACE_ROUTES, NON_MODEL_WORKSPACE_IDS } from '../registries/models';
+import { MODEL_MAP, MODEL_DESK_MAP, MODEL_DEFAULT_PARAMS, MODEL_FORMULA_MAP, MODEL_PARAM_FIELDS, MODEL_ALIAS_MAP, MODEL_WORKSPACE_MAP, WORKSPACE_ROUTES, NON_MODEL_WORKSPACE_IDS } from '../registries/models';
 import { loadAllAcademyDossiers, type AcademyDossiers } from '../registries/academy/loaders';
 import { getDocForModel, getAllDocModelIds } from '../docs/registry';
 import { ALL_MODELS } from '../shared/types/newModels';
@@ -64,6 +64,22 @@ describe('registry integrity: engineModelConfig', () => {
       expect(MODEL_DESK_MAP[target], `alias ${alias} -> unknown target ${target}`).toBeTruthy();
       expect(allModelIds.includes(alias), `alias key ${alias} should not be a real model`).toBe(false);
     }
+  });
+
+  it('assigns a unique routePath to every registered model', () => {
+    const routePaths = allModelIds
+      .map((id) => MODEL_MAP[id].routePath)
+      .filter((r): r is string => typeof r === 'string');
+    const duplicates = routePaths.filter((r, i) => routePaths.indexOf(r) !== i);
+    expect(duplicates, `duplicate routePaths: ${duplicates.join(', ')}`).toEqual([]);
+  });
+
+  it('declares no duplicate engine-config aliases (and none collide with model ids)', () => {
+    const aliases = allModelIds.flatMap((id) => MODEL_MAP[id].aliases ?? []);
+    const duplicates = aliases.filter((a, i) => aliases.indexOf(a) !== i);
+    const colliding = aliases.filter((a) => allModelIds.includes(a));
+    expect(duplicates, `duplicate aliases: ${duplicates.join(', ')}`).toEqual([]);
+    expect(colliding, `aliases colliding with model ids: ${colliding.join(', ')}`).toEqual([]);
   });
 });
 

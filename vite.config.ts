@@ -71,7 +71,9 @@ export default defineConfig(() => {
         : []),
     ],
     server: {
-      port: 4173,
+      // Dev on 5173 (Vite convention) so `preview` can own 4173 — the two can
+      // then run concurrently. Server CORS default covers both origins.
+      port: 5173,
       host: '0.0.0.0',
     },
     build: {

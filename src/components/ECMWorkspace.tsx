@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { ArrowLeft, TrendingUp, Sigma, Zap, Activity, ShieldAlert, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Sigma, Zap, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
@@ -20,7 +20,6 @@ const critValues: Record<SigLevel, { engleGranger: number; johansen: number }> =
   '5%': { engleGranger: 0.05, johansen: 0.03 },
   '10%': { engleGranger: 0.10, johansen: 0.08 },
 };
-
 
 export const ECMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const [method, setMethod] = useState<TestMethod>('engle-granger');

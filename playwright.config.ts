@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+// CI serves the built bundle via `npm run preview` (:4173); locally the
+// webServer runs `npm run dev`, which lives on :5173 (see vite.config.ts).
+const PORT = process.env.CI ? 4173 : 5173;
 const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({

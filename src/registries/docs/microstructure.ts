@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const MICROSTRUCTURE_DOCS: Record<string, ModelDoc> = {
 
-
   ALMGREN_CHRISS: {
     modelId: 'ALMGREN_CHRISS',
     title: 'Almgren-Chriss Optimal Execution',
@@ -41,7 +40,6 @@ def almgren_chriss_trajectory(n_shares, n_periods, urgency=1.0):
       },
     ],
   },
-
 
   VWAP_TWAP: {
     modelId: 'VWAP_TWAP',
@@ -79,7 +77,6 @@ def twap(prices):
     ],
   },
 
-
   IMPLEMENTATION_SHORTFALL: {
     modelId: 'IMPLEMENTATION_SHORTFALL',
     title: 'Implementation Shortfall',
@@ -110,7 +107,6 @@ def twap(prices):
       },
     ],
   },
-
 
   LOB_SIMULATION: {
     modelId: 'LOB_SIMULATION',
@@ -155,7 +151,6 @@ def simulate_lob(n_orders=1000, n_levels=10, tick_size=0.01):
     ],
   },
 
-
   TCA: {
     modelId: 'TCA',
     title: 'Transaction Cost Analysis',
@@ -192,7 +187,6 @@ def simulate_lob(n_orders=1000, n_levels=10, tick_size=0.01):
     ],
   },
 
-
   GLOSTEN_MILGROM: {
     modelId: 'GLOSTEN_MILGROM',
     title: 'Glosten-Milgrom Market Maker Model',
@@ -224,7 +218,6 @@ def glosten_milgrom_spread(sigma, informed_pct, alpha=0.5):
       },
     ],
   },
-
 
   KYLE_LAMBDA: {
     modelId: 'KYLE_LAMBDA',
@@ -259,7 +252,6 @@ def kyle_lambda(trade_size, volume, price, volatility):
     ],
   },
 
-
   PRICE_IMPACT_AMIHUD: {
     modelId: 'PRICE_IMPACT_AMIHUD',
     title: 'Amihud Illiquidity Measure',
@@ -290,7 +282,6 @@ def amihud_illiquidity(returns, volumes):
       },
     ],
   },
-
 
   PIN_MODEL: {
     modelId: 'PIN_MODEL',
@@ -335,7 +326,6 @@ def pin_estimate(buy_days, sell_days, total_days):
     ],
   },
 
-
   VPIN_MODEL: {
     modelId: 'VPIN_MODEL',
     title: 'Volume-Synchronized PIN (VPIN)',
@@ -373,7 +363,6 @@ def vpin(buy_volumes, sell_volumes, bucket_volume, window=50):
       },
     ],
   },
-
 
   MRR_MODEL: {
     modelId: 'MRR_MODEL',
@@ -413,7 +402,6 @@ def mrr_simulate(theta, phi, gamma, rho, p0, n_trades=1000):
       },
     ],
   },
-
 
   ASYMMETRIC_AMIHUD: {
     modelId: 'ASYMMETRIC_AMIHUD',

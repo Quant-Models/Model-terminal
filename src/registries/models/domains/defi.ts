@@ -8,7 +8,6 @@ import type { ModelDeskAssignment, ParamField } from '../index';
 
 export const DEFI_DESK_MAP: ModelDeskAssignment = {
 
-
   // Desk 12: DeFi & Crypto Microstructure
   CPMM: 'Desk 12: DeFi & Crypto',
 
@@ -20,7 +19,6 @@ export const DEFI_DESK_MAP: ModelDeskAssignment = {
 };
 
 export const DEFI_DEFAULT_PARAMS: Record<string, Record<string, number | string>> = {
-
 
   // ========== Desk 12: DeFi & Crypto ==========
   CPMM: { xReserve: 100, yReserve: 100, fee: 0.003, dx: 10 },
@@ -34,7 +32,6 @@ export const DEFI_DEFAULT_PARAMS: Record<string, Record<string, number | string>
 
 export const DEFI_FORMULA_MAP: Record<string, string> = {
 
-
   // Desk 12: DeFi & Crypto
   CPMM: 'x \\\\cdot y = k, \\\\quad \\\\Delta y = \\\\frac{y \\\\cdot \\\\Delta x}{x + \\\\Delta x}, \\\\quad \\\\text{price} = \\\\frac{y}{x}',
 
@@ -46,7 +43,6 @@ export const DEFI_FORMULA_MAP: Record<string, string> = {
 };
 
 export const DEFI_PARAM_FIELDS: Record<string, ParamField[]> = {
-
 
   // Desk 12: DeFi & Crypto
   CPMM: [

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge, Activity, DollarSign, Layers, Target } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, BarChart, Bar, Legend, ReferenceLine, Scatter } from 'recharts';
+import { ArrowLeft, TrendingUp, BarChart3, Cpu, GitFork, Gauge } from 'lucide-react';
+import { Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ComposedChart, Line, BarChart, Bar, Legend } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -28,7 +28,6 @@ const BUCKET_PARAMS: Record<RiskBucket, { alpha: number; beta: number; spread: n
  'Small Cap': { alpha: 0.45, beta: 0.65, spread: 0.0020 },
  'Illiquid': { alpha: 0.75, beta: 0.78, spread: 0.0050 },
 };
-
 
 const VENUES = ['NYSE', 'NASDAQ', 'ARCA', 'DARK_POOL', 'BATS', 'EDGX'] as const;
 

@@ -5,7 +5,6 @@ import type { ModelDoc } from './index';
 
 export const DEFI_DOCS: Record<string, ModelDoc> = {
 
-
   CPMM: {
     modelId: 'CPMM',
     title: 'Constant Product Market Maker',
@@ -39,7 +38,6 @@ export const DEFI_DOCS: Record<string, ModelDoc> = {
       },
     ],
   },
-
 
   CONCENTRATED_LIQUIDITY: {
     modelId: 'CONCENTRATED_LIQUIDITY',
@@ -82,7 +80,6 @@ def cl_value(L, p_current, p_lower, p_upper):
     ],
   },
 
-
   IMPERMANENT_LOSS: {
     modelId: 'IMPERMANENT_LOSS',
     title: 'Impermanent Loss Calculator',
@@ -116,7 +113,6 @@ def impermanent_loss(initial_price, final_price):
       },
     ],
   },
-
 
   PERPETUAL_FUNDING: {
     modelId: 'PERPETUAL_FUNDING',

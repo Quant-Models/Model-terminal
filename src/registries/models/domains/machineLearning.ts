@@ -8,7 +8,6 @@ import type { ModelDeskAssignment, ParamField } from '../index';
 
 export const MACHINE_LEARNING_DESK_MAP: ModelDeskAssignment = {
 
-
   // Desk 2: Numerical Methods
 
   // Desk 3: Machine Learning
@@ -34,7 +33,6 @@ export const MACHINE_LEARNING_DESK_MAP: ModelDeskAssignment = {
 
 export const MACHINE_LEARNING_DEFAULT_PARAMS: Record<string, Record<string, number | string>> = {
 
-
   // ========== Desk 2: Numerical Methods ==========
 
   // ========== Desk 3: Machine Learning ==========
@@ -59,7 +57,6 @@ export const MACHINE_LEARNING_DEFAULT_PARAMS: Record<string, Record<string, numb
 };
 
 export const MACHINE_LEARNING_FORMULA_MAP: Record<string, string> = {
-
 
   // Desk 2: Numerical Methods
 

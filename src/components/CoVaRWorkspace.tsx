@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Network } from 'lucide-react';
-import { BlockMath, InlineMath } from './math/MathRenderer';
+import { BlockMath } from './math/MathRenderer';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
@@ -556,7 +556,6 @@ const DeltaCoVaRHeatmap: React.FC<{
  useEffect(() => { draw(); }, [draw, animFrame]);
  return <canvas ref={canvasRef} className="w-full h-full rounded-none" style={{ background: '#0a0b0d' }} />;
 };
-
 
 export const CoVaRWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [quantile, setQuantile] = useState(0.05);

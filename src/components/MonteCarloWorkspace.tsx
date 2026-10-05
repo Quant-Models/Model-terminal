@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { Cpu, GitFork, Sigma, AlertTriangle } from 'lucide-react';
+import { Cpu, GitFork, AlertTriangle } from 'lucide-react';
 import { LineChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from 'recharts';
 import { BlockMath } from './math/MathRenderer';
 import { AbstractModelLayout } from './AbstractModelLayout';

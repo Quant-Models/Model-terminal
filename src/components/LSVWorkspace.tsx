@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { BlockMath, InlineMath } from './math/MathRenderer';
+import { BlockMath } from './math/MathRenderer';
 import { ArrowLeft, TrendingUp, Activity, Sigma, Zap, AlertTriangle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -122,7 +122,6 @@ function runLSVSimulation(
   leverageSlices: { near: nearRefined, mid: midRefined, macro: macroRefined },
  };
 }
-
 
 const MetricBlock: React.FC<{ label: string; value: string; sub?: string }> = ({ label, value, sub }) => (
  <div className="border border-white/5 p-4">

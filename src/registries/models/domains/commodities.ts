@@ -8,7 +8,6 @@ import type { ModelDeskAssignment, ParamField } from '../index';
 
 export const COMMODITIES_DESK_MAP: ModelDeskAssignment = {
 
-
   // Desk 13: Commodities & Energy
   OU_JUMP: 'Desk 13: Commodities',
 
@@ -20,7 +19,6 @@ export const COMMODITIES_DESK_MAP: ModelDeskAssignment = {
 };
 
 export const COMMODITIES_DEFAULT_PARAMS: Record<string, Record<string, number | string>> = {
-
 
   // ========== Desk 13: Commodities & Energy ==========
   OU_JUMP: { theta: 0.5, mu: 50, sigma: 5, jumpIntensity: 0.1, jumpMean: 10, jumpStd: 5, dt: 0.01, nSteps: 1000 },
@@ -34,7 +32,6 @@ export const COMMODITIES_DEFAULT_PARAMS: Record<string, Record<string, number | 
 
 export const COMMODITIES_FORMULA_MAP: Record<string, string> = {
 
-
   // Desk 13: Commodities & Energy
   OU_JUMP: 'dS_t = \\\\theta(\\\\mu - S_t)dt + \\\\sigma dW_t + J_t dN_t, \\\\quad J_t \\\\sim N(\\\\mu_J, \\\\sigma_J^2)',
 
@@ -46,7 +43,6 @@ export const COMMODITIES_FORMULA_MAP: Record<string, string> = {
 };
 
 export const COMMODITIES_PARAM_FIELDS: Record<string, ParamField[]> = {
-
 
   // Desk 13: Commodities & Energy
   OU_JUMP: [

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
-import { ArrowLeft, TrendingUp, Zap, Activity, ShieldAlert, Sigma, AlertTriangle, WifiOff } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend, ComposedChart, Line } from 'recharts';
+import { ArrowLeft, Activity } from 'lucide-react';
+import { ResponsiveContainer, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, ComposedChart } from 'recharts';
 import { guardComputation, makeOptionParams } from '../shared/crashGuard';
 import { BlockMath, InlineMath } from './math/MathRenderer';
 import { loadLiveOptionChain } from '../lib/liveData';
@@ -69,8 +69,6 @@ function generateSyntheticChain(F: number, T: number, r: number, _nTiers: number
  }
  return chain;
 }
-
-
 
 function sanitizeChain(raw: OptionNode[]): OptionNode[] {
  const cleaned = raw
@@ -172,7 +170,6 @@ function computeVIX(
 }
 
 function max(a: number, b: number) { return a > b ? a : b; }
-
 
 export const VIXWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
  const [mode, setMode] = useState<MarketMode>('SIMULATED');

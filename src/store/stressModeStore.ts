@@ -11,7 +11,6 @@ import {
   type ScenarioId,
   type GlobalShockVector,
   type ScenarioPreset,
-  type StressComparison,
   type LiquidityStatus,
   zeroShockVector,
   getScenarioPreset,
@@ -36,9 +35,6 @@ interface StressModeState {
   activePreset: ScenarioPreset | null;
   liquidityStatus: LiquidityStatus;
 
-  // Per-model stress results cache
-  modelResults: Record<string, StressComparison>;
-
   // Actions
   toggle: () => void;
   enable: () => void;
@@ -48,8 +44,6 @@ interface StressModeState {
   setShowCustomBuilder: (show: boolean) => void;
   setShowRiskPanel: (show: boolean) => void;
   setRiskPanelCollapsed: (collapsed: boolean) => void;
-  setModelResult: (modelId: string, result: StressComparison) => void;
-  clearModelResults: () => void;
   resetToZero: () => void;
 }
 
@@ -100,7 +94,6 @@ export const useStressModeStore = create<StressModeState>()(
     activeShock: zeroShockVector(),
     activePreset: null,
     liquidityStatus: 'PASS' as LiquidityStatus,
-    modelResults: {},
 
     toggle: () => {
       const next = !get().enabled;
@@ -152,13 +145,6 @@ export const useStressModeStore = create<StressModeState>()(
     setShowCustomBuilder: (show) => set({ showCustomBuilder: show }),
     setShowRiskPanel: (show) => set({ showRiskPanel: show }),
     setRiskPanelCollapsed: (collapsed) => set({ riskPanelCollapsed: collapsed }),
-
-    setModelResult: (modelId, result) =>
-      set((s) => ({
-        modelResults: { ...s.modelResults, [modelId]: result },
-      })),
-
-    clearModelResults: () => set({ modelResults: {} }),
 
     resetToZero: () => {
       set({

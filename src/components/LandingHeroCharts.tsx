@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { ResponsiveContainer, LineChart, Line, ComposedChart, Area, AreaChart, BarChart, Bar, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
+import { ResponsiveContainer, LineChart, Line, ComposedChart, Area, AreaChart, BarChart, Bar, Scatter, XAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import { normCdf } from '../math/normal';
 
 /* ─── Recharts Visualizations ─── */
@@ -301,5 +301,3 @@ function DefaultChart({ color }: { color: string }) {
  </div>
  );
 }
-
-

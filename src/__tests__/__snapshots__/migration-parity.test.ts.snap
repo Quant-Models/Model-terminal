@@ -28,13 +28,13 @@ exports[`migration parity goldens (default inputs) > GARCH default outputs match
 
 exports[`migration parity goldens (default inputs) > HESTON default outputs match golden 1`] = `
 {
-  "call": 0,
+  "call": 7.9082676228739786,
   "chartLen": 51,
-  "deltaCall": 0,
+  "deltaCall": 0.4338307942146713,
   "fellerStable": false,
   "fellerVal": -0.7444009999999999,
-  "gamma": 0,
-  "put": 0,
+  "gamma": 0.009157812492333049,
+  "put": 3.0312100729453846,
 }
 `;
 

@@ -2,20 +2,6 @@
 // Heston Stochastic Volatility — Fourier inversion via Carr-Madan
 // ============================================================================
 
-function normCdf(x: number): number {
-  const a1 = 0.254829592;
-  const a2 = -0.284496736;
-  const a3 = 1.421413741;
-  const a4 = -1.453152027;
-  const a5 = 1.061405429;
-  const p = 0.3275911;
-  const sign = x < 0 ? -1 : 1;
-  const absX = Math.abs(x) / Math.sqrt(2);
-  const t = 1.0 / (1.0 + p * absX);
-  const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
-  return 0.5 * (1.0 + sign * y);
-}
-
 type Complex = [number, number];
 
 function cadd(a: Complex, b: Complex): Complex { return [a[0] + b[0], a[1] + b[1]]; }
@@ -87,21 +73,21 @@ function hestonCF(u: Complex, T: number, r: number, v0: number, kappa: number, t
   return Cf;
 }
 
-export function hestonPricing(params: HestonParams): HestonResult {
+// Price-only core. The finite-difference greeks below bump params and re-enter
+// *this* function; routing them through hestonPricing() recursed forever
+// (every call recomputed its own greeks), so any T > 0 overflowed the stack.
+function hestonPriceCore(params: HestonParams): { call: number; put: number } {
   const { S0, K, T, r, v0, kappa, theta, sigma_v, rho } = params;
 
   if (T <= 0 || S0 <= 0 || K <= 0) {
-    return {
-      call: Math.max(0, S0 - K), put: Math.max(0, K - S0),
-      deltaCall: S0 > K ? 1 : 0, vega: 0,
-      callCF: [Math.max(0, S0 - K), 0], putCF: [Math.max(0, K - S0), 0],
-    };
+    return { call: Math.max(0, S0 - K), put: Math.max(0, K - S0) };
   }
 
-  // Fourier integration via Simpson's rule (simplified)
+  // Fourier integration via composite Simpson (both endpoints weighted 1)
   const N = 200;
   const alpha = 1.5; // damping factor
-  let callSum = 0;
+  // The loop starts at u = 0.01, so seed the u = 0 node here (weight 1).
+  let callSum = hestonCF([0, 0], T, r, v0, kappa, theta, sigma_v, rho)[0] / (alpha * alpha);
 
   for (let j = 1; j <= N; j++) {
     const u = (j * 0.01);
@@ -110,17 +96,31 @@ export function hestonPricing(params: HestonParams): HestonResult {
 
     const psi = cf[0]; // real part approximation
     const numerator = Math.exp(-Math.log(K / S0) * u) * psi;
-    const weight = (j % 2 === 0) ? 2 : 4;
+    const weight = (j === N) ? 1 : (j % 2 === 0) ? 2 : 4;
     callSum += weight * numerator / (u * u + alpha * alpha);
   }
   callSum *= 0.01 / 3;
 
   const call = Math.max(0, S0 * callSum);
   const put = call - S0 + K * Math.exp(-r * T);
+  return { call, put };
+}
+
+export function hestonPricing(params: HestonParams): HestonResult {
+  const { S0, K, T, v0 } = params;
+  const { call, put } = hestonPriceCore(params);
+
+  if (T <= 0 || S0 <= 0 || K <= 0) {
+    return {
+      call, put,
+      deltaCall: S0 > K ? 1 : 0, vega: 0,
+      callCF: [call, 0], putCF: [put, 0],
+    };
+  }
 
   // Greeks approximation (finite differences)
-  const deltaCall = (hestonPricing({ ...params, S0: S0 * 1.01 }).call - call) / (S0 * 0.01);
-  const vega = (hestonPricing({ ...params, v0: v0 * 1.01 }).call - call) / (v0 * 0.01);
+  const deltaCall = (hestonPriceCore({ ...params, S0: S0 * 1.01 }).call - call) / (S0 * 0.01);
+  const vega = (hestonPriceCore({ ...params, v0: v0 * 1.01 }).call - call) / (v0 * 0.01);
 
   return {
     call: Math.max(0, call),

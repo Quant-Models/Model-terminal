@@ -49,6 +49,9 @@ export type { BsmResult } from './bsm';
 // SABR model
 export { sabrATMVol, sabrSmileVol, computeSmileData } from './sabr';
 
+// Heston stochastic volatility (Carr-Madan Fourier inversion)
+export { hestonPrice, hestonLogPhi } from './heston';
+
 // Heston-Nandi GARCH
 export { hnCharFunc, hnOptionPrice } from './hestonNandi';
 

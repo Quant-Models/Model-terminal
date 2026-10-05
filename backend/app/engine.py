@@ -484,25 +484,7 @@ def kalman_filter(p: KfParams) -> list[KfTickResult]:
 
     n, m, Q, R, nDays, seed = p.n, p.m, p.Q, p.R, p.nDays, p.seed
 
-    rng_state = seed & 0xFFFFFFFF
-
-    def rng() -> float:
-        nonlocal rng_state
-        rng_state = (rng_state + 0x6D2B79F5) & 0xFFFFFFFF
-        t = rng_state
-        t = ((t ^ (t >> 15)) * (1 | t)) & 0xFFFFFFFF
-        old = t
-        prod = ((old ^ (old >> 7)) * (61 | old)) & 0xFFFFFFFF
-        t = ((old + prod) & 0xFFFFFFFF) ^ old
-        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296
-
-    def gauss() -> float:
-        u, v = 0.0, 0.0
-        while u == 0:
-            u = rng()
-        while v == 0:
-            v = rng()
-        return math.sqrt(-2 * math.log(u)) * math.cos(2 * math.pi * v)
+    rng = _mulberry32(seed)
 
     F = _kf_identity(n)
     H = [[1.0 if j == i else 0.0 for j in range(n)] for i in range(m)]
@@ -519,10 +501,10 @@ def kalman_filter(p: KfParams) -> list[KfTickResult]:
         K = [[0.0] * m for _ in range(n)]
 
         if t > 0:
-            w = [math.sqrt(Q) * gauss() for _ in range(n)]
+            w = [math.sqrt(Q) * _next_gauss(rng) for _ in range(n)]
             x_true = [_kf_mul(F, [[v] for v in x_true])[i][0] + w[i] for i in range(n)]
 
-            v_noise = [math.sqrt(R) * gauss() for _ in range(m)]
+            v_noise = [math.sqrt(R) * _next_gauss(rng) for _ in range(m)]
             y_true = [_kf_mul(H, [[v] for v in x_true])[i][0] for i in range(m)]
             y_obs = [y_true[i] + v_noise[i] for i in range(m)]
 

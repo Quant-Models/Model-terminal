@@ -119,3 +119,12 @@ def test_kf_deterministic():
     for ta, tb in zip(a, b):
         assert ta.trueState == tb.trueState
         assert ta.filteredState == tb.filteredState
+
+
+def test_shared_prng_stream_pinned():
+    rng = engine._mulberry32(42)
+    assert [rng() for _ in range(3)] == [
+        0.6011037519201636,
+        0.44829055899754167,
+        0.8524657934904099,
+    ]

@@ -7,6 +7,7 @@
 // ============================================================================
 
 import { seededRandomSingle as seededRandom } from '../../math/random';
+import { matInv } from '../../math/matrix';
 
 export function mean(arr: number[]): number {
   return arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -236,7 +237,7 @@ export function solveRidge(
   const valR2 = rSquared(yVal, predVal);
   const adjustedR2 = 1 - ((1 - valR2) * (n - 1)) / (n - Math.min(p, n - 1) - 1);
 
-  const HXt = matMul(Xw, matMul(matInv(XtX_ridge), Xt));
+  const HXt = matMul(Xw, matMul(matInv(XtX_ridge.length, XtX_ridge), Xt));
   const effectiveDoF = trace(HXt);
 
   const singularValues = computeSingularValues(XtX_ridge);
@@ -299,30 +300,6 @@ export function trace(M: number[][]): number {
   let s = 0;
   for (let i = 0; i < M.length; i++) s += M[i][i] || 0;
   return s;
-}
-
-export function matInv(A: number[][]): number[][] {
-  const n = A.length;
-  const augmented = A.map((row, i) => [
-    ...row,
-    ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)),
-  ]);
-  for (let col = 0; col < n; col++) {
-    let maxRow = col;
-    for (let row = col + 1; row < n; row++) {
-      if (Math.abs(augmented[row][col]) > Math.abs(augmented[maxRow][col])) maxRow = row;
-    }
-    [augmented[col], augmented[maxRow]] = [augmented[maxRow], augmented[col]];
-    const pivot = augmented[col][col];
-    for (let j = 0; j < 2 * n; j++) augmented[col][j] /= pivot;
-    for (let row = 0; row < n; row++) {
-      if (row !== col) {
-        const factor = augmented[row][col];
-        for (let j = 0; j < 2 * n; j++) augmented[row][j] -= factor * augmented[col][j];
-      }
-    }
-  }
-  return augmented.map((row) => row.slice(n));
 }
 
 export function computeSingularValues(A: number[][]): number[] {

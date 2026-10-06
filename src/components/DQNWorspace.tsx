@@ -2,15 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Filter, Eye, Zap, BarChart3 } from 'lucide-react';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
-
-function mean(arr: number[]): number {
- return arr.reduce((a, b) => a + b, 0) / arr.length;
-}
-
-function std(arr: number[]): number {
- const m = mean(arr);
- return Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / arr.length) || 1;
-}
+import { mean, std } from '../engine/models/stats';
 
 // ============================================================
 // DQN Core: Q-Network, Replay Buffer, Training

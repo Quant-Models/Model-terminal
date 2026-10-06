@@ -2,10 +2,8 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import {
-  std,
-  type ElasticNetResult,
-} from '../engine/models/elastic-net';
+import { type ElasticNetResult } from '../engine/models/elastic-net';
+import { std } from '../engine/models/stats';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { InstrumentPicker } from './InstrumentPicker';

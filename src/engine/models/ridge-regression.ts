@@ -8,15 +8,7 @@
 
 import { seededRandomSingle as seededRandom } from '../../math/random';
 import { matInv } from '../../math/matrix';
-
-export function mean(arr: number[]): number {
-  return arr.reduce((a, b) => a + b, 0) / arr.length;
-}
-
-export function std(arr: number[]): number {
-  const m = mean(arr);
-  return Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / arr.length) || 1;
-}
+import { mean, standardize as standardizeMatrix, mse, mae, rSquared } from './stats';
 
 export function matTranspose(A: number[][]): number[][] {
   return A[0].map((_, j) => A.map((row) => row[j]));
@@ -80,26 +72,6 @@ export function choleskySolve(L: number[][], b: number[]): number[] {
     x[i] = (y[i] - sum) / L[i][i];
   }
   return x;
-}
-
-export function standardizeMatrix(
-  X: number[][],
-): { stdMat: number[][]; means: number[]; stds: number[] } {
-  const nCols = X[0]?.length || 0;
-  const meansArr: number[] = [];
-  const stdsArr: number[] = [];
-  const stdMat = X.map((row) => [...row]);
-  for (let j = 0; j < nCols; j++) {
-    const col = X.map((row) => row[j]);
-    const m = mean(col);
-    const s = std(col);
-    meansArr.push(m);
-    stdsArr.push(s || 1);
-    for (let i = 0; i < stdMat.length; i++) {
-      stdMat[i][j] = (X[i][j] - m) / (s || 1);
-    }
-  }
-  return { stdMat, means: meansArr, stds: stdsArr };
 }
 
 export function generateCorrelatedData(
@@ -277,23 +249,6 @@ export function solveRidge(
     yActual: y,
     tracePath,
   };
-}
-
-export function mse(yTrue: number[], yPred: number[]): number {
-  if (yTrue.length === 0) return 0;
-  return yTrue.reduce((s, y, i) => s + (y - yPred[i]) ** 2, 0) / yTrue.length;
-}
-
-export function mae(yTrue: number[], yPred: number[]): number {
-  if (yTrue.length === 0) return 0;
-  return yTrue.reduce((s, y, i) => s + Math.abs(y - yPred[i]), 0) / yTrue.length;
-}
-
-export function rSquared(yTrue: number[], yPred: number[]): number {
-  const m = mean(yTrue);
-  const ssRes = yTrue.reduce((s, y, i) => s + (y - yPred[i]) ** 2, 0);
-  const ssTot = yTrue.reduce((s, y) => s + (y - m) ** 2, 0);
-  return ssTot > 0 ? 1 - ssRes / ssTot : 0;
 }
 
 export function trace(M: number[][]): number {

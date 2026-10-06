@@ -9,15 +9,7 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
-
-function mean(arr: number[]): number {
- return arr.reduce((a, b) => a + b, 0) / arr.length;
-}
-
-function std(arr: number[]): number {
- const m = mean(arr);
- return Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / arr.length) || 1;
-}
+import { mean, std } from '../engine/models/stats';
 
 function softmax(logits: number[]): number[] {
  const max = Math.max(...logits);

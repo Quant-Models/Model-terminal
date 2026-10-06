@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, lazy } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { Home, Cpu, Zap, Settings, BookText, GitCompareArrows, Clock, GitBranch, Bookmark, Database } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
@@ -33,7 +33,6 @@ import { LandingPage } from './components/LandingPage';
 import { AssetClassPicker } from './components/AssetClassPicker';
 import { A11yProvider } from './components/a11y/A11yProvider';
 import { BackendGate } from './components/BackendGate';
-import { ErrorBoundary } from './components/ErrorBoundary';
 import type { AssetClass } from './types/marketData';
 // Lazy: pulls the model registry (newModels/modelSearch) — keep the
 // main chunk lean by fetching it on first open.
@@ -70,23 +69,46 @@ function useEverTrue(v: boolean): boolean {
   return ever;
 }
 
-/** ErrorBoundary + Suspense wrapper for every lazily-mounted subtree: a
- *  failed chunk fetch degrades to an inline retry panel, never a white screen. */
-function LazyMount({ children, fallback = null }: { children: React.ReactNode; fallback?: React.ReactNode }) {
-  return (
-    <ErrorBoundary>
-      <Suspense fallback={fallback}>{children}</Suspense>
-    </ErrorBoundary>
-  );
-}
+/** Engine topbar — transparency bar, preset/compare/recent/scenario/data-import
+ *  actions, stress toggle. Was byte-identical across App.tsx's two engine branches (#16). */
+const EngineTopbar: React.FC<{
+  modelId: string;
+  setIsPresetOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsCompareOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsRecentRunsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsScenarioOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsDataImportOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}> = ({ modelId, setIsPresetOpen, setIsCompareOpen, setIsRecentRunsOpen, setIsScenarioOpen, setIsDataImportOpen }) => (
+  <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
+    <div className="flex-1"><LazyMount fallback={null}><WorkspaceTransparencyBar modelId={modelId} /></LazyMount></div>
+    <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
+      <Bookmark size={14} aria-hidden="true" />
+    </button>
+    <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Compare scenarios">
+      <GitCompareArrows size={14} aria-hidden="true" />
+    </button>
+    <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="View recent runs">
+      <Clock size={14} aria-hidden="true" />
+    </button>
+    <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Manage scenarios">
+      <GitBranch size={14} aria-hidden="true" />
+    </button>
+    <button onClick={() => setIsDataImportOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Import data">
+      <Database size={14} aria-hidden="true" />
+    </button>
+    <StressModeToggle />
+  </div>
+);
 import type { FinancialDomain } from './shared/types/models';
 
 import { WORKSPACE_COMPONENT_MAP } from './registries/workspaceRoutes';
+import { LazyMount } from './components/common/LazyMount';
+import { Spinner } from './components/common/Spinner';
 
 const WorkspaceFallback = () => (
   <div className="h-full w-full flex items-center justify-center" style={{ background: '#0a0b0d' }}>
     <div className="flex flex-col items-center gap-3">
-      <div className="w-6 h-6 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin" />
+      <Spinner />
       <span className="text-xs font-mono text-white/30 tracking-wider">LOADING MODEL</span>
     </div>
   </div>
@@ -470,25 +492,14 @@ function AppShell() {
         {currentView === 'engine' && WorkspaceComponent && selectedModel && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
-              <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
-                <div className="flex-1"><LazyMount fallback={null}><WorkspaceTransparencyBar modelId={selectedModel} /></LazyMount></div>
-                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
-                  <Bookmark size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Compare scenarios">
-                  <GitCompareArrows size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="View recent runs">
-                  <Clock size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Manage scenarios">
-                  <GitBranch size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsDataImportOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Import data">
-                  <Database size={14} aria-hidden="true" />
-                </button>
-                <StressModeToggle />
-              </div>
+              <EngineTopbar
+                modelId={selectedModel}
+                setIsPresetOpen={setIsPresetOpen}
+                setIsCompareOpen={setIsCompareOpen}
+                setIsRecentRunsOpen={setIsRecentRunsOpen}
+                setIsScenarioOpen={setIsScenarioOpen}
+                setIsDataImportOpen={setIsDataImportOpen}
+              />
               <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
                 <div className="hidden md:flex h-full"><LazyMount fallback={null}><FavoritesSidebar onNavigateToModel={handleSelectModel} /></LazyMount></div>
@@ -504,25 +515,14 @@ function AppShell() {
         {currentView === 'engine' && selectedModel && !WorkspaceComponent && (
           <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
-              <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
-                <div className="flex-1"><LazyMount fallback={null}><WorkspaceTransparencyBar modelId={selectedModel} /></LazyMount></div>
-                <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
-                  <Bookmark size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsCompareOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Compare scenarios">
-                  <GitCompareArrows size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsRecentRunsOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="View recent runs">
-                  <Clock size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsScenarioOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Manage scenarios">
-                  <GitBranch size={14} aria-hidden="true" />
-                </button>
-                <button onClick={() => setIsDataImportOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Import data">
-                  <Database size={14} aria-hidden="true" />
-                </button>
-                <StressModeToggle />
-              </div>
+              <EngineTopbar
+                modelId={selectedModel}
+                setIsPresetOpen={setIsPresetOpen}
+                setIsCompareOpen={setIsCompareOpen}
+                setIsRecentRunsOpen={setIsRecentRunsOpen}
+                setIsScenarioOpen={setIsScenarioOpen}
+                setIsDataImportOpen={setIsDataImportOpen}
+              />
               <StressWarningBanner />
               <div className="flex flex-1 min-h-0 overflow-hidden">
                 <div className="hidden md:flex h-full"><LazyMount fallback={null}><FavoritesSidebar onNavigateToModel={handleSelectModel} /></LazyMount></div>

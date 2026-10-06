@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { ModelDoc } from './registry';
 import { getDocForModelAsync } from '../registries/docs/loaders';
+import { Spinner } from '../components/common/Spinner';
 import { Book, FileText, Code, ChevronDown, ExternalLink, Copy, Check, Terminal } from 'lucide-react';
 
 interface DocPanelProps {
@@ -76,7 +77,7 @@ export const DocPanel: React.FC<DocPanelProps> = ({ modelId, isOpen, onClose }) 
   {!doc ? (
    loading ? (
     <div className="flex flex-col items-center justify-center h-full text-center">
-     <div className="w-5 h-5 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin mb-3" />
+     <Spinner className="w-5 h-5 mb-3" />
      <p className="text-[10px] font-mono text-white/40 tracking-widest">LOADING DOCUMENTATION…</p>
     </div>
    ) : (

@@ -21,7 +21,8 @@ import { WORKSPACE_COMPONENT_MAP } from '../registries/workspaceRoutes';
 import { useDiscoveryStore } from '../store/discoveryStore';
 import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from '../shared/modelSearch';
 import { DiscoveryFacets } from './DiscoveryFacets';
-import { ErrorBoundary } from './ErrorBoundary';
+import { LazyMount } from './common/LazyMount';
+import { Spinner } from './common/Spinner';
 import toast from 'react-hot-toast';
 import { RESET_FILTERS_EVENT, EXPORT_DATA_EVENT } from '../a11y/appEvents';
 import { normCdf } from '../math/normal';
@@ -38,12 +39,6 @@ const LazyModelComparisonModal = lazy(() =>
 );
 const LazyModelComparisonEngine = lazy(() =>
   import('./ModelComparisonEngine').then(m => ({ default: m.ModelComparisonEngine }))
-);
-
-const OverlayMount = ({ children }: { children: React.ReactNode }) => (
-  <ErrorBoundary>
-    <Suspense fallback={null}>{children}</Suspense>
-  </ErrorBoundary>
 );
 
 // Facet options surface all values from the discovery taxonomy enums so every
@@ -397,7 +392,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
       <Suspense fallback={
        <div className="h-full w-full flex items-center justify-center" style={{ background: '#0a0b0d' }}>
         <div className="flex flex-col items-center gap-3">
-         <div className="w-6 h-6 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin" />
+         <Spinner />
          <span className="text-xs font-mono text-white/30 tracking-wider">LOADING MODEL</span>
         </div>
        </div>
@@ -1124,28 +1119,28 @@ print(data["option_price"])`}
   )}
 
   {showCompareModal && compareModels.length >= 2 && (
-  <OverlayMount>
+  <LazyMount>
    <LazyModelComparisonModal models={compareModels} onClose={() => setShowCompareModal(false)} />
-  </OverlayMount>
+  </LazyMount>
   )}
 
   {showComparisonEngine && compareModels.length >= 2 && (
-  <OverlayMount>
+  <LazyMount>
    <LazyModelComparisonEngine
     customModels={compareModels}
     onClose={() => setShowComparisonEngine(false)}
    />
-  </OverlayMount>
+  </LazyMount>
   )}
 
   {selectedModelForPanel && (
-  <OverlayMount>
+  <LazyMount>
    <LazyAnalyticsPanel
     model={selectedModelForPanel}
     onClose={() => setSelectedModelForPanel(null)}
     onLaunchEngine={handleLaunchEngine}
    />
-  </OverlayMount>
+  </LazyMount>
   )}
  </div>
  );

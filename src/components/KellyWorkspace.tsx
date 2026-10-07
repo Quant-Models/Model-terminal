@@ -11,25 +11,10 @@ import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
+import { matInv } from '../math/matrix';
 
 const ASSET_NAMES = ['Alpha Strategy', 'Momentum', 'Value', 'Carry', 'Vol Premium', 'EM Beta', 'Event-Driven', 'Global Macro'];
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316'];
-
-function matInv(n: number, A: number[][]): number[][] {
- const aug = A.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]);
- for (let col = 0; col < n; col++) {
-  let pivot = col;
-  while (pivot < n && Math.abs(aug[pivot][col]) < 1e-12) pivot++;
-  if (pivot === n) continue;
-  [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
-  const div = aug[col][col];
-  for (let j = 0; j < 2 * n; j++) aug[col][j] /= div;
-  for (let row = 0; row < n; row++) {
-   if (row !== col) { const factor = aug[row][col]; for (let j = 0; j < 2 * n; j++) aug[row][j] -= factor * aug[col][j]; }
-  }
- }
- return aug.map(row => row.slice(n));
-}
 
 function matVecMul(A: number[][], v: number[]): number[] {
  return A.map(row => row.reduce((s, a, j) => s + a * v[j], 0));

@@ -11,25 +11,10 @@ import { useModelData } from '../hooks/useModelData';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
+import { matInv } from '../math/matrix';
 
 const ASSET_NAMES = ['S&P 500', 'NASDAQ', 'Treasuries', 'Corporate Bonds', 'Gold', 'REITs', 'Commodities', 'Emerging Markets', 'Small Caps', 'TIPS'];
 const COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#3b82f6', '#ef4444', '#10b981', '#f97316', '#ec4899', '#06b6d4'];
-
-function matInv(n: number, A: number[][]): number[][] {
- const aug = A.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]);
- for (let col = 0; col < n; col++) {
-  let pivot = col;
-  while (pivot < n && Math.abs(aug[pivot][col]) < 1e-12) pivot++;
-  if (pivot === n) continue;
-  [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
-  const div = aug[col][col];
-  for (let j = 0; j < 2 * n; j++) aug[col][j] /= div;
-  for (let row = 0; row < n; row++) {
-   if (row !== col) { const factor = aug[row][col]; for (let j = 0; j < 2 * n; j++) aug[row][j] -= factor * aug[col][j]; }
-  }
- }
- return aug.map(row => row.slice(n));
-}
 
 function dot(a: number[], b: number[]): number {
  return a.reduce((s, v, i) => s + v * b[i], 0);

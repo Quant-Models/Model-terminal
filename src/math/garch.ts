@@ -14,6 +14,14 @@ export function garchUnconditionalVol(omega: number, persistence: number): numbe
  return Math.sqrt(omega / (1 - persistence));
 }
 
+/** One GARCH(1,1)-family variance update: w + a·eps² + b·h.
+ *  Shared by garchVarianceRecursion and valuation.garchForecast (#16). */
+export function garchStep(
+ omega: number, alpha: number, beta: number, shockSquared: number, variance: number
+): number {
+ return omega + alpha * shockSquared + beta * variance;
+}
+
 export function garchVarianceRecursion(
  shocks: number[], omega: number, alpha: number, beta: number, gamma: number, modelType: string
 ): number[] {
@@ -32,9 +40,9 @@ export function garchVarianceRecursion(
    newVar = Math.exp(omega + alpha * (zAbs - eAbs) + gamma * stdEps + beta * Math.log(Math.max(currentVar, 1e-12)));
   } else if (modelType === 'TGARCH') {
    const I = shock < 0 ? 1 : 0;
-   newVar = omega + (alpha + gamma * I) * shock * shock + beta * currentVar;
+   newVar = garchStep(omega, alpha + gamma * I, beta, shock * shock, currentVar);
   } else {
-   newVar = omega + alpha * shock * shock + beta * currentVar;
+   newVar = garchStep(omega, alpha, beta, shock * shock, currentVar);
   }
 
   variances.push(newVar);

@@ -7,40 +7,7 @@
 // ============================================================================
 
 import { seededRandomSingle as seededRandom } from '../../math/random';
-
-export function softThreshold(z: number, gamma: number): number {
-  if (z > gamma) return z - gamma;
-  if (z < -gamma) return z + gamma;
-  return 0;
-}
-
-export function mean(arr: number[]): number {
-  return arr.reduce((a, b) => a + b, 0) / arr.length;
-}
-
-export function std(arr: number[]): number {
-  const m = mean(arr);
-  return Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / arr.length) || 1;
-}
-
-export function standardize(mat: number[][]): { stdMat: number[][]; means: number[]; stds: number[] } {
-  const nCols = mat[0]?.length || 0;
-  const meansArr: number[] = [];
-  const stdsArr: number[] = [];
-  const stdMat = mat.map((row) => [...row]);
-
-  for (let j = 0; j < nCols; j++) {
-    const col = mat.map((row) => row[j]);
-    const m = mean(col);
-    const s = std(col);
-    meansArr.push(m);
-    stdsArr.push(s || 1);
-    for (let i = 0; i < stdMat.length; i++) {
-      stdMat[i][j] = (mat[i][j] - m) / (s || 1);
-    }
-  }
-  return { stdMat, means: meansArr, stds: stdsArr };
-}
+import { softThreshold, mean, standardize, mse, mae, rSquared } from './stats';
 
 export function generateFactorData(
   nSamples: number,
@@ -74,23 +41,6 @@ export function generateFactorData(
 
 export function linPred(X: number[][], beta0: number, betas: number[]): number[] {
   return X.map((row) => beta0 + row.reduce((s, xv, j) => s + xv * betas[j], 0));
-}
-
-export function mse(yTrue: number[], yPred: number[]): number {
-  if (yTrue.length === 0) return 0;
-  return yTrue.reduce((s, y, i) => s + (y - yPred[i]) ** 2, 0) / yTrue.length;
-}
-
-export function mae(yTrue: number[], yPred: number[]): number {
-  if (yTrue.length === 0) return 0;
-  return yTrue.reduce((s, y, i) => s + Math.abs(y - yPred[i]), 0) / yTrue.length;
-}
-
-export function rSquared(yTrue: number[], yPred: number[]): number {
-  const m = mean(yTrue);
-  const ssRes = yTrue.reduce((s, y, i) => s + (y - yPred[i]) ** 2, 0);
-  const ssTot = yTrue.reduce((s, y) => s + (y - m) ** 2, 0);
-  return ssTot > 0 ? 1 - ssRes / ssTot : 0;
 }
 
 export interface LassoResult {

@@ -9,6 +9,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { checkBackendHealth } from '../lib/api';
 import { useA11yStore } from '../a11y/a11yStore';
+import { Spinner } from './common/Spinner';
 
 const RETRY_MS = 5000;
 const BYPASS = import.meta.env.VITE_BACKEND_GATE === 'off';
@@ -70,7 +71,7 @@ export const BackendGate: React.FC<Props> = ({ children }) => {
         data-testid="backend-gate-checking"
       >
         <div className="flex flex-col items-center gap-3">
-          <div className="w-6 h-6 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin" />
+          <Spinner />
           <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-white/40">
             Verifying backend
           </span>

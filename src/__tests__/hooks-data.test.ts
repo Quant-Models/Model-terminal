@@ -80,6 +80,22 @@ describe('useCandleData', () => {
     expect(result.current.loading).toBe(false);
     expect(result.current.data).toBeNull();
   });
+
+  it('clears loading when switching back to a cached symbol mid-flight (#7)', async () => {
+    vi.mocked(api.fetchCandles)
+      .mockResolvedValueOnce([{ date: '2024-03-01', open: 1, high: 2, low: 1, close: 1.5, volume: 5 }] as never)
+      .mockImplementationOnce(() => new Promise(() => {}));
+
+    const { result, rerender } = renderHook((s: string) => useCandleData(s), { initialProps: 'CACHED_C1' });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    rerender('CACHED_C2');
+    expect(result.current.loading).toBe(true);
+
+    rerender('CACHED_C1');
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).not.toBeNull();
+  });
 });
 
 describe('useTimeSeriesData', () => {
@@ -108,6 +124,22 @@ describe('useTimeSeriesData', () => {
     const { result } = renderHook(() => useTimeSeriesData('SERIES_FAIL'));
     await waitFor(() => expect(result.current.error).toBe('series down'));
   });
+
+  it('clears loading when switching back to a cached symbol mid-flight (#7)', async () => {
+    vi.mocked(api.fetchSeries)
+      .mockResolvedValueOnce([{ date: '2024-03-01', value: 1 }] as never)
+      .mockImplementationOnce(() => new Promise(() => {}));
+
+    const { result, rerender } = renderHook((s: string) => useTimeSeriesData(s), { initialProps: 'CACHED_S1' });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    rerender('CACHED_S2');
+    expect(result.current.loading).toBe(true);
+
+    rerender('CACHED_S1');
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).not.toBeNull();
+  });
 });
 
 describe('useReferenceData', () => {
@@ -126,6 +158,22 @@ describe('useReferenceData', () => {
   it('does not fetch when disabled', () => {
     renderHook(() => useReferenceData('rates', undefined, false));
     expect(api.getReference).not.toHaveBeenCalled();
+  });
+
+  it('clears loading when switching back to a cached dataset mid-flight (#7)', async () => {
+    vi.mocked(api.getReference)
+      .mockResolvedValueOnce([{ date: '2024-03-01', value: 4 }] as never)
+      .mockImplementationOnce(() => new Promise(() => {}));
+
+    const { result, rerender } = renderHook((d: string) => useReferenceData(d), { initialProps: 'CACHED_REF1' });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    rerender('CACHED_REF2');
+    expect(result.current.loading).toBe(true);
+
+    rerender('CACHED_REF1');
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).not.toBeNull();
   });
 });
 
@@ -151,6 +199,22 @@ describe('useCryptoData', () => {
     const { result } = renderHook(() => useCryptoData('ETHUSDT', false));
     expect(result.current.data).toBeNull();
     expect(api.fetchCryptoTicker).not.toHaveBeenCalled();
+  });
+
+  it('clears loading when switching back to a cached symbol mid-flight (#7)', async () => {
+    vi.mocked(api.fetchCryptoTicker)
+      .mockResolvedValueOnce({ exchange: 'BINANCE', symbol: 'CACHEDX1', markPrice: 1 } as never)
+      .mockImplementationOnce(() => new Promise(() => {}));
+
+    const { result, rerender } = renderHook((s: string) => useCryptoData(s), { initialProps: 'CACHEDX1' });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    rerender('CACHEDX2');
+    expect(result.current.loading).toBe(true);
+
+    rerender('CACHEDX1');
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).not.toBeNull();
   });
 });
 

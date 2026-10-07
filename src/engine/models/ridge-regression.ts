@@ -7,15 +7,8 @@
 // ============================================================================
 
 import { seededRandomSingle as seededRandom } from '../../math/random';
-
-export function mean(arr: number[]): number {
-  return arr.reduce((a, b) => a + b, 0) / arr.length;
-}
-
-export function std(arr: number[]): number {
-  const m = mean(arr);
-  return Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / arr.length) || 1;
-}
+import { matInv } from '../../math/matrix';
+import { mean, standardize as standardizeMatrix, mse, mae, rSquared } from './stats';
 
 export function matTranspose(A: number[][]): number[][] {
   return A[0].map((_, j) => A.map((row) => row[j]));
@@ -79,26 +72,6 @@ export function choleskySolve(L: number[][], b: number[]): number[] {
     x[i] = (y[i] - sum) / L[i][i];
   }
   return x;
-}
-
-export function standardizeMatrix(
-  X: number[][],
-): { stdMat: number[][]; means: number[]; stds: number[] } {
-  const nCols = X[0]?.length || 0;
-  const meansArr: number[] = [];
-  const stdsArr: number[] = [];
-  const stdMat = X.map((row) => [...row]);
-  for (let j = 0; j < nCols; j++) {
-    const col = X.map((row) => row[j]);
-    const m = mean(col);
-    const s = std(col);
-    meansArr.push(m);
-    stdsArr.push(s || 1);
-    for (let i = 0; i < stdMat.length; i++) {
-      stdMat[i][j] = (X[i][j] - m) / (s || 1);
-    }
-  }
-  return { stdMat, means: meansArr, stds: stdsArr };
 }
 
 export function generateCorrelatedData(
@@ -236,7 +209,7 @@ export function solveRidge(
   const valR2 = rSquared(yVal, predVal);
   const adjustedR2 = 1 - ((1 - valR2) * (n - 1)) / (n - Math.min(p, n - 1) - 1);
 
-  const HXt = matMul(Xw, matMul(matInv(XtX_ridge), Xt));
+  const HXt = matMul(Xw, matMul(matInv(XtX_ridge.length, XtX_ridge), Xt));
   const effectiveDoF = trace(HXt);
 
   const singularValues = computeSingularValues(XtX_ridge);
@@ -278,51 +251,10 @@ export function solveRidge(
   };
 }
 
-export function mse(yTrue: number[], yPred: number[]): number {
-  if (yTrue.length === 0) return 0;
-  return yTrue.reduce((s, y, i) => s + (y - yPred[i]) ** 2, 0) / yTrue.length;
-}
-
-export function mae(yTrue: number[], yPred: number[]): number {
-  if (yTrue.length === 0) return 0;
-  return yTrue.reduce((s, y, i) => s + Math.abs(y - yPred[i]), 0) / yTrue.length;
-}
-
-export function rSquared(yTrue: number[], yPred: number[]): number {
-  const m = mean(yTrue);
-  const ssRes = yTrue.reduce((s, y, i) => s + (y - yPred[i]) ** 2, 0);
-  const ssTot = yTrue.reduce((s, y) => s + (y - m) ** 2, 0);
-  return ssTot > 0 ? 1 - ssRes / ssTot : 0;
-}
-
 export function trace(M: number[][]): number {
   let s = 0;
   for (let i = 0; i < M.length; i++) s += M[i][i] || 0;
   return s;
-}
-
-export function matInv(A: number[][]): number[][] {
-  const n = A.length;
-  const augmented = A.map((row, i) => [
-    ...row,
-    ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)),
-  ]);
-  for (let col = 0; col < n; col++) {
-    let maxRow = col;
-    for (let row = col + 1; row < n; row++) {
-      if (Math.abs(augmented[row][col]) > Math.abs(augmented[maxRow][col])) maxRow = row;
-    }
-    [augmented[col], augmented[maxRow]] = [augmented[maxRow], augmented[col]];
-    const pivot = augmented[col][col];
-    for (let j = 0; j < 2 * n; j++) augmented[col][j] /= pivot;
-    for (let row = 0; row < n; row++) {
-      if (row !== col) {
-        const factor = augmented[row][col];
-        for (let j = 0; j < 2 * n; j++) augmented[row][j] -= factor * augmented[col][j];
-      }
-    }
-  }
-  return augmented.map((row) => row.slice(n));
 }
 
 export function computeSingularValues(A: number[][]): number[] {

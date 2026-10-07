@@ -7,8 +7,9 @@
 // analytical values in src/math/__tests__/productionValidation.test.ts.
 // ============================================================================
 
-const { exp, log, sqrt } = Math;
+ const { exp, log, sqrt } = Math;
 import { normCdf, invNormCdf } from './normal';
+import { garchStep } from './garch';
 
 // ---------------------------------------------------------------------------
 // CAPM
@@ -110,7 +111,7 @@ export function garchForecast(
  let h = lastVariance;
  let eps2 = lastShockSquared;
  for (let k = 0; k < horizon; k++) {
-  h = omega + alpha * eps2 + beta * h;
+  h = garchStep(omega, alpha, beta, eps2, h);
   eps2 = h;
   out.push(h);
  }

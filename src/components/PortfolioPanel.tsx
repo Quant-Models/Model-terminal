@@ -4,63 +4,15 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Trash2, BarChart3, X } from 'lucide-react';
-
-interface Holding {
-  id: string;
-  symbol: string;
-  name: string;
-  assetClass: string;
-  quantity: number;
-  avgCostBasis: number;
-  currentPrice: number;
-  marketValue: number;
-  unrealizedPnl: number;
-  unrealizedPnlPct: number;
-  weight: number;
-}
-
-interface Portfolio {
-  id: string;
-  name: string;
-  description: string;
-  holdings: Holding[];
-  totalValue: number;
-  totalCostBasis: number;
-  totalPnl: number;
-  totalPnlPct: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface PortfolioMetrics {
-  totalValue: number;
-  totalReturn: number;
-  sharpeRatio: number | null;
-  sortinoRatio: number | null;
-  maxDrawdown: number | null;
-  var95: number | null;
-  cvar95: number | null;
-  volatility: number | null;
-  assetAllocation: Record<string, number>;
-}
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = localStorage.getItem('mt_auth');
-  const parsed = token ? JSON.parse(token) : null;
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(parsed?.token ? { Authorization: `Bearer ${parsed.token}` } : {}),
-      ...options?.headers,
-    },
-  });
-  const body = await res.json();
-  if (!body.ok) throw new Error(body.error);
-  return body.data;
-}
+import {
+  fetchPortfolios,
+  createPortfolio,
+  addPortfolioHolding,
+  deletePortfolioHolding,
+  fetchPortfolioMetrics,
+  type Portfolio,
+  type PortfolioMetrics,
+} from '../lib/api';
 
 export const PortfolioPanel: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
@@ -75,7 +27,7 @@ export const PortfolioPanel: React.FC<{ isOpen: boolean; onClose: () => void }> 
 
   const loadPortfolios = useCallback(async () => {
     try {
-      const data = await apiFetch<Portfolio[]>('/portfolios');
+      const data = await fetchPortfolios();
       setPortfolios(data);
     } catch (err) {
       setError((err as Error).message);
@@ -86,7 +38,7 @@ export const PortfolioPanel: React.FC<{ isOpen: boolean; onClose: () => void }> 
 
   const loadMetrics = useCallback(async (id: string) => {
     try {
-      const data = await apiFetch<PortfolioMetrics>(`/portfolios/${id}/metrics`);
+      const data = await fetchPortfolioMetrics(id);
       setMetrics(data);
     } catch { /* noop */ }
   }, []);
@@ -99,10 +51,7 @@ export const PortfolioPanel: React.FC<{ isOpen: boolean; onClose: () => void }> 
     if (!newName.trim()) return;
     setLoading(true);
     try {
-      const portfolio = await apiFetch<Portfolio>('/portfolios', {
-        method: 'POST',
-        body: JSON.stringify({ name: newName }),
-      });
+      const portfolio = await createPortfolio(newName);
       setPortfolios((prev) => [portfolio, ...prev]);
       setSelectedId(portfolio.id);
       setShowNewForm(false);
@@ -117,15 +66,12 @@ export const PortfolioPanel: React.FC<{ isOpen: boolean; onClose: () => void }> 
     if (!selectedId || !holdingForm.symbol || !holdingForm.quantity || !holdingForm.avgCostBasis) return;
     setLoading(true);
     try {
-      await apiFetch(`/portfolios/${selectedId}/holdings`, {
-        method: 'POST',
-        body: JSON.stringify({
-          symbol: holdingForm.symbol.toUpperCase(),
-          name: holdingForm.name || holdingForm.symbol,
-          assetClass: holdingForm.assetClass,
-          quantity: parseFloat(holdingForm.quantity),
-          avgCostBasis: parseFloat(holdingForm.avgCostBasis),
-        }),
+      await addPortfolioHolding(selectedId, {
+        symbol: holdingForm.symbol.toUpperCase(),
+        name: holdingForm.name || holdingForm.symbol,
+        assetClass: holdingForm.assetClass,
+        quantity: parseFloat(holdingForm.quantity),
+        avgCostBasis: parseFloat(holdingForm.avgCostBasis),
       });
       await loadPortfolios();
       await loadMetrics(selectedId);
@@ -140,7 +86,7 @@ export const PortfolioPanel: React.FC<{ isOpen: boolean; onClose: () => void }> 
   const handleDeleteHolding = async (holdingId: string) => {
     if (!selectedId) return;
     try {
-      await apiFetch(`/portfolios/${selectedId}/holdings/${holdingId}`, { method: 'DELETE' });
+      await deletePortfolioHolding(selectedId, holdingId);
       await loadPortfolios();
       await loadMetrics(selectedId);
     } catch (err) {

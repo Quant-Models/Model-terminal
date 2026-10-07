@@ -10,8 +10,8 @@
 //    static, drift-guarded by tests).
 //  - Full-corpus sync access (tests/tooling only): ./aggregate.ts.
 //
-// Backward compatibility is preserved via the barrel shims at
-// src/docs/docRegistry.ts and src/docs/registry/index.ts.
+// Backward compatibility is preserved via the barrel shim at
+// src/docs/registry/index.ts.
 // ============================================================================
 
 export interface ModelDoc {

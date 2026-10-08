@@ -1,14 +1,14 @@
 // ============================================================================
-// Discovery Store — Favorites, Recently Used & Comparison Selection
+// Discovery Store — Recently Used & Comparison Selection
 //
 // Persists user state across sessions via localStorage (zustand persist).
 // The terminal is a fully client-side application (zero external APIs), so
-// localStorage is the user-state storage layer: favorites and recently-used
-// survive reloads without any server dependency.
+// localStorage is the user-state storage layer: recently-used survives
+// reloads without any server dependency.
 //
-// Favorites are synced one-way from the workspace store (source of truth)
-// via the syncFromWorkspace action. This keeps the dashboard favorites
-// sidebar consistent with the persistent workspace.
+// Favorites intentionally live ONLY in the workspace store (source of
+// truth) — see store/workspace/slices/favoriteSlice.ts. This store keeps
+// recently-used and compare selection, which have no workspace counterpart.
 // ============================================================================
 
 import { create } from 'zustand';
@@ -19,36 +19,41 @@ export const COMPARE_LIMIT = 4;
 export const DISCOVERY_STORE_KEY = 'qnt_discovery_state';
 
 interface DiscoveryState {
-  favorites: string[];
   recentlyUsed: string[];
   compareSelection: string[];
-  toggleFavorite: (modelId: string) => void;
-  isFavorite: (modelId: string) => boolean;
   recordRun: (modelId: string) => void;
   toggleCompare: (modelId: string) => void;
   isCompareSelected: (modelId: string) => boolean;
   setCompareSelection: (ids: string[]) => void;
   clearCompare: () => void;
-  clearFavorites: () => void;
-  /** One-way sync favorites from workspace store (source of truth). */
-  syncFromWorkspace: (workspaceFavorites: string[]) => void;
+}
+
+/**
+ * One-time migration: read the favorites this store used to persist and
+ * remove them from storage so they can be merged into the workspace store.
+ * Returns [] on subsequent boots.
+ */
+export function takeLegacyFavorites(): string[] {
+  try {
+    const raw = localStorage.getItem(DISCOVERY_STORE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const legacy: string[] = Array.isArray(parsed?.state?.favorites)
+      ? parsed.state.favorites
+      : [];
+    if (legacy.length) delete parsed.state.favorites;
+    localStorage.setItem(DISCOVERY_STORE_KEY, JSON.stringify(parsed));
+    return legacy;
+  } catch {
+    return [];
+  }
 }
 
 export const useDiscoveryStore = create<DiscoveryState>()(
   persist(
     (set, get) => ({
-      favorites: [],
       recentlyUsed: [],
       compareSelection: [],
-
-      toggleFavorite: (modelId) =>
-        set((state) => ({
-          favorites: state.favorites.includes(modelId)
-            ? state.favorites.filter((id) => id !== modelId)
-            : [...state.favorites, modelId],
-        })),
-
-      isFavorite: (modelId) => get().favorites.includes(modelId),
 
       recordRun: (modelId) =>
         set((state) => ({
@@ -74,18 +79,11 @@ export const useDiscoveryStore = create<DiscoveryState>()(
         set({ compareSelection: ids.slice(0, COMPARE_LIMIT) }),
 
       clearCompare: () => set({ compareSelection: [] }),
-
-      clearFavorites: () => set({ favorites: [] }),
-
-      syncFromWorkspace: (workspaceFavorites) => {
-        set({ favorites: [...workspaceFavorites] });
-      },
     }),
     {
       name: DISCOVERY_STORE_KEY,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        favorites: state.favorites,
         recentlyUsed: state.recentlyUsed,
         compareSelection: state.compareSelection,
       }),

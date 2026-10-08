@@ -19,6 +19,7 @@ import { guardComputation, makeOptionParams, numFallback } from '../shared/crash
 import { MODEL_WORKSPACE_MAP } from '../registries/models';
 import { WORKSPACE_COMPONENT_MAP } from '../registries/workspaceRoutes';
 import { useDiscoveryStore } from '../store/discoveryStore';
+import { useWorkspaceStore } from '../store/workspaceStore';
 import { searchModels, getSearchIndex, computeFacetCounts, tokenizeQuery } from '../shared/modelSearch';
 import { DiscoveryFacets } from './DiscoveryFacets';
 import { LazyMount } from './common/LazyMount';
@@ -198,14 +199,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
  const handleFooterModalClose = useCallback(() => setActiveFooterModal(null), []);
 
   const {
-   favorites,
-   toggleFavorite,
    recentlyUsed,
    recordRun,
    compareSelection,
    toggleCompare,
    clearCompare,
   } = useDiscoveryStore();
+  // Favorites live only in the workspace store (source of truth) — see #8.
+  const favorites = useWorkspaceStore((s) => s.favorites.modelIds);
+  const toggleFavorite = useWorkspaceStore((s) => s.toggleFavorite);
   const [selectedDiscoveryDomains, setSelectedDiscoveryDomains] = useState<string[]>([]);
   const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([]);
   const [selectedOutputTypes, setSelectedOutputTypes] = useState<string[]>([]);

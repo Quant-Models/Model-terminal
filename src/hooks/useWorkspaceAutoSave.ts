@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useWorkspaceStore } from '../store/workspaceStore';
+import { takeLegacyFavorites } from '../store/discoveryStore';
 import { useTriPanelStore } from '../store/triPanelStore';
 
 const DEBOUNCE_MS = 300;
@@ -44,6 +45,18 @@ export function useWorkspaceAutoSave(): void {
           useTriPanelStore
             .getState()
             .setParams(scenario.parameters as Record<string, number>);
+        }
+      }
+
+      // One-time #8 migration: favorites the discovery store used to own are
+      // merged into the workspace store (source of truth) and erased from
+      // localStorage. Subsequent boots read [] from takeLegacyFavorites().
+      const legacy = takeLegacyFavorites();
+      if (legacy.length) {
+        const current = useWorkspaceStore.getState().favorites.modelIds;
+        const merged = [...new Set([...current, ...legacy])];
+        if (merged.length !== current.length) {
+          useWorkspaceStore.getState().reorderFavorites(merged);
         }
       }
     });

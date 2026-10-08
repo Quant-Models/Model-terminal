@@ -59,7 +59,7 @@ export function useWorkspaceAutoSave(): void {
     }
   }, [activeModelId]);
 
-  // ── Subscribe to triPanelStore param changes (for persistence only) ──
+  // ── Subscribe to triPanelStore changes (for persistence only) ────────
   useEffect(() => {
     const unsubParams = useTriPanelStore.subscribe(
       (s) => s.params,
@@ -68,8 +68,24 @@ export function useWorkspaceAutoSave(): void {
       },
     );
 
+    // Model selection only writes triPanelStore (#9); mirror it into
+    // workspaceStore.activeModelId here so persistence + ScenarioCompare's
+    // filter see it. Equality guards on both sync directions keep this from
+    // ping-ponging: workspace → triPanel is handled by the effect above.
+    const unsubActiveModel = useTriPanelStore.subscribe(
+      (s) => s.activeModelId,
+      (id) => {
+        if (!id) return;
+        const ws = useWorkspaceStore.getState();
+        if (ws.activeModelId === id) return;
+        ws.setActiveModel(id);
+        triggerSave();
+      },
+    );
+
     return () => {
       unsubParams();
+      unsubActiveModel();
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [triggerSave]);

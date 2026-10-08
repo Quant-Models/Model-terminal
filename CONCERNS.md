@@ -145,7 +145,7 @@ SHIPPING — Vercel (frontend), render.yaml (Express ONLY — gate also requires
 | P0 | D3 | Socket.IO pipeline with zero consumers | Medium | **Open** |
 | P1 | #5 | Stuck `loading` on cache-hit (4 hooks) | Low | **Open** |
 | P1 | #6 | Dual favorites stores (star reverts) | Low | **Open** |
-| P1 | #7 | `activeModelId` never persisted, ScenarioCompare filter dead | Low | **Open** |
+| P1 | #7 | `activeModelId` never persisted, ScenarioCompare filter dead | Low | **Fixed (issue #9) - tests green** |
 | P1 | #8 | Seeds ignored / fabricated chart data in runners | Medium | **Open** |
 | P1 | D1/D2 | Dormant server-side compute (FastAPI + Express execute) | Medium | **Open — issue #4** |
 | P1 | D5 | 7 orphan components (+ README advertising them) | Low | **Open** |

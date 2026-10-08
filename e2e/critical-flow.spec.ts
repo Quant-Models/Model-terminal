@@ -14,12 +14,6 @@ const GARCH = { id: 'GARCH', name: 'GARCH / EGARCH / TGARCH' };
 const NELSON_SIEGEL = { id: 'NELSON_SIEGEL', name: 'Nelson-Siegel Yield Curve Fitting' };
 
 test('full user journey: landing → dashboard → engine (static + lazy) → academy', async ({ page }) => {
-  // The mobile shell renders MobileModelTerminal, which has no Back button —
-  // its path is covered by e2e/smoke/mobile.spec.ts.
-  test.skip(
-    (page.viewportSize()?.width ?? 1280) < 600,
-    'desktop journey: mobile path covered by e2e/smoke/mobile.spec.ts',
-  );
   test.setTimeout(120_000);
   const console = trackConsole(page);
 

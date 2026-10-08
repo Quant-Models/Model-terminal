@@ -14,7 +14,7 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import {
   Menu, Star, Search, Zap, SlidersHorizontal, LineChart,
-  BarChart3, BookOpen, AlertTriangle,
+  BarChart3, BookOpen, AlertTriangle, ArrowLeft,
 } from 'lucide-react';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { useStressModeStore } from '../../store/stressModeStore';
@@ -42,6 +42,7 @@ export interface MobileModelTerminalProps {
   title: string;
   description?: string;
   modelId?: string;
+  onBack?: () => void;
   governingEquation?: React.ReactNode;
   parameterControls?: React.ReactNode;
   outputPanel?: React.ReactNode;
@@ -56,6 +57,7 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
   title,
   description,
   modelId,
+  onBack,
   governingEquation,
   parameterControls,
   outputPanel,
@@ -152,13 +154,25 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
     <div className="mobile-terminal-root flex flex-col h-full w-full min-h-0 overflow-hidden bg-[#0a0b0d] select-none">
       {/* ── STICKY TOP BAR ─────────────────────────────────────────── */}
       <header className="flex-shrink-0 flex items-center gap-1 px-1.5 h-12 border-b border-white/5 bg-[#0a0b0d]/95 backdrop-blur-md z-20">
-        <button
-          onClick={() => openSearch()}
-          className="min-w-[44px] min-h-[44px] flex items-center justify-center text-white/60 active:text-cyan-300"
-          aria-label="Switch model"
-        >
-          <Menu size={20} />
-        </button>
+        {onBack ? (
+          // Back replaces the leading menu affordance (#32): the title button
+          // and Search icon still open the model switcher, so no function is lost.
+          <button
+            onClick={onBack}
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-white/60 active:text-cyan-300"
+            aria-label="Back to dashboard"
+          >
+            <ArrowLeft size={20} />
+          </button>
+        ) : (
+          <button
+            onClick={() => openSearch()}
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-white/60 active:text-cyan-300"
+            aria-label="Switch model"
+          >
+            <Menu size={20} />
+          </button>
+        )}
         {/* h1: the workspace's page heading — keeps heading order valid on
             mobile and lets AT/E2E locate the live engine (parity with the
             desktop AbstractModelLayout header). Button nested inside the

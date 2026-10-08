@@ -56,6 +56,7 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
         title={title}
         description={description}
         modelId={modelId}
+        onBack={onBack}
         governingEquation={governingEquation}
         parameterControls={parameterControls}
         outputPanel={outputPanel}

@@ -195,7 +195,7 @@ export const SabrEngine: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   </div>
 
   {/* 3-Column Layout */}
-  <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 p-0 lg:p-4 lg:gap-4 overflow-hidden">
+  <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 p-0 lg:p-4 lg:gap-4 overflow-y-auto">
   {/* Column 1: Parameter Controls */}
   <div className="lg:col-span-3 bg-[#0a0b0d] border border-white/5 rounded-none lg:rounded-none p-4 sm:p-5 overflow-y-auto custom-scrollbar flex flex-col gap-4">
    <div className="flex items-center justify-between">

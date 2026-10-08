@@ -82,31 +82,6 @@ export async function checkBackendHealth(
   return { ok: failed.length === 0, failed };
 }
 
-// ── Auth ───────────────────────────────────────────────────────────────
-
-export async function signUp(email: string, password: string, name?: string) {
-  const data = await apiFetch<{ user: unknown; token: string }>('/auth/signup', {
-    method: 'POST',
-    body: JSON.stringify({ email, password, name }),
-  });
-  setAuthToken(data.token);
-  return data;
-}
-
-export async function login(email: string, password: string) {
-  const data = await apiFetch<{ user: unknown; token: string }>('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email, password }),
-  });
-  setAuthToken(data.token);
-  return data;
-}
-
-export async function logout() {
-  await apiFetch('/auth/logout', { method: 'POST' });
-  setAuthToken(null);
-}
-
 // ── LSE Data ───────────────────────────────────────────────────────────
 
 export async function fetchCandles(params: {

@@ -80,7 +80,6 @@ Model-terminal/
 │   │   ├── TriPanelShell.tsx      # Generic three-panel workspace layout
 │   │   ├── ParamInput.tsx         # Reusable parameter input control
 │   │   ├── ParamSlider.tsx        # Slider-based parameter control
-│   │   ├── ModelCard.tsx          # Model selection card
 │   │   ├── AnalyticsPanel.tsx     # Results display panel
 │   │   ├── ExecutionGradeBadge.tsx# Grade badge (EDU/SIM/R&D/PROD)
 │   │   ├── ModelTransparencyPanel.tsx # Assumptions/limitations dossier panel
@@ -284,7 +283,6 @@ Model-terminal/
 │   │
 │   ├── docs/                      # In-app documentation panel
 │   │   ├── DocPanel.tsx           # Documentation viewer
-│   │   ├── docRegistry.ts         # Doc registry
 │   │   └── registry/              # Per-model doc entries
 │   │
 │   ├── assets/                    # Static assets
@@ -748,7 +746,7 @@ Each model has a detailed specification document in `docs/` (79 spec documents) 
 - Live visualization descriptions
 - Interaction physics (how parameter changes affect outputs)
 
-The in-app documentation panel (`src/docs/DocPanel.tsx`) renders these specs within the workspace via a per-model doc registry (`src/docs/docRegistry.ts`).
+The in-app documentation panel (`src/docs/DocPanel.tsx`) renders these specs within the workspace via a per-model doc registry (`src/docs/registry/`).
 
 ---
 

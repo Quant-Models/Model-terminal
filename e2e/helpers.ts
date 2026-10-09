@@ -63,7 +63,6 @@ export async function gotoLanding(page: Page): Promise<void> {
   await seedDeterminism(page);
   await page.goto('/');
   await expect(page.locator('h1').first()).toBeVisible();
-  await page.waitForLoadState('networkidle');
 }
 
 export async function openDashboard(page: Page): Promise<void> {

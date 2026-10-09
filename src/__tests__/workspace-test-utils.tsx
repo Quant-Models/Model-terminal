@@ -117,7 +117,7 @@ function runButton(): HTMLButtonElement | undefined {
 const sameTexts = (a: string[], b: string[]) => a.length === b.length && a.every((t, i) => t === b[i]);
 
 /** How long a single slider move gets to show a reaction before the next one is tried. */
-const SETTLE_MS = 1_200;
+const SETTLE_MS = 3_000;
 /** Run-on-demand workspaces recompute asynchronously after the explicit Run click. */
 const RUN_WAIT_MS = 15_000;
 const MAX_SLIDER_TRIES = 3;
@@ -186,7 +186,8 @@ export function testWorkspace(modelId: string, opts: WorkspaceParamCase = {}): v
       if (!reactive) {
         throw new Error(
           moved.length
-            ? `no numeric output reacted to ${moved.length} slider change(s): ${moved.join(', ')}`
+            ? `no numeric output reacted to ${moved.length} slider change(s): ${moved.join(', ')} | ` +
+                `before: [${before.join(', ')}] | now: [${numericTexts().join(', ')}]`
             : 'no slider accepted a new value',
         );
       }

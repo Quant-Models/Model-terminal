@@ -39,10 +39,8 @@ async function waitFontsReady(page: Page): Promise<void> {
 }
 
 async function freezeAndSettle(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
   await page.clock.fastForward(5000);
   await waitFontsReady(page);
-  await page.waitForTimeout(1000);
 }
 
 test('visual: landing', async ({ page }) => {
@@ -70,6 +68,22 @@ test('visual: academy', async ({ page }) => {
   await expect(page).toHaveScreenshot('academy.png');
 });
 
-// Workspace visual regression snapshots are generated locally via:
-//   npx playwright test --update-snapshots -g "visual: workspace"
-// then committed. CI compares against committed baselines.
+const GARCH: LaunchTarget = { id: 'GARCH', name: 'GARCH / EGARCH / TGARCH' };
+const ALMGREN_CHRISS: LaunchTarget = { id: 'ALMGREN_CHRISS', name: 'Almgren-Chriss Framework' };
+const MONTE_CARLO: LaunchTarget = { id: 'MONTE_CARLO_PORTFOLIO', name: 'Monte Carlo Portfolio Simulation' };
+
+for (const target of [GARCH, ALMGREN_CHRISS, MONTE_CARLO]) {
+  test(`visual: workspace ${target.id}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.clock.install();
+    await gotoLanding(page);
+    await openDashboard(page);
+    await launchModel(page, target);
+    await freezeAndSettle(page);
+    await expect(page).toHaveScreenshot(`workspace-${target.id}.png`);
+  });
+}
+
+// Baselines are Linux-generated (CI platform). Regenerate via the
+// "Update visual baselines" workflow (workflow_dispatch) and commit the
+// uploaded snapshot folder — local Windows runs will always diff on fonts.

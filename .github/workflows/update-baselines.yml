@@ -1,0 +1,44 @@
+name: Update visual baselines
+
+# Visual baselines are Linux-generated (CI platform); local Windows/macOS runs
+# always diff on font rasterization. Run this manually, download the artifact,
+# and commit the replaced files in e2e/visual-regression.spec.ts-snapshots/.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update-baselines:
+    name: Regenerate Playwright screenshots (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Express server deps (Playwright webServer runs `npm run server`)
+        run: npm ci
+        working-directory: server
+      - name: Install backend dependencies (health gate needs uvicorn)
+        run: pip install -r backend/requirements-dev.txt
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Build production bundle
+        run: npm run build
+      - name: Regenerate visual snapshots
+        run: npx playwright test e2e/visual-regression.spec.ts --update-snapshots
+      - uses: actions/upload-artifact@v5
+        with:
+          name: visual-baselines
+          path: e2e/visual-regression.spec.ts-snapshots/
+          retention-days: 7

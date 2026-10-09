@@ -23,6 +23,10 @@ import { initClientHub } from './ws/clientHub.js';
 const app = express();
 const httpServer = createServer(app);
 
+// Deployed directly behind Render's proxy (render.yaml) — 1 hop, so req.ip is
+// the real client. Never more hops than this or rate-limit keys get spoofable.
+app.set('trust proxy', 1);
+
 // Global middleware
 app.use(cors({ origin: env.CORS_ORIGIN.split(','), credentials: true }));
 app.use(express.json());

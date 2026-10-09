@@ -1,7 +1,6 @@
 import express from 'express';
 import cors from 'cors';
 import { createServer } from 'http';
-import { Server as SocketIOServer } from 'socket.io';
 
 import { env } from './config.js';
 import { initSchema } from './schema.js';
@@ -17,8 +16,6 @@ import cryptoRoutes from './routes/crypto.js';
 import instrumentRoutes from './routes/instruments.js';
 import stockRoutes from './routes/stocks.js';
 import portfolioRoutes from './routes/portfolio.js';
-
-import { initClientHub } from './ws/clientHub.js';
 
 const app = express();
 const httpServer = createServer(app);
@@ -51,23 +48,15 @@ app.use(errorHandler);
 async function start() {
   await initSchema();
 
-  const io = new SocketIOServer(httpServer, {
-    cors: { origin: env.CORS_ORIGIN.split(','), credentials: true },
-  });
-
-  initClientHub(io);
-
   httpServer.listen(env.PORT, () => {
     console.log(`[Model Terminal Server] Running on http://localhost:${env.PORT}`);
     console.log(`[Model Terminal Server] Environment: ${env.NODE_ENV}`);
     console.log(`[Model Terminal Server] CORS origin: ${env.CORS_ORIGIN}`);
-    console.log(`[Model Terminal Server] WebSocket ready`);
   });
 
   // Graceful shutdown
   const shutdown = async () => {
     console.log('\n[Model Terminal Server] Shutting down...');
-    io.close();
     httpServer.close();
     const { db } = await import('./db.js');
     await db.close();

@@ -308,7 +308,7 @@ Model-terminal/
 │   ├── fixtures/                  # Test fixtures
 │   └── helpers.ts                 # Test helpers
 │
-├── server/                        # Node.js backend (Express + Socket.io)
+├── server/                        # Node.js backend (Express)
 │   ├── package.json               # Server dependencies
 │   ├── tsconfig.json              # Server TypeScript config
 │   └── src/
@@ -325,8 +325,7 @@ Model-terminal/
 │       │   ├── models.ts          # Model API routes
 │       │   └── workspaces.ts      # Workspace persistence routes
 │       ├── services/              # Business logic services
-│       ├── types/                 # Server types
-│       └── ws/                    # WebSocket handlers
+│       └── types/                 # Server types
 │
 ├── backend/                       # FastAPI Python backend (optional)
 │   ├── app/
@@ -543,10 +542,9 @@ Auto-generated docs at `http://localhost:8000/docs`. Tests: `npm run test:backen
 
 ### Node.js Backend (`server/`)
 
-A full Express + Socket.io backend with:
+An Express backend with:
 
 - **Authentication** — JWT-based auth with bcrypt password hashing
-- **WebSocket** — Real-time data streaming via Socket.io
 - **Database** — Turso/libSQL for workspace persistence and user data
 - **LSE API** — London Stock Exchange data integration
 - **Health** — `GET /health` → `{ "ok": true, "status": "healthy" }`

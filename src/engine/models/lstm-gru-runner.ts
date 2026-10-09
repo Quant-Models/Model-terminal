@@ -81,6 +81,7 @@ export const lstmGruRunner: ModelRunner<LSTMGRUParams, TrainResult> = {
       params.dropout,
       params.epochs,
       params.modelType,
+      params.seed,
     );
     const t1 = performance.now();
 

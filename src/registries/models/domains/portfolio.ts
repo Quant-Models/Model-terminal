@@ -44,7 +44,7 @@ export const PORTFOLIO_DEFAULT_PARAMS: Record<string, Record<string, number | st
   VAR: { portfolio_value: 1000000, volatility: 0.015, horizon: 10, nSims: 5000, mu: 0.0005, alpha: 0.95 },
 
   // ========== Desk 9: Portfolio Optimization ==========
-  KELLY: { p: 0.55, b: 1.2, rf: 0.04, capital: 100000 },
+  KELLY: { p: 0.55, b: 1.2, capital: 100000 },
 
   BLACK_LITTERMAN: { lambda: 2.5, tau: 0.05, delta: 0.1, views: 3 },
 
@@ -52,7 +52,7 @@ export const PORTFOLIO_DEFAULT_PARAMS: Record<string, Record<string, number | st
 
   HRP: { nAssets: 5, nDays: 252, linkage: 'single' },
 
-  RISK_PARITY: { nAssets: 5, nDays: 252, riskTarget: 0.05 },
+  RISK_PARITY: { nAssets: 5, riskTarget: 0.05 },
 
   MONTE_CARLO_PORTFOLIO: { nAssets: 5, nDays: 252, nSims: 10000 },
 
@@ -114,7 +114,6 @@ export const PORTFOLIO_PARAM_FIELDS: Record<string, ParamField[]> = {
   KELLY: [
     { key: 'p', label: 'p', defaultVal: 0.55 },
     { key: 'b', label: 'b', defaultVal: 1.2 },
-    { key: 'rf', label: 'Rf', defaultVal: 0.04 },
     { key: 'capital', label: 'Capital', defaultVal: 100000 },
   ],
 
@@ -139,7 +138,6 @@ export const PORTFOLIO_PARAM_FIELDS: Record<string, ParamField[]> = {
 
   RISK_PARITY: [
     { key: 'nAssets', label: 'NAssets', defaultVal: 5 },
-    { key: 'nDays', label: 'NDays', defaultVal: 252 },
     { key: 'riskTarget', label: 'RiskTarget', defaultVal: 0.05 },
   ],
 

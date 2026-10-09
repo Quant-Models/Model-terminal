@@ -10,14 +10,15 @@ import { invNormCdf, normPdf } from './normal';
  * Gaussian VaR/CVaR are provided alongside for cross-checking.
  */
 export function simulateVaR(
- portfolio: number, vol: number, mu: number, horizon: number, nSims: number, alpha: number
+ portfolio: number, vol: number, mu: number, horizon: number, nSims: number, alpha: number,
+ rng?: () => number
 ): { var_: number; cvar: number; distribution: number[]; labels: string[] } {
  const returns: number[] = [];
  const sigmaDaily = vol / sqrt(252);
  const muDaily = mu / 252;
  for (let i = 0; i < nSims; i++) {
   let r = 0;
-  for (let d = 0; d < horizon; d++) r += muDaily + sigmaDaily * boxMuller();
+  for (let d = 0; d < horizon; d++) r += muDaily + sigmaDaily * boxMuller(rng);
   returns.push(r);
  }
  returns.sort((a, b) => a - b);

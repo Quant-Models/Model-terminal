@@ -9,7 +9,8 @@ import { boxMuller } from './random';
  * correct log-normal law and the price converges to Black-Scholes in N.
  */
 export function mcSimulate(
- S0: number, K: number, T: number, r: number, sigma: number, N: number
+ S0: number, K: number, T: number, r: number, sigma: number, N: number,
+ rng?: () => number
 ): { price: number; paths: number[][]; distribution: number[] } {
  const dt = T / 252;
  const paths: number[][] = [];
@@ -20,7 +21,7 @@ export function mcSimulate(
   let s = S0;
   const p: number[] = [s];
   for (let t = 0; t < 252; t++) {
-   s *= exp((r - 0.5 * sigma * sigma) * dt + sigma * sqrt(dt) * boxMuller());
+   s *= exp((r - 0.5 * sigma * sigma) * dt + sigma * sqrt(dt) * boxMuller(rng));
    p.push(s);
   }
   paths.push(p);

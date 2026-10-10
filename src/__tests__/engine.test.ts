@@ -196,6 +196,29 @@ describe('engine: new decoupled runners', () => {
   });
 });
 
+// Issue #10: engine runners must be reproducible given the same seed.
+describe('engine: seeded determinism', () => {
+  it('ridge-regression (sag solver) same seed produces identical results twice', async () => {
+    const runner = runnerRegistry.getRunner<any, any>('ridge-regression')!;
+    const params = { nSamples: 100, nFeatures: 8, seed: 42, alpha: 0.01, solver: 'sag', standardize: true };
+    const first = await runner.run(params);
+    const second = await runner.run(params);
+    expect(first.success).toBe(true);
+    expect(second.data).toEqual(first.data);
+  });
+
+  it('lstm-gru same seed produces identical training results twice', async () => {
+    const runner = runnerRegistry.getRunner<any, any>('lstm-gru')!;
+    // Small enough that the wall-clock early stop never fires (default 8s),
+    // so both runs complete the same epoch count.
+    const params = { seriesLength: 120, seed: 42, lookback: 8, hiddenDim: 8, learningRate: 0.01, dropout: 0.2, epochs: 2, modelType: 'GRU' };
+    const first = await runner.run(params);
+    const second = await runner.run(params);
+    expect(first.success).toBe(true);
+    expect(second.data).toEqual(first.data);
+  });
+});
+
 describe('engine: legacy adapter contract', () => {
   const runner = runnerRegistry.getRunner<Record<string, unknown>, any>('BLACK_SCHOLES');
 

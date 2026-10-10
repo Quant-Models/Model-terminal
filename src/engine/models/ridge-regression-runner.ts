@@ -68,6 +68,7 @@ export const ridgeRegressionRunner: ModelRunner<RidgeParams, RidgeResult> = {
       params.alpha,
       params.solver,
       params.standardize,
+      params.seed,
     );
     const t1 = performance.now();
 

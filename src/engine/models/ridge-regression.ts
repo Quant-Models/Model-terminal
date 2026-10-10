@@ -6,7 +6,7 @@
 // component so it can be unit tested independently of React rendering state.
 // ============================================================================
 
-import { seededRandomSingle as seededRandom } from '../../math/random';
+import { seededRandomSingle as seededRandom, seededRandom as seededRandomStream } from '../../math/random';
 import { matInv } from '../../math/matrix';
 import { mean, standardize as standardizeMatrix, mse, mae, rSquared } from './stats';
 
@@ -134,6 +134,7 @@ export function solveRidge(
   alpha: number,
   solver: RidgeSolver,
   standardize: boolean,
+  seed?: number,
 ): RidgeResult {
   const n = X.length;
   const p = X[0]?.length || 1;
@@ -173,7 +174,8 @@ export function solveRidge(
       break;
     }
     case 'sag': {
-      betas = sagSolver(Xw, yCentered, alpha, 200);
+      const rand = seed === undefined ? undefined : seededRandomStream(seed);
+      betas = sagSolver(Xw, yCentered, alpha, 200, rand);
       break;
     }
     default: {
@@ -317,7 +319,13 @@ export function svdDecompose(X: number[][]): { U: number[][]; S: number[]; Vt: n
   return { U, S, Vt };
 }
 
-export function sagSolver(X: number[][], y: number[], alpha: number, maxIter: number): number[] {
+export function sagSolver(
+  X: number[][],
+  y: number[],
+  alpha: number,
+  maxIter: number,
+  rand: () => number = Math.random,
+): number[] {
   const n = X.length;
   const p = X[0].length;
   const betas = new Array(p).fill(0);
@@ -328,7 +336,7 @@ export function sagSolver(X: number[][], y: number[], alpha: number, maxIter: nu
   const step = 1 / L;
 
   for (let iter = 0; iter < maxIter; iter++) {
-    const idx = Math.floor(Math.random() * n);
+    const idx = Math.floor(rand() * n);
     const pred = betas.reduce((s, b, j) => s + b * X[idx][j], 0);
     const residual = pred - y[idx];
     const newGrad = X[idx].map((x) => x * residual);

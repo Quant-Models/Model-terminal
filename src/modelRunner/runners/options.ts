@@ -13,6 +13,7 @@ import { hestonPrice } from '../../math/heston';
 import { crrBinomialPrice, mcSimulate } from '../../math/numerical';
 import { ValidationBuilder } from '../validation';
 import type { ModelParams, ModelRunResult, ModelRunner } from '../types';
+import { mulberry32 } from './helpers';
 
 const r2 = (n: number): number => Math.round(n * 10000) / 10000;
 const r4 = (n: number): number => Math.round(n * 1000000) / 1000000;
@@ -103,11 +104,12 @@ const binomialRunner: ModelRunner = {
     const sigma = vb.requireNumber(params, 'sigma', 'Volatility', { min: 1e-6, max: 5 });
     const r = vb.optionalNumber(params, 'r', 0.04, 'Risk-free rate', { clamp: true, min: -0.5, max: 0.5 });
     const steps = vb.optionalNumber(params, 'steps', 500, 'Tree steps', { integer: true, clamp: true, min: 10, max: 3000 });
+    const seed = vb.optionalNumber(params, 'seed', 42, 'Seed', { integer: true, clamp: true, min: 0, max: 2147483646 });
 
     const call = crrBinomialPrice(S0, K, T, r, sigma, steps).price;
     const put = call - S0 + K * Math.exp(-r * T);
 
-    const mc = mcSimulate(S0, K, T, r, sigma, 5000);
+    const mc = mcSimulate(S0, K, T, r, sigma, 5000, mulberry32(seed));
 
     return {
       metrics: {

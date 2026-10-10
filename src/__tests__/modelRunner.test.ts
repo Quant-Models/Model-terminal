@@ -210,3 +210,30 @@ describe('modelRunner: VaR/CVaR confidence-level convention', () => {
     expect(dist.reduce((s, v) => s + v, 0)).toBeGreaterThan(0);
   });
 });
+
+// Issue #10: MC-style runners must be reproducible given the same params+seed.
+describe('modelRunner: seeded determinism', () => {
+  const cases: Array<[string, Record<string, unknown>]> = [
+    ['VAR', { portfolio_value: 1_000_000, volatility: 0.015, horizon: 10, nSims: 2000, mu: 0.0005, alpha: 0.95, seed: 7 }],
+    ['CVAR', { portfolio_value: 1_000_000, alpha: 0.95, nSims: 2000, horizon: 10, volatility: 0.015, mu: 0.0005, seed: 7 }],
+    ['BINOMIAL', { S0: 100, K: 100, T: 1, sigma: 0.2, r: 0.04, steps: 100, seed: 7 }],
+    ['SHARPE_RATIO', { nAssets: 5, nDays: 60, risk_free_rate: 0.04, seed: 7 }],
+    ['KELLY', { p: 0.55, b: 1.2, capital: 100000 }],
+    ['MONTE_CARLO_PORTFOLIO', { nAssets: 4, nDays: 50, nSims: 1000 }],
+  ];
+
+  it.each(cases)('%s: same params+seed produces identical output twice', async (id, params) => {
+    const first = await runModel(id, { ...params }, { emitAudit: false });
+    const second = await runModel(id, { ...params }, { emitAudit: false });
+    expect(first.status, `${id} first run failed: ${first.errors.join(' | ')}`).toBe('SUCCESS');
+    expect(second.status).toBe('SUCCESS');
+    expect(second.result!.metrics).toEqual(first.result!.metrics);
+    expect(second.result!.visualization_data).toEqual(first.result!.visualization_data);
+  });
+
+  it('VAR: a different seed changes the simulated distribution', async () => {
+    const a = await runModel('VAR', { portfolio_value: 1_000_000, nSims: 2000, seed: 7 }, { emitAudit: false });
+    const b = await runModel('VAR', { portfolio_value: 1_000_000, nSims: 2000, seed: 8 }, { emitAudit: false });
+    expect(a.result!.visualization_data.distribution).not.toEqual(b.result!.visualization_data.distribution);
+  });
+});

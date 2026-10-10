@@ -11,7 +11,6 @@ import { generateAssetUniverse, minVariancePortfolio, optimizePortfolio } from '
 import { simulateVaR, analyticGaussianVaR, analyticGaussianES } from '../../math/risk';
 import {
   downsideDeviation,
-  kellyContinuous,
   kellyFraction,
   riskParityWeights,
   sharpeRatio,
@@ -152,7 +151,6 @@ const riskParityRunner: ModelRunner = {
   validate(params) {
     const vb = new ValidationBuilder();
     vb.optionalNumber(params, 'nAssets', 5, 'Number of assets', { integer: true, clamp: true, min: 2, max: 10 });
-    vb.optionalNumber(params, 'nDays', 252, 'History window', { integer: true, clamp: true, min: 10, max: 2520 });
     vb.optionalNumber(params, 'riskTarget', 0.05, 'Risk target', { clamp: true, min: 0.005, max: 1 });
     return vb.toStatus();
   },
@@ -160,7 +158,6 @@ const riskParityRunner: ModelRunner = {
     const vb = new ValidationBuilder();
     const nAssets = vb.optionalNumber(params, 'nAssets', 5, 'Number of assets', { integer: true, clamp: true, min: 2, max: 10 });
     const riskTarget = vb.optionalNumber(params, 'riskTarget', 0.05, 'Risk target', { clamp: true, min: 0.005, max: 1 });
-    vb.optionalNumber(params, 'nDays', 252, 'History window', { integer: true, clamp: true, min: 10, max: 2520 });
 
     const { mu, sigma } = generateAssetUniverse(nAssets);
     const vols = mu.map((_, i) => Math.sqrt(Math.max(sigma[i][i], 0)));
@@ -212,13 +209,16 @@ const varRunner: ModelRunner = {
     const nSims = vb.optionalNumber(params, 'nSims', 5000, 'Simulations', { integer: true, clamp: true, min: 1000, max: 100000 });
     const mu = vb.optionalNumber(params, 'mu', 0.0005, 'Daily drift', { clamp: true, min: -0.1, max: 0.1 });
     const confidence = vb.optionalNumber(params, 'alpha', 0.95, 'Confidence level', { clamp: true, min: 0.5, max: 0.995 });
+    const seed = vb.optionalNumber(params, 'seed', 42, 'Seed', { integer: true, clamp: true, min: 0, max: 2147483646 });
     // math/risk.ts takes the *tail probability* and annualized vol/mu (see
     // risk-benchmarks.test.ts); params are a confidence level and daily units.
     const tail = 1 - confidence;
     const volAnnual = vol * Math.sqrt(252);
     const muAnnual = mu * 252;
 
-    const { var_, cvar, distribution, labels } = simulateVaR(portfolio, volAnnual, muAnnual, horizon, nSims, tail);
+    const { var_, cvar, distribution, labels } = simulateVaR(
+      portfolio, volAnnual, muAnnual, horizon, nSims, tail, mulberry32(seed),
+    );
     const gaussVar = analyticGaussianVaR(muAnnual, volAnnual, horizon / 252, tail) * portfolio;
     const gaussES = analyticGaussianES(muAnnual, volAnnual, horizon / 252, tail) * portfolio;
 
@@ -268,10 +268,11 @@ const cvarRunner: ModelRunner = {
     const horizon = vb.optionalNumber(params, 'horizon', 10, 'Horizon (days)', { integer: true, clamp: true, min: 1, max: 250 });
     const vol = vb.optionalNumber(params, 'volatility', 0.015, 'Daily volatility', { clamp: true, min: 1e-6, max: 1 });
     const mu = vb.optionalNumber(params, 'mu', 0.0005, 'Daily drift', { clamp: true, min: -0.1, max: 0.1 });
+    const seed = vb.optionalNumber(params, 'seed', 42, 'Seed', { integer: true, clamp: true, min: 0, max: 2147483646 });
     // Tail probability + annualized units, same convention as the VAR runner.
     const tail = 1 - confidence;
     const { var_, cvar, distribution, labels } = simulateVaR(
-      portfolio, vol * Math.sqrt(252), mu * 252, horizon, nSims, tail,
+      portfolio, vol * Math.sqrt(252), mu * 252, horizon, nSims, tail, mulberry32(seed),
     );
 
     return {
@@ -304,7 +305,6 @@ const kellyRunner: ModelRunner = {
     const vb = new ValidationBuilder();
     vb.requireNumber(params, 'p', 'Win probability', { min: 0.01, max: 0.99 });
     vb.requireNumber(params, 'b', 'Net odds (b-to-1)', { min: 0.01, max: 100 });
-    vb.optionalNumber(params, 'rf', 0.04, 'Risk-free rate', { clamp: true, min: 0, max: 0.5 });
     vb.optionalNumber(params, 'capital', 100000, 'Capital', { clamp: true, min: 0, max: 1e12 });
     return vb.toStatus();
   },
@@ -313,7 +313,6 @@ const kellyRunner: ModelRunner = {
     const p = vb.requireNumber(params, 'p', 'Win probability', { min: 0.01, max: 0.99 });
     const b = vb.requireNumber(params, 'b', 'Net odds (b-to-1)', { min: 0.01, max: 100 });
     const capital = vb.optionalNumber(params, 'capital', 100000, 'Capital', { clamp: true, min: 0, max: 1e12 });
-    vb.optionalNumber(params, 'rf', 0.04, 'Risk-free rate', { clamp: true, min: 0, max: 0.5 });
 
     const fraction = kellyFraction(p, b);
     const ev = p * (1 + b) - 1;
@@ -355,11 +354,19 @@ const sharpeRunner: ModelRunner = {
     const vb = new ValidationBuilder();
     const nAssets = vb.optionalNumber(params, 'nAssets', 5, 'Number of assets', { integer: true, clamp: true, min: 2, max: 10 });
     const rf = vb.optionalNumber(params, 'risk_free_rate', 0.04, 'Risk-free rate', { clamp: true, min: 0, max: 0.5 });
-    vb.optionalNumber(params, 'nDays', 252, 'History window', { integer: true, clamp: true, min: 10, max: 2520 });
+    const nDays = vb.optionalNumber(params, 'nDays', 252, 'History window', { integer: true, clamp: true, min: 10, max: 2520 });
+    const seed = vb.optionalNumber(params, 'seed', 42, 'Seed', { integer: true, clamp: true, min: 0, max: 2147483646 });
 
     const { mu, sigma } = generateAssetUniverse(nAssets);
     const { ret, vol } = equalWeightStats(mu, sigma);
     const sh = sharpeRatio(ret, rf, vol);
+
+    // Seeded return series consistent with the same universe stats — real
+    // model output for the chart (the ratio itself stays closed-form).
+    const rand = mulberry32(seed + nDays * 31 + nAssets);
+    const dailyMu = ret / 252;
+    const dailySigma = vol / Math.sqrt(252);
+    const returns = Array.from({ length: nDays }, () => dailyMu + dailySigma * seededGaussian(rand));
 
     return {
       metrics: {
@@ -369,11 +376,12 @@ const sharpeRunner: ModelRunner = {
         portfolio_return: r4(ret),
         portfolio_vol: r4(vol),
         risk_free_rate: rf,
+        history_days: nDays,
       },
       visualization_data: {
         modelType: 'line',
-        bins: Array.from({ length: 12 }, (_, i) => `m${i + 1}`),
-        values: Array.from({ length: 12 }, (_, i) => r2(ret + i * 0.001)),
+        bins: Array.from({ length: 24 }, (_, i) => `t${i + 1}`),
+        values: returns.slice(0, 24).map(r4),
       },
     };
   },

@@ -7,7 +7,7 @@
 // independently of React rendering state.
 // ============================================================================
 
-import { seededRandomSingle as seededRandom } from '../../math/random';
+import { seededRandomSingle as seededRandom, seededRandom as seededRandomStream } from '../../math/random';
 
 function sigmoid(x: number): number {
   return 1 / (1 + Math.exp(-x));
@@ -56,13 +56,13 @@ function zeros(n: number): number[] {
   return new Array(n).fill(0);
 }
 
-function randomWeight(fanIn: number): number {
-  return (Math.random() - 0.5) * 2 * Math.sqrt(1 / fanIn);
+function randomWeight(fanIn: number, rand: () => number): number {
+  return (rand() - 0.5) * 2 * Math.sqrt(1 / fanIn);
 }
 
-function makeWeightMatrix(rows: number, cols: number): number[][] {
+function makeWeightMatrix(rows: number, cols: number, rand: () => number): number[][] {
   return Array.from({ length: rows }, () =>
-    Array.from({ length: cols }, () => randomWeight(cols)),
+    Array.from({ length: cols }, () => randomWeight(cols, rand)),
   );
 }
 
@@ -98,28 +98,28 @@ interface GRUWeights {
   b_h: number[];
 }
 
-function initLSTM(inputDim: number, hiddenDim: number): LSTMWeights {
+function initLSTM(inputDim: number, hiddenDim: number, rand: () => number): LSTMWeights {
   const concatDim = inputDim + hiddenDim;
   return {
-    W_f: makeWeightMatrix(hiddenDim, concatDim),
+    W_f: makeWeightMatrix(hiddenDim, concatDim, rand),
     b_f: makeBiasVector(hiddenDim),
-    W_i: makeWeightMatrix(hiddenDim, concatDim),
+    W_i: makeWeightMatrix(hiddenDim, concatDim, rand),
     b_i: makeBiasVector(hiddenDim),
-    W_c: makeWeightMatrix(hiddenDim, concatDim),
+    W_c: makeWeightMatrix(hiddenDim, concatDim, rand),
     b_c: makeBiasVector(hiddenDim),
-    W_o: makeWeightMatrix(hiddenDim, concatDim),
+    W_o: makeWeightMatrix(hiddenDim, concatDim, rand),
     b_o: makeBiasVector(hiddenDim),
   };
 }
 
-function initGRU(inputDim: number, hiddenDim: number): GRUWeights {
+function initGRU(inputDim: number, hiddenDim: number, rand: () => number): GRUWeights {
   const concatDim = inputDim + hiddenDim;
   return {
-    W_z: makeWeightMatrix(hiddenDim, concatDim),
+    W_z: makeWeightMatrix(hiddenDim, concatDim, rand),
     b_z: makeBiasVector(hiddenDim),
-    W_r: makeWeightMatrix(hiddenDim, concatDim),
+    W_r: makeWeightMatrix(hiddenDim, concatDim, rand),
     b_r: makeBiasVector(hiddenDim),
-    W_h: makeWeightMatrix(hiddenDim, concatDim),
+    W_h: makeWeightMatrix(hiddenDim, concatDim, rand),
     b_h: makeBiasVector(hiddenDim),
   };
 }
@@ -236,8 +236,13 @@ export function trainLSTM(
   dropout: number,
   epochs: number,
   modelType: RNNCellType,
+  seed = 42,
+  maxTimeMs = 8000,
 ): TrainResult {
   const trainLen = Math.floor(series.length * 0.8);
+  // One seeded stream drives weight init, dropout masks and batch picks —
+  // same seed ⇒ identical training trajectory (see maxTimeMs caveat below).
+  const rand = seededRandomStream(seed);
 
   const { norm: normAll } = normalize(series);
 
@@ -255,8 +260,8 @@ export function trainLSTM(
 
   const inputDim = 1;
 
-  let lstmW = initLSTM(inputDim, hiddenDim);
-  let gruW = initGRU(inputDim, hiddenDim);
+  let lstmW = initLSTM(inputDim, hiddenDim, rand);
+  let gruW = initGRU(inputDim, hiddenDim, rand);
 
   const trainLoss: number[] = [];
   const valLoss: number[] = [];
@@ -281,7 +286,7 @@ export function trainLSTM(
     const preds: number[] = [];
     const dropoutMask =
       dropout > 0
-        ? Array.from({ length: hiddenDim }, () => (Math.random() > dropout ? 1 : 0))
+        ? Array.from({ length: hiddenDim }, () => (rand() > dropout ? 1 : 0))
         : undefined;
 
     for (let t = 0; t < seqIn.length; t++) {
@@ -559,10 +564,11 @@ export function trainLSTM(
   }
 
   const startTime = Date.now();
-  const maxTime = 8000;
 
   for (let epoch = 0; epoch < epochs; epoch++) {
-    if (Date.now() - startTime > maxTime) break;
+    // Wall-clock early stop keeps the UI responsive; pass maxTimeMs: Infinity
+    // for fully reproducible runs (epoch count otherwise varies by machine load).
+    if (Date.now() - startTime > maxTimeMs) break;
 
     const { preds: trainPreds, gates: trainGates } = computeForward(xTrain, yTrain);
     const tLoss = mse(trainPreds, yTrain);
@@ -577,7 +583,7 @@ export function trainLSTM(
     }
 
     const batchSize = Math.min(32, xTrain.length);
-    const batchIdx = Math.floor(Math.random() * (xTrain.length - batchSize + 1));
+    const batchIdx = Math.floor(rand() * (xTrain.length - batchSize + 1));
     const xBatch = xTrain.slice(batchIdx, batchIdx + batchSize);
     const yBatch = yTrain.slice(batchIdx, batchIdx + batchSize);
 

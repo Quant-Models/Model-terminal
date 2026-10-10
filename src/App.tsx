@@ -481,7 +481,7 @@ function AppShell() {
           </LazyMount>
         )}
         {currentView === 'engine' && WorkspaceComponent && selectedModel && (
-          <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
+          <div className="h-full w-full absolute inset-0 z-40 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
               <EngineTopbar
                 modelId={selectedModel}
@@ -504,7 +504,7 @@ function AppShell() {
           </div>
         )}
         {currentView === 'engine' && selectedModel && !WorkspaceComponent && (
-          <div className="h-full w-full absolute inset-0 z-40 md:relative md:z-0 engine-workspace-wrapper">
+          <div className="h-full w-full absolute inset-0 z-40 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
               <EngineTopbar
                 modelId={selectedModel}

@@ -12,6 +12,7 @@ import { ALL_MODELS } from '../../shared/types/newModels';
 import { getSearchIndex, searchModels } from '../../shared/modelSearch';
 import type { FinancialModel } from '../../shared/types/newModels';
 import { useDiscoveryStore } from '../../store/discoveryStore';
+import { useWorkspaceStore } from '../../store/workspaceStore';
 import { hapticPulse } from '../../types/mobile';
 
 const SEARCH_INDEX = getSearchIndex(ALL_MODELS);
@@ -45,7 +46,7 @@ export const MobileSearchSheet: React.FC<MobileSearchSheetProps> = ({
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const favorites = useDiscoveryStore((s) => s.favorites);
+  const favorites = useWorkspaceStore((s) => s.favorites.modelIds);
   const recentlyUsed = useDiscoveryStore((s) => s.recentlyUsed);
 
   // Auto-focus after the slide-up transition settles (iOS needs visible input).

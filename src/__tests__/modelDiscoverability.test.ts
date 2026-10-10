@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   ALL_MODELS,
@@ -19,7 +20,11 @@ import {
   useDiscoveryStore,
   RECENTLY_USED_LIMIT,
   COMPARE_LIMIT,
+  DISCOVERY_STORE_KEY,
+  takeLegacyFavorites,
 } from '../store/discoveryStore';
+import { useWorkspaceStore } from '../store/workspaceStore';
+import { defaultWorkspaceState } from '../types/workspace';
 
 const uniqueModelIds = [...new Set(ALL_MODELS.map(m => m.id))];
 
@@ -162,16 +167,7 @@ describe('facet counts', () => {
 
 describe('discovery store', () => {
   beforeEach(() => {
-    useDiscoveryStore.setState({ favorites: [], recentlyUsed: [], compareSelection: [] });
-  });
-
-  it('toggles favorites on and off', () => {
-    const s = useDiscoveryStore.getState();
-    expect(s.isFavorite('BLACK_SCHOLES')).toBe(false);
-    s.toggleFavorite('BLACK_SCHOLES');
-    expect(useDiscoveryStore.getState().isFavorite('BLACK_SCHOLES')).toBe(true);
-    useDiscoveryStore.getState().toggleFavorite('BLACK_SCHOLES');
-    expect(useDiscoveryStore.getState().isFavorite('BLACK_SCHOLES')).toBe(false);
+    useDiscoveryStore.setState({ recentlyUsed: [], compareSelection: [] });
   });
 
   it('records runs most-recent-first and caps the list', () => {
@@ -207,12 +203,53 @@ describe('discovery store', () => {
     useDiscoveryStore.getState().clearCompare();
     expect(useDiscoveryStore.getState().compareSelection).toEqual([]);
   });
+});
 
-  it('clears favorites', () => {
-    const s = useDiscoveryStore.getState();
-    s.toggleFavorite('A');
-    s.toggleFavorite('B');
-    useDiscoveryStore.getState().clearFavorites();
-    expect(useDiscoveryStore.getState().favorites).toEqual([]);
+// ---------------------------------------------------------------------------
+// favorites single-source-of-truth (#8)
+// ---------------------------------------------------------------------------
+
+describe('favorites single source of truth (#8)', () => {
+  beforeEach(() => {
+    useWorkspaceStore.setState(defaultWorkspaceState());
+    useDiscoveryStore.setState({ recentlyUsed: [], compareSelection: [] });
+    localStorage.removeItem(DISCOVERY_STORE_KEY);
+  });
+
+  it('stores favorites only in the workspace store', () => {
+    // Dashboard star path: workspaceStore.toggleFavorite
+    useWorkspaceStore.getState().toggleFavorite('SABR');
+
+    expect(useWorkspaceStore.getState().favorites.modelIds).toContain('SABR');
+    // discovery store no longer models favorites at all
+    expect(useDiscoveryStore.getState()).not.toHaveProperty('favorites');
+    expect(useDiscoveryStore.getState()).not.toHaveProperty('toggleFavorite');
+  });
+
+  it('keeps a Dashboard star when other workspace favorites change', () => {
+    const ws = useWorkspaceStore.getState();
+    ws.toggleFavorite('SABR'); // starred from the Dashboard card
+    ws.toggleFavorite('HESTON'); // later toggle from the sidebar
+    expect(useWorkspaceStore.getState().favorites.modelIds).toEqual([
+      'SABR',
+      'HESTON',
+    ]);
+  });
+
+  it('merges and erases legacy discovery favorites once', () => {
+    localStorage.setItem(
+      DISCOVERY_STORE_KEY,
+      JSON.stringify({
+        state: { favorites: ['SABR', 'MERTON'], recentlyUsed: [], compareSelection: [] },
+        version: 0,
+      }),
+    );
+
+    expect(takeLegacyFavorites()).toEqual(['SABR', 'MERTON']);
+    // stripped from storage so it cannot resurrect removed stars later
+    expect(JSON.parse(localStorage.getItem(DISCOVERY_STORE_KEY)!).state).not.toHaveProperty(
+      'favorites',
+    );
+    expect(takeLegacyFavorites()).toEqual([]);
   });
 });

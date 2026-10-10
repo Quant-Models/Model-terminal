@@ -25,7 +25,6 @@ import {
   RUN_MODEL_EVENT,
   EXPORT_DATA_EVENT,
 } from './a11y/appEvents';
-import { useWorkspaceStore } from './store/workspaceStore';
 import { useDiscoveryStore } from './store/discoveryStore';
 import { useStressModeStore } from './store/stressModeStore';
 import { useDatasetStore } from './store/datasetStore';
@@ -206,16 +205,8 @@ function AppShell() {
     };
   }, []);
 
-  // Sync workspace favorites into discovery store on hydration
-  useEffect(() => {
-    const unsub = useWorkspaceStore.subscribe(
-      (s) => s.favorites,
-      (favorites) => {
-        useDiscoveryStore.getState().syncFromWorkspace(favorites.modelIds);
-      },
-    );
-    return unsub;
-  }, []);
+  // Favorites are single-source in the workspace store (#8); the former
+  // workspace → discovery favorites sync was removed with the duplicate copy.
 
   const handleSelectModel = (modelId: string) => {
     setSelectedModel(modelId);

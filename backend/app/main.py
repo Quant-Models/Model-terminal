@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -8,6 +9,15 @@ from . import database
 from .routers import apt, bl, bs, heston, kf, mc, market, workspace
 
 load_dotenv()
+
+# Explicit allowlist, same env var name as the Express backend (server/src/config.ts).
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGIN", "http://localhost:5173,http://localhost:4173"
+    ).split(",")
+    if origin.strip()
+]
 
 
 @asynccontextmanager
@@ -27,7 +37,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

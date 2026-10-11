@@ -8,6 +8,7 @@ import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
 import { ExportToolbar } from './ExportToolbar';
+import { ServerCrossCheckBadge } from './ServerCrossCheckBadge';
 import { MODEL_FORMULA_MAP } from '../registries/models';
 import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
@@ -180,6 +181,16 @@ export const HestonWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) =
     defaultParams: HESTON_DEFAULTS,
     compute,
   });
+
+  // Mirrors compute()'s live-data merge so the parity chip validates the same
+  // inputs this workspace computed with (issue #4).
+  const crossCheckParams = useMemo(() => {
+    if (dataMode !== 'live') return params;
+    const merged = { ...params };
+    if (liveParams.sigma != null) merged.sigma_v = liveParams.sigma;
+    if (liveParams.S != null) merged.S0 = liveParams.S;
+    return merged;
+  }, [params, dataMode, liveParams]);
 
   const { S0, K, T, r, v0, kappa, theta, sigma_v, rho } = params;
   const { prices, greeks, chartData, fellerVal, fellerStable } = result;
@@ -370,6 +381,7 @@ dW_t^s \\cdot dW_t^v &= \\rho \\, dt \\\\
       headerExtra={
         <>
           <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} />
+          <ServerCrossCheckBadge modelId="HESTON" params={crossCheckParams} />
           <ExportToolbar
             modelId="HESTON"
             modelName="Heston Stochastic Volatility"

@@ -8,6 +8,7 @@ import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
 import { runModelSync } from '../modelRunner';
 import { ExportToolbar } from './ExportToolbar';
+import { ServerCrossCheckBadge } from './ServerCrossCheckBadge';
 import { MODEL_FORMULA_MAP } from '../registries/models';
 import { explainResult, type ExplainResult } from '../math/explainResultEngine';
 import { BSM_CONFIG, explainBSM, BSM_INSIGHT } from '../math/modelExplanations';
@@ -120,6 +121,13 @@ export const BSMWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     defaultParams: { S: 95000, K: 95000, days: 30, r: 4.5, sigma: 65 },
     compute,
   });
+
+  // Runner-ready inputs, mirroring computeBSM, so the parity chip validates
+  // exactly what this workspace computes (issue #4).
+  const crossCheckParams = useMemo(() => {
+    const p = { ...params, ...(dataMode === 'live' ? liveParams : {}) };
+    return { S0: p.S, K: p.K, T: p.days / 365, r: p.r / 100, sigma: p.sigma / 100 };
+  }, [params, dataMode, liveParams]);
 
   const handleSnapshotReady = useCallback((snapshot: InstrumentSnapshot) => {
     const patch: Record<string, number> = {};
@@ -440,7 +448,12 @@ P &= K \\cdot e^{-rT} \\cdot N(-d_2) - S \\cdot N(-d_1)
       chartHeader={<Activity size={14} className="text-cyan-400" />}
       status={result.status}
       errors={result.errors}
-      headerExtra={<InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} assetClasses={['stock', 'etf', 'crypto']} />}
+      headerExtra={
+        <>
+          <InstrumentPicker symbol={symbol} onSymbolChange={setSymbol} loading={candlesLoading} onSnapshotReady={handleSnapshotReady} assetClasses={['stock', 'etf', 'crypto']} />
+          <ServerCrossCheckBadge modelId="BLACK_SCHOLES" params={crossCheckParams} />
+        </>
+      }
     />
     <Suspense>
     <ExplainResultModal isOpen={explainOpen} onClose={() => setExplainOpen(false)} result={explainResultData} />

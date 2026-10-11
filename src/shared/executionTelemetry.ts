@@ -9,10 +9,10 @@
 // ============================================================================
 
 import { create } from 'zustand';
-import type { ModelExecutionMode } from '../types/execution';
+import type { ModelExecutionTier } from '../modelRunner';
 
 export interface ExecutionTelemetryEntry {
-  mode: ModelExecutionMode;
+  tier: ModelExecutionTier;
   /** Measured execution wall-clock in milliseconds (no synthetic delays). */
   executionTimeMs: number;
   /** ISO timestamp of the last execution. */
@@ -25,19 +25,19 @@ interface ExecutionTelemetryState {
   entries: Record<string, ExecutionTelemetryEntry>;
   recordExecution: (
     modelId: string,
-    entry: Pick<ExecutionTelemetryEntry, 'mode' | 'executionTimeMs'>,
+    entry: Pick<ExecutionTelemetryEntry, 'tier' | 'executionTimeMs'>,
   ) => void;
   clearExecution: (modelId: string) => void;
 }
 
 export const useExecutionTelemetry = create<ExecutionTelemetryState>((set) => ({
   entries: {},
-  recordExecution: (modelId, { mode, executionTimeMs }) =>
+  recordExecution: (modelId, { tier, executionTimeMs }) =>
     set((state) => ({
       entries: {
         ...state.entries,
         [modelId]: {
-          mode,
+          tier,
           executionTimeMs: Math.max(0, executionTimeMs),
           executedAt: new Date().toISOString(),
           count: (state.entries[modelId]?.count ?? 0) + 1,

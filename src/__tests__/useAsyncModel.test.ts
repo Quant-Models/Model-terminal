@@ -2,8 +2,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useAsyncModel } from '../hooks/useAsyncModel';
-import { runnerRegistry } from '../engine';
-import type { ModelExecutionResult, ModelRunner, ValidationError } from '../engine';
+import { modelRegistry } from '../modelRunner';
+import type { ModelRunner, ValidationStatus } from '../modelRunner';
 import { getExecutionTelemetry, useExecutionTelemetry } from '../shared/executionTelemetry';
 
 const TEST_MODEL_ID = 'hook-test-runner';
@@ -14,36 +14,33 @@ const TEST_MODEL_ID = 'hook-test-runner';
  * overwrites the previous test's instance (the registry is map-backed).
  */
 function registerTestRunner(overrides?: Partial<ModelRunner<any, any>>) {
-  const validateParams = vi.fn((params: Record<string, any>): ValidationError[] => {
+  const validate = vi.fn((params: Record<string, any>): ValidationStatus => {
     if (params && typeof params.spot === 'number' && params.spot <= 0) {
-      return [{ field: 'spot', message: 'spot must be > 0', code: 'OUT_OF_BOUNDS' }];
+      return {
+        valid: false,
+        warnings: [],
+        errors: ['spot must be > 0'],
+        structuredErrors: [{ field: 'spot', message: 'spot must be > 0', code: 'OUT_OF_BOUNDS' }],
+      };
     }
-    return [];
+    return { valid: true, warnings: [], errors: [] };
   });
 
-  const run = vi.fn((params: Record<string, any>): ModelExecutionResult<any> => {
-    return {
-      success: true,
-      mode: 'real',
-      data: { received: params, value: 42 },
-      executionTimeMs: 0.5,
-      errors: [],
-      warnings: [],
-      executedAt: new Date().toISOString(),
-    };
-  });
+  const run = vi.fn((params: Record<string, any>): any => ({
+    received: params,
+    value: 42,
+  }));
 
   const runner: ModelRunner<any, any> = {
-    id: TEST_MODEL_ID,
+    modelId: TEST_MODEL_ID,
     name: 'Hook Test Runner',
-    mode: 'real',
-    validateParams,
+    validate,
     run,
     ...overrides,
   };
 
-  runnerRegistry.register(runner);
-  return { validateParams, run, runner };
+  modelRegistry.register(runner);
+  return { validate, run, runner };
 }
 
 describe('useAsyncModel', () => {
@@ -51,8 +48,8 @@ describe('useAsyncModel', () => {
     registerTestRunner();
   });
 
-  it('executes the registered runner and returns the canonical result envelope', async () => {
-    const { run, validateParams } = registerTestRunner();
+  it('executes the registered runner and returns its result', async () => {
+    const { run, validate } = registerTestRunner();
     const { result } = renderHook(() => useAsyncModel());
 
     await act(async () => {
@@ -60,32 +57,30 @@ describe('useAsyncModel', () => {
     });
 
     expect(run).toHaveBeenCalledTimes(1);
-    expect(run).toHaveBeenCalledWith({ spot: 100 }, expect.any(AbortSignal));
-    expect(validateParams).toHaveBeenCalledWith({ spot: 100 });
+    expect(run).toHaveBeenCalledWith({ spot: 100 });
+    expect(validate).toHaveBeenCalledWith({ spot: 100 });
     expect(result.current.status).toBe('COMPLETED');
     expect(result.current.result).toEqual({ received: { spot: 100 }, value: 42 });
-    expect(result.current.mode).toBe('real');
-    expect(result.current.executionTimeMs).toBe(0.5);
+    expect(result.current.tier).toBe('REAL');
+    expect(result.current.executionTimeMs).toBeTypeOf('number');
     expect(result.current.error).toBeNull();
     expect(result.current.errors).toEqual([]);
     expect(result.current.warnings).toEqual([]);
   });
 
-  it('halts execution and returns structured ValidationError[] for invalid params', async () => {
-    const { run, validateParams } = registerTestRunner();
+  it('halts execution and returns the validation errors for invalid params', async () => {
+    const { run, validate } = registerTestRunner();
     const { result } = renderHook(() => useAsyncModel());
 
     await act(async () => {
       await result.current.execute(TEST_MODEL_ID, { spot: -5 });
     });
 
-    expect(validateParams).toHaveBeenCalledWith({ spot: -5 });
+    expect(validate).toHaveBeenCalledWith({ spot: -5 });
     expect(run).not.toHaveBeenCalled();
     expect(result.current.status).toBe('FAILED');
     expect(result.current.errorStatus).toBe('VALIDATION_FAILED');
-    expect(result.current.errors).toEqual([
-      { field: 'spot', message: 'spot must be > 0', code: 'OUT_OF_BOUNDS' },
-    ]);
+    expect(result.current.errors).toEqual(['spot must be > 0']);
     expect(result.current.result).toBeNull();
     expect(result.current.executionTimeMs).toBeNull();
   });
@@ -99,20 +94,19 @@ describe('useAsyncModel', () => {
 
     expect(result.current.status).toBe('FAILED');
     expect(result.current.errorStatus).toBe('UNSUPPORTED_MODEL');
-    expect(result.current.mode).toBe('unavailable');
     expect(result.current.result).toBeNull();
     expect(result.current.error).toContain('No executable model registered');
   });
 
-  it('surfaces the runner-declared mode immediately and measures execution time', async () => {
-    let resolveRun!: (v: ModelExecutionResult<any>) => void;
+  it('resolves the tier before execution runs and measures execution time after', async () => {
+    let resolveRun!: (v: any) => void;
     const run = vi.fn(
       () =>
-        new Promise<ModelExecutionResult<any>>((resolve) => {
+        new Promise<any>((resolve) => {
           resolveRun = resolve;
         }),
     );
-    registerTestRunner({ run, mode: 'real' });
+    registerTestRunner({ run });
     const { result } = renderHook(() => useAsyncModel());
 
     let promise!: Promise<void>;
@@ -120,68 +114,26 @@ describe('useAsyncModel', () => {
       promise = result.current.execute(TEST_MODEL_ID, { spot: 100 });
     });
 
-    // While running: status RUNNING, mode already resolved from the runner.
+    // While running: status RUNNING, tier already resolved from the registry.
     expect(result.current.status).toBe('RUNNING');
-    expect(result.current.mode).toBe('real');
+    expect(result.current.tier).toBe('REAL');
     expect(result.current.executionTimeMs).toBeNull();
 
     await act(async () => {
-      resolveRun({
-        success: true,
-        mode: 'real',
-        data: { value: 1 },
-        executionTimeMs: 3,
-        errors: [],
-        warnings: ['converged with tolerance'],
-        executedAt: new Date().toISOString(),
-      });
+      resolveRun({ value: 1 });
       await promise;
     });
 
     expect(result.current.status).toBe('COMPLETED');
-    expect(result.current.executionTimeMs).toBe(3);
-    expect(result.current.warnings).toEqual(['converged with tolerance']);
+    expect(result.current.executionTimeMs).toBeTypeOf('number');
   });
 
-  it('propagates a demo-mode runner as mode demo', async () => {
-    const run = vi.fn((): ModelExecutionResult<any> => ({
-      success: true,
-      mode: 'demo',
-      data: { illustrative: true },
-      executionTimeMs: 1,
-      errors: [],
-      warnings: [],
-      executedAt: new Date().toISOString(),
-    }));
-    registerTestRunner({ run, mode: 'demo' });
-    const { result } = renderHook(() => useAsyncModel());
-
-    await act(async () => {
-      await result.current.execute(TEST_MODEL_ID, { spot: 100 });
-    });
-
-    expect(result.current.status).toBe('COMPLETED');
-    expect(result.current.mode).toBe('demo');
-    expect(result.current.result).toEqual({ illustrative: true });
-  });
-
-  it('aborts an in-flight run when a new execution starts', async () => {
-    const signals: AbortSignal[] = [];
+  it('discards the result of an in-flight run superseded by a new execution', async () => {
+    const resolvers: Array<(v: any) => void> = [];
     const run = vi.fn(
-      (_params: Record<string, any>, signal?: AbortSignal) =>
-        new Promise<ModelExecutionResult<any>>((resolve) => {
-          signals.push(signal as AbortSignal);
-          signal?.addEventListener('abort', () =>
-            resolve({
-              success: false,
-              mode: 'real',
-              data: null,
-              executionTimeMs: 0,
-              errors: [],
-              warnings: [],
-              executedAt: new Date().toISOString(),
-            }),
-          );
+      () =>
+        new Promise<any>((resolve) => {
+          resolvers.push(resolve);
         }),
     );
     registerTestRunner({ run });
@@ -191,45 +143,37 @@ describe('useAsyncModel', () => {
     act(() => {
       first = result.current.execute(TEST_MODEL_ID, { spot: 100 });
     });
-    expect(signals).toHaveLength(1);
-    expect(signals[0]?.aborted).toBe(false);
 
     let second!: Promise<void>;
     act(() => {
       second = result.current.execute(TEST_MODEL_ID, { spot: 200 });
     });
 
-    expect(signals).toHaveLength(2);
-    expect(signals[0]?.aborted).toBe(true);
-    expect(signals[1]?.aborted).toBe(false);
+    expect(run).toHaveBeenCalledTimes(2);
 
-    // The first (now aborted) run settles; the second stays in flight by design.
     await act(async () => {
+      // The superseded first run settles late; its state must not be applied.
+      resolvers[0]({ stale: true });
       await first;
     });
 
-    expect(run).toHaveBeenCalledTimes(2);
-    expect(result.current.status).toBe('RUNNING');
-    void second;
+    expect(result.current.result).toBeNull();
+
+    await act(async () => {
+      resolvers[1]({ fresh: true });
+      await second;
+    });
+
+    expect(result.current.status).toBe('COMPLETED');
+    expect(result.current.result).toEqual({ fresh: true });
   });
 
-  it('aborts the in-flight run on unmount', async () => {
-    let lastSignal: AbortSignal | undefined;
+  it('discards the in-flight run result on unmount', async () => {
+    let resolveRun!: (v: any) => void;
     const run = vi.fn(
-      (_params: Record<string, any>, signal?: AbortSignal) =>
-        new Promise<ModelExecutionResult<any>>((resolve) => {
-          lastSignal = signal;
-          signal?.addEventListener('abort', () =>
-            resolve({
-              success: false,
-              mode: 'real',
-              data: null,
-              executionTimeMs: 0,
-              errors: [],
-              warnings: [],
-              executedAt: new Date().toISOString(),
-            }),
-          );
+      () =>
+        new Promise<any>((resolve) => {
+          resolveRun = resolve;
         }),
     );
     registerTestRunner({ run });
@@ -239,14 +183,15 @@ describe('useAsyncModel', () => {
     act(() => {
       promise = result.current.execute(TEST_MODEL_ID, { spot: 100 });
     });
-    expect(lastSignal?.aborted).toBe(false);
 
     await act(async () => {
       unmount();
+      resolveRun({ value: 1 });
       await promise;
     });
 
-    expect(lastSignal?.aborted).toBe(true);
+    // No state update after unmount (React would warn); the run result is dropped.
+    expect(result.current.result).toBeNull();
   });
 });
 
@@ -264,8 +209,8 @@ describe('useAsyncModel → execution telemetry', () => {
 
     const entry = getExecutionTelemetry(TEST_MODEL_ID);
     expect(entry).toBeDefined();
-    expect(entry!.mode).toBe('real');
-    expect(entry!.executionTimeMs).toBe(0.5);
+    expect(entry!.tier).toBe('REAL');
+    expect(entry!.executionTimeMs).toBeTypeOf('number');
     expect(entry!.count).toBe(1);
   });
 

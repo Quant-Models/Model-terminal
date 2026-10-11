@@ -5,7 +5,7 @@ import { BlockMath } from './math/MathRenderer';
 import {
   type TrainResult,
   type GateRecord,
-} from '../engine/models/lstm-gru';
+} from '../math/ml/lstm-gru';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -246,7 +246,7 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [dropout, setDropout] = useState(0.2);
  const [learningRate, setLearningRate] = useState(0.01);
  const [epochs, setEpochs] = useState(30);
- const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<TrainResult>();
+ const { status, result, warnings, tier, executionTimeMs, execute } = useAsyncModel<TrainResult>();
  const training = status === 'RUNNING';
  const trained = status === 'COMPLETED' && !!result;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
@@ -429,7 +429,7 @@ export const LSTMGRUWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
-       <ExecutionStatusBanner status={status} mode={mode} executionTimeMs={executionTimeMs} warnings={warnings} />
+       <ExecutionStatusBanner status={status} tier={tier} executionTimeMs={executionTimeMs} warnings={warnings} />
 
        {!trained && !training && (
         <div className="border border-white/5 p-4 text-center">

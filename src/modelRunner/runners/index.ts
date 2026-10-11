@@ -11,6 +11,7 @@ import { econometricsRunners } from './econometrics';
 import { fixedIncomeRunners } from './fixedIncome';
 import { microstructureRunners } from './microstructure';
 import { defiRunners } from './defi';
+import { mlRunners } from './ml';
 
 export const allModelRunners: ModelRunner[] = [
   ...optionRunners,
@@ -20,4 +21,5 @@ export const allModelRunners: ModelRunner[] = [
   ...fixedIncomeRunners,
   ...microstructureRunners,
   ...defiRunners,
+  ...mlRunners,
 ];

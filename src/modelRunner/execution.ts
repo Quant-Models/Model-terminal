@@ -24,11 +24,11 @@ import type {
   ModelRunResult,
 } from './types';
 
-interface OutcomeBuild {
+interface OutcomeBuild<TResult = ModelRunResult> {
   status: ExecutionStatus;
   warnings: string[];
   errors: string[];
-  result: ModelRunResult | null;
+  result: TResult | null;
 }
 
 function snapshotParams(params: ModelParams): Record<string, unknown> {
@@ -39,11 +39,11 @@ function snapshotParams(params: ModelParams): Record<string, unknown> {
   }
 }
 
-function finalize<TResult extends ModelRunResult = ModelRunResult>(
+function finalize<TResult = ModelRunResult>(
   modelId: string,
   params: ModelParams,
   startedAt: number,
-  build: OutcomeBuild,
+  build: OutcomeBuild<TResult>,
   context: ModelExecutionContext,
 ): ModelExecutionOutcome<TResult> {
   const durationMs = Math.max(0, performance.now() - startedAt);
@@ -77,7 +77,7 @@ function finalize<TResult extends ModelRunResult = ModelRunResult>(
  * Route a single model execution. Never throws: every failure mode resolves to
  * a structured ModelExecutionOutcome with a matching status + audit entry.
  */
-export async function runModel<TResult extends ModelRunResult = ModelRunResult>(
+export async function runModel<TResult = ModelRunResult>(
   modelId: string,
   params: ModelParams,
   context: ModelExecutionContext = {},
@@ -113,7 +113,7 @@ export async function runModel<TResult extends ModelRunResult = ModelRunResult>(
       status: 'SUCCESS',
       warnings: validation.warnings,
       errors: [],
-      result: result as ModelRunResult,
+      result: result as TResult,
     }, context);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -133,7 +133,7 @@ export async function runModel<TResult extends ModelRunResult = ModelRunResult>(
  * Promise resolve to a structured EXECUTION_ERROR here — async runners must use
  * runModel.
  */
-export function runModelSync<TResult extends ModelRunResult = ModelRunResult>(
+export function runModelSync<TResult = ModelRunResult>(
   modelId: string,
   params: ModelParams,
   context: ModelExecutionContext = {},
@@ -174,7 +174,7 @@ export function runModelSync<TResult extends ModelRunResult = ModelRunResult>(
       status: 'SUCCESS',
       warnings: validation.warnings,
       errors: [],
-      result: result as ModelRunResult,
+      result: result as TResult,
     }, context);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

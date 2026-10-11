@@ -1,14 +1,14 @@
 import React from 'react';
-import { EXECUTION_MODE_META } from '../../engine';
-import type { ModelExecutionMode } from '../../engine';
+import { EXECUTION_TIER_META } from '../../modelRunner';
+import type { ModelExecutionTier } from '../../modelRunner';
 
 export type BannerJobStatus = 'IDLE' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 
 interface ExecutionStatusBannerProps {
   status: BannerJobStatus;
-  /** Engine execution mode ('real' | 'demo' | 'unavailable') confirmed by the runner. */
-  mode?: ModelExecutionMode | null;
-  /** Measured wall-clock execution time in ms (engine ModelExecutionResult). */
+  /** Execution tier (REAL / DEMO_SIMULATION / DOCUMENTATION_ONLY) for this run. */
+  tier?: ModelExecutionTier | null;
+  /** Measured wall-clock execution time in ms (from the execution audit). */
   executionTimeMs?: number | null;
   /** Advisory warnings surfaced by the runner. */
   warnings?: string[];
@@ -34,13 +34,13 @@ const STATUS_META: Record<
  */
 export const ExecutionStatusBanner: React.FC<ExecutionStatusBannerProps> = ({
   status,
-  mode,
+  tier,
   executionTimeMs,
   warnings = [],
   title,
 }) => {
   const meta = STATUS_META[status];
-  const modeMeta = mode ? EXECUTION_MODE_META[mode] : null;
+  const tierMeta = tier ? EXECUTION_TIER_META[tier] : null;
 
   return (
     <div
@@ -58,13 +58,13 @@ export const ExecutionStatusBanner: React.FC<ExecutionStatusBannerProps> = ({
         {title ?? meta.label}
       </span>
 
-      {modeMeta && (
+      {tierMeta && (
         <span
           className="inline-flex items-center gap-1.5 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest"
-          style={{ color: modeMeta.color, border: `1px solid ${modeMeta.color}40`, background: `${modeMeta.color}0d` }}
-          title={modeMeta.description}
+          style={{ color: tierMeta.color, border: `1px solid ${tierMeta.color}40`, background: `${tierMeta.color}0d` }}
+          title={tierMeta.description}
         >
-          {modeMeta.shortLabel}
+          {tierMeta.shortLabel}
         </span>
       )}
 

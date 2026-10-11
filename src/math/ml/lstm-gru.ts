@@ -7,7 +7,7 @@
 // independently of React rendering state.
 // ============================================================================
 
-import { seededRandomSingle as seededRandom, seededRandom as seededRandomStream } from '../../math/random';
+import { seededRandomSingle as seededRandom, seededRandom as seededRandomStream } from '../random';
 
 function sigmoid(x: number): number {
   return 1 / (1 + Math.exp(-x));

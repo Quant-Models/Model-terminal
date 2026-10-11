@@ -8,7 +8,7 @@
 // independently of React rendering state.
 // ============================================================================
 
-import { seededRandomSingle as seededRandom } from '../../math/random';
+import { seededRandomSingle as seededRandom } from '../random';
 
 function softmax(logits: number[], T: number = 1.0): number[] {
   const scaled = logits.map((l) => l / T);

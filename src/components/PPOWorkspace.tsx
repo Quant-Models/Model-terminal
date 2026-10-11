@@ -9,7 +9,7 @@ import { useCandleData } from '../hooks/useCandleData';
 import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
-import { mean, std } from '../engine/models/stats';
+import { mean, std } from '../math/ml/stats';
 
 function softmax(logits: number[]): number[] {
  const max = Math.max(...logits);

@@ -2,8 +2,8 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Activity } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
-import { computeGlobalMetrics, extractTopSalientTokens, FINANCIAL_CORPUS } from '../engine/models/finbert';
-import type { SentimentResult } from '../engine/models/finbert';
+import { computeGlobalMetrics, extractTopSalientTokens, FINANCIAL_CORPUS } from '../math/ml/finbert';
+import type { SentimentResult } from '../math/ml/finbert';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -264,7 +264,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
  const [temperature, setTemperature] = useState(1.0);
  const [customText, setCustomText] = useState('');
  const [corpusSeed, setCorpusSeed] = useState(42);
- const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<SentimentResult[]>();
+ const { status, result, warnings, tier, executionTimeMs, execute } = useAsyncModel<SentimentResult[]>();
  const analyzing = status === 'RUNNING';
  const analyzed = status === 'COMPLETED' && !!result;
  const results = result ?? [];
@@ -410,7 +410,7 @@ export const FinBERTWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
-        <ExecutionStatusBanner status={status} mode={mode} executionTimeMs={executionTimeMs} warnings={warnings} />
+        <ExecutionStatusBanner status={status} tier={tier} executionTimeMs={executionTimeMs} warnings={warnings} />
 
         {!analyzed && !analyzing && (
          <div className="border border-white/5 p-6 text-center">

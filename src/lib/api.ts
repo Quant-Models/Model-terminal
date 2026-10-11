@@ -328,3 +328,55 @@ export async function executeServerModel(
   );
   return result;
 }
+
+// ── FastAPI compute (issue #4) ────────────────────────────────────────────────
+// FastAPI returns a bare JSON body rather than Express's { ok, data } envelope,
+// so it needs its own fetch. Callers treat a failure as "no cross-check leg".
+
+async function fastApiFetch<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${FASTAPI_BASE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const payload = (await res.json()) as { detail?: unknown };
+      if (typeof payload?.detail === 'string') detail = payload.detail;
+    } catch {
+      // FastAPI returns a plain-text body on some failures; keep the status.
+    }
+    throw new Error(`${path}: ${detail}`);
+  }
+  return (await res.json()) as T;
+}
+
+export interface FastApiOptionPrice {
+  C: number;
+  P: number;
+}
+
+export function executeFastApiBlackScholes(params: {
+  S0: number;
+  K: number;
+  T: number;
+  r: number;
+  sig: number;
+}): Promise<FastApiOptionPrice> {
+  return fastApiFetch<FastApiOptionPrice>('/api/bs', { ...params, opt: 'call' });
+}
+
+export function executeFastApiHeston(params: {
+  S0: number;
+  K: number;
+  T: number;
+  r: number;
+  v0: number;
+  kappa: number;
+  theta: number;
+  sigv: number;
+  rho: number;
+}): Promise<FastApiOptionPrice> {
+  return fastApiFetch<FastApiOptionPrice>('/api/heston', { ...params, opt: 'call' });
+}

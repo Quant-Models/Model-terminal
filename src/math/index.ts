@@ -75,13 +75,3 @@ export { garchOmega, garchPersistence, garchUnconditionalVol, garchVarianceRecur
 
 // Time series
 export { hurstExponent } from './timeSeries';
-
-// Stress testing engine
-export {
-  HISTORICAL_SCENARIOS, applyScenario,
-  crossModelContagion, sensitivityTornado,
-} from './stressTesting';
-export type {
-  CrisisScenario, StressedParams, CrossModelResult,
-  TornadoResult,
-} from './stressTesting';

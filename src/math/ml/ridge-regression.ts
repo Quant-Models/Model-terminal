@@ -6,8 +6,8 @@
 // component so it can be unit tested independently of React rendering state.
 // ============================================================================
 
-import { seededRandomSingle as seededRandom, seededRandom as seededRandomStream } from '../../math/random';
-import { matInv } from '../../math/matrix';
+import { seededRandomSingle as seededRandom, seededRandom as seededRandomStream } from '../random';
+import { matInv } from '../matrix';
 import { mean, standardize as standardizeMatrix, mse, mae, rSquared } from './stats';
 
 export function matTranspose(A: number[][]): number[][] {

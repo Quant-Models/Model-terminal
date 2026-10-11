@@ -20,7 +20,7 @@ interface WorkspaceTransparencyBarProps {
  */
 export const ExecutionSpeedTag: React.FC<{ modelId: string }> = ({ modelId }) => {
   const entry = useExecutionTelemetry((s) => s.entries[modelId]);
-  if (!entry || entry.mode !== 'real') return null;
+  if (!entry || entry.tier !== 'REAL') return null;
   const ms =
     entry.executionTimeMs < 1
       ? `${entry.executionTimeMs.toFixed(2)}ms`

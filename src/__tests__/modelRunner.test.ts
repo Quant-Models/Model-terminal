@@ -151,9 +151,28 @@ describe('modelRunner: telemetry', () => {
 describe('modelRunner: every registered runner executes with defaults', () => {
   const ids = modelRegistry.list();
 
+  // The six ML solver runners use workspace-owned kebab-case ids that are not
+  // part of the ALL_MODELS catalog, so they have no MODEL_DEFAULT_PARAMS entry.
+  const ML_DEFAULT_PARAMS: Record<string, Record<string, unknown>> = {
+    'elastic-net': { nSamples: 100, nFeatures: 8, nGroups: 4, seed: 42, alpha: 0.1, l1Ratio: 0.5, maxIter: 500, tol: 1e-4, standardize: true },
+    'lasso-regression': { nSamples: 100, nFeatures: 8, seed: 42, alpha: 0.1, maxIter: 500, tol: 1e-4, standardize: true },
+    'ridge-regression': { nSamples: 100, nFeatures: 8, seed: 42, alpha: 0.1, solver: 'cholesky', standardize: true },
+    // Kept tiny: this runner's training loop is O(seriesLength x epochs) and
+    // must stay fast under coverage instrumentation.
+    'lstm-gru': { seriesLength: 60, seed: 42, lookback: 5, hiddenDim: 4, learningRate: 0.01, dropout: 0, epochs: 2, modelType: 'LSTM' },
+    finbert: {
+      corpus: ['strong earnings beat and raised guidance', 'regulatory probe threatens revenue'],
+      threshold: 0.5, maxSeqLen: 64, temperature: 1.0, corpusSeed: 7,
+    },
+    'lexicon-sentiment': {
+      corpus: ['strong earnings beat and raised guidance', 'regulatory probe threatens revenue'],
+      lexiconType: 'vader', boosterScale: 1.0, negationWindow: 3, neutralityEnvelope: 0.5, seed: 7,
+    },
+  };
+
   it.each(ids)('%s produces a real SUCCESS outcome from default params', async (id) => {
-    const defaults = MODEL_DEFAULT_PARAMS[id];
-    expect(defaults, `${id} has no MODEL_DEFAULT_PARAMS`).toBeTruthy();
+    const defaults = MODEL_DEFAULT_PARAMS[id] ?? ML_DEFAULT_PARAMS[id];
+    expect(defaults, `${id} has no default params`).toBeTruthy();
 
     const params: Record<string, unknown> = { ...(defaults as Record<string, unknown>) };
     if (id === 'MONTE_CARLO_PORTFOLIO') params.nSims = 1000;
@@ -161,8 +180,16 @@ describe('modelRunner: every registered runner executes with defaults', () => {
     const outcome = await runModel(id, params, { emitAudit: false });
     expect(outcome.status, `${id} failed: ${outcome.errors.join(' | ')}`).toBe('SUCCESS');
     expect(outcome.result).not.toBeNull();
-    expect(typeof outcome.result!.metrics.primary).toBe('number');
-    expect(Number.isFinite(outcome.result!.metrics.primary)).toBe(true);
+
+    // Analytics runners return the {metrics, visualization_data} envelope; the
+    // ML solvers return their own rich result objects (see ModelRunner docs).
+    const result = outcome.result as Record<string, any>;
+    if (result.metrics) {
+      expect(typeof result.metrics.primary).toBe('number');
+      expect(Number.isFinite(result.metrics.primary)).toBe(true);
+    } else {
+      expect(Object.keys(result).length).toBeGreaterThan(0);
+    }
   });
 });
 

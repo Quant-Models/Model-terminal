@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
-import { type LassoResult } from '../engine/models/lasso-regression';
+import { type LassoResult } from '../math/ml/lasso-regression';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -245,7 +245,7 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
  const [nFeatures, setNFeatures] = useState(8);
  const [nSamples, setNSamples] = useState(100);
  const [seed, setSeed] = useState(42);
- const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<LassoResult>();
+ const { status, result, warnings, tier, executionTimeMs, execute } = useAsyncModel<LassoResult>();
  const running = status === 'RUNNING';
  const done = status === 'COMPLETED' && !!result;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
@@ -397,7 +397,7 @@ export const LassoRegressionWorkspace: React.FC<{ onBack?: () => void }> = ({ on
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
       <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
-      <ExecutionStatusBanner status={status} mode={mode} executionTimeMs={executionTimeMs} warnings={warnings} />
+      <ExecutionStatusBanner status={status} tier={tier} executionTimeMs={executionTimeMs} warnings={warnings} />
 
       {!done && !running && (
        <div className="border border-white/5 p-4 text-center">

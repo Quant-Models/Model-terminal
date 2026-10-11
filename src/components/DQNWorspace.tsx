@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, TrendingUp, Activity, Filter, Eye, Zap, BarChart3 } from 'lucide-react';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { ParamSlider } from './ParamSlider';
-import { mean, std } from '../engine/models/stats';
+import { mean, std } from '../math/ml/stats';
 
 // ============================================================
 // DQN Core: Q-Network, Replay Buffer, Training

@@ -2,8 +2,8 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft, Activity } from 'lucide-react';
 import { BlockMath, InlineMath } from './math/MathRenderer';
-import { type ElasticNetResult } from '../engine/models/elastic-net';
-import { std } from '../engine/models/stats';
+import { type ElasticNetResult } from '../math/ml/elastic-net';
+import { std } from '../math/ml/stats';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -221,7 +221,7 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
  const [nSamples, setNSamples] = useState(100);
  const [nGroups, setNGroups] = useState(2);
  const [seed, setSeed] = useState(42);
- const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<ElasticNetResult>();
+ const { status, result, warnings, tier, executionTimeMs, execute } = useAsyncModel<ElasticNetResult>();
  const running = status === 'RUNNING';
  const done = status === 'COMPLETED' && !!result;
  const [dataMode, setDataMode] = useState<DataMode>('synthetic');
@@ -351,7 +351,7 @@ export const ElasticNetWorkspace: React.FC<{ onBack?: () => void }> = ({ onBack 
       <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
         <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
-        <ExecutionStatusBanner status={status} mode={mode} executionTimeMs={executionTimeMs} warnings={warnings} />
+        <ExecutionStatusBanner status={status} tier={tier} executionTimeMs={executionTimeMs} warnings={warnings} />
 
         {!done && !running && (
          <div className="border border-white/5 p-6 text-center">

@@ -442,7 +442,7 @@ export const DEFAULT_CORPUS: string[] = [
   'The quarterly results absolutely smashed expectations, with revenue surging 40% year-over-year and profit margins expanding significantly across all divisions.',
 ];
 
-import { seededRandomSingle as seededRandom } from '../../math/random';
+import { seededRandomSingle as seededRandom } from '../random';
 
 export function analyzeSentence(
   sentence: string,

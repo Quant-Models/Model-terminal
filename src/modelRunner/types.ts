@@ -79,10 +79,16 @@ export type ModelParams = Record<string, unknown>;
  *
  * @template TParams  Concrete parameter shape for the model.
  * @template TResult  Concrete output shape produced by `run`.
+ *
+ * TResult is deliberately unconstrained: most runners return the
+ * `{metrics, visualization_data}` envelope, but the ML solvers return their own
+ * rich result objects (ElasticNetResult, TrainResult, SentimentResult[]) that
+ * the workspaces consume field-by-field. Forcing the envelope on them would
+ * mean reshaping six workspaces for no gain.
  */
 export interface ModelRunner<
   TParams extends ModelParams = ModelParams,
-  TResult extends ModelRunResult = ModelRunResult,
+  TResult = ModelRunResult,
 > {
   readonly modelId: string;
   readonly name?: string;
@@ -107,10 +113,13 @@ export interface ModelExecutionAudit {
   params: Record<string, unknown>;
 }
 
-/** Immutable result of a single routed execution. */
-export interface ModelExecutionOutcome<
-  TResult extends ModelRunResult = ModelRunResult,
-> {
+/**
+ * Immutable result of a single routed execution.
+ *
+ * TResult is unconstrained (see ModelRunner) so ML solvers keep their own
+ * result shapes.
+ */
+export interface ModelExecutionOutcome<TResult = ModelRunResult> {
   status: ExecutionStatus;
   audit: ModelExecutionAudit;
   tier: ModelExecutionTier;

@@ -1,7 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { runnerRegistry } from '../engine';
-import type { ModelExecutionMode, ValidationError } from '../engine';
-import { getModelExecutionAvailability } from '../modelRunner';
+import { getModelExecutionAvailability, runModel } from '../modelRunner';
 import type { ExecutionStatus, ModelExecutionAudit, ModelExecutionTier } from '../modelRunner';
 import { useExecutionTelemetry } from '../shared/executionTelemetry';
 import { useWorkspaceStore } from '../store/workspace';
@@ -14,43 +12,32 @@ export interface AsyncModelResult<T = any> {
   error?: string;
 }
 
-/** Map the legacy tier classification onto the engine's execution mode. */
-function tierToMode(tier: ModelExecutionTier): ModelExecutionMode {
-  switch (tier) {
-    case 'REAL':
-      return 'real';
-    case 'DEMO_SIMULATION':
-      return 'demo';
-    default:
-      return 'unavailable';
-  }
-}
-
 /**
- * Async execution hook backed by the decoupled engine runner registry.
+ * Async execution hook backed by the canonical modelRunner pipeline.
  *
- * execute(modelId, params) resolves the runner via the engine registry, runs
- * its real computation through the canonical ModelExecutionResult envelope,
- * and surfaces structured {field, message, code} validation errors. Execution
- * is abortable: a newer execute() call (or unmount) cancels the in-flight
- * run via AbortController, and there is no artificial setTimeout — the
- * RUNNING status paints because the UI yields to the event loop between
- * commits, not because execution is delayed.
+ * execute(modelId, params) routes through runModel(), which resolves the runner
+ * from the single model registry, validates, runs the real computation and
+ * returns one structured outcome (status + result + warnings + audit). There is
+ * no artificial setTimeout — RUNNING paints because the UI yields to the event
+ * loop between commits, not because execution is delayed.
  *
- * `mode` is the engine's honest execution-mode classification ('real' /
- * 'demo' / 'unavailable'), resolved before execution from the registry + model
- * grade and then confirmed by the runner's declared mode on completion.
+ * `tier` is the honest three-way classification (REAL / DEMO_SIMULATION /
+ * DOCUMENTATION_ONLY) resolved from the registry + model grade, and is the only
+ * execution taxonomy in the app. `executionTimeMs` is the measured wall-clock
+ * from the outcome's audit entry.
+ *
+ * Aborting (a newer execute() or unmount) discards the in-flight run's result:
+ * the hook re-checks its AbortController after the await and applies no state.
  */
 export function useAsyncModel<T = any>() {
   const [status, setStatus] = useState<JobStatus>('IDLE');
   const [result, setResult] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [errors, setErrors] = useState<ValidationError[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [audit, setAudit] = useState<ModelExecutionAudit | null>(null);
   const [errorStatus, setErrorStatus] = useState<ExecutionStatus | null>(null);
   const [tier, setTier] = useState<ModelExecutionTier | null>(null);
-  const [mode, setMode] = useState<ModelExecutionMode | null>(null);
   const [executionTimeMs, setExecutionTimeMs] = useState<number | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
@@ -67,79 +54,35 @@ export function useAsyncModel<T = any>() {
     setWarnings([]);
     setAudit(null);
     setErrorStatus(null);
-
-    const runner = runnerRegistry.getRunner<Record<string, any>, any>(modelId);
-
-    const availability = getModelExecutionAvailability(modelId);
-    setTier(availability.tier);
-    // The engine runner's declared mode is the authoritative source of truth;
-    // the legacy tier is only a fallback for ids without a decoupled runner.
-    setMode(runner ? runner.mode : tierToMode(availability.tier));
     setExecutionTimeMs(null);
-    if (!runner) {
-      setErrorStatus('UNSUPPORTED_MODEL');
+    setTier(getModelExecutionAvailability(modelId).tier);
+
+    const outcome = await runModel(modelId, params ?? {});
+    if (controller.signal.aborted) return;
+
+    // A run the runner never performed (unsupported id, rejected params) has no
+    // execution time to show and writes no telemetry — it must never claim a speed.
+    if (outcome.status === 'UNSUPPORTED_MODEL' || outcome.status === 'VALIDATION_FAILED') {
+      setErrors(outcome.errors);
+      setErrorStatus(outcome.status);
       setError(
-        `No executable model registered for modelId "${modelId}". ` +
-          'Register a ModelRunner via the engine registry to enable execution.',
+        outcome.errors.length > 0
+          ? outcome.errors.join(' ')
+          : 'Model execution failed without a diagnostic message.',
       );
       setStatus('FAILED');
       return;
     }
 
-    const startedAt = performance.now();
-
-    const validationErrors = runner.validateParams(params ?? {});
-    if (validationErrors.length > 0) {
-      setErrors(validationErrors);
-      setErrorStatus('VALIDATION_FAILED');
-      setError(validationErrors.map((e) => e.message).join(' '));
-      setAudit({
-        timestamp: Date.now(),
-        modelId,
-        durationMs: Math.max(0, performance.now() - startedAt),
-        status: 'VALIDATION_FAILED',
-        tier: availability.tier,
-        warnings: [],
-        errors: validationErrors.map((e) => e.message),
-        params: { ...(params ?? {}) },
-      });
-      setStatus('FAILED');
-      return;
-    }
-
-    let outcome;
-    try {
-      outcome = await runner.run(params ?? {}, controller.signal);
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      setErrorStatus('EXECUTION_ERROR');
-      setError(err instanceof Error ? err.message : String(err));
-      setAudit({
-        timestamp: Date.now(),
-        modelId,
-        durationMs: Math.max(0, performance.now() - startedAt),
-        status: 'EXECUTION_ERROR',
-        tier: availability.tier,
-        warnings: [],
-        errors: [err instanceof Error ? err.message : String(err)],
-        params: { ...(params ?? {}) },
-      });
-      setStatus('FAILED');
-      return;
-    }
-
-    if (controller.signal.aborted) return;
-
     // Record the ACTUAL measured execution wall-clock for the header speed tag.
-    // Only ever records real run outcomes — no synthetic delay is introduced.
     useExecutionTelemetry.getState().recordExecution(modelId, {
-      mode: outcome.mode,
-      executionTimeMs: outcome.executionTimeMs,
+      tier: outcome.tier,
+      executionTimeMs: outcome.audit.durationMs,
     });
 
-    if (outcome.success) {
+    if (outcome.status === 'SUCCESS') {
       const ws = useWorkspaceStore.getState();
-      const data = outcome.data as unknown;
+      const data = outcome.result as unknown;
       const outputsSummary: Record<string, number> = {};
       if (data !== null && typeof data === 'object' && !Array.isArray(data)) {
         for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
@@ -153,35 +96,26 @@ export function useAsyncModel<T = any>() {
           (ws.activeScenarioId && ws.scenarios[ws.activeScenarioId]?.name) || 'Default',
         inputs: { ...(params ?? {}) },
         outputsSummary,
-        runtimeMs: outcome.executionTimeMs,
+        runtimeMs: outcome.audit.durationMs,
       });
     }
 
     setWarnings(outcome.warnings);
-    setMode(outcome.mode);
-    setExecutionTimeMs(outcome.executionTimeMs);
-    setAudit({
-      timestamp: Date.now(),
-      modelId,
-      durationMs: outcome.executionTimeMs,
-      status: outcome.success ? 'SUCCESS' : 'EXECUTION_ERROR',
-      tier: availability.tier,
-      warnings: outcome.warnings,
-      errors: outcome.errors.map((e) => e.message),
-      params: { ...(params ?? {}) },
-    });
+    setTier(outcome.tier);
+    setExecutionTimeMs(outcome.audit.durationMs);
+    setAudit(outcome.audit);
 
-    if (outcome.success && outcome.data !== null) {
-      setResult(outcome.data as T);
+    if (outcome.status === 'SUCCESS' && outcome.result !== null) {
+      setResult(outcome.result as T);
       setStatus('COMPLETED');
       return;
     }
 
     setErrors(outcome.errors);
-    setErrorStatus(outcome.errors.length > 0 ? 'VALIDATION_FAILED' : 'EXECUTION_ERROR');
+    setErrorStatus(outcome.status);
     setError(
       outcome.errors.length > 0
-        ? outcome.errors.map((e) => e.message).join(' ')
+        ? outcome.errors.join(' ')
         : 'Model execution failed without a diagnostic message.',
     );
     setStatus('FAILED');
@@ -193,5 +127,5 @@ export function useAsyncModel<T = any>() {
     };
   }, []);
 
-  return { status, result, error, errors, warnings, audit, errorStatus, tier, mode, executionTimeMs, execute };
+  return { status, result, error, errors, warnings, audit, errorStatus, tier, executionTimeMs, execute };
 }

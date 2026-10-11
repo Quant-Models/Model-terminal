@@ -10,7 +10,7 @@ import { useModelData } from '../hooks/useModelData';
 import { seededRandomSingle as seededRandom } from '../math/random';
 import { normCdf as normalCDF } from '../math/normal';
 import { ParamSlider } from './ParamSlider';
-import { mean, std } from '../engine/models/stats';
+import { mean, std } from '../math/ml/stats';
 
 function sigmoid(x: number): number {
  if (x > 30) return 1;

@@ -2,8 +2,8 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useAssetClassPreselect } from '../hooks/useAssetClassPreselect';
 import { ArrowLeft } from 'lucide-react';
 import { BlockMath } from './math/MathRenderer';
-import { computeGlobalMetrics, getLexicon, DEFAULT_CORPUS } from '../engine/models/lexicon-sentiment';
-import type { SentenceResult } from '../engine/models/lexicon-sentiment';
+import { computeGlobalMetrics, getLexicon, DEFAULT_CORPUS } from '../math/ml/lexicon-sentiment';
+import type { SentenceResult } from '../math/ml/lexicon-sentiment';
 import { useAsyncModel } from '../hooks/useAsyncModel';
 import { ExecutionStatusBanner } from './common/ExecutionStatusBanner';
 import { InstrumentPicker } from './InstrumentPicker';
@@ -295,7 +295,7 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
  const [neutralityEnvelope, setNeutralityEnvelope] = useState(0.05);
  const [customText, setCustomText] = useState('');
  const [seed, setSeed] = useState(42);
- const { status, result, warnings, mode, executionTimeMs, execute } = useAsyncModel<SentenceResult[]>();
+ const { status, result, warnings, tier, executionTimeMs, execute } = useAsyncModel<SentenceResult[]>();
  const analyzing = status === 'RUNNING';
  const analyzed = status === 'COMPLETED' && !!result;
  const results = result ?? [];
@@ -480,7 +480,7 @@ export const LexiconSentimentWorkspace: React.FC<{ onBack?: () => void }> = ({ o
      <div className="lg:col-span-4 fluid-card border border-white/5 p-4 space-y-4">
        <div className="font-mono text-[10px] text-white/40 uppercase tracking-widest border-b border-white/5 pb-2">// ENGINE_OUTPUT // MODEL_ANALYTICS</div>
 
-       <ExecutionStatusBanner status={status} mode={mode} executionTimeMs={executionTimeMs} warnings={warnings} />
+       <ExecutionStatusBanner status={status} tier={tier} executionTimeMs={executionTimeMs} warnings={warnings} />
 
        {!analyzed && !analyzing && (
         <div className="border border-white/5 p-4 text-center">

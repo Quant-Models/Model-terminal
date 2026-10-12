@@ -238,9 +238,8 @@ export const MODEL_DATA_REQUIREMENTS: Record<string, DataRequirement[]> = {
   ],
 
   // ── Domain 9: DeFi & Crypto ──────────────────────────────────────────
-  CPMM: [
-    { kind: 'crypto_ticker', mapsTo: 'price' },
-  ],
+  // CPMM intentionally declares no live-data requirement: its inputs are pool
+  // reserves and swap size, not a market price, so nothing here maps to a param.
   CONCENTRATED_LIQUIDITY: [
     { kind: 'crypto_ticker', mapsTo: 'price' },
   ],

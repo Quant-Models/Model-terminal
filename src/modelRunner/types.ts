@@ -63,8 +63,9 @@ export interface ValidationStatus {
 }
 
 /**
- * Canonical output envelope returned by every runner. Consumers (GenericEngine,
- * MathEngineDashboard telemetry) read `metrics` and `visualization_data`.
+ * Canonical output envelope returned by every runner. Consumers (useAsyncModel,
+ * serverCrossCheck, workspaces that call runModel/runModelSync) read `metrics`
+ * and `visualization_data`.
  */
 export interface ModelRunResult {
   metrics: Record<string, unknown>;

@@ -2,8 +2,8 @@
 // Engine Model Configuration Registry (canonical barrel)
 // Composes domain slices (src/registries/models/domains/*) and grouped
 // quantitative domains (./options-derivatives, ./systemic-risk, ...) into the
-// aggregate maps consumed by the engine components (GenericEngine,
-// StochasticEngine, MathEngineDashboard) and the registry integrity suite.
+// aggregate maps consumed by the registry integrity suite and the workspace
+// components that render desk/params/formula/field metadata.
 //
 // Backward compatibility is preserved via the barrel shim at
 // src/shared/models/index.ts.

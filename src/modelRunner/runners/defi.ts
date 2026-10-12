@@ -4,7 +4,7 @@
 // Backed by the constant-product market-maker routines in src/math/valuation.
 // ============================================================================
 
-import { cpmmPrice, cpmmSwapOutput } from '../../math/valuation';
+import { cpmmPrice, cpmmPriceImpact, cpmmSwapOutput } from '../../math/valuation';
 import { ValidationBuilder } from '../validation';
 import type { ModelParams, ModelRunResult, ModelRunner } from '../types';
 import { r2, r4 } from './helpers';
@@ -30,12 +30,14 @@ const cpmmRunner: ModelRunner = {
     const price = cpmmPrice(xReserve, yReserve);
     const dy = cpmmSwapOutput(xReserve, yReserve, dx, fee);
     const k = xReserve * yReserve;
-    const newPrice = dy >= 0 ? cpmmPrice(xReserve + dx * (1 - fee), yReserve - dy) : price;
-    const slippage = newPrice / price - 1;
+    // Fee stays in the pool (Uniswap v2), so the full dx credits reserve X.
+    const newPrice = dy >= 0 ? cpmmPrice(xReserve + dx, yReserve - dy) : price;
+    // Execution impact (positive) — not marginal drift, which is negative whenever price falls.
+    const impact = cpmmPriceImpact(xReserve, dx, fee);
 
     const tradeSizes = Array.from({ length: 11 }, (_, i) => xReserve * 0.01 * (i + 1));
     const outputY = tradeSizes.map((q) => cpmmSwapOutput(xReserve, yReserve, q, fee));
-    const impact = tradeSizes.map((q, i) => cpmmPrice(xReserve + q * (1 - fee), yReserve - outputY[i]) / price - 1);
+    const impactCurve = tradeSizes.map((q) => cpmmPriceImpact(xReserve, q, fee));
 
     return {
       metrics: {
@@ -45,7 +47,7 @@ const cpmmRunner: ModelRunner = {
         k_constant: r2(k),
         swap_output_dy: r4(dy),
         post_swap_price: r4(newPrice),
-        slippage_pct: r2(slippage * 100),
+        slippage_pct: r2(impact * 100),
         fee,
         liquidity_depth: r2(k),
       },
@@ -53,7 +55,7 @@ const cpmmRunner: ModelRunner = {
         modelType: 'line',
         bins: tradeSizes.map((q) => `${Math.round(q)} x`),
         output_y: outputY.map(r4),
-        price_impact_pct: impact.map((v) => r2(v * 100)),
+        price_impact_pct: impactCurve.map((v) => r2(v * 100)),
       },
     };
   },

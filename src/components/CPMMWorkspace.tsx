@@ -6,7 +6,7 @@ import { InstrumentPicker } from './InstrumentPicker';
 import type { InstrumentSnapshot } from '../lib/api';
 import type { DataMode } from '../types/marketData';
 import { useCandleData } from '../hooks/useCandleData';
-import { useModelData } from '../hooks/useModelData';
+import { cpmmPriceImpact } from '../math/valuation';
 import { AbstractModelLayout } from './AbstractModelLayout';
 import { ParamSlider } from './ParamSlider';
 import { useQuantModel } from '../hooks/useQuantModel';
@@ -20,7 +20,7 @@ function computeCPMM(xReserve: number, yReserve: number, fee: number, dx: number
  const effectiveDx = gamma * dx;
  const dy = (yReserve * effectiveDx) / (xReserve + effectiveDx);
  const effPrice = dy / dx;
- const priceImpact = 1 - (xReserve * gamma) / (xReserve + effectiveDx);
+ const priceImpact = cpmmPriceImpact(xReserve, dx, fee);
  const feePaid = fee * dx;
  const postX = xReserve + dx;
  const postY = yReserve - dy;

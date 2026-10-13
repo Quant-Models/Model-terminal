@@ -310,3 +310,18 @@ export function cpmmSwapOutput(
  const effectiveIn = amountIn * (1 - fee);
  return (reserveOut * effectiveIn) / (reserveIn + effectiveIn);
 }
+
+/**
+ * Execution price impact of a swap as a positive fraction: 1 − execution/marginal.
+ * reserveOut cancels in the ratio, so only the input side matters.
+ * Distinct from marginal-spot drift (post-trade price ÷ price − 1), which is
+ * always negative when price falls and must not be reported as impact.
+ */
+export function cpmmPriceImpact(
+ reserveIn: number, amountIn: number, fee: number = 0.003
+): number {
+ if (reserveIn <= 0 || amountIn <= 0) return NaN;
+ const gamma = 1 - fee;
+ const effectiveIn = amountIn * gamma;
+ return Math.max(1 - (reserveIn * gamma) / (reserveIn + effectiveIn), 0);
+}

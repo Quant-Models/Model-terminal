@@ -23,6 +23,7 @@ import {
   floorletPrice,
   cpmmPrice,
   cpmmSwapOutput,
+  cpmmPriceImpact,
   crrBinomialPrice,
   optimizePortfolio,
   minVariancePortfolio,
@@ -180,6 +181,20 @@ describe('production-candidate: CPMM', () => {
   });
   it('fee reduces the received output', () => {
     expect(cpmmSwapOutput(100, 200, 10, 0.003)).toBeLessThan(cpmmSwapOutput(100, 200, 10, 0));
+  });
+  it('price impact is positive execution cost, not negative marginal drift', () => {
+    const impact = cpmmPriceImpact(100, 10, 0.003);
+    expect(impact).toBeCloseTo(0.093389, 6);
+    expect(impact).toBeGreaterThan(0);
+    // Marginal spot drift over the same swap goes the other way — the two must not be conflated.
+    const dy = cpmmSwapOutput(100, 100, 10, 0.003);
+    const drift = cpmmPrice(100 + 10, 100 - dy) / cpmmPrice(100, 100) - 1;
+    expect(drift).toBeLessThan(0);
+    expect(Math.abs(impact + drift)).toBeGreaterThan(0.01);
+  });
+  it('impact grows with trade size', () => {
+    expect(cpmmPriceImpact(100, 50, 0.003)).toBeGreaterThan(cpmmPriceImpact(100, 10, 0.003));
+    expect(cpmmPriceImpact(100, 0.01, 0.003)).toBeLessThan(cpmmPriceImpact(100, 10, 0.003));
   });
 });
 

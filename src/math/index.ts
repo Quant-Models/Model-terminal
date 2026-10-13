@@ -30,6 +30,7 @@ export {
  floorletPrice,
  cpmmPrice,
  cpmmSwapOutput,
+ cpmmPriceImpact,
 } from './valuation';
 
 // Complex arithmetic

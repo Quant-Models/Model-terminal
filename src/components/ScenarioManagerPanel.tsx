@@ -74,8 +74,7 @@ export const ScenarioManagerPanel: React.FC<Props> = ({ isOpen, onClose }) => {
           <motion.div
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-md flex flex-col overflow-hidden"
-            style={{ background: '#0a0b0d', borderLeft: '1px solid rgba(255,255,255,0.05)' }}
+            className="terminal-drawer fixed right-0 top-0 bottom-0 z-50 w-full max-w-md flex flex-col overflow-hidden"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
               <h2 className="text-xs font-mono uppercase tracking-widest text-white/40">Scenarios</h2>

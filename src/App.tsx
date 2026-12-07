@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy } from 'react';
 import { Toaster } from 'react-hot-toast';
-import { Home, Cpu, Zap, Settings, BookText, GitCompareArrows, Clock, GitBranch, Bookmark, Database } from 'lucide-react';
+import { Home, Cpu, Zap, Settings, BookText, GitCompareArrows, Clock, GitBranch, Bookmark, Database, Sigma } from 'lucide-react';
 import TriPanelShell from './components/TriPanelShell';
 import { useTriPanelStore } from './store/triPanelStore';
 import { decodeShareableHash } from './utils/exportHelpers';
@@ -28,10 +28,10 @@ import {
 import { useDiscoveryStore } from './store/discoveryStore';
 import { useStressModeStore } from './store/stressModeStore';
 import { useDatasetStore } from './store/datasetStore';
-import { LandingPage } from './components/LandingPage';
 import { AssetClassPicker } from './components/AssetClassPicker';
 import { A11yProvider } from './components/a11y/A11yProvider';
 import { BackendGate } from './components/BackendGate';
+import './terminal-theme.css';
 import type { AssetClass } from './types/marketData';
 // Lazy: pulls the model registry (newModels/modelSearch) — keep the
 // main chunk lean by fetching it on first open.
@@ -42,6 +42,7 @@ const CommandPalette = lazy(() => import('./components/a11y/CommandPalette').the
 // Each panel is only fetched the first time it is opened, keeping the docs
 // registry, comparison datasets and their vendor code out of the entry chunk.
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
+const LandingPage = lazy(() => import('./components/LandingPage').then(m => ({ default: m.LandingPage })));
 const QuantAcademy = lazy(() => import('./components/QuantAcademy').then(m => ({ default: m.QuantAcademy })));
 const DocPanel = lazy(() => import('./docs/DocPanel').then(m => ({ default: m.DocPanel })));
 const ScenarioManagerPanel = lazy(() => import('./components/ScenarioManagerPanel').then(m => ({ default: m.ScenarioManagerPanel })));
@@ -72,13 +73,15 @@ function useEverTrue(v: boolean): boolean {
  *  actions, stress toggle. Was byte-identical across App.tsx's two engine branches (#16). */
 const EngineTopbar: React.FC<{
   modelId: string;
+  onStudyModel: (modelId: string) => void;
   setIsPresetOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsCompareOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsRecentRunsOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsScenarioOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsDataImportOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}> = ({ modelId, setIsPresetOpen, setIsCompareOpen, setIsRecentRunsOpen, setIsScenarioOpen, setIsDataImportOpen }) => (
-  <div className="hidden md:flex flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10 items-center gap-2">
+}> = ({ modelId, onStudyModel, setIsPresetOpen, setIsCompareOpen, setIsRecentRunsOpen, setIsScenarioOpen, setIsDataImportOpen }) => (
+  <div className="terminal-workspace-toolbar flex flex-shrink-0 justify-end px-4 py-1 md:px-6 md:py-2 border-b z-10 items-center gap-2">
+    <div className="hidden md:contents">
     <div className="flex-1"><LazyMount fallback={null}><WorkspaceTransparencyBar modelId={modelId} /></LazyMount></div>
     <button onClick={() => setIsPresetOpen(true)} className="p-1.5 text-white/30 hover:text-white border border-white/5 hover:border-white/10 transition-colors" aria-label="Open parameter presets">
       <Bookmark size={14} aria-hidden="true" />
@@ -96,9 +99,15 @@ const EngineTopbar: React.FC<{
       <Database size={14} aria-hidden="true" />
     </button>
     <StressModeToggle />
+    </div>
+    {getModelById(modelId) && (
+      <button onClick={() => onStudyModel(modelId)} className="terminal-secondary px-3 py-1.5 text-xs font-medium">
+        Explain this model
+      </button>
+    )}
   </div>
 );
-import type { FinancialDomain } from './shared/types/models';
+import { getModelById, type FinancialDomain } from './shared/types/models';
 
 import { WORKSPACE_COMPONENT_MAP } from './registries/workspaceRoutes';
 import { LazyMount } from './components/common/LazyMount';
@@ -270,6 +279,12 @@ function AppShell() {
   const handleOpenAcademy = () => {
     setAcademyModel(undefined);
     setCurrentView('academy');
+  };
+
+  const handleBrowseModels = () => {
+    setTerminalSearch('');
+    setTerminalDomain('ALL');
+    setCurrentView('dashboard');
   };
 
   // ── Command palette actions (⌘K registry handlers) ────────────────────
@@ -445,20 +460,35 @@ function AppShell() {
   const WorkspaceComponent = selectedModel ? WORKSPACE_COMPONENT_MAP[selectedModel] : undefined;
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden flex flex-col font-mono md:overflow-hidden select-none pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" style={{ backgroundColor: '#0a0b0d', color: 'rgba(255,255,255,0.4)' }}>
+    <div data-terminal-view={currentView} className="terminal-app min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden flex flex-col font-mono md:overflow-hidden select-none pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
       <a href="#main-content" className="skip-link">Skip to main content</a>
-      <Toaster position="top-right" toastOptions={{ style: { background: '#0a0b0d', color: '#fff', border: '1px solid rgba(255,255,255,0.08)' } }} />
+      <Toaster position="top-right" toastOptions={{ style: { background: 'var(--terminal-panel)', color: 'var(--terminal-text)', border: '1px solid var(--terminal-border)' } }} />
+
+      {currentView !== 'landing' && (
+        <header className="terminal-nav">
+          <button type="button" onClick={handleBackToLanding} className="terminal-brand" aria-label="Model Terminal home">
+            <span className="terminal-brand-mark"><Sigma size={16} aria-hidden="true" /></span>
+            Model Terminal
+          </button>
+          <nav aria-label="Terminal navigation">
+            <button type="button" onClick={handleBrowseModels} aria-current={currentView === 'dashboard' ? 'page' : undefined}>Catalog</button>
+            <button type="button" onClick={handleOpenAcademy} aria-current={currentView === 'academy' ? 'page' : undefined}>Academy</button>
+          </nav>
+        </header>
+      )}
 
       <div id="main-content" tabIndex={-1} className="flex-1 w-full min-h-0 flex flex-col relative overflow-hidden focus:outline-none">
         {currentView === 'landing' && (
-          <LandingPage
-            onLaunchEngine={() => setCurrentView('asset-select')}
-            onLaunchAcademy={handleOpenAcademy}
-            onQuickDeploy={handleQuickDeploy}
-            onOpenTerms={() => setIsTermsOpen('terms')}
-            onOpenPrivacy={() => setIsTermsOpen('privacy')}
-            onOpenRisk={() => setIsTermsOpen('risk')}
-          />
+          <LazyMount fallback={<WorkspaceFallback />}>
+            <LandingPage
+              onLaunchEngine={() => setCurrentView('asset-select')}
+              onLaunchAcademy={handleOpenAcademy}
+              onQuickDeploy={handleQuickDeploy}
+              onOpenTerms={() => setIsTermsOpen('terms')}
+              onOpenPrivacy={() => setIsTermsOpen('privacy')}
+              onOpenRisk={() => setIsTermsOpen('risk')}
+            />
+          </LazyMount>
         )}
         {currentView === 'asset-select' && (
           <AssetClassPicker
@@ -481,10 +511,11 @@ function AppShell() {
           </LazyMount>
         )}
         {currentView === 'engine' && WorkspaceComponent && selectedModel && (
-          <div className="h-full w-full absolute inset-0 z-40 engine-workspace-wrapper">
+          <div className="terminal-workspace h-full w-full absolute inset-0 z-40 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
               <EngineTopbar
                 modelId={selectedModel}
+                onStudyModel={handleStudyModel}
                 setIsPresetOpen={setIsPresetOpen}
                 setIsCompareOpen={setIsCompareOpen}
                 setIsRecentRunsOpen={setIsRecentRunsOpen}
@@ -504,10 +535,11 @@ function AppShell() {
           </div>
         )}
         {currentView === 'engine' && selectedModel && !WorkspaceComponent && (
-          <div className="h-full w-full absolute inset-0 z-40 engine-workspace-wrapper">
+          <div className="terminal-workspace h-full w-full absolute inset-0 z-40 engine-workspace-wrapper">
             <div className="flex flex-col h-full w-full overflow-hidden">
               <EngineTopbar
                 modelId={selectedModel}
+                onStudyModel={handleStudyModel}
                 setIsPresetOpen={setIsPresetOpen}
                 setIsCompareOpen={setIsCompareOpen}
                 setIsRecentRunsOpen={setIsRecentRunsOpen}
@@ -634,7 +666,7 @@ function AppShell() {
       >
         <button
           key="nav-models"
-          onClick={() => { setCurrentView('dashboard'); setTerminalSearch(''); setTerminalDomain('ALL'); }}
+          onClick={handleBrowseModels}
           className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${currentView === 'dashboard' ? 'text-cyan-400' : 'text-white/25'}`}
           aria-label="Models"
           aria-current={currentView === 'dashboard' ? 'page' : undefined}

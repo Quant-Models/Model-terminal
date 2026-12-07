@@ -10,23 +10,34 @@ test('academy renders module index and lesson panels', async ({ page }) => {
   await gotoLanding(page);
   await openAcademyFromLanding(page);
 
-  await expect(page.getByText('// MODEL_INDEX //')).toBeVisible();
-  for (const tab of ['[1] THEORETICAL_CONTEXT', '[2] MATH_FOUNDATION', '[3] PRODUCTION_CODE', '[4] OPERATIONAL_BOUNDS']) {
-    await expect(page.getByRole('button', { name: tab })).toBeVisible();
+  await expect(page.getByText('Model index', { exact: true })).toBeVisible();
+  for (const tab of ['Overview', 'Math', 'Code', 'Limitations']) {
+    await expect(page.getByRole('button', { name: tab, exact: true })).toBeVisible();
   }
 
-  await expect(page.getByText('THEORETICAL_CONTEXT', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Theory and context' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What return compensates you for market exposure?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Black-Scholes-Merton (BSM)', exact: false }).click();
+  await expect(page.getByRole('heading', { name: 'Why can the same call option get more expensive when volatility rises?' })).toBeVisible();
 
-  await page.getByRole('button', { name: '[2] MATH_FOUNDATION' }).click();
-  await expect(page.getByText('MATH_FOUNDATION', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Math', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Mathematical foundations' })).toBeVisible();
 
-  await page.getByRole('button', { name: '[3] PRODUCTION_CODE' }).click();
-  await expect(page.getByText('PRODUCTION_CODE', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Code', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Implementation example' })).toBeVisible();
 
-  await page.getByRole('button', { name: '[4] OPERATIONAL_BOUNDS' }).click();
-  await expect(page.getByText('OPERATIONAL_FAILURE_MODES', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Limitations', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'When the model breaks down' })).toBeVisible();
 
   await expectNoErrorBoundary(page);
+});
+
+test('a model workspace opens its own Academy lesson', async ({ page }) => {
+  await gotoLanding(page);
+  await openDashboard(page);
+  await launchModel(page, NELSON_SIEGEL);
+  await page.getByRole('button', { name: 'Explain this model' }).click();
+  await expect(page.getByRole('heading', { name: 'How can three factors describe a whole yield curve?' })).toBeVisible();
 });
 
 test('documentation panel opens and renders model docs from a workspace', async ({ page }) => {

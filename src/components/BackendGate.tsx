@@ -66,8 +66,7 @@ export const BackendGate: React.FC<Props> = ({ children }) => {
   if (status === 'checking') {
     return (
       <div
-        className="min-h-[100dvh] flex items-center justify-center"
-        style={{ background: '#0a0b0d' }}
+        className="terminal-screen min-h-[100dvh] flex items-center justify-center"
         data-testid="backend-gate-checking"
       >
         <div className="flex flex-col items-center gap-3">
@@ -82,13 +81,11 @@ export const BackendGate: React.FC<Props> = ({ children }) => {
 
   return (
     <div
-      className="min-h-[100dvh] flex items-center justify-center px-6"
-      style={{ background: '#0a0b0d' }}
+      className="terminal-screen min-h-[100dvh] flex items-center justify-center px-6"
       data-testid="backend-gate-down"
     >
       <div
-        className="w-full max-w-md flex flex-col gap-4 p-8"
-        style={{ border: '1px solid rgba(248,113,113,0.25)' }}
+        className="terminal-card w-full max-w-md flex flex-col gap-4 p-8"
       >
         <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-red-400">
           Backend offline

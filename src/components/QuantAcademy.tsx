@@ -8,14 +8,15 @@ import { resolveAcademyDossier } from '../registries/academy/loaders';
 import { generateDossier } from '../utils/generateDossier';
 import { ExecutionGradeBadge } from './ExecutionGradeBadge';
 import { ModelTransparencyPanel } from './ModelTransparencyPanel';
+import { ModelLesson } from './ModelLesson';
 
 type TabId = 'theory' | 'math' | 'code' | 'bounds';
 
 const TABS: { id: TabId; label: string }[] = [
- { id: 'theory', label: '[1] THEORETICAL_CONTEXT' },
- { id: 'math', label: '[2] MATH_FOUNDATION' },
- { id: 'code', label: '[3] PRODUCTION_CODE' },
- { id: 'bounds', label: '[4] OPERATIONAL_BOUNDS' },
+ { id: 'theory', label: 'Overview' },
+ { id: 'math', label: 'Math' },
+ { id: 'code', label: 'Code' },
+ { id: 'bounds', label: 'Limitations' },
 ];
 
 const DOMAIN_SEARCH_TAGS: Record<string, string[]> = {
@@ -86,11 +87,11 @@ export const QuantAcademy: React.FC<{
  }, [search]);
 
  return (
- <div className="flex flex-col md:flex-row h-full w-full font-mono overflow-hidden" style={{ backgroundColor: '#0a0b0d' }}>
+ <div className="terminal-screen flex flex-col md:flex-row h-full w-full font-mono overflow-hidden">
   {/* MASTER INDEX SIDEBAR */}
-  <aside className="hidden md:flex md:flex-col w-64 flex-shrink-0 border-r border-white/5">
+  <aside className="terminal-sidebar hidden md:flex md:flex-col w-64 flex-shrink-0 border-r">
   <div className="flex-shrink-0 px-4 py-3 border-b border-white/5">
-   <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">// MODEL_INDEX //</span>
+   <span className="text-sm font-semibold font-sans text-white">Model index</span>
   </div>
   <div className="px-3 pt-3 pb-2 flex-shrink-0">
    <div className="relative">
@@ -100,8 +101,7 @@ export const QuantAcademy: React.FC<{
     value={search}
     onChange={e => setSearch(e.target.value)}
     placeholder="Filter models..."
-    className="w-full bg-transparent text-white pl-8 pr-2 py-1.5 text-[10px] focus:outline-none placeholder-white/30"
-    style={{ border: '1px solid rgba(255,255,255,0.06)' }}
+    className="terminal-secondary w-full pl-8 pr-2 py-2 text-xs font-sans placeholder-[var(--terminal-muted)]"
    />
    </div>
   </div>
@@ -117,13 +117,14 @@ export const QuantAcademy: React.FC<{
      <button
      key={model.id}
      onClick={() => { setActiveId(model.id); setActiveTab('theory'); }}
+     aria-pressed={activeId === model.id}
      className="w-full flex items-center gap-2 px-4 py-1.5 text-left transition-colors"
      style={{
-      background: activeId === model.id ? 'rgba(6,182,212,0.08)' : 'transparent',
-      borderLeft: activeId === model.id ? '2px solid #06b6d4' : '2px solid transparent',
+      background: activeId === model.id ? 'var(--terminal-accent-wash)' : undefined,
+      borderLeft: activeId === model.id ? '2px solid var(--terminal-accent)' : '2px solid transparent',
      }}
      >
-     <span className="text-[10px] font-medium truncate flex-1" style={{ color: activeId === model.id ? '#fff' : 'rgba(255,255,255,0.55)' }}>
+     <span className="text-xs font-medium font-sans truncate flex-1">
       {model.name}
      </span>
      <span className="text-[8px] text-white/20 flex-shrink-0">{model.computeTime}</span>
@@ -141,16 +142,15 @@ export const QuantAcademy: React.FC<{
   {/* MAIN CONTENT */}
   <div className="flex-1 flex flex-col min-h-0">
   {/* ACADEMY HEADER */}
-  <div className="flex-shrink-0 flex items-center justify-between px-4 sm:px-6 h-11 border-b border-white/5">
+  <div className="terminal-panel-header flex-shrink-0 flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b">
    <div className="flex items-center gap-3 min-w-0 flex-1">
-   <div className="w-6 h-6 flex items-center justify-center text-[9px] font-bold flex-shrink-0" style={{ border: '1px solid rgba(255,255,255,0.15)', color: '#06b6d4' }}>Q</div>
-    <span className="text-[10px] text-white/40 font-mono truncate">
-     // ACADEMY_STUDY: <span className="text-white font-bold">{activeModel.name}</span> // <span className="text-emerald-400">STATUS: READY</span>
-    </span>
-    <ExecutionGradeBadge modelId={activeModel.id} grade={activeModel.executionGrade} size="xs" />
+    <BookOpen size={18} className="hidden md:block shrink-0 text-[var(--terminal-accent)]" aria-hidden="true" />
+    <h1 className="sr-only md:not-sr-only md:block text-lg font-semibold truncate">{activeModel.name}</h1>
+    <div className="hidden lg:block shrink-0"><ExecutionGradeBadge modelId={activeModel.id} grade={activeModel.executionGrade} size="xs" /></div>
    {/* Mobile model selector */}
    <select
-    className="md:hidden flex-1 bg-transparent text-white text-[10px] font-mono px-2 py-1 border border-white/10 appearance-none cursor-pointer min-w-0"
+    className="terminal-secondary md:hidden flex-1 text-xs font-sans pl-2 pr-7 py-2 appearance-none cursor-pointer min-w-0"
+    aria-label="Choose a model lesson"
     value={activeId}
     onChange={e => { setActiveId(e.target.value); setActiveTab('theory'); }}
     style={{ backgroundImage: "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%234a5568' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e\")", backgroundRepeat: 'no-repeat', backgroundPosition: 'right 4px center', backgroundSize: '10px 10px', paddingRight: '20px' }}
@@ -162,25 +162,21 @@ export const QuantAcademy: React.FC<{
    </div>
    <button
    onClick={() => onLaunchEngine(activeId)}
-   className="flex items-center gap-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors hover:text-emerald-400"
-   style={{ border: '1px solid rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.6)' }}
+   className="terminal-primary flex items-center gap-2 px-3 py-2 text-xs font-semibold font-sans shrink-0"
    >
-   <Cpu size={12} className="text-emerald-400" />
-   // INITIALIZE_ENGINE_SESSION &gt;&gt;
+   <Cpu size={13} aria-hidden="true" />
+   Open workspace
    </button>
   </div>
 
   {/* TABS */}
-  <div className="flex-shrink-0 flex overflow-x-auto border-b border-white/5" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+  <div className="terminal-academy-tabs terminal-panel-header flex-shrink-0 flex overflow-x-auto border-b" role="group" aria-label="Lesson sections">
    {TABS.map(tab => (
    <button
     key={tab.id}
     onClick={() => setActiveTab(tab.id)}
-    className="px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider transition-colors border-b whitespace-nowrap flex-shrink-0"
-    style={{
-    color: activeTab === tab.id ? '#06b6d4' : 'rgba(255,255,255,0.35)',
-    borderColor: activeTab === tab.id ? '#06b6d4' : 'transparent',
-    }}
+    aria-pressed={activeTab === tab.id}
+    className="py-2.5 text-xs font-semibold font-sans whitespace-nowrap flex-shrink-0"
    >
     {tab.label}
    </button>
@@ -190,8 +186,9 @@ export const QuantAcademy: React.FC<{
   {/* CONTENT */}
    <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5" style={{ minWidth: 0 }}>
     <div className="max-w-4xl mx-auto space-y-4" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+    {activeTab === 'theory' && <ModelLesson modelId={activeModel.id} />}
     <ModelTransparencyPanel modelId={activeModel.id} />
-    <DossierContent dossier={activeDossier} tab={activeTab} />
+    <div className="terminal-academy-prose"><DossierContent dossier={activeDossier} tab={activeTab} /></div>
     </div>
    </div>
   </div>
@@ -209,7 +206,7 @@ const DossierContent: React.FC<{ dossier: AcademyDossier; tab: TabId }> = ({ dos
 };
 
 const PanelBox: React.FC<{ children: React.ReactNode }> = ({ children }) => (
- <div className="p-4 sm:p-5 min-w-0" style={{ border: '1px solid rgba(255,255,255,0.06)', boxSizing: 'border-box', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+ <div className="terminal-card p-4 sm:p-5 min-w-0" style={{ overflowWrap: 'anywhere' }}>
  {children}
  </div>
 );
@@ -220,7 +217,7 @@ function TheoryPanel({ dossier }: { dossier: AcademyDossier }) {
   <div>
   <h3 className="text-[10px] font-bold text-white/60 uppercase tracking-wider mb-3 flex items-center gap-2">
    <BookOpen size={12} className="text-cyan-400" />
-   THEORETICAL_CONTEXT
+   Theory and context
   </h3>
   <PanelBox>
    <p className="text-[11px] text-white/60 leading-relaxed" style={{ whiteSpace: 'pre-line', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{dossier.theoreticalContext}</p>
@@ -252,7 +249,7 @@ function MathPanel({ dossier }: { dossier: AcademyDossier }) {
   <div className="space-y-3">
    <h3 className="text-[10px] font-bold text-white/60 uppercase tracking-wider mb-3 flex items-center gap-2">
    <Sigma size={12} className="text-amber-400" />
-   MATH_FOUNDATION
+   Mathematical foundations
    </h3>
    <div className="pillar1-classic-typeset text-center py-6">
    <p className="text-[11px] text-white/30">Formulas pending for this model. Select a registered model to view its mathematical foundation.</p>
@@ -264,7 +261,7 @@ function MathPanel({ dossier }: { dossier: AcademyDossier }) {
  <div className="space-y-3">
   <h3 className="text-[10px] font-bold text-white/60 uppercase tracking-wider mb-3 flex items-center gap-2">
   <Sigma size={12} className="text-amber-400" />
-  MATH_FOUNDATION
+  Mathematical foundations
   </h3>
   <div className="pillar1-classic-typeset">
   <div className="latex-scroll-container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
@@ -282,7 +279,7 @@ function CodePanel({ dossier }: { dossier: AcademyDossier }) {
  <div className="space-y-3">
   <h3 className="text-[10px] font-bold text-white/60 uppercase tracking-wider mb-3 flex items-center gap-2">
   <Code2 size={12} className="text-emerald-400" />
-  PRODUCTION_CODE
+  Implementation example
   </h3>
   <div style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
   <div className="flex items-center gap-2 px-4 py-2 border-b border-white/5" style={{ background: 'rgba(0,0,0,0.2)' }}>
@@ -334,7 +331,7 @@ function BoundsPanel({ dossier }: { dossier: AcademyDossier }) {
   <div>
   <h3 className="text-[10px] font-bold text-white/60 uppercase tracking-wider mb-3 flex items-center gap-2">
    <ShieldAlert size={12} className="text-rose-400" />
-   OPERATIONAL_FAILURE_MODES
+   When the model breaks down
   </h3>
   <div className="space-y-2">
    {dossier.failureModes.map((fm, i) => (

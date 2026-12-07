@@ -44,11 +44,7 @@ export const EULAModal: React.FC<EULAModalProps> = ({ isOpen, onAccept, onDeclin
     style={{ background: 'rgba(10, 11, 13, 0.85)' }}
   >
    <div
-    className="relative w-full max-w-2xl rounded-none flex flex-col max-h-[85vh] transition-all"
-     style={{
-      background: '#0a0b0d',
-      border: '1px solid rgba(255,255,255,0.06)',
-     }}
+    className="terminal-card relative w-full max-w-2xl flex flex-col max-h-[85vh] transition-all"
    >
     <div className="flex items-center gap-3 p-6 pb-4 border-b border-white/5">
      <div className="w-10 h-10 rounded-none flex items-center justify-center" style={{

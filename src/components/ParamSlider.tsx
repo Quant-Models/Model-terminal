@@ -120,10 +120,8 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
               aria-label={`Scrub ${symbol}`}
               className="param-scrubber flex-1 w-full h-1 appearance-none cursor-pointer md:h-1"
               style={{
-                background: accentColor && !locked
-                  ? `linear-gradient(to right, ${accentColor} ${pct}%, rgba(255,255,255,0.08) ${pct}%)`
-                  : locked ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.08)',
-                outline: 'none',
+                background: locked ? 'rgba(255,255,255,0.03)'
+                  : `linear-gradient(to right, ${accentColor ?? 'var(--terminal-accent, #9be6bc)'} ${pct}%, var(--terminal-border, #2b3441) ${pct}%)`,
                 opacity: locked ? 0.5 : 1,
               }}
             />
@@ -191,14 +189,14 @@ export const ParamSlider: React.FC<ParamSliderProps> = React.memo(({
           -webkit-appearance: none;
           width: 10px;
           height: 10px;
-          background: ${locked ? 'rgba(255,255,255,0.2)' : accentColor || 'rgba(255,255,255,0.5)'};
+          background: ${locked ? 'rgba(255,255,255,0.2)' : accentColor ?? 'var(--terminal-accent, #9be6bc)'};
           cursor: ${locked ? 'not-allowed' : 'pointer'};
           border: none;
         }
         input[type=range]::-moz-range-thumb {
           width: 10px;
           height: 10px;
-          background: ${locked ? 'rgba(255,255,255,0.2)' : accentColor || 'rgba(255,255,255,0.5)'};
+          background: ${locked ? 'rgba(255,255,255,0.2)' : accentColor ?? 'var(--terminal-accent, #9be6bc)'};
           cursor: ${locked ? 'not-allowed' : 'pointer'};
           border: none;
         }

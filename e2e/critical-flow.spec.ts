@@ -7,6 +7,7 @@ import {
   backToDashboardFromWorkspace,
   expectWorkspaceLive,
   trackConsole,
+  LANDING_HERO,
   SEARCH_PLACEHOLDER,
 } from './helpers';
 
@@ -18,10 +19,10 @@ test('full user journey: landing → dashboard → engine (static + lazy) → ac
   const console = trackConsole(page);
 
   await gotoLanding(page);
-  await expect(page.locator('h1').first()).toContainText('QUANTITATIVE');
+  await expect(page.getByRole('heading', { name: LANDING_HERO })).toBeVisible();
 
   await openDashboard(page);
-  await expect(page.getByText('EXEC_POOL:', { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Model catalog' })).toBeVisible();
 
   await launchModel(page, GARCH);
   await backToDashboardFromWorkspace(page);
@@ -46,11 +47,11 @@ test('full user journey: landing → dashboard → engine (static + lazy) → ac
   const garchHeading = page.getByRole('heading', { name: GARCH.name, exact: true }).first();
   await garchHeading.scrollIntoViewIfNeeded();
   const garchCard = garchHeading.locator(
-    'xpath=ancestor::div[.//button[contains(normalize-space(.), "OPEN_ACADEMY")]][1]'
+    'xpath=ancestor::div[starts-with(@id, "model-card-")][1]'
   );
-  await garchCard.getByRole('button', { name: /OPEN_ACADEMY/ }).click();
+  await garchCard.getByRole('button', { name: 'View lesson', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: '[1] THEORETICAL_CONTEXT' }).first()
+    page.getByRole('button', { name: 'Overview', exact: true })
   ).toBeVisible();
 
   console.assertClean();
@@ -63,7 +64,7 @@ test('academy is reachable from landing and shows model index', async ({ page })
   await gotoLanding(page);
   await openAcademyFromLanding(page);
   await expect(
-    page.getByRole('button', { name: '[1] THEORETICAL_CONTEXT' }).first()
+    page.getByRole('button', { name: 'Overview', exact: true })
   ).toBeVisible();
 
   console.assertClean();

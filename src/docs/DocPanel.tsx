@@ -49,11 +49,9 @@ export const DocPanel: React.FC<DocPanelProps> = ({ modelId, isOpen, onClose }) 
 
  return (
  <div
-  className="fixed inset-y-0 right-0 w-full max-w-xl z-[80] flex flex-col transition-transform duration-300"
+  className="terminal-drawer fixed inset-y-0 right-0 w-full max-w-xl z-[80] flex flex-col transition-transform duration-300"
    style={{
    transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
-   background: '#0a0b0d',
-   borderLeft: '1px solid rgba(255,255,255,0.06)',
    }}
  >
   <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">

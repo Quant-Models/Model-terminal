@@ -27,8 +27,9 @@ test('mobile: landing and dashboard load with working bottom navigation', async 
   await expect(academyRow).toBeVisible();
   await academyRow.click();
   await expect(page.getByRole('combobox')).toBeVisible();
-  await expect(page.getByRole('button', { name: '[1] THEORETICAL_CONTEXT' })).toBeVisible();
-  await expect(page.getByText('// INITIALIZE_ENGINE_SESSION', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Overview', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open workspace' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What return compensates you for market exposure?' })).toBeVisible();
 
   await expectNoErrorBoundary(page);
 });

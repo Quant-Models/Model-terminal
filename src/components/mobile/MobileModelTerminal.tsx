@@ -151,9 +151,9 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
   );
 
   return (
-    <div className="mobile-terminal-root flex flex-col h-full w-full min-h-0 overflow-hidden bg-[#0a0b0d] select-none">
+    <div className="terminal-screen mobile-terminal-root flex flex-col h-full w-full min-h-0 overflow-hidden select-none">
       {/* ── STICKY TOP BAR ─────────────────────────────────────────── */}
-      <header className="flex-shrink-0 flex items-center gap-1 px-1.5 h-12 border-b border-white/5 bg-[#0a0b0d]/95 backdrop-blur-md z-20">
+      <header className="terminal-panel-header flex-shrink-0 flex items-center gap-1 px-1.5 h-12 border-b z-20">
         {onBack ? (
           // Back replaces the leading menu affordance (#32): the title button
           // and Search icon still open the model switcher, so no function is lost.
@@ -183,7 +183,7 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
             className="w-full min-w-0 min-h-[44px] flex items-center gap-2 text-left"
             aria-label={`Current model: ${title}. Tap to change`}
           >
-            <span className="text-[13px] font-bold font-mono text-white truncate">{shortTitle}</span>
+            <span className="text-[13px] font-semibold font-sans text-white truncate">{shortTitle}</span>
           </button>
         </h1>
         {modelId && (
@@ -228,7 +228,7 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
 
       {/* ── SEGMENTED MODE SWITCHER ────────────────────────────────── */}
       <nav
-        className="flex-shrink-0 grid grid-cols-4 border-b border-white/5 bg-[#0a0b0d] z-20"
+        className="terminal-panel-header flex-shrink-0 grid grid-cols-4 border-b z-20"
         role="tablist"
         aria-label="Workspace modes"
       >
@@ -240,14 +240,14 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`relative min-h-[46px] flex items-center justify-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider transition-colors ${
-                active ? 'text-cyan-300' : 'text-white/35 active:text-white/70'
+              className={`relative min-h-[46px] flex items-center justify-center gap-1 text-xs font-sans font-semibold transition-colors ${
+                active ? 'text-[var(--terminal-accent)]' : 'text-[var(--terminal-muted)]'
               }`}
             >
               {tab.icon}
               {tab.label}
               {active && (
-                <span className="absolute bottom-0 inset-x-3 h-[2px] bg-cyan-400" />
+                <span className="absolute bottom-0 inset-x-3 h-[2px] bg-[var(--terminal-accent)]" />
               )}
             </button>
           );
@@ -266,7 +266,7 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
         <TabPanel active={activeTab === 'inputs'}>
           {parameterControls ? (
             <div className="space-y-5">
-              <SectionLabel>Input Vectors</SectionLabel>
+              <SectionLabel>Parameters</SectionLabel>
               {parameterControls}
             </div>
           ) : (
@@ -290,7 +290,7 @@ export const MobileModelTerminal: React.FC<MobileModelTerminalProps> = ({
         <TabPanel active={activeTab === 'output'}>
           {outputPanel || outputsGrid.length > 0 ? (
             <div className="space-y-4">
-              <SectionLabel>Engine Output</SectionLabel>
+              <SectionLabel>Results</SectionLabel>
               {outputContent}
             </div>
           ) : (

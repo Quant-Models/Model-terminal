@@ -6,9 +6,9 @@ export interface LaunchTarget {
   query?: string;
 }
 
-export const LANDING_HERO = 'QUANTITATIVE EXECUTION KERNEL';
-export const SEARCH_PLACEHOLDER = '> SEARCH_MODEL_DATABASE...';
-export const LAUNCH_BUTTON = '// LAUNCH_ENGINE //';
+export const LANDING_HERO = 'Quant finance, in motion.';
+export const SEARCH_PLACEHOLDER = /^Search models$/;
+export const LAUNCH_BUTTON = 'Open workspace';
 
 const BENIGN_ERROR_PATTERNS: RegExp[] = [
   /width\(-1\) and height\(-1\) of chart should be greater than 0/,
@@ -66,15 +66,15 @@ export async function gotoLanding(page: Page): Promise<void> {
 }
 
 export async function openDashboard(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'BROWSE ALL MODELS' }).first().click();
-  await page.getByRole('button', { name: /OR BROWSE ALL/ }).click();
+  await page.getByRole('button', { name: 'Browse all models', exact: true }).click();
+  await page.getByRole('button', { name: /Browse all \d+ models/ }).click();
   await expect(page.getByPlaceholder(SEARCH_PLACEHOLDER)).toBeVisible();
 }
 
 export async function openAcademyFromLanding(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'ACADEMY' }).first().click();
+  await page.getByRole('button', { name: 'Academy', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: '[1] THEORETICAL_CONTEXT' }).first()
+    page.getByRole('button', { name: 'Overview', exact: true })
   ).toBeVisible();
 }
 
@@ -92,10 +92,10 @@ export async function launchModel(page: Page, target: LaunchTarget): Promise<voi
   await expect(heading).toBeVisible();
 
   const card = heading.locator(
-    'xpath=ancestor::div[.//button[contains(normalize-space(.), "LAUNCH_ENGINE")]][1]'
+    'xpath=ancestor::div[starts-with(@id, "model-card-")][1]'
   );
   await card.scrollIntoViewIfNeeded();
-  await card.getByRole('button', { name: /LAUNCH_ENGINE/ }).click();
+  await card.getByRole('button', { name: LAUNCH_BUTTON, exact: true }).click();
 
   await expectWorkspaceLive(page);
 }

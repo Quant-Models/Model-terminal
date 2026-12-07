@@ -100,7 +100,7 @@ export const PortfolioPanel: React.FC<{ isOpen: boolean; onClose: () => void }> 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-[#0a0b0d] border border-white/10 w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
+      <div className="terminal-card w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
           <div className="flex items-center gap-2">

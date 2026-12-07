@@ -76,11 +76,7 @@ export const PrivacyFramework: React.FC<PrivacyFrameworkProps> = ({ isOpen, onCl
     style={{ background: 'rgba(10, 11, 13, 0.8)' }}
   >
    <div
-    className="relative w-full max-w-lg rounded-none p-6 sm:p-8 transition-all"
-     style={{
-      background: '#0a0b0d',
-      border: '1px solid rgba(255,255,255,0.06)',
-     }}
+    className="terminal-card relative w-full max-w-lg p-6 sm:p-8 transition-all"
    >
     <button onClick={onClose} className="absolute top-4 right-4 p-1.5 rounded-none text-text-muted hover:text-white hover:bg-white/5 transition-all">
      <X size={16} />

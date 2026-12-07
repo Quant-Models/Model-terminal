@@ -1,5 +1,4 @@
 import React from 'react';
-import { m as motion } from 'motion/react';
 import { ArrowLeft, TrendingUp, BarChart3, Coins, Gem, Fuel, Landmark } from 'lucide-react';
 import type { AssetClass } from '../types/marketData';
 import { ASSET_CLASS_MODEL_MAP } from '../shared/assetClassMapping';
@@ -24,96 +23,66 @@ export const AssetClassPicker: React.FC<AssetClassPickerProps> = ({ onSelect, on
   const totalModels = ALL_MODELS.length;
 
   return (
-    <div className="h-full w-full overflow-y-auto" style={{ background: '#0a0b0d' }}>
-      <div className="min-h-full flex flex-col items-center justify-center px-4 py-16">
+    <div className="terminal-screen h-full w-full overflow-y-auto font-sans">
+      <div className="min-h-full flex flex-col items-center justify-center px-5 py-10 sm:py-14">
         {/* Back button */}
         <div className="w-full max-w-3xl mb-8">
           <button
             onClick={onBack}
-            className="flex items-center gap-2 text-xs font-mono text-white/30 hover:text-white/60 transition-colors"
+            className="terminal-secondary flex items-center gap-2 px-3 py-2 text-xs"
           >
             <ArrowLeft size={12} />
-            BACK
+            Back
           </button>
         </div>
 
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center mb-10"
-        >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-4 text-[10px] font-bold uppercase tracking-widest"
-            style={{ background: 'rgba(6,182,212,0.06)', border: '1px solid rgba(6,182,212,0.12)', color: '#06b6d4' }}
-          >
-            SELECT ASSET CLASS
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-wider mb-2">
-            WHAT DO YOU WANT TO ANALYZE?
+        <div className="text-center mb-8">
+          <h1 className="text-3xl sm:text-5xl font-semibold mb-3">
+            What do you want to analyze?
           </h1>
-          <p className="text-xs font-mono text-white/30 tracking-wider">
-            {totalModels} MODELS AVAILABLE · PICK AN ASSET CLASS TO FILTER
+          <p className="text-sm text-[var(--terminal-muted)]">
+            Choose an asset class to see the models that apply.
           </p>
-        </motion.div>
+        </div>
 
         {/* Cards grid */}
         <div className="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
-          {ASSET_CLASSES.map((ac, i) => {
+          {ASSET_CLASSES.map((ac) => {
             const count = ASSET_CLASS_MODEL_MAP[ac.key].length;
             return (
-              <motion.button
+              <button
                 key={ac.key}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 + i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                type="button"
                 onClick={() => onSelect(ac.key)}
-                className="group relative flex flex-col items-start p-5 text-left border transition-all duration-200 cursor-pointer"
-                style={{
-                  background: 'rgba(255,255,255,0.02)',
-                  borderColor: 'rgba(255,255,255,0.06)',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = `${ac.color}08`;
-                  e.currentTarget.style.borderColor = `${ac.color}30`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
-                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)';
-                }}
+                className="terminal-card terminal-card-interactive flex flex-col items-start p-5 text-left cursor-pointer"
               >
                 <div className="flex items-center gap-3 mb-3">
                   <div
-                    className="w-10 h-10 flex items-center justify-center"
+                    className="w-10 h-10 rounded-lg flex items-center justify-center"
                     style={{ border: `1px solid ${ac.color}30`, color: ac.color }}
                   >
                     {ac.icon}
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-white tracking-wider">{ac.label}</div>
-                    <div className="text-[10px] font-mono text-white/30">{count} models</div>
+                    <div className="text-sm font-semibold text-white">{ac.label}</div>
+                    <div className="text-[11px] font-mono text-[var(--terminal-muted)]">{count} models</div>
                   </div>
                 </div>
-                <p className="text-[11px] font-mono text-white/25 leading-relaxed">{ac.desc}</p>
-                <div
-                  className="absolute bottom-0 left-0 h-[2px] w-0 group-hover:w-full transition-all duration-300"
-                  style={{ background: ac.color }}
-                />
-              </motion.button>
+                <p className="text-xs text-[var(--terminal-muted)] leading-relaxed">{ac.desc}</p>
+              </button>
             );
           })}
         </div>
 
         {/* Skip link */}
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
+        <button
+          type="button"
           onClick={onShowAll}
-          className="text-[11px] font-mono text-white/20 hover:text-white/50 transition-colors tracking-wider"
+          className="terminal-primary px-5 py-2.5 text-sm font-semibold"
         >
-          OR BROWSE ALL {totalModels} MODELS →
-        </motion.button>
+          Browse all {totalModels} models
+        </button>
       </div>
     </div>
   );

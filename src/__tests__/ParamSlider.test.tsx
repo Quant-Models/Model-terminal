@@ -30,10 +30,11 @@ describe('ParamSlider extensions', () => {
     expect((range.style.background as string)).toContain('50%');
   });
 
-  it('keeps a flat track without accentColor', () => {
+  it('uses the shared mint accent when no color is supplied', () => {
     const { container } = render(<ParamSlider {...base} />);
     const range = container.querySelector('input[type=range]') as HTMLInputElement;
-    expect((range.style.background as string)).not.toContain('linear-gradient');
+    expect(range.style.background).toContain('var(--terminal-accent');
+    expect(range.style.background).toContain('50%');
   });
 
   it('editable input commits in-range values', () => {

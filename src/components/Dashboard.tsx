@@ -89,11 +89,8 @@ const ModelGridCard: React.FC<ModelGridCardProps> = ({
   <div
    id={`model-card-${model.id}`}
    onClick={() => onOpen(model)}
-   className="p-3 cursor-pointer transition-colors"
-   style={{
-    border: `1px solid ${isCompareSelected ? 'rgba(6,182,212,0.6)' : 'rgba(255,255,255,0.06)'}`,
-    background: isCompareSelected ? 'rgba(6,182,212,0.04)' : 'transparent',
-   }}
+   className="terminal-card terminal-card-interactive terminal-catalog-card p-4 cursor-pointer"
+   data-selected={isCompareSelected}
   >
    <div className="flex items-start justify-between mb-1.5">
     <h3 className="text-xs font-bold text-white leading-tight pr-2">{model.name}</h3>
@@ -126,8 +123,8 @@ const ModelGridCard: React.FC<ModelGridCardProps> = ({
     <ExecutionTierBadge modelId={model.id} size="xs" />
     <span className="text-[9px] text-white/30 font-mono">CPLX: {getComplexityScore(model.computeTime)}/10</span>
    </div>
-   <p className="text-[10px] text-white/50 mb-2.5 line-clamp-1">{model.description}</p>
-   <div className="flex items-center gap-2">
+   <p className="mb-3 line-clamp-2">{model.description}</p>
+   <div className="flex flex-wrap items-center gap-2">
     <button
      onClick={(e) => { e.stopPropagation(); onToggleCompare(model.id); }}
      className="flex items-center gap-1 px-2 py-1 text-[9px] font-mono transition-colors"
@@ -145,18 +142,16 @@ const ModelGridCard: React.FC<ModelGridCardProps> = ({
     </button>
     <button
      onClick={(e) => { e.stopPropagation(); onLaunch(model.id); }}
-     className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-emerald-400"
-     style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+     className="terminal-primary px-2.5 py-1.5 text-[11px] font-sans"
     >
-     // LAUNCH_ENGINE //
+     Open workspace
     </button>
     {onStudy && (
      <button
       onClick={(e) => { e.stopPropagation(); onStudy(model.id); }}
-      className="px-2 py-1 text-[9px] font-mono text-white/40 transition-colors hover:text-cyan-400"
-      style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+      className="terminal-secondary px-2.5 py-1.5 text-[11px] font-sans"
      >
-      // OPEN_ACADEMY //
+      View lesson
      </button>
     )}
    </div>
@@ -386,9 +381,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   const Component = WORKSPACE_COMPONENT_MAP[workspaceModelId];
   if (Component) {
    return (
-    <div className="flex flex-col h-screen w-full overflow-hidden" style={{ backgroundColor: '#0a0b0d' }}>
-     <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0a0b0d] z-10">
-      <WorkspaceTransparencyBar modelId={workspaceModelId} />
+    <div className="terminal-screen flex flex-col h-full w-full overflow-hidden">
+     <div className="terminal-workspace-toolbar flex items-center justify-end gap-2 flex-shrink-0 px-4 sm:px-6 py-2 border-b z-10">
+      <div className="hidden md:block flex-1 min-w-0">
+       <WorkspaceTransparencyBar modelId={workspaceModelId} />
+      </div>
+      {onStudyModel && (
+       <button type="button" className="terminal-secondary px-3 py-1.5 text-xs font-medium" onClick={() => onStudyModel(workspaceModelId)}>
+        Explain this model
+       </button>
+      )}
      </div>
      <div className="flex-1 min-h-0 overflow-hidden">
       <Suspense fallback={
@@ -408,9 +410,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
  }
 
  return (
- <div className="flex flex-col h-full w-full overflow-hidden font-mono" style={{ backgroundColor: '#0a0b0d' }}>
+ <div className="terminal-screen flex flex-col h-full w-full overflow-hidden font-mono">
   {/* HEADER BAR */}
-  <header className="flex-shrink-0 border-b border-white/5">
+  <header className="terminal-panel-header flex-shrink-0 border-b">
   <div className="flex items-center justify-between px-4 sm:px-6 py-3">
    <div className="flex items-center gap-4">
     {onBackToLanding && (
@@ -423,13 +425,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
     Back
     </button>
    )}
-   <div className="w-10 h-10 flex items-center justify-center text-lg font-bold" style={{ border: '1px solid rgba(255,255,255,0.15)', color: '#06b6d4' }}>M</div>
    <div>
-    <h1 className="text-base font-bold text-white tracking-tight flex items-center gap-3">
-    Model Terminal
-    <span className="text-[10px] px-2 py-0.5 uppercase tracking-widest" style={{ color: '#06b6d4', border: '1px solid rgba(6,182,212,0.2)' }}>INSTITUTIONAL</span>
-    </h1>
-    <p className="text-[10px] text-white/50">Quantitative Analytics & Computation Engine</p>
+    <h1 className="text-xl sm:text-3xl font-semibold">Model catalog</h1>
    </div>
    </div>
     <div className="flex items-center gap-3">
@@ -465,9 +462,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
   {/* BODY: sidebar + main + academy panel */}
   <div className="flex flex-1 min-h-0">
   {/* DESKTOP SIDEBAR */}
-  <aside className="hidden md:flex md:flex-col w-64 flex-shrink-0 border-r border-white/5 overflow-y-auto">
+  <aside className="terminal-sidebar hidden md:flex md:flex-col w-64 flex-shrink-0 border-r overflow-y-auto">
    <div className="px-4 py-3 border-b border-white/5">
-   <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">SECTORS</span>
+   <span className="text-xs font-semibold font-sans text-[var(--terminal-muted)]">Financial domains</span>
    </div>
    <div className="py-1">
     <button
@@ -475,9 +472,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
      onClick={() => setActiveDomain('ALL')}
      aria-pressed={activeDomain === 'ALL'}
      className="w-full flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors text-left"
-     style={{ background: activeDomain === 'ALL' ? 'rgba(6,182,212,0.08)' : 'transparent' }}
     >
-     <span className="text-xs font-medium" style={{ color: activeDomain === 'ALL' ? '#06b6d4' : 'rgba(255,255,255,0.6)' }}>ALL MODELS</span>
+     <span className="text-xs font-medium">All models</span>
      <span className="text-[10px] font-mono px-1.5 py-0.5" style={{ border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{ALL_MODELS.length}</span>
     </button>
     {DOMAINS.map(domain => (
@@ -487,9 +483,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
      onClick={() => setActiveDomain(domain)}
      aria-pressed={activeDomain === domain}
      className="w-full flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors text-left"
-     style={{ background: activeDomain === domain ? 'rgba(6,182,212,0.08)' : 'transparent' }}
      >
-     <span className="text-xs font-medium" style={{ color: activeDomain === domain ? '#06b6d4' : 'rgba(255,255,255,0.6)' }}>{DOMAIN_SHORT_LABELS[domain]}</span>
+     <span className="text-xs font-medium">{DOMAIN_SHORT_LABELS[domain]}</span>
      <span className="text-[10px] font-mono px-1.5 py-0.5" style={{ border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{modelCounts[domain]}</span>
      </button>
     ))}
@@ -550,7 +545,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
      type="text"
      className="w-full text-white bg-transparent pl-9 pr-3 py-2 text-sm focus:outline-none placeholder-white/40 font-mono"
      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
-     placeholder="> SEARCH_MODEL_DATABASE...  (press / to focus)"
+     placeholder="Search models"
      aria-label="Search models"
      value={search}
      onChange={(e) => setSearch(e.target.value)}
@@ -586,10 +581,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
       <span className="text-white/30 ml-0.5">x</span>
      </button>
     )}
-    <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 flex-shrink-0">
-    <span>EXEC_POOL:</span>
-    <span className="text-cyan-400 font-bold">{filteredModels.length}</span>
-    </div>
    </div>
    {searchTokens.length > 0 && (
     <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -690,12 +681,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    {/* MODEL GRID */}
    <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
    <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4">
-    <h2 className="text-xs font-bold text-white/60 uppercase tracking-wider">
-    {activeDomain === 'ALL' ? 'ALL MODELS' : DOMAIN_SHORT_LABELS[activeDomain] || activeDomain}
+    <h2 className="text-base font-semibold">
+    {activeDomain === 'ALL' ? 'All models' : DOMAIN_SHORT_LABELS[activeDomain] || activeDomain}
     </h2>
-    <div className="flex items-center gap-2 text-[10px] text-white/40">
-    <ShieldAlert size={10} className="text-amber-400" />
-    <span>{filteredModels.length} models in pool</span>
+    <div className="text-xs text-[var(--terminal-muted)]">
+    <span>{filteredModels.length} {filteredModels.length === 1 ? 'model' : 'models'}</span>
     </div>
    </div>
 
@@ -741,12 +731,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
      </div>
     )}
     <div>
-     <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
-     <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">
-      {favoriteModels.length > 0 ? 'Browser' : 'All Models'}
-     </span>
-     <span className="text-[9px] font-mono text-white/30">{regularModels.length} REMAINING</span>
-     </div>
+     {favoriteModels.length > 0 && <h3 className="pb-2 mb-3 text-sm font-semibold font-sans">Other models</h3>}
      <div className="hidden md:grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
      {regularModels.map(renderDiscoveryCard)}
      </div>
@@ -771,73 +756,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
     </button>
     </div>
    )}
-   </div>
-  </main>
-
-  {/* ACADEMY PANEL */}
-  {showAcademy && (
-   <aside className="hidden md:block w-80 flex-shrink-0 border-l border-white/5 overflow-y-auto">
-   <div className="p-5 space-y-6">
-    <div className="flex items-center gap-2 border-b border-white/5 pb-3">
-    <GraduationCap size={14} className="text-cyan-400" />
-    <h3 className="text-[11px] font-bold text-white uppercase tracking-wider">Expert Strategy Engine & Learning Academy</h3>
-    </div>
-    <div>
-    <h4 className="text-xs text-white font-bold uppercase tracking-wider mb-3">Model Usage Guide</h4>
-    <div className="space-y-2">
-     {MODEL_GUIDES.map((guide, i) => (
-     <div key={i} className="p-3 transition-colors hover:opacity-80" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
-      <h5 className="text-xs text-white font-bold mb-1 flex items-center gap-1.5">
-      <BookOpen size={10} className="text-cyan-400" />
-      {guide.title}
-      </h5>
-      <p className="text-sm text-white/40 leading-relaxed">{guide.desc}</p>
-     </div>
-     ))}
-    </div>
-    </div>
-    <div>
-    <h4 className="text-xs text-white font-bold uppercase tracking-wider mb-3">How to Pick the Right Model</h4>
-    <div className="p-4" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
-     <div className="space-y-3">
-     <div className="flex items-start gap-2">
-      <span className="text-cyan-400 text-xs font-bold">1.</span>
-      <div>
-      <span className="text-xs text-white font-bold">Define your goal</span>
-      <p className="text-sm text-white/40">Pricing → Derivatives desk | Forecasting → Time-Series desk | Risk → Portfolio desk</p>
-      </div>
-     </div>
-     <div className="flex items-start gap-2">
-      <span className="text-cyan-400 text-xs font-bold">2.</span>
-      <div>
-      <span className="text-xs text-white font-bold">Select your asset class</span>
-      <p className="text-sm text-white/40">Equities → Factor models | Crypto → DeFi desk | FX → Garman-Kohlhagen or GARCH</p>
-      </div>
-     </div>
-     <div className="flex items-start gap-2">
-      <span className="text-cyan-400 text-xs font-bold">3.</span>
-      <div>
-      <span className="text-xs text-white font-bold">Configure parameters</span>
-      <p className="text-sm text-white/40">Adjust inputs in the engine panel — each model has sensible defaults pre-filled</p>
-      </div>
-     </div>
-     <div className="flex items-start gap-2">
-      <span className="text-cyan-400 text-xs font-bold">4.</span>
-      <div>
-      <span className="text-xs text-white font-bold">Analyze outputs</span>
-      <p className="text-sm text-white/40">Use the analytics panel (right sidebar) to inspect charts, Greeks, and distributions</p>
-      </div>
-     </div>
-     </div>
-    </div>
-    </div>
-   </div>
-    </aside>
-   )}
-   </div>
-
   {/* FOOTER */}
-  <footer className="flex-shrink-0 border-t border-white/5">
+  <footer className="terminal-card mt-8 font-sans">
   <div className="px-4 sm:px-6 py-6">
    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
    <div>
@@ -903,6 +823,72 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSelectModel, onOpenPortf
    </div>
   </div>
   </footer>
+   </div>
+  </main>
+
+  {/* ACADEMY PANEL */}
+  {showAcademy && (
+   <aside className="hidden md:block w-80 flex-shrink-0 border-l border-white/5 overflow-y-auto">
+   <div className="p-5 space-y-6">
+    <div className="flex items-center gap-2 border-b border-white/5 pb-3">
+    <GraduationCap size={14} className="text-cyan-400" />
+    <h3 className="text-[11px] font-bold text-white uppercase tracking-wider">Expert Strategy Engine & Learning Academy</h3>
+    </div>
+    <div>
+    <h4 className="text-xs text-white font-bold uppercase tracking-wider mb-3">Model Usage Guide</h4>
+    <div className="space-y-2">
+     {MODEL_GUIDES.map((guide, i) => (
+     <div key={i} className="p-3 transition-colors hover:opacity-80" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
+      <h5 className="text-xs text-white font-bold mb-1 flex items-center gap-1.5">
+      <BookOpen size={10} className="text-cyan-400" />
+      {guide.title}
+      </h5>
+      <p className="text-sm text-white/40 leading-relaxed">{guide.desc}</p>
+     </div>
+     ))}
+    </div>
+    </div>
+    <div>
+    <h4 className="text-xs text-white font-bold uppercase tracking-wider mb-3">How to Pick the Right Model</h4>
+    <div className="p-4" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
+     <div className="space-y-3">
+     <div className="flex items-start gap-2">
+      <span className="text-cyan-400 text-xs font-bold">1.</span>
+      <div>
+      <span className="text-xs text-white font-bold">Define your goal</span>
+      <p className="text-sm text-white/40">Pricing → Derivatives desk | Forecasting → Time-Series desk | Risk → Portfolio desk</p>
+      </div>
+     </div>
+     <div className="flex items-start gap-2">
+      <span className="text-cyan-400 text-xs font-bold">2.</span>
+      <div>
+      <span className="text-xs text-white font-bold">Select your asset class</span>
+      <p className="text-sm text-white/40">Equities → Factor models | Crypto → DeFi desk | FX → Garman-Kohlhagen or GARCH</p>
+      </div>
+     </div>
+     <div className="flex items-start gap-2">
+      <span className="text-cyan-400 text-xs font-bold">3.</span>
+      <div>
+      <span className="text-xs text-white font-bold">Configure parameters</span>
+      <p className="text-sm text-white/40">Adjust inputs in the engine panel — each model has sensible defaults pre-filled</p>
+      </div>
+     </div>
+     <div className="flex items-start gap-2">
+      <span className="text-cyan-400 text-xs font-bold">4.</span>
+      <div>
+      <span className="text-xs text-white font-bold">Analyze outputs</span>
+      <p className="text-sm text-white/40">Use the analytics panel (right sidebar) to inspect charts, Greeks, and distributions</p>
+      </div>
+     </div>
+     </div>
+    </div>
+    </div>
+   </div>
+    </aside>
+   )}
+   </div>
+
+
 
   {/* FOOTER MODAL OVERLAY */}
   {activeFooterModal && (

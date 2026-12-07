@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
 import { test, expect, expectNoErrorBoundary } from '../fixtures/test-fixtures';
-import { gotoLanding, openDashboard, SEARCH_PLACEHOLDER } from '../helpers';
+import { gotoLanding, openDashboard, LAUNCH_BUTTON, SEARCH_PLACEHOLDER } from '../helpers';
 
 test.skip(({ page }) => (page.viewportSize()?.width ?? 1280) < 600, 'desktop smoke: covered by mobile smoke run');
 
 async function visibleModelCardCount(page: Page): Promise<number> {
-  return page.getByRole('button', { name: /LAUNCH_ENGINE/ }).filter({ visible: true }).count();
+  return page.getByRole('button', { name: LAUNCH_BUTTON, exact: true }).filter({ visible: true }).count();
 }
 
 test('dashboard search filters the model pool and clearing restores the full list', async ({ page }) => {
@@ -47,7 +47,7 @@ test('dashboard domain filters narrow the catalog and ALL restores it', async ({
   await expect(page.getByRole('heading', { name: /GARCH \/ EGARCH/ })).toHaveCount(0);
   expect(await visibleModelCardCount(page)).toBeLessThan(fullPool);
 
-  await page.getByText('ALL MODELS', { exact: true }).first().click();
+  await page.getByRole('button', { name: /^All models \d+$/ }).click();
   expect(await visibleModelCardCount(page)).toEqual(fullPool);
   await expect(page.getByRole('heading', { name: /GARCH \/ EGARCH/ })).toBeVisible();
 

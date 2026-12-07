@@ -70,29 +70,27 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
   }
 
   return (
-    <div className="h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper" style={{ backgroundColor: '#0a0b0d' }}>
+    <div className="terminal-screen h-full w-full overflow-y-auto custom-scrollbar antialiased engine-workspace-wrapper">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
 
         {/* HEADER */}
-        <div className="border border-white/5 p-4 flex items-center gap-4">
+        <div className="terminal-card p-4 sm:p-5 flex items-center gap-4">
           {onBack && (
             <button
               onClick={onBack}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-none text-sm font-bold uppercase tracking-wider text-white/40 hover:text-cyan-400 transition-all"
-              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+              className="terminal-secondary flex items-center gap-1.5 px-3 py-2 text-xs font-semibold font-sans"
             >
               <ArrowLeft size={14} /> Back
             </button>
           )}
           <div
-            className="w-11 h-11 rounded-none flex items-center justify-center text-lg font-bold"
-            style={{ background: '#0a0b0d', border: '1px solid rgba(255,255,255,0.1)' }}
+            className="terminal-brand-mark text-base font-semibold"
           >
             {icon}
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">{title}</h1>
-            <p className="text-sm text-white/40">{description}</p>
+            <h1 className="text-xl lg:text-3xl font-semibold">{title}</h1>
+            <p className="text-sm font-sans text-[var(--terminal-muted)] mt-1">{description}</p>
           </div>
           <div className="ml-auto hidden sm:flex items-center gap-3">
             {headerExtra}
@@ -144,9 +142,9 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
           {/* LEFT PANEL: PARAMETERS */}
           {parameterControls && (
             <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5 space-y-5">
-              <div className="text-xs text-white font-semibold uppercase tracking-wider flex items-center gap-2">
-                <TrendingUp size={14} className="text-cyan-400" />
-                // PARAMETER_CONTROLS // INPUT_VECTORS
+              <div className="text-sm font-sans text-white font-semibold flex items-center gap-2">
+                <TrendingUp size={15} className="text-[var(--terminal-accent)]" />
+                Parameters
               </div>
               {parameterControls}
             </div>
@@ -161,9 +159,9 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
 
           {outputsGrid.length > 0 && !outputPanel && (
             <div className="lg:col-span-4 fluid-card space-y-5">
-              <div className="bg-[#0a0b0d] border border-white/5 p-5">
-                <div className="text-xs text-white/40 font-mono uppercase tracking-widest mb-4">
-                  ENGINE_OUTPUT // ANALYTICS
+              <div className="terminal-card p-5">
+                <div className="text-sm text-white font-sans font-semibold mb-4">
+                  Results
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {outputsGrid.map((output, i) => (
@@ -185,9 +183,9 @@ export const AbstractModelLayout: React.FC<AbstractModelLayoutProps> = ({
           {(chartSection || chartHeader) && (
             <div className="lg:col-span-4 fluid-card bg-[#0a0b0d] border border-white/5 rounded-none p-5">
               <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-3">
-                <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <Zap size={14} className="text-cyan-400" />
-                  // REAL_TIME_LEDGER // LIVE_EXECUTION_STREAM
+                <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <Zap size={15} className="text-[var(--terminal-accent)]" />
+                  Visualization
                 </h2>
                 {chartHeader}
               </div>

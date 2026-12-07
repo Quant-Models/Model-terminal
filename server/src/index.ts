@@ -18,7 +18,15 @@ import stockRoutes from './routes/stocks.js';
 import portfolioRoutes from './routes/portfolio.js';
 
 const app = express();
-const httpServer = createServer(app);
+let schemaReady: Promise<void> | undefined;
+
+function ensureSchema(): Promise<void> {
+  schemaReady ??= initSchema().catch((error: unknown) => {
+    schemaReady = undefined;
+    throw error;
+  });
+  return schemaReady;
+}
 
 // Deployed directly behind Render's proxy (render.yaml) — 1 hop, so req.ip is
 // the real client. Never more hops than this or rate-limit keys get spoofable.
@@ -29,6 +37,9 @@ app.use(cors({ origin: env.CORS_ORIGIN.split(','), credentials: true }));
 app.use(express.json());
 app.use(rateLimiter);
 app.use(authMiddleware);
+app.use((_req, _res, next) => {
+  void ensureSchema().then(() => next(), next);
+});
 
 // Routes
 app.use('/', healthRoutes);
@@ -50,7 +61,8 @@ app.use(errorHandler);
 
 // Initialize DB and start server
 async function start() {
-  await initSchema();
+  await ensureSchema();
+  const httpServer = createServer(app);
 
   httpServer.listen(env.PORT, () => {
     console.log(`[Model Terminal Server] Running on http://localhost:${env.PORT}`);
@@ -71,7 +83,11 @@ async function start() {
   process.on('SIGINT', shutdown);
 }
 
-start().catch((err) => {
-  console.error('[Model Terminal Server] Fatal:', err);
-  process.exit(1);
-});
+if (process.env.VERCEL !== '1') {
+  start().catch((err) => {
+    console.error('[Model Terminal Server] Fatal:', err);
+    process.exit(1);
+  });
+}
+
+export default app;
